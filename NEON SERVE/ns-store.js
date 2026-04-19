@@ -208,11 +208,6 @@ const NSStore = (() => {
       amount:         data.amount         || 0,
       status:         data.smId ? 'assigned' : 'pending',
       payment:        'Pending',
-      estimate:       null,
-      bargainAmount:  null,
-      counterBargain: null,
-      cancelReason:   null,
-      rejectionLog:   [],
       createdAt:      new Date().toISOString(),
     };
 
