@@ -916,7 +916,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   .hero-content { margin: 0 auto; }
   .hero-headline { font-size: 2.2rem; }
   .hero-br { display: block; }
-  .float-icon { width: 48px; height: 48px; }
+  .float-icon { width: 48px; height: 48px; opacity: 0.15; }
   .float-icon--3, .float-icon--5 { display: none; }
 
   .services-grid { grid-template-columns: 1fr; gap: 16px; }
