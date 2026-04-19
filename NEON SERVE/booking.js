@@ -748,7 +748,10 @@ async function showConfirmation() {
         amount:        finalPrice,
       });
     }
-  } catch(e) { console.warn('NSStore.createBooking failed:', e); }
+  } catch(e) { 
+    console.error('NSStore.createBooking failed:', e); 
+    alert('Failed to save to database: ' + e.message);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -61,16 +61,27 @@ async function initApp() {
   document.getElementById('badge-servicemen').textContent = filteredSM.length;
   document.getElementById('badge-orders').textContent     = filteredOrders.length;
 
-  // Real-time listener
+  // Real-time listeners
   if (typeof NSStore !== 'undefined' && NSStore.supabase && !window.nsChannelSubscribed) {
     window.nsChannelSubscribed = true;
-    NSStore.supabase
-      .channel('admin-orders')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
-        showToast('System data updated! Refreshing...', 'info');
-        setTimeout(() => initApp(), 1000);
-      })
-      .subscribe();
+    const channel = NSStore.supabase.channel('admin-updates');
+    
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
+      showToast('New order update! Refreshing...', 'info');
+      setTimeout(() => initApp(), 1000);
+    });
+    
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'customers' }, payload => {
+      showToast('New customer registration! Refreshing...', 'info');
+      setTimeout(() => initApp(), 1000);
+    });
+
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'servicemen' }, payload => {
+      showToast('Serviceman profile updated! Refreshing...', 'info');
+      setTimeout(() => initApp(), 1000);
+    });
+
+    channel.subscribe();
   }
 }
 
