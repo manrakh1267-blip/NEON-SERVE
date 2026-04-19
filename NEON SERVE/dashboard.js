@@ -927,6 +927,41 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
 
   const emptyEl = document.getElementById('cust-chat-empty');
   if (emptyEl) emptyEl.style.display = 'none';
+  // Render Bargain/Estimate UI if applicable
+  const estContainer = document.getElementById('cust-chat-estimate');
+  if (estContainer) {
+    const b = typeof BOOKINGS !== 'undefined' ? BOOKINGS.find(x => x.id === orderId) : null;
+    if (b && (b.status === 'estimated' || b.status === 'counter_bargaining')) {
+      estContainer.style.display = 'block';
+      const est = b.estimate || {};
+      const total = est.total || b.rawAmount || 'TBD';
+      
+      let html = `<div style="background:rgba(0,245,255,.05); border:1px solid rgba(0,245,255,.2); border-radius:12px; padding:12px;">`;
+      
+      if (b.status === 'estimated') {
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                   <div style="color:#00f5ff;font-weight:700;font-size:.9rem;">Professional's Estimate</div>
+                   <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#fff;">₹` + total + `</div>
+                 </div>
+                 <div style="font-size:.75rem;color:var(--text-m);margin-bottom:12px;">Breakdown: Travel ₹`+(est.travel||0)+` + Material ₹`+(est.material||0)+` + Service ₹`+(est.service||0)+`</div>`;
+      } else {
+        html += `<div style="color:#00f5ff;font-weight:700;font-size:.9rem;margin-bottom:8px;">Negotiation in Progress</div>
+                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;text-align:center;">
+                   <div style="background:rgba(255,255,255,.05);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--text-m);">Orig. Est</div><div style="font-weight:700;">₹`+(b.estimate?.total||'--')+`</div></div>
+                   <div style="background:rgba(255,179,71,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--amber);">Your Offer</div><div style="font-weight:700;color:var(--amber);">₹`+(b.bargainAmount||'--')+`</div></div>
+                   <div style="background:rgba(123,97,255,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--purple);">Counter</div><div style="font-weight:700;color:var(--purple);">₹`+(b.counterBargain||'--')+`</div></div>
+                 </div>`;
+      }
+      
+      html += `<div style="display:flex;gap:8px;">
+                 <button onclick="openBookingDetail('`+b.id+`')" style="flex:1;background:linear-gradient(135deg,#00f5ff,#00ff88);border:none;border-radius:8px;padding:8px;cursor:pointer;color:#0a0a0f;font-weight:700;font-size:.8rem;">View Details & Respond</button>
+               </div></div>`;
+      estContainer.innerHTML = html;
+    } else {
+      estContainer.style.display = 'none';
+      estContainer.innerHTML = '';
+    }
+  }
   document.getElementById('cust-chat-avatar').textContent = smInitials;
   document.getElementById('cust-chat-name').textContent = smName;
   document.getElementById('cust-chat-status').textContent = isCompleted ? '[Closed] Service ended' : 'Online - Active Job';
