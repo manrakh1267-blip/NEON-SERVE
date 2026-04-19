@@ -551,7 +551,7 @@ function openBookingDetail(id) {
     confirmBtn.disabled = true;
     try {
       if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) {
-        await NSStore.updateOrderStatus(b.id, { status: 'cancelled', cancelReason: selectedReason });
+        await NSStore.updateOrderStatus(b.id, { status: 'cancelled' });
       }
       const bk = BOOKINGS.find(x => x.id === b.id);
       if (bk) { bk.status = 'cancelled'; bk.cancelReason = selectedReason; }
