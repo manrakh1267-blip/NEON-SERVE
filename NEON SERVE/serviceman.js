@@ -302,6 +302,7 @@ function renderTodayJobs() {
   // Match today's date flexibly
   const todayStr = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
   const today = JOBS.filter(j => {
+    if (j.status === 'completed' || j.status === 'cancelled') return false;
     if (!j.date) return false;
     const d = j.date.toLowerCase().replace(/,/g,'').trim();
     return d.includes(todayStr.toLowerCase().replace(/,/g,'').trim()) ||
@@ -389,10 +390,14 @@ function jobActions(j) {
   return '';
 }
 
+let actionsAttached = false;
 function attachJobActions() {
-  document.querySelectorAll('[data-action]').forEach(btn => {
-    btn.addEventListener('click', async e => {
-      e.stopPropagation();
+  if (actionsAttached) return;
+  actionsAttached = true;
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    e.stopPropagation();
       const id = btn.dataset.id;
       const action = btn.dataset.action;
       const job = JOBS.find(j => j.id === id);
@@ -434,8 +439,13 @@ function attachJobActions() {
       } else if (action === 'detail') {
         openJobModal(id);
       }
+
+      if (typeof activeOrder !== 'undefined' && activeOrder?.orderId === id) {
+        activeOrder.status = job.status;
+        openChat(id, activeOrder.customerName, activeOrder.initials, job.status);
+        initMessages();
+      }
     });
-  });
 }
 
 document.querySelectorAll('.jf-tab').forEach(tab => {
@@ -782,7 +792,7 @@ async function initMessages() {
   // De-duplicate: one contact per unique customer
   const seen = new Set();
   const contacts = JOBS
-    .filter(j => j.customer && j.id)
+    .filter(j => j.customer && j.id && j.status !== 'completed' && j.status !== 'cancelled')
     .filter(j => { if (seen.has(j.id)) return false; seen.add(j.id); return true; });
 
   if (!contacts.length) {
@@ -827,6 +837,14 @@ async function openChat(orderId, customerName, initials, orderStatus) {
   if (emptyEl) emptyEl.style.display = 'none';
   document.getElementById('chat-win-avatar').textContent = initials;
   document.getElementById('chat-win-name').textContent = customerName;
+
+  // Render job actions in header
+  const actionsContainer = document.querySelector('.chat-win-actions');
+  const job = JOBS.find(j => j.id === orderId);
+  if (actionsContainer && job) {
+    const callBtnHtml = `<button class="sm-icon-btn" title="Call"><svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg></button>`;
+    actionsContainer.innerHTML = jobActions(job) + callBtnHtml;
+  }
 
   const isCompleted = orderStatus === 'completed' || orderStatus === 'cancelled';
   document.getElementById('chat-win-status').textContent = isCompleted ? '🔒 Chat closed (service ended)' : '🟢 Active Job';
