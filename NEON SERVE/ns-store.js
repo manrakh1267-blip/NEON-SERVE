@@ -191,10 +191,10 @@ const NSStore = (() => {
     const newId = data.id || ('NB-' + Math.floor(1000 + Math.random() * 9000));
     const order  = {
       id:             newId,
-      customerId:     data.customerId     || '',
+      customerId:     data.customerId     || null,
       customerName:   data.customerName   || '',
       customerPhone:  data.customerPhone  || '',
-      smId:           data.smId           || '',
+      smId:           data.smId           || null,
       smName:         data.smName         || 'Pending',
       service:        data.service        || '',
       issue:          data.issue          || '',

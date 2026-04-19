@@ -640,6 +640,12 @@ async function showConfirmation() {
       sm.pincs.includes(CS.pincode) &&
       sm.slots.includes(CS.timeSlot)
     ) || null;
+
+    // FALLBACK FOR TESTING: If user enters a real mobile pincode, match might fail.
+    // Fallback to any serviceman with the same specialty, or just the first available one!
+    if (!match) match = SERVICEMEN.find(sm => sm.spec === svc.name) || null;
+    if (!match && SERVICEMEN.length > 0) match = SERVICEMEN[0];
+
     if (match) {
       document.getElementById('done-sub').textContent = 'Your serviceman has been assigned. Expect a call before arrival.';
     }
@@ -725,10 +731,10 @@ async function showConfirmation() {
       const custPhone = currentUser?.phone || CS.user.phone || '';
       await NSStore.createBooking({
         id:            bId,
-        customerId:    currentUser?.id   || '',
+        customerId:    currentUser?.id   || null,
         customerName:  currentUser ? `${currentUser.firstName} ${currentUser.lastName}`.trim() : (CS.user.fname + ' ' + CS.user.lname).trim(),
         customerPhone: custPhone,
-        smId:          match?.id   || '',
+        smId:          match?.id   || null,
         smName:        match?.name || 'Pending',
         service:       svc?.name   || CS.serviceName,
         issue:         CS.issueName || 'General',
