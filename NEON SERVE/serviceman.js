@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* ============================================================
    NEONSERVE — SERVICEMAN DASHBOARD JS
    ============================================================ */
@@ -875,10 +875,10 @@ function appendMessage(msg, initials) {
 }
 
 function buildMsgRow(m, myId, initials) {
-  const isMe = m.senderId === myId || m.senderRole === 'serviceman';
+  const isMe = m.senderid === myId || m.senderrole === 'serviceman';
   const side = isMe ? 'me' : 'them';
   const avatar = isMe ? (SM_USER?.firstName?.[0] || 'S') : initials[0];
-  const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+  const time = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
   const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
   return `
     <div class="msg-row ${side}">

@@ -1,4 +1,4 @@
-'use strict';
+ï»¿'use strict';
 /* ============================================================
    NEONSERVE â€” DASHBOARD JS
    ============================================================ */
@@ -866,7 +866,7 @@ function showToast(msg, type='success') {
 }
 
 /* ----------------------------------------------------------
-   MESSAGES — Customer Dashboard (Real-time via Supabase)
+   MESSAGES ï¿½ Customer Dashboard (Real-time via Supabase)
 ---------------------------------------------------------- */
 let custActiveOrder  = null;
 let custMsgChannel   = null;
@@ -876,7 +876,7 @@ document.getElementById('nav-messages')?.addEventListener('click', initCustMessa
 
 async function initCustMessages() {
   const listEl = document.getElementById('cust-contact-list');
-  listEl.innerHTML = '<p style="color:#8b97a9;font-size:.8rem;padding:12px">Loading…</p>';
+  listEl.innerHTML = '<p style="color:#8b97a9;font-size:.8rem;padding:12px">Loadingï¿½</p>';
 
   try {
     const user = NSStore.getCurrentCustomer();
@@ -898,7 +898,7 @@ async function initCustMessages() {
         <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a855f7);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:#fff;flex-shrink:0;">${smInitials}</div>
         <div style="flex:1;min-width:0;">
           <div style="font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.smName || 'Serviceman'}</div>
-          <div style="font-size:.72rem;color:#8b97a9;">${b.service || 'Service'} · ${isCompleted ? '?? Closed' : '? Active'}</div>
+          <div style="font-size:.72rem;color:#8b97a9;">${b.service || 'Service'} ï¿½ ${isCompleted ? '?? Closed' : '? Active'}</div>
         </div>
       </div>`;
     }).join('');
@@ -928,7 +928,7 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
   document.getElementById('cust-chat-empty').style.display = 'none';
   document.getElementById('cust-chat-avatar').textContent = smInitials;
   document.getElementById('cust-chat-name').textContent = smName;
-  document.getElementById('cust-chat-status').textContent = isCompleted ? '?? Chat closed (service ended)' : '?? Active Job';
+  document.getElementById('cust-chat-status').textContent = isCompleted ? '[Closed] Service ended' : 'Online - Active Job';
 
   const input = document.getElementById('cust-chat-input');
   const sendBtn = document.getElementById('cust-send-btn');
@@ -936,10 +936,10 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
   const inputRow = document.getElementById('cust-chat-input-row');
 
   if (isCompleted) {
-    input.disabled = true; input.placeholder = '?? Messaging closed after service completion.';
+    input.disabled = true; input.placeholder = '[Locked] Messaging closed after service completion.';
     sendBtn.disabled = true; photoBtn.disabled = true; inputRow.style.opacity = '0.45';
   } else {
-    input.disabled = false; input.placeholder = 'Type a message…';
+    input.disabled = false; input.placeholder = 'Type a messageï¿½';
     sendBtn.disabled = false; photoBtn.disabled = false; inputRow.style.opacity = '1';
   }
 
@@ -957,10 +957,10 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
 }
 
 function custBuildRow(m, myId) {
-  const isMe = m.senderId === myId || m.senderRole === 'customer';
+  const isMe = m.senderid === myId || m.senderrole === 'customer';
   const side = isMe ? 'me' : 'them';
-  const avatar = isMe ? '??' : (custActiveOrder?.smInitials?.[0] || 'S');
-  const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+  const avatar = isMe ? 'Y' : (custActiveOrder?.smInitials?.[0] || 'S');
+  const time = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
   const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
   const bubbleStyle = isMe
     ? 'background:linear-gradient(135deg,rgba(0,245,255,.2),rgba(0,255,136,.15));border:1px solid rgba(0,245,255,.2);'
