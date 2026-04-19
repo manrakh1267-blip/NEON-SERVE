@@ -254,7 +254,7 @@ const NSStore = (() => {
     const finalAmount = order.bargainAmount !== null ? order.bargainAmount : (order.estimate?.total || order.amount);
 
     return updateOrderStatus(orderId, {
-      status: 'upcoming',
+      status: 'ongoing',
       amount: finalAmount
     });
   }
@@ -317,13 +317,13 @@ const NSStore = (() => {
      MESSAGES
   ═══════════════════════════════════════════════════════════ */
   async function getMessages(orderId) {
-    const { data, error } = await supabase.from('messages').select('*').eq('orderId', orderId).order('createdAt', { ascending: true });
+    const { data, error } = await supabase.from('messages').select('*').eq('orderid', orderId).order('createdat', { ascending: true });
     if (error) { console.warn('getMessages:', error.message); return []; }
     return data || [];
   }
 
   async function sendMessage(data) {
-    const msg = { orderId: data.orderId, senderId: data.senderId, senderRole: data.senderRole, text: data.text || '', photos: data.photos || [] };
+    const msg = { orderid: data.orderId, senderid: data.senderId, senderrole: data.senderRole, text: data.text || '', photos: data.photos || [] };
     const { data: ins, error } = await supabase.from('messages').insert([msg]).select().single();
     if (error) throw new Error('Failed to send message: ' + error.message);
     return ins;
@@ -331,7 +331,7 @@ const NSStore = (() => {
 
   function subscribeToMessages(orderId, callback) {
     return supabase.channel('msgs-' + orderId)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `orderId=eq.${orderId}` }, p => callback(p.new))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `orderid=eq.${orderId}` }, p => callback(p.new))
       .subscribe();
   }
 

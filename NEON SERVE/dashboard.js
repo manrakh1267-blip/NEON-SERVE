@@ -120,18 +120,21 @@ async function initDashboard() {
 
   // Update stat counts
   const upcoming  = BOOKINGS.filter(b => isUpcoming(b.status)).length;
+  const ongoing   = BOOKINGS.filter(b => b.status === 'ongoing').length;
   const completed = BOOKINGS.filter(b => b.status === 'completed').length;
   const cancelled = BOOKINGS.filter(b => b.status === 'cancelled').length;
   setEl('stat-total',     String(BOOKINGS.length));
   setEl('stat-upcoming',  String(upcoming));
   setEl('stat-completed', String(completed));
-  setEl('bookings-badge', String(upcoming));
+  setEl('bookings-badge', String(upcoming + ongoing));
   
   // Update filter tab counts
   const allTabCount = document.querySelector('.filter-tab[data-filter="all"] .filter-count');
   if (allTabCount) allTabCount.textContent = BOOKINGS.length;
   const upcomingTabCount = document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count');
   if (upcomingTabCount) upcomingTabCount.textContent = upcoming;
+  const ongoingTabCount = document.querySelector('.filter-tab[data-filter="ongoing"] .filter-count');
+  if (ongoingTabCount) ongoingTabCount.textContent = ongoing;
   const completedTabCount = document.querySelector('.filter-tab[data-filter="completed"] .filter-count');
   if (completedTabCount) completedTabCount.textContent = completed;
   const cancelledTabCount = document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count');
@@ -197,7 +200,7 @@ async function initDashboard() {
   }
 }
 
-const isUpcoming = (s) => ['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining', 'upcoming', 'ongoing'].includes(s);
+const isUpcoming = (s) => ['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining', 'upcoming'].includes(s);
 
 // Initialize Dashboard
 initDashboard();
