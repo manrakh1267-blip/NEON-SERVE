@@ -352,7 +352,7 @@ function jobCardHTML(j) {
           <div class="job-id">${j.id}</div>
         </div>
       </div>
-      <span class="badge-pill ${statusBadge(j.status)}">${cap(j.status)}</span>
+      <span class="badge-pill ${statusBadge(j.status)}">${statusLabel(j.status)}</span>
     </div>
     <div class="job-meta-grid">
       <div class="jmg-item"><div class="jmg-label">Customer</div><div class="jmg-val">👤 ${j.customer}</div></div>
@@ -488,7 +488,7 @@ window.openJobModal = function(id) {
     <div class="modal-row"><span class="modal-row-label">Address</span><span class="modal-row-val">📍 ${j.address}</span></div>
     <div class="modal-row"><span class="modal-row-label">Date & Time</span><span class="modal-row-val">📅 ${j.date} at ${j.time}</span></div>
     <div class="modal-row"><span class="modal-row-label">Amount</span>${amountHtml}</div>
-    <div class="modal-row"><span class="modal-row-label">Status</span><span class="badge-pill ${statusBadge(j.status)}">${cap(j.status)}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Status</span><span class="badge-pill ${statusBadge(j.status)}">${statusLabel(j.status)}</span></div>
     <div class="modal-row"><span class="modal-row-label">Note</span><span class="modal-row-val" style="color:var(--text-s)">${j.note}</span></div>
   `;
   const actDiv = document.getElementById('modal-actions');
@@ -765,93 +765,223 @@ document.getElementById('withdraw-btn').addEventListener('click', async () => {
   showToast('💰 ₹12,380 withdrawal initiated to your bank!', 'success');
 });
 
-/* ── 12. MESSAGES / CHAT ── */
-const CONTACTS = [];
-const CHAT_HISTORY = {};
+/* ── 12. MESSAGES / CHAT (Real-time via Supabase) ── */
+let activeOrder  = null;   // { orderId, customerName, initials, status }
+let msgChannel   = null;   // active Supabase real-time channel
+let pendingPhotos = [];    // base64 strings, max 2
 
-let activeContact = null;
+/* Build contact list from real JOBS once they load */
+async function initMessages() {
+  const contactListEl = document.getElementById('contact-list');
+  contactListEl.innerHTML = '<p style="color:var(--text-m);font-size:.8rem;padding:12px">Loading…</p>';
 
-const contactListEl = document.getElementById('contact-list');
-contactListEl.innerHTML = CONTACTS.map(c => `
-  <div class="contact-item" id="ci-${c.id}" data-cid="${c.id}">
-    <div class="contact-avatar">${c.initials}${c.online ? '<span class="contact-online-dot"></span>' : ''}</div>
-    <div class="contact-body">
-      <div class="contact-name">${c.name}</div>
-      <div class="contact-last">${c.lastMsg}</div>
-    </div>
-    <div class="contact-meta">
-      <div class="contact-time">${c.time}</div>
-      ${c.unread ? `<div class="contact-unread">${c.unread}</div>` : ''}
-    </div>
-  </div>
-`).join('');
+  // Wait for JOBS to be populated (they load async)
+  let tries = 0;
+  while (JOBS.length === 0 && tries < 20) { await delay(300); tries++; }
 
-document.querySelectorAll('.contact-item').forEach(el => {
-  el.addEventListener('click', () => {
-    document.querySelectorAll('.contact-item').forEach(x => x.classList.remove('active'));
-    el.classList.add('active');
-    const cid = el.dataset.cid;
-    activeContact = CONTACTS.find(c => c.id === cid);
-    loadChat(activeContact, CHAT_HISTORY[cid] || []);
-    // clear unread
-    const unreadEl = el.querySelector('.contact-unread');
-    if (unreadEl) unreadEl.remove();
+  // De-duplicate: one contact per unique customer
+  const seen = new Set();
+  const contacts = JOBS
+    .filter(j => j.customer && j.id)
+    .filter(j => { if (seen.has(j.id)) return false; seen.add(j.id); return true; });
+
+  if (!contacts.length) {
+    contactListEl.innerHTML = '<p style="color:var(--text-m);font-size:.8rem;padding:12px">No active jobs yet.</p>';
+    return;
+  }
+
+  contactListEl.innerHTML = contacts.map(j => {
+    const initials = (j.customer || 'C').split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    const isCompleted = j.status === 'completed' || j.status === 'cancelled';
+    return `
+      <div class="contact-item" data-orderid="${j.id}" data-customer="${j.customer}" data-initials="${initials}" data-status="${j.status}">
+        <div class="contact-avatar">${initials}</div>
+        <div class="contact-body">
+          <div class="contact-name">${j.customer}</div>
+          <div class="contact-last" style="font-size:.72rem;color:var(--text-m)">${j.service || 'Service'} · ${isCompleted ? '🔒 Closed' : '✅ Active'}</div>
+        </div>
+        <div class="contact-meta">
+          <div class="contact-time" style="font-size:.7rem;color:var(--text-m)">${j.date?.split(',')[0] || ''}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.querySelectorAll('.contact-item').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.contact-item').forEach(x => x.classList.remove('active'));
+      el.classList.add('active');
+      openChat(el.dataset.orderid, el.dataset.customer, el.dataset.initials, el.dataset.status);
+    });
   });
-});
+}
 
-function loadChat(contact, history) {
+async function openChat(orderId, customerName, initials, orderStatus) {
+  // Unsubscribe from previous
+  if (msgChannel) { msgChannel.unsubscribe(); msgChannel = null; }
+  pendingPhotos = [];
+  renderPhotoPreview();
+
+  activeOrder = { orderId, customerName, initials, status: orderStatus };
+
   document.getElementById('chat-empty-state').style.display = 'none';
-  document.getElementById('chat-win-avatar').textContent = contact.initials;
-  document.getElementById('chat-win-name').textContent = contact.name;
-  document.getElementById('chat-win-status').textContent = contact.online ? '🟢 Online' : '⚫ Offline';
+  document.getElementById('chat-win-avatar').textContent = initials;
+  document.getElementById('chat-win-name').textContent = customerName;
+
+  const isCompleted = orderStatus === 'completed' || orderStatus === 'cancelled';
+  document.getElementById('chat-win-status').textContent = isCompleted ? '🔒 Chat closed (service ended)' : '🟢 Active Job';
+
+  // Block / unblock input
+  const inputRow = document.getElementById('chat-input-row');
+  const chatInput = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('chat-send-btn');
+  const photoBtn = document.getElementById('chat-photo-btn');
+
+  if (isCompleted) {
+    chatInput.disabled = true;
+    chatInput.placeholder = '🔒 Messaging closed after service completion.';
+    sendBtn.disabled = true;
+    if (photoBtn) photoBtn.disabled = true;
+    inputRow.style.opacity = '0.45';
+  } else {
+    chatInput.disabled = false;
+    chatInput.placeholder = 'Type a message…';
+    sendBtn.disabled = false;
+    if (photoBtn) photoBtn.disabled = false;
+    inputRow.style.opacity = '1';
+  }
+
+  // Load existing messages
+  const msgs = await NSStore.getMessages(orderId);
+  renderMessages(msgs, initials);
+
+  // Subscribe to new messages
+  msgChannel = NSStore.subscribeToMessages(orderId, (newMsg) => {
+    appendMessage(newMsg, initials);
+  });
+}
+
+function renderMessages(msgs, initials) {
   const msgsEl = document.getElementById('chat-messages');
-  msgsEl.innerHTML = history.map(m => `
-    <div class="msg-row ${m.from}">
-      <div class="msg-avatar ${m.from}">${m.from === 'me' ? 'A' : contact.initials[0]}</div>
-      <div>
-        <div class="msg-bubble ${m.from}">${m.text}</div>
-        <div class="msg-time">${m.time}</div>
-      </div>
-    </div>
-  `).join('');
+  const myId = SM_USER?.id || '';
+  msgsEl.innerHTML = msgs.map(m => buildMsgRow(m, myId, initials)).join('');
   msgsEl.scrollTop = msgsEl.scrollHeight;
 }
 
-function sendMsg() {
+function appendMessage(msg, initials) {
+  const myId = SM_USER?.id || '';
+  const msgsEl = document.getElementById('chat-messages');
+  msgsEl.insertAdjacentHTML('beforeend', buildMsgRow(msg, myId, initials || activeOrder?.initials || 'C'));
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function buildMsgRow(m, myId, initials) {
+  const isMe = m.senderId === myId || m.senderRole === 'serviceman';
+  const side = isMe ? 'me' : 'them';
+  const avatar = isMe ? (SM_USER?.firstName?.[0] || 'S') : initials[0];
+  const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+  const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
+  return `
+    <div class="msg-row ${side}">
+      <div class="msg-avatar ${side}">${avatar}</div>
+      <div>
+        ${m.text ? `<div class="msg-bubble ${side}">${m.text}</div>` : ''}
+        ${photosHtml}
+        <div class="msg-time">${time}</div>
+      </div>
+    </div>`;
+}
+
+/* Photo upload */
+function renderPhotoPreview() {
+  let prev = document.getElementById('photo-preview-row');
+  if (!prev) {
+    prev = document.createElement('div');
+    prev.id = 'photo-preview-row';
+    prev.style.cssText = 'display:flex;gap:8px;padding:6px 12px;flex-wrap:wrap;';
+    document.getElementById('chat-input-row').before(prev);
+  }
+  prev.innerHTML = pendingPhotos.map((p, i) => `
+    <div style="position:relative;display:inline-block">
+      <img src="${p}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--cyan)">
+      <button onclick="removePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#ff4757;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1">✕</button>
+    </div>`).join('');
+}
+
+window.removePhoto = (i) => { pendingPhotos.splice(i, 1); renderPhotoPreview(); };
+
+/* Attach photo button — injected into HTML input row */
+(function injectPhotoBtn() {
+  const row = document.getElementById('chat-input-row');
+  if (!row || document.getElementById('chat-photo-btn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'chat-photo-btn';
+  btn.className = 'chat-send-btn';
+  btn.style.cssText = 'background:rgba(0,245,255,.12);margin-right:4px;';
+  btn.title = 'Attach photo (max 2, max 100KB each)';
+  btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="17"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/></svg>`;
+  const input = document.getElementById('chat-input');
+  row.insertBefore(btn, input);
+
+  const fileIn = document.createElement('input');
+  fileIn.type = 'file'; fileIn.accept = 'image/*'; fileIn.multiple = true; fileIn.style.display = 'none';
+  fileIn.id = 'chat-file-input';
+  document.body.appendChild(fileIn);
+
+  btn.addEventListener('click', () => fileIn.click());
+  fileIn.addEventListener('change', () => {
+    const files = Array.from(fileIn.files);
+    fileIn.value = '';
+    if (pendingPhotos.length >= 2) { showToast('Max 2 photos per message.', 'error'); return; }
+    const allowed = files.slice(0, 2 - pendingPhotos.length);
+    allowed.forEach(file => {
+      if (file.size > 100 * 1024) { showToast(`"${file.name}" exceeds 100KB limit.`, 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = e => { pendingPhotos.push(e.target.result); renderPhotoPreview(); };
+      reader.readAsDataURL(file);
+    });
+  });
+})();
+
+async function sendMsg() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
-  if (!text || !activeContact) return;
-  const now = new Date();
-  const time = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
-  const msgsEl = document.getElementById('chat-messages');
-  const row = document.createElement('div');
-  row.className = 'msg-row me';
-  row.innerHTML = `<div class="msg-avatar me">A</div><div><div class="msg-bubble me">${text}</div><div class="msg-time">${time}</div></div>`;
-  msgsEl.appendChild(row);
-  msgsEl.scrollTop = msgsEl.scrollHeight;
-  input.value = '';
-  // Simulate reply
-  if (Math.random() > 0.4) {
-    setTimeout(() => {
-      const replies = ['👍 Got it, thanks!', 'Ok, I\'ll be waiting.', 'Sure, no problem!', 'Please hurry, it\'s urgent.'];
-      const rep = document.createElement('div');
-      rep.className = 'msg-row them';
-      rep.innerHTML = `<div class="msg-avatar them">${activeContact.initials[0]}</div><div><div class="msg-bubble them">${replies[Math.floor(Math.random()*replies.length)]}</div><div class="msg-time">${time}</div></div>`;
-      msgsEl.appendChild(rep);
-      msgsEl.scrollTop = msgsEl.scrollHeight;
-    }, 1200);
+  if (!activeOrder || (!text && pendingPhotos.length === 0)) return;
+  if (activeOrder.status === 'completed' || activeOrder.status === 'cancelled') return;
+
+  const btn = document.getElementById('chat-send-btn');
+  btn.disabled = true;
+  try {
+    await NSStore.sendMessage({
+      orderId:    activeOrder.orderId,
+      senderId:   SM_USER?.id || 'sm',
+      senderRole: 'serviceman',
+      text,
+      photos:     [...pendingPhotos],
+    });
+    input.value = '';
+    pendingPhotos = [];
+    renderPhotoPreview();
+  } catch(e) {
+    showToast('Send failed: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    input.focus();
   }
 }
 
 document.getElementById('chat-send-btn').addEventListener('click', sendMsg);
-document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) sendMsg(); });
 
 document.getElementById('chat-search').addEventListener('input', e => {
   const q = e.target.value.toLowerCase();
   document.querySelectorAll('.contact-item').forEach(el => {
-    const name = el.querySelector('.contact-name').textContent.toLowerCase();
-    el.style.display = name.includes(q) ? '' : 'none';
+    el.style.display = el.dataset.customer?.toLowerCase().includes(q) ? '' : 'none';
   });
+});
+
+// Initialize messages when switching to that panel
+document.querySelectorAll('.sm-nav-item[data-panel="messages"]').forEach(btn => {
+  btn.addEventListener('click', () => { if (JOBS.length >= 0) initMessages(); });
 });
 
 /* ── 13. PROFILE FORMS ── */
@@ -1086,6 +1216,10 @@ function statusClass(s) {
 }
 function statusBadge(s) { return statusClass(s); }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function statusLabel(s) {
+  const labels = { upcoming: 'Ongoing', ongoing: 'In Progress', pending: 'Pending', completed: 'Completed', cancelled: 'Cancelled', bargaining: 'Bargaining', assigned: 'Assigned' };
+  return labels[s] || cap(s);
+}
 function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 function showToast(msg, type = 'success') {

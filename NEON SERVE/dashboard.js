@@ -864,3 +864,166 @@ function showToast(msg, type='success') {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3800);
 }
+
+/* ----------------------------------------------------------
+   MESSAGES — Customer Dashboard (Real-time via Supabase)
+---------------------------------------------------------- */
+let custActiveOrder  = null;
+let custMsgChannel   = null;
+let custPendingPhotos = [];
+
+document.getElementById('nav-messages')?.addEventListener('click', initCustMessages);
+
+async function initCustMessages() {
+  const listEl = document.getElementById('cust-contact-list');
+  listEl.innerHTML = '<p style="color:#8b97a9;font-size:.8rem;padding:12px">Loading…</p>';
+
+  try {
+    const user = NSStore.getCurrentCustomer();
+    if (!user?.id) { listEl.innerHTML = '<p style="color:#8b97a9;font-size:.8rem;padding:12px">Please log in.</p>'; return; }
+
+    const bookings = await NSStore.getBookingsForCustomer(user.id);
+    const active = bookings.filter(b => b.smId && b.smId !== 'null');
+
+    if (!active.length) {
+      listEl.innerHTML = '<p style="color:#8b97a9;font-size:.8rem;padding:12px">No active bookings with a serviceman.</p>';
+      return;
+    }
+
+    listEl.innerHTML = active.map(b => {
+      const isCompleted = b.status === 'completed' || b.status === 'cancelled';
+      const smInitials = (b.smName || 'S').split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+      return `<div class="contact-item" data-orderid="${b.id}" data-smname="${b.smName || 'Serviceman'}" data-sminit="${smInitials}" data-status="${b.status}"
+        style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .2s;border-bottom:1px solid rgba(255,255,255,.05);">
+        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a855f7);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:#fff;flex-shrink:0;">${smInitials}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.smName || 'Serviceman'}</div>
+          <div style="font-size:.72rem;color:#8b97a9;">${b.service || 'Service'} · ${isCompleted ? '?? Closed' : '? Active'}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    document.querySelectorAll('#cust-contact-list .contact-item').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#cust-contact-list .contact-item').forEach(x => x.style.background = '');
+        el.style.background = 'rgba(0,245,255,.07)';
+        custOpenChat(el.dataset.orderid, el.dataset.smname, el.dataset.sminit, el.dataset.status);
+      });
+      el.addEventListener('mouseenter', () => { el.style.background = 'rgba(255,255,255,.04)'; });
+      el.addEventListener('mouseleave', () => {});
+    });
+  } catch(e) {
+    listEl.innerHTML = '<p style="color:#ff6b6b;font-size:.8rem;padding:12px">Error loading chats.</p>';
+  }
+}
+
+async function custOpenChat(orderId, smName, smInitials, orderStatus) {
+  if (custMsgChannel) { custMsgChannel.unsubscribe(); custMsgChannel = null; }
+  custPendingPhotos = [];
+  custRenderPhotoPreview();
+
+  custActiveOrder = { orderId, smName, smInitials, status: orderStatus };
+  const isCompleted = orderStatus === 'completed' || orderStatus === 'cancelled';
+
+  document.getElementById('cust-chat-empty').style.display = 'none';
+  document.getElementById('cust-chat-avatar').textContent = smInitials;
+  document.getElementById('cust-chat-name').textContent = smName;
+  document.getElementById('cust-chat-status').textContent = isCompleted ? '?? Chat closed (service ended)' : '?? Active Job';
+
+  const input = document.getElementById('cust-chat-input');
+  const sendBtn = document.getElementById('cust-send-btn');
+  const photoBtn = document.getElementById('cust-photo-btn');
+  const inputRow = document.getElementById('cust-chat-input-row');
+
+  if (isCompleted) {
+    input.disabled = true; input.placeholder = '?? Messaging closed after service completion.';
+    sendBtn.disabled = true; photoBtn.disabled = true; inputRow.style.opacity = '0.45';
+  } else {
+    input.disabled = false; input.placeholder = 'Type a message…';
+    sendBtn.disabled = false; photoBtn.disabled = false; inputRow.style.opacity = '1';
+  }
+
+  const user = NSStore.getCurrentCustomer();
+  const msgs = await NSStore.getMessages(orderId);
+  const msgsEl = document.getElementById('cust-chat-messages');
+  msgsEl.innerHTML = msgs.map(m => custBuildRow(m, user?.id)).join('');
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+
+  custMsgChannel = NSStore.subscribeToMessages(orderId, (newMsg) => {
+    const msgsEl = document.getElementById('cust-chat-messages');
+    msgsEl.insertAdjacentHTML('beforeend', custBuildRow(newMsg, user?.id));
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  });
+}
+
+function custBuildRow(m, myId) {
+  const isMe = m.senderId === myId || m.senderRole === 'customer';
+  const side = isMe ? 'me' : 'them';
+  const avatar = isMe ? '??' : (custActiveOrder?.smInitials?.[0] || 'S');
+  const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+  const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
+  const bubbleStyle = isMe
+    ? 'background:linear-gradient(135deg,rgba(0,245,255,.2),rgba(0,255,136,.15));border:1px solid rgba(0,245,255,.2);'
+    : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
+  return `<div style="display:flex;gap:8px;align-items:flex-end;flex-direction:${isMe ? 'row-reverse' : 'row'};">
+    <div style="width:30px;height:30px;border-radius:50%;background:${isMe ? 'linear-gradient(135deg,#00f5ff,#00ff88)' : 'linear-gradient(135deg,#7c3aed,#a855f7)'};display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:${isMe ? '#0a0a0f' : '#fff'};flex-shrink:0;">${avatar}</div>
+    <div style="max-width:65%;${isMe ? 'align-items:flex-end;' : ''}display:flex;flex-direction:column;gap:2px;">
+      ${m.text ? `<div style="${bubbleStyle}border-radius:12px;padding:8px 12px;font-size:.87rem;color:#fff;">${m.text}</div>` : ''}
+      ${photosHtml}
+      <div style="font-size:.68rem;color:#8b97a9;${isMe ? 'text-align:right;' : ''}">${time}</div>
+    </div>
+  </div>`;
+}
+
+function custRenderPhotoPreview() {
+  const prev = document.getElementById('cust-photo-preview');
+  prev.innerHTML = custPendingPhotos.map((p, i) => `
+    <div style="position:relative;display:inline-block">
+      <img src="${p}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #00f5ff">
+      <button onclick="custRemovePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#ff4757;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1">?</button>
+    </div>`).join('');
+}
+
+window.custRemovePhoto = (i) => { custPendingPhotos.splice(i, 1); custRenderPhotoPreview(); };
+
+document.getElementById('cust-photo-btn')?.addEventListener('click', () => document.getElementById('cust-file-input')?.click());
+document.getElementById('cust-file-input')?.addEventListener('change', function() {
+  const files = Array.from(this.files); this.value = '';
+  if (custPendingPhotos.length >= 2) { showToast('Max 2 photos per message.', 'error'); return; }
+  files.slice(0, 2 - custPendingPhotos.length).forEach(file => {
+    if (file.size > 100 * 1024) { showToast(`"${file.name}" exceeds 100KB limit.`, 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = e => { custPendingPhotos.push(e.target.result); custRenderPhotoPreview(); };
+    reader.readAsDataURL(file);
+  });
+});
+
+async function custSendMsg() {
+  const input = document.getElementById('cust-chat-input');
+  const text = input.value.trim();
+  if (!custActiveOrder || (!text && custPendingPhotos.length === 0)) return;
+  if (custActiveOrder.status === 'completed' || custActiveOrder.status === 'cancelled') return;
+  const btn = document.getElementById('cust-send-btn');
+  btn.disabled = true;
+  try {
+    const user = NSStore.getCurrentCustomer();
+    await NSStore.sendMessage({
+      orderId: custActiveOrder.orderId,
+      senderId: user?.id || 'customer',
+      senderRole: 'customer',
+      text,
+      photos: [...custPendingPhotos],
+    });
+    input.value = ''; custPendingPhotos = []; custRenderPhotoPreview();
+  } catch(e) { showToast('Send failed: ' + e.message, 'error'); }
+  finally { btn.disabled = false; input.focus(); }
+}
+
+document.getElementById('cust-send-btn')?.addEventListener('click', custSendMsg);
+document.getElementById('cust-chat-input')?.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) custSendMsg(); });
+document.getElementById('cust-chat-search')?.addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('#cust-contact-list .contact-item').forEach(el => {
+    el.style.display = el.dataset.smname?.toLowerCase().includes(q) ? '' : 'none';
+  });
+});

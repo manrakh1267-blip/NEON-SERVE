@@ -117,6 +117,11 @@
           <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
           <span>My Profile</span>
         </button></li>
+        <li><button class="nav-item" data-panel="messages" id="nav-messages">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"/></svg>
+          <span>Messages</span>
+          <span class="nav-badge nav-badge--red" id="msg-badge" style="display:none">0</span>
+        </button></li>
         <li><button class="nav-item" data-panel="notifications" id="nav-notifications">
           <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
           <span>Notifications</span>
@@ -377,6 +382,41 @@
           </div>
           <button type="submit" class="btn btn-primary" style="align-self:flex-end">Update Password</button>
         </form>
+      </div>
+    </main>
+
+    <!-- 💬 PANEL: MESSAGES 💬 -->
+    <main class="panel" id="panel-messages">
+      <div class="panel-header">
+        <div><h1 class="panel-title">Messages</h1><p class="panel-sub">Chat with your assigned serviceman.</p></div>
+      </div>
+      <div style="display:flex;gap:16px;height:calc(100vh - 200px);min-height:400px;">
+        <div class="glass-card" style="width:260px;min-width:200px;display:flex;flex-direction:column;overflow:hidden;padding:0;">
+          <div style="padding:12px;border-bottom:1px solid rgba(255,255,255,.07);">
+            <input type="text" id="cust-chat-search" placeholder="Search bookings…" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:8px 12px;font-size:.82rem;outline:none;box-sizing:border-box;"/>
+          </div>
+          <div id="cust-contact-list" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
+        </div>
+        <div class="glass-card" style="flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0;">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);">
+            <div id="cust-chat-avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#00f5ff,#00ff88);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0a0f;">S</div>
+            <div><div id="cust-chat-name" style="font-weight:600;">Select a booking</div><div id="cust-chat-status" style="font-size:.72rem;color:#8b97a9;">—</div></div>
+          </div>
+          <div id="cust-chat-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div id="cust-chat-empty" style="margin:auto;text-align:center;color:#8b97a9;font-size:.82rem;">Select a booking to chat with your serviceman</div>
+          </div>
+          <div id="cust-photo-preview" style="display:flex;gap:8px;padding:0 14px;flex-wrap:wrap;"></div>
+          <div id="cust-chat-input-row" style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);">
+            <button id="cust-photo-btn" title="Attach photo (max 2, 100KB each)" style="background:rgba(0,245,255,.12);border:1px solid rgba(0,245,255,.2);color:#00f5ff;border-radius:10px;padding:8px 10px;cursor:pointer;flex-shrink:0;">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/></svg>
+            </button>
+            <input type="file" id="cust-file-input" accept="image/*" multiple style="display:none"/>
+            <input type="text" id="cust-chat-input" placeholder="Select a chat first…" disabled style="flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:10px 14px;font-size:.88rem;outline:none;"/>
+            <button id="cust-send-btn" disabled style="background:linear-gradient(135deg,#00f5ff,#00ff88);border:none;border-radius:10px;padding:10px 14px;cursor:pointer;color:#0a0a0f;font-weight:700;">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="17"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
     </main>
 

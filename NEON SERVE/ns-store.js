@@ -314,6 +314,28 @@ const NSStore = (() => {
   }
 
   /* ═══════════════════════════════════════════════════════════
+     MESSAGES
+  ═══════════════════════════════════════════════════════════ */
+  async function getMessages(orderId) {
+    const { data, error } = await supabase.from('messages').select('*').eq('orderId', orderId).order('createdAt', { ascending: true });
+    if (error) { console.warn('getMessages:', error.message); return []; }
+    return data || [];
+  }
+
+  async function sendMessage(data) {
+    const msg = { orderId: data.orderId, senderId: data.senderId, senderRole: data.senderRole, text: data.text || '', photos: data.photos || [] };
+    const { data: ins, error } = await supabase.from('messages').insert([msg]).select().single();
+    if (error) throw new Error('Failed to send message: ' + error.message);
+    return ins;
+  }
+
+  function subscribeToMessages(orderId, callback) {
+    return supabase.channel('msgs-' + orderId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `orderId=eq.${orderId}` }, p => callback(p.new))
+      .subscribe();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
      SESSION HELPERS (Synchronous, local only)
   ═══════════════════════════════════════════════════════════ */
   function getCurrentCustomer() {
@@ -389,6 +411,10 @@ const NSStore = (() => {
     acceptEstimate,
     acceptJob,
     declineBargainAndReassign,
+    // Messages
+    getMessages,
+    sendMessage,
+    subscribeToMessages,
     // Session
     getCurrentCustomer,
     getCurrentServiceman,
