@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — DASHBOARD JS
    ============================================================ */
@@ -925,7 +925,8 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
   custActiveOrder = { orderId, smName, smInitials, status: orderStatus };
   const isCompleted = orderStatus === 'completed' || orderStatus === 'cancelled';
 
-  document.getElementById('cust-chat-empty').style.display = 'none';
+  const emptyEl = document.getElementById('cust-chat-empty');
+  if (emptyEl) emptyEl.style.display = 'none';
   document.getElementById('cust-chat-avatar').textContent = smInitials;
   document.getElementById('cust-chat-name').textContent = smName;
   document.getElementById('cust-chat-status').textContent = isCompleted ? '[Closed] Service ended' : 'Online - Active Job';
@@ -950,6 +951,7 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
   msgsEl.scrollTop = msgsEl.scrollHeight;
 
   custMsgChannel = NSStore.subscribeToMessages(orderId, (newMsg) => {
+    if (newMsg.senderrole === 'customer') return;
     const msgsEl = document.getElementById('cust-chat-messages');
     msgsEl.insertAdjacentHTML('beforeend', custBuildRow(newMsg, user?.id));
     msgsEl.scrollTop = msgsEl.scrollHeight;
@@ -1007,13 +1009,14 @@ async function custSendMsg() {
   btn.disabled = true;
   try {
     const user = NSStore.getCurrentCustomer();
-    await NSStore.sendMessage({
+    const sent = await NSStore.sendMessage({
       orderId: custActiveOrder.orderId,
       senderId: user?.id || 'customer',
       senderRole: 'customer',
       text,
       photos: [...custPendingPhotos],
     });
+    if (sent) { const msgsEl = document.getElementById('cust-chat-messages'); msgsEl.insertAdjacentHTML('beforeend', custBuildRow(sent, user?.id)); msgsEl.scrollTop = msgsEl.scrollHeight; }
     input.value = ''; custPendingPhotos = []; custRenderPhotoPreview();
   } catch(e) { showToast('Send failed: ' + e.message, 'error'); }
   finally { btn.disabled = false; input.focus(); }

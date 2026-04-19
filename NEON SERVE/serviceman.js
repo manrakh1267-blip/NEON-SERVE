@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — SERVICEMAN DASHBOARD JS
    ============================================================ */
@@ -823,7 +823,8 @@ async function openChat(orderId, customerName, initials, orderStatus) {
 
   activeOrder = { orderId, customerName, initials, status: orderStatus };
 
-  document.getElementById('chat-empty-state').style.display = 'none';
+  const emptyEl = document.getElementById('chat-empty-state');
+  if (emptyEl) emptyEl.style.display = 'none';
   document.getElementById('chat-win-avatar').textContent = initials;
   document.getElementById('chat-win-name').textContent = customerName;
 
@@ -854,8 +855,9 @@ async function openChat(orderId, customerName, initials, orderStatus) {
   const msgs = await NSStore.getMessages(orderId);
   renderMessages(msgs, initials);
 
-  // Subscribe to new messages
+  // Subscribe to new messages — skip own messages (already shown after send)
   msgChannel = NSStore.subscribeToMessages(orderId, (newMsg) => {
+    if (newMsg.senderrole === 'serviceman') return; // already shown via sendMsg()
     appendMessage(newMsg, initials);
   });
 }
@@ -951,13 +953,15 @@ async function sendMsg() {
   const btn = document.getElementById('chat-send-btn');
   btn.disabled = true;
   try {
-    await NSStore.sendMessage({
+    const sent = await NSStore.sendMessage({
       orderId:    activeOrder.orderId,
       senderId:   SM_USER?.id || 'sm',
       senderRole: 'serviceman',
       text,
       photos:     [...pendingPhotos],
     });
+    // Immediately show own message — don't wait for real-time echo
+    if (sent) appendMessage(sent, activeOrder.initials);
     input.value = '';
     pendingPhotos = [];
     renderPhotoPreview();
