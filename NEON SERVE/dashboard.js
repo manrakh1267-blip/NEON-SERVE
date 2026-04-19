@@ -563,7 +563,7 @@ function openBookingDetail(id) {
       document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count')?.textContent && (document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count').textContent = upcoming);
       showToast(`Booking ${b.id} cancelled — "${selectedReason}"`, 'success');
     } catch(e) {
-      showToast('Failed to cancel. Please try again.', 'error');
+      alert('Cancel failed: ' + e.message);
       confirmBtn.disabled = false;
       confirmBtn.textContent = 'Confirm Cancellation';
     }

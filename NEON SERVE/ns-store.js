@@ -227,7 +227,8 @@ const NSStore = (() => {
 
   async function updateOrderStatus(orderId, updates) {
     const { error } = await supabase.from('orders').update(updates).eq('id', orderId);
-    return !error;
+    if (error) throw new Error('DB update failed: ' + error.message);
+    return true;
   }
 
   async function submitEstimate(orderId, estimateData) {
