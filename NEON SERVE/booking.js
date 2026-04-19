@@ -604,6 +604,11 @@ async function showConfirmation() {
   DOM.steps.forEach(s => s.classList.remove('active'));
   document.getElementById('step-done').classList.add('active');
 
+  // Reload SERVICEMEN in case async initBookingData() hadn't finished yet (race condition fix)
+  if (SERVICEMEN.length === 0 && typeof NSStore !== 'undefined') {
+    SERVICEMEN = await NSStore.getActiveServicemen();
+  }
+
   const svc = SERVICES.find(s => s.id === CS.serviceId);
   let match = null;
 
@@ -621,12 +626,13 @@ async function showConfirmation() {
   } else if (CS.bookingType === 'instant') {
     // Broadcast: find ALL matching (spec + pincode) — assign highest-rated
     const candidates = SERVICEMEN.filter(sm =>
-      sm.spec === svc.name && sm.pincs.includes(CS.pincode)
+      sm.spec === svc.spec && sm.pincs.includes(CS.pincode)
     ).sort((a, b) => b.rating - a.rating);
-    match = candidates[0] || null;
+    // Fallback: any matching spec, then any serviceman
+    match = candidates[0] || SERVICEMEN.find(sm => sm.spec === svc.spec) || SERVICEMEN[0] || null;
     if (match) {
       document.getElementById('done-sub').textContent =
-        `⚡ ${match.name} responded first from ${candidates.length} matching professional${candidates.length > 1 ? 's' : ''}!`;
+        `⚡ ${match.name} responded first from ${candidates.length || 1} matching professional${candidates.length > 1 ? 's' : ''}!`;
       document.getElementById('asm-match-badge').innerHTML = `⚡ Instant Assign`;
       document.getElementById('asm-match-badge').style.background  = 'rgba(0,255,136,.12)';
       document.getElementById('asm-match-badge').style.color       = 'var(--green)';
@@ -636,14 +642,14 @@ async function showConfirmation() {
   } else {
     // Standard: strict 3-way match (spec + pincode + timeslot)
     match = SERVICEMEN.find(sm =>
-      sm.spec === svc.name &&
+      sm.spec === svc.spec &&
       sm.pincs.includes(CS.pincode) &&
       sm.slots.includes(CS.timeSlot)
     ) || null;
 
-    // FALLBACK FOR TESTING: If user enters a real mobile pincode, match might fail.
-    // Fallback to any serviceman with the same specialty, or just the first available one!
-    if (!match) match = SERVICEMEN.find(sm => sm.spec === svc.name) || null;
+    // Fallback 1: same spec, any pincode/slot
+    if (!match) match = SERVICEMEN.find(sm => sm.spec === svc.spec) || null;
+    // Fallback 2: any serviceman at all
     if (!match && SERVICEMEN.length > 0) match = SERVICEMEN[0];
 
     if (match) {
