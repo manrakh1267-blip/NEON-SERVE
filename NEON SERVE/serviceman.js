@@ -1,0 +1,1097 @@
+'use strict';
+/* ============================================================
+   NEONSERVE — SERVICEMAN DASHBOARD JS
+   ============================================================ */
+
+/* ── 0. SPLASH ── */
+(function () {
+  const splash = document.getElementById('sm-splash');
+  if (!splash) return;
+  setTimeout(() => {
+    splash.classList.add('fade-out');
+    setTimeout(() => splash.remove(), 520);
+  }, 1100);
+})();
+
+/* ── 1. THEME ── */
+const html = document.documentElement;
+const saved = localStorage.getItem('sm-theme') || 'dark';
+html.setAttribute('data-theme', saved);
+
+document.getElementById('sm-theme-btn').addEventListener('click', () => {
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('sm-theme', next);
+  updateThemeIcon();
+});
+function updateThemeIcon() {
+  const btn = document.getElementById('sm-theme-btn');
+  const dark = html.getAttribute('data-theme') === 'dark';
+  btn.innerHTML = dark
+    ? `<svg viewBox="0 0 20 20" fill="currentColor" width="17"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>`
+    : `<svg viewBox="0 0 20 20" fill="currentColor" width="17"><circle cx="10" cy="10" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5"><line x1="10" y1="1" x2="10" y2="3"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="1" y1="10" x2="3" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><line x1="3.5" y1="3.5" x2="5" y2="5"/><line x1="15" y1="15" x2="16.5" y2="16.5"/><line x1="16.5" y1="3.5" x2="15" y2="5"/><line x1="5" y1="15" x2="3.5" y2="16.5"/></g></svg>`;
+}
+updateThemeIcon();
+
+/* ── 2. SERVICEMAN DATA ── */
+let SM = {
+  name: 'Serviceman',
+  firstName: '',
+  lastName: '',
+  role: '',
+  spec: '',
+  initials: 'S',
+  email: '',
+  phone: '',
+  pincs: [],
+  slots: []
+};
+
+try {
+  const storedSM = sessionStorage.getItem('ns_sm_user');
+  if (storedSM) {
+    const data = JSON.parse(storedSM);
+    SM.firstName = data.firstName || '';
+    SM.lastName = data.lastName || '';
+    SM.name = (SM.firstName || SM.lastName) ? `${SM.firstName} ${SM.lastName}`.trim() : (data.name || SM.name);
+    SM.role = data.role || '';
+    SM.spec = data.spec || data.role || '';
+    SM.initials = SM.firstName ? SM.firstName.charAt(0).toUpperCase() : (SM.name ? SM.name.charAt(0).toUpperCase() : 'S');
+    SM.email = data.email || '';
+    SM.phone = data.phone || '';
+    SM.pincs = data.pincs || [];
+    SM.slots = data.slots || [];
+  }
+} catch(e) {}
+
+setTimeout(() => {
+  const fnEl = document.getElementById('pf-fn');
+  if (fnEl) fnEl.value = SM.firstName;
+
+  const lnEl = document.getElementById('pf-ln');
+  if (lnEl) lnEl.value = SM.lastName;
+
+  const catEl = document.getElementById('pf-cat');
+  if (catEl && SM.spec) catEl.value = SM.spec;
+  
+  const emEl = document.getElementById('pf-em');
+  if (emEl) emEl.value = SM.email;
+  
+  const phEl = document.getElementById('pf-ph');
+  if (phEl) phEl.value = SM.phone;
+
+  if (SM.slots && SM.slots.length > 0) {
+    const slotsGrid = document.getElementById('pf-slots-grid');
+    if (slotsGrid) {
+      slotsGrid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = SM.slots.includes(cb.value);
+      });
+    }
+  }
+
+  if (SM.pincs && SM.pincs.length > 0) {
+    const pinList = document.getElementById('pf-pincodes-list');
+    // SM_PINDATA might be further down, but we define default if not found
+    if (pinList) {
+      pinList.innerHTML = '';
+      SM.pincs.forEach(val => {
+        const area = (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) ? SM_PINDATA[val] : 'Designated Area';
+        const span = document.createElement('span');
+        span.className = 'pf-pin-chip';
+        span.dataset.pin = val;
+        span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
+        pinList.appendChild(span);
+      });
+    }
+  }
+}, 250);
+
+
+/* Populate avatar/name */
+['sm-avatar-sidebar','sm-topbar-avatar','prof-avatar'].forEach(id => setEl(id, SM.initials));
+['sm-name-sidebar','ov-name','prof-name-disp','sp-name'].forEach(id => setEl(id, SM.name));
+
+function setEl(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+/* ── 3. JOBS DATA — live from NSStore ── */
+const SM_USER = JSON.parse(sessionStorage.getItem('ns_sm_user') || 'null');
+let JOBS = [];
+
+async function initServicemanDashboard() {
+  // Show loading state on jobs grid immediately
+  const grid = document.getElementById('jobs-grid');
+  if (grid) grid.innerHTML = '<p style="color:var(--text-m);padding:20px;font-size:.875rem">⏳ Loading your jobs…</p>';
+
+  if (SM_USER && SM_USER.id && typeof NSStore !== 'undefined') {
+    console.log('[NeonServe] Loading jobs for SM:', SM_USER.id);
+    try {
+      const storeBookings = await NSStore.getBookingsForServiceman(SM_USER.id);
+      console.log('[NeonServe] Jobs from DB:', storeBookings.length, storeBookings);
+      storeBookings.forEach(o => {
+        JOBS.push({
+          id:       o.id,
+          service:  o.service + (o.issue ? ' — ' + o.issue : ''),
+          icon:     o.icon || '🏠',
+          customer: o.customerName || 'Customer',
+          phone:    o.customerPhone ? (o.customerPhone.startsWith('+') ? o.customerPhone : '+91 ' + o.customerPhone) : '+91 ——————',
+          address:  (o.address || '') + (o.area ? ', ' + o.area : '') || 'Mumbai',
+          date:     o.date,
+          time:     o.time || '—',
+          status:   o.status,
+          amount:   o.amount || 0,
+          note:     o.issue || 'No notes.',
+          estimate: o.estimate,
+          bargainAmount:  o.bargainAmount,
+          counterBargain: o.counterBargain,
+          rejectionLog:   o.rejectionLog || [],
+          cancelReason:   o.cancelReason || null,
+        });
+      });
+    } catch(err) {
+      console.error('[NeonServe] Failed to load jobs:', err);
+    }
+  } else {
+    console.warn('[NeonServe] SM_USER not in session or NSStore unavailable. SM_USER:', SM_USER);
+  }
+
+  // Update badges
+  const jobsBadge = document.getElementById('jobs-badge');
+  if (jobsBadge) {
+    const activeJobs = JOBS.filter(j => j.status !== 'completed' && j.status !== 'cancelled').length;
+    jobsBadge.textContent = activeJobs;
+    jobsBadge.style.display = activeJobs > 0 ? 'inline-flex' : 'none';
+  }
+  const msgBadge = document.getElementById('msg-badge');
+  if (msgBadge) {
+    const unread = typeof CONTACTS !== 'undefined' ? CONTACTS.reduce((sum, c) => sum + (c.unread || 0), 0) : 0;
+    msgBadge.textContent = unread;
+    msgBadge.style.display = unread > 0 ? 'inline-flex' : 'none';
+  }
+
+  // ✅ Render AFTER data is loaded — no race condition
+  renderJobs();
+  revealOverview();
+
+  // Real-time listener for live job updates
+  if (typeof NSStore !== 'undefined' && NSStore.supabase && !window.nsChannelSubscribed) {
+    window.nsChannelSubscribed = true;
+    NSStore.supabase
+      .channel('serviceman-orders')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
+        if (payload.new && payload.new.smId === SM_USER?.id) {
+          showToast('Live Update Received ⚡', 'info');
+          
+          const o = payload.new;
+          const mapped = {
+            id:       o.id,
+            service:  o.service + (o.issue ? ' — ' + o.issue : ''),
+            icon:     o.icon || '🏠',
+            customer: o.customerName || 'Customer',
+            phone:    o.customerPhone ? (o.customerPhone.startsWith('+') ? o.customerPhone : '+91 ' + o.customerPhone) : '+91 ——————',
+            address:  (o.address || '') + (o.area ? ', ' + o.area : '') || 'Mumbai',
+            date:     o.date,
+            time:     o.time || '—',
+            status:   o.status,
+            amount:   o.amount || 0,
+            note:     o.issue || 'No notes.',
+            estimate: o.estimate,
+            bargainAmount:  o.bargainAmount,
+            counterBargain: o.counterBargain,
+            rejectionLog:   o.rejectionLog || [],
+            cancelReason:   o.cancelReason || null,
+          };
+
+          const existingIdx = JOBS.findIndex(j => j.id === mapped.id);
+          if (existingIdx > -1) {
+             JOBS[existingIdx] = mapped;
+          } else {
+             JOBS.push(mapped);
+          }
+          
+          renderJobs();
+          renderTodayJobs();
+          
+          // If modal is open for this booking, update it
+          if (!document.getElementById('job-modal-backdrop').hidden && document.getElementById('jm-id').textContent === mapped.id) {
+            openJobModal(mapped.id);
+          }
+        }
+      })
+      .subscribe();
+  }
+}
+
+
+/* ── 4. SIDEBAR & PANEL NAVIGATION ── */
+const panels  = document.querySelectorAll('.sm-panel');
+const navItems = document.querySelectorAll('.sm-nav-item[data-panel]');
+const topbarTitle = document.getElementById('sm-topbar-title');
+const PANEL_TITLES = { overview:'Dashboard', jobs:'My Jobs', schedule:'Schedule', earnings:'Earnings', messages:'Messages', profile:'Profile Settings' };
+
+function switchPanel(name) {
+  panels.forEach(p => p.classList.remove('active'));
+  navItems.forEach(n => n.classList.remove('active'));
+  const target = document.getElementById('panel-' + name);
+  const nav    = document.getElementById('snav-' + name);
+  if (target) target.classList.add('active');
+  if (nav)    nav.classList.add('active');
+  topbarTitle.textContent = PANEL_TITLES[name] || name;
+  document.getElementById('sm-sidebar').classList.remove('mobile-open');
+  if (name === 'earnings' && !window.__chartBuilt) buildChart();
+  if (name === 'schedule') renderCalendar();
+}
+navItems.forEach(btn => btn.addEventListener('click', () => switchPanel(btn.dataset.panel)));
+
+/* link-btn shortcuts */
+document.querySelectorAll('.link-btn[data-panel], .btn[data-panel]').forEach(btn => {
+  btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
+});
+
+/* ── 5. SIDEBAR COLLAPSE ── */
+const sidebar = document.getElementById('sm-sidebar');
+document.getElementById('sm-collapse-btn').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+document.getElementById('sm-menu-btn').addEventListener('click', () => sidebar.classList.toggle('mobile-open'));
+
+/* ── 6. ONLINE / OFFLINE TOGGLE ── */
+const onlineToggle = document.getElementById('sm-online-toggle');
+let isOnline = true;
+onlineToggle.addEventListener('click', () => {
+  isOnline = !isOnline;
+  onlineToggle.classList.toggle('offline', !isOnline);
+  document.getElementById('sm-online-label').textContent = isOnline ? 'Online' : 'Offline';
+  onlineToggle.setAttribute('aria-checked', String(isOnline));
+  const txt = document.getElementById('avail-status-txt');
+  const chk = document.getElementById('avail-toggle');
+  if (txt) txt.textContent = isOnline ? 'Currently accepting new jobs' : 'Not accepting new jobs';
+  if (chk) chk.checked = isOnline;
+  showToast(isOnline ? '✅ You are now Online — accepting jobs' : '⏸ You are now Offline', isOnline ? 'success' : 'warn');
+});
+document.getElementById('sm-notif-btn').addEventListener('click', () => {
+  showToast('📥 You have 3 new notifications', 'info');
+});
+
+/* ── 7. OVERVIEW SKELETON → REVEAL ── */
+async function revealOverview() {
+  document.getElementById('skel-overview').style.display  = 'none';
+  document.getElementById('overview-body').style.display  = '';
+
+  // ── Live stats from JOBS array (already loaded from Supabase) ──
+  const totalJobs     = JOBS.length;
+  const completedJobs = JOBS.filter(j => j.status === 'completed').length;
+  const activeJobs    = JOBS.filter(j => !['completed','cancelled'].includes(j.status)).length;
+  const pendingAcc    = JOBS.filter(j => j.status === 'assigned').length;
+  const totalEarned   = JOBS.filter(j => j.status === 'completed').reduce((s, j) => s + (j.amount || 0), 0);
+
+  setEl('ov-total-jobs',     String(totalJobs));
+  setEl('ov-completed-jobs', String(completedJobs));
+  setEl('ov-active-jobs',    String(activeJobs));
+  setEl('ov-pending-count',  String(pendingAcc));
+  setEl('ov-earnings',       '₹' + totalEarned.toLocaleString('en-IN'));
+
+  // SM rating from session
+  if (SM_USER?.rating !== undefined) setEl('ov-rating', '⭐ ' + SM_USER.rating);
+
+  renderTodayJobs();
+}
+// revealOverview() is now called from initServicemanDashboard() after DB data loads
+
+function renderTodayJobs() {
+  // Match today's date flexibly
+  const todayStr = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  const today = JOBS.filter(j => {
+    if (!j.date) return false;
+    const d = j.date.toLowerCase().replace(/,/g,'').trim();
+    return d.includes(todayStr.toLowerCase().replace(/,/g,'').trim()) ||
+           d.includes(new Date().toDateString().toLowerCase()) ||
+           j.date.includes(new Date().getDate() + ' Apr');
+  });
+  const el = document.getElementById('today-jobs-list');
+  if (!el) return;
+  if (!today.length) {
+    el.innerHTML = `<p style="color:var(--text-m);font-size:.875rem">No jobs scheduled for today 🎉</p>`;
+    return;
+  }
+  el.innerHTML = today.map(j => `
+    <div class="tj-item" onclick="openJobModal('${j.id}')">
+      <div class="tj-icon">${j.icon}</div>
+      <div class="tj-body">
+        <div class="tj-title">${j.service}</div>
+        <div class="tj-meta">👤 ${j.customer} · 🕐 ${j.time}</div>
+      </div>
+      <span class="tj-status ${statusClass(j.status)}">${cap(j.status)}</span>
+    </div>
+  `).join('');
+}
+
+/* ── 8. MY JOBS ── */
+let jobFilter = 'all';
+
+function renderJobs() {
+  const grid = document.getElementById('jobs-grid');
+  const filtered = jobFilter === 'all' ? JOBS : JOBS.filter(j => j.status === jobFilter);
+  if (!filtered.length) {
+    grid.innerHTML = '<p style="color:var(--text-m);font-size:.875rem;padding:20px">No jobs in this category.</p>';
+    return;
+  }
+  grid.innerHTML = filtered.map(j => jobCardHTML(j)).join('');
+  attachJobActions();
+}
+
+function jobCardHTML(j) {
+  const actions = jobActions(j);
+  return `
+  <div class="job-card" id="jcard-${j.id}">
+    <div class="job-card-head">
+      <div class="job-service">
+        <div class="job-icon">${j.icon}</div>
+        <div>
+          <div class="job-service-name">${j.service}</div>
+          <div class="job-id">${j.id}</div>
+        </div>
+      </div>
+      <span class="badge-pill ${statusBadge(j.status)}">${cap(j.status)}</span>
+    </div>
+    <div class="job-meta-grid">
+      <div class="jmg-item"><div class="jmg-label">Customer</div><div class="jmg-val">👤 ${j.customer}</div></div>
+      <div class="jmg-item"><div class="jmg-label">Date & Time</div><div class="jmg-val">📅 ${j.date} ${j.time}</div></div>
+      <div class="jmg-item"><div class="jmg-label">Address</div><div class="jmg-val" title="${j.address}">📍 ${j.address.split(',')[0]}…</div></div>
+      <div class="jmg-item"><div class="jmg-label">Amount</div><div class="jmg-val" style="color:var(--green);font-weight:700">₹${j.amount}</div></div>
+    </div>
+    <div class="job-card-actions">${actions}</div>
+  </div>`;
+}
+
+function jobActions(j) {
+  if (j.status === 'pending' || j.status === 'assigned') {
+    return `<button class="btn btn-accept" data-action="accept" data-id="${j.id}">✓ Accept</button><button class="btn btn-reject" data-action="reject" data-id="${j.id}">✗ Reject</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+  }
+  if (j.status === 'accepted_by_sm') {
+    return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">Provide Estimate</button>`;
+  }
+  if (j.status === 'estimated' || j.status === 'counter_bargaining') {
+    return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Waiting for Customer</button>`;
+  }
+  if (j.status === 'bargaining') {
+    return `<button class="btn btn-accept" data-action="detail" data-id="${j.id}">Review Offer</button>`;
+  }
+  if (j.status === 'upcoming') {
+    return `<button class="btn btn-primary" data-action="start" data-id="${j.id}">▶ Start Job</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+  }
+  if (j.status === 'ongoing') {
+    return `<button class="btn btn-complete" data-action="complete" data-id="${j.id}">✔ Mark Complete</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+  }
+  if (j.status === 'completed') {
+    return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}">📋 View Summary</button>`;
+  }
+  return '';
+}
+
+function attachJobActions() {
+  document.querySelectorAll('[data-action]').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const job = JOBS.find(j => j.id === id);
+      if (!job) return;
+      if (action === 'accept') {
+        if (typeof NSStore !== 'undefined' && NSStore.acceptJob) await NSStore.acceptJob(id);
+        job.status = 'accepted_by_sm';
+        showToast(`✅ Job ${id} accepted! Please provide estimate.`, 'success');
+        renderJobs(); renderTodayJobs();
+      } else if (action === 'reject') {
+        const reason = prompt('Reason for declining this job?');
+        if (!reason) return;
+        if (typeof NSStore !== 'undefined' && NSStore.declineBargainAndReassign) await NSStore.declineBargainAndReassign(id, (SM_USER ? SM_USER.id : 'sm'), reason);
+        job.status = 'cancelled';
+        JOBS.splice(JOBS.indexOf(job), 1);
+        showToast(`❌ Job ${id} rejected and reassigned.`, 'error');
+        renderJobs(); renderTodayJobs();
+        setEl('jobs-badge', String(JOBS.filter(j => j.status === 'pending' || j.status === 'assigned').length));
+      } else if (action === 'start') {
+        if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) await NSStore.updateOrderStatus(id, {status:'ongoing'});
+        job.status = 'ongoing';
+        showToast(`▶ Job started! Status is now ongoing.`, 'info');
+        renderJobs(); renderTodayJobs();
+      } else if (action === 'complete') {
+        const expectedOTP = String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+        const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
+        
+        if (!inputOTP) return;
+        
+        if (inputOTP !== expectedOTP) {
+          showToast('❌ Incorrect Verification PIN. Try again.', 'error');
+          return;
+        }
+
+        if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) await NSStore.updateOrderStatus(id, {status:'completed'});
+        job.status = 'completed';
+        showToast(`🎉 Job ${id} marked complete! ₹${job.amount} earned.`, 'success');
+        renderJobs(); renderTodayJobs();
+      } else if (action === 'detail') {
+        openJobModal(id);
+      }
+    });
+  });
+}
+
+document.querySelectorAll('.jf-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.jf-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    jobFilter = tab.dataset.jfilter;
+    renderJobs();
+  });
+});
+
+// ✅ BOOT: Load all jobs from Supabase then render
+// Must be called AFTER all tab/filter listeners are attached above
+initServicemanDashboard();
+
+/* ── 9. JOB MODAL ── */
+window.openJobModal = function(id) {
+  const j = JOBS.find(x => x.id === id);
+  if (!j) return;
+  document.getElementById('modal-title').textContent = `${j.service} — ${j.id}`;
+  
+  let rejLogHtml = '';
+  if (j.rejectionLog && j.rejectionLog.length > 0) {
+    const lastRej = j.rejectionLog[j.rejectionLog.length - 1];
+    rejLogHtml = `<div class="modal-row" style="background:rgba(255,77,77,.1);padding:10px;border-radius:8px;margin-bottom:10px;display:block;">
+      <span style="color:#ff6b6b;font-weight:700;font-size:0.8rem">⚠️ Transferred Job</span><br>
+      <span style="font-size:0.8rem;color:var(--text-s)">Previous Pro (${lastRej.smName}) declined because: "${lastRej.reason}"</span>
+    </div>`;
+  }
+
+  let amountHtml = '';
+  if (j.status === 'assigned') {
+     amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">TBD (Accept Job First)</span>`;
+  } else if (j.status === 'accepted_by_sm') {
+     amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate</span>`;
+  } else if (j.status === 'estimated') {
+     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${j.estimate.total} (Your Estimate)</span>`;
+  } else if (j.status === 'bargaining') {
+     amountHtml = `<span class="modal-row-val" style="color:var(--amber);font-weight:700">₹${j.bargainAmount} (Customer Offer)</span>`;
+  } else if (j.status === 'counter_bargaining') {
+     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${j.counterBargain} (Your Counter-Offer)</span>`;
+  } else {
+     amountHtml = `<span class="modal-row-val" style="color:var(--green);font-weight:700">₹${j.amount}</span>`;
+  }
+
+  document.getElementById('modal-body').innerHTML = `
+    ${rejLogHtml}
+    <div class="modal-row"><span class="modal-row-label">Customer</span><span class="modal-row-val">👤 ${j.customer} · ${j.phone}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Service</span><span class="modal-row-val">${j.icon} ${j.service}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Address</span><span class="modal-row-val">📍 ${j.address}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Date & Time</span><span class="modal-row-val">📅 ${j.date} at ${j.time}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Amount</span>${amountHtml}</div>
+    <div class="modal-row"><span class="modal-row-label">Status</span><span class="badge-pill ${statusBadge(j.status)}">${cap(j.status)}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Note</span><span class="modal-row-val" style="color:var(--text-s)">${j.note}</span></div>
+  `;
+  const actDiv = document.getElementById('modal-actions');
+  actDiv.innerHTML = '';
+  
+  if (j.status === 'assigned') {
+    const a = makeBtn('btn-accept','Accept Job'); 
+    a.onclick = async () => { 
+      await NSStore.acceptJob(j.id);
+      j.status = 'accepted_by_sm';
+      closeModal(); renderJobs(); showToast(`✅ ${j.service} accepted! Please provide estimate.`, 'success'); 
+    };
+    const r = makeBtn('btn-reject','Reject');    
+    r.onclick = async () => { 
+      const reason = prompt('Reason for declining this job?');
+      if (!reason) return;
+      await NSStore.declineBargainAndReassign(j.id, SM_USER.id, reason);
+      JOBS.splice(JOBS.indexOf(j), 1);
+      closeModal(); renderJobs(); showToast('Job rejected and transferred.', 'error');
+    };
+    actDiv.append(a, r);
+  } else if (j.status === 'accepted_by_sm') {
+    document.getElementById('modal-body').innerHTML += `
+      <div style="margin-top:20px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+        <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Estimate</h4>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem"><span>Travel Cost (Fixed):</span><span>₹25</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;align-items:center;">
+          <span>Material Cost (₹):</span>
+          <input type="number" id="est-mat" placeholder="0" style="width:80px;padding:5px;border-radius:5px;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff">
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;align-items:center;">
+          <span>Service Cost (₹):</span>
+          <input type="number" id="est-svc" placeholder="0" style="width:80px;padding:5px;border-radius:5px;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff">
+        </div>
+      </div>
+    `;
+    const s = makeBtn('btn-primary','Submit Estimate'); 
+    s.onclick = async () => { 
+      const mat = parseInt(document.getElementById('est-mat').value || 0);
+      const svc = parseInt(document.getElementById('est-svc').value || 0);
+      const tot = 25 + mat + svc;
+      if (tot <= 25) { showToast('Please enter valid costs', 'error'); return; }
+      
+      await NSStore.submitEstimate(j.id, { travel: 25, material: mat, service: svc, total: tot });
+      j.status = 'estimated'; j.estimate = { travel: 25, material: mat, service: svc, total: tot };
+      closeModal(); renderJobs(); showToast(`Estimate of ₹${tot} sent to customer!`, 'success');
+    };
+    actDiv.append(s);
+  } else if (j.status === 'bargaining') {
+    const a = makeBtn('btn-primary','Accept Offer'); 
+    a.onclick = async () => { 
+      await NSStore.acceptEstimate(j.id);
+      j.status = 'upcoming'; j.amount = j.bargainAmount;
+      closeModal(); renderJobs(); showToast(`Offer accepted! Job is upcoming.`, 'success');
+    };
+    const c = makeBtn('btn-secondary', 'Counter Bargain');
+    c.onclick = async () => {
+      // Counter must be between customer's bargain offer and the original estimate
+      const originalEst = j.estimate?.total || j.amount || 0;
+      const customerOffer = j.bargainAmount || 0;
+      const amtStr = prompt(
+        `Customer offered ₹${customerOffer}. Your original estimate was ₹${originalEst}.\nEnter a counter-offer between ₹${customerOffer + 1} and ₹${originalEst - 1}:`
+      );
+      if (!amtStr) return;
+      const amt = parseInt(amtStr);
+      if (isNaN(amt) || amt <= 0) { showToast('Enter a valid amount.', 'error'); return; }
+      if (amt >= originalEst) { showToast(`⚠ Counter must be less than your estimate (₹${originalEst}).`, 'error'); return; }
+      if (amt <= customerOffer) { showToast(`⚠ Counter must be higher than the customer's offer (₹${customerOffer}).`, 'error'); return; }
+      await NSStore.submitCounterBargain(j.id, amt);
+      j.status = 'counter_bargaining'; j.counterBargain = amt;
+      closeModal(); renderJobs(); showToast(`Counter-offer of ₹${amt} sent to customer!`, 'success');
+    };
+    const r = makeBtn('btn-reject','Decline & Release');    
+    r.onclick = async () => { 
+      const reason = prompt('Reason for declining this offer? (Customer offered ₹' + j.bargainAmount + ')');
+      if (!reason) return;
+      await NSStore.declineBargainAndReassign(j.id, SM_USER.id, reason);
+      JOBS.splice(JOBS.indexOf(j), 1);
+      closeModal(); renderJobs(); showToast('Job declined and reassigned.', 'error');
+    };
+    actDiv.append(a, c, r);
+  } else if (j.status === 'upcoming') {
+    const s = makeBtn('btn-primary','▶ Start Job'); 
+    s.onclick = async () => { 
+      if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) await NSStore.updateOrderStatus(j.id, {status:'ongoing'});
+      j.status = 'ongoing';
+      closeModal(); renderJobs(); showToast(`▶ Job started! Status is now ongoing.`, 'info');
+    };
+    actDiv.append(s);
+  } else if (j.status === 'ongoing') {
+    const c = makeBtn('btn-complete','✔ Mark Complete'); 
+    c.onclick = async () => { 
+      const expectedOTP = String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+      const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
+      
+      if (!inputOTP) return;
+      
+      if (inputOTP !== expectedOTP) {
+        showToast('❌ Incorrect Verification PIN. Try again.', 'error');
+        return;
+      }
+      
+      await NSStore.updateOrderStatus(j.id, {status:'completed'}); 
+      j.status='completed'; 
+      closeModal(); renderJobs(); showToast(`🎉 Job completed! ₹${j.amount} earned!`,'success'); 
+    };
+    actDiv.append(c);
+  }
+  const cl = makeBtn('btn-ghost','Close'); cl.onclick = closeModal;
+  actDiv.append(cl);
+  document.getElementById('job-modal-backdrop').hidden = false;
+};
+
+function makeBtn(cls, text) {
+  const b = document.createElement('button');
+  b.className = 'btn ' + cls;
+  b.textContent = text;
+  return b;
+}
+function closeModal() { document.getElementById('job-modal-backdrop').hidden = true; }
+document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+document.getElementById('job-modal-backdrop').addEventListener('click', e => { if (e.target.id === 'job-modal-backdrop') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ── 10. CALENDAR / SCHEDULE ── */
+const JOB_DATES = [];
+
+let calYear = 2026, calMonth = 3; // April 2026 (0-indexed)
+let selectedDay = 18;
+
+function renderCalendar() {
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = `${monthNames[calMonth]} ${calYear}`;
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === calYear && today.getMonth() === calMonth;
+  const todayDay = isCurrentMonth ? today.getDate() : -1;
+  const jobDays = new Set(JOB_DATES.map(j => j.day));
+
+  let html = '';
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isToday  = d === todayDay;
+    const hasJob   = jobDays.has(d);
+    const isSel    = d === selectedDay;
+    const cls = ['cal-day', isToday?'today':'', hasJob?'has-job':'', isSel?'selected':''].filter(Boolean).join(' ');
+    html += `<div class="${cls}" data-day="${d}">${d}</div>`;
+  }
+  document.getElementById('cal-days').innerHTML = html;
+  document.querySelectorAll('.cal-day[data-day]').forEach(el => {
+    el.addEventListener('click', () => {
+      selectedDay = +el.dataset.day;
+      renderCalendar();
+      renderAppts();
+    });
+  });
+  renderAppts();
+}
+
+function renderAppts() {
+  const appts = JOB_DATES.filter(j => j.day >= selectedDay).slice(0, 5);
+  const el = document.getElementById('schedule-appts');
+  if (!appts.length) { el.innerHTML = '<p style="color:var(--text-m);font-size:.875rem;padding:8px">No upcoming appointments.</p>'; return; }
+  el.innerHTML = appts.map(a => `
+    <div class="appt-item">
+      <div class="appt-time-col">
+        <div class="appt-time">${a.time}</div>
+        <div class="appt-date">Apr ${a.day}</div>
+      </div>
+      <div class="appt-divider"></div>
+      <div class="appt-body">
+        <div class="appt-title">${a.label}</div>
+        <div class="appt-sub">👤 ${a.customer}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('cal-prev').addEventListener('click', () => {
+  calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+});
+document.getElementById('cal-next').addEventListener('click', () => {
+  calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+});
+
+/* ── 11. EARNINGS CHART ── */
+const EARN_DATA = {
+  7:  { labels:['12 Apr','13 Apr','14 Apr','15 Apr','16 Apr','17 Apr','18 Apr'], data:[820,1100,0,740,1240,890,1240], total:'₹6,030' },
+  30: { labels:['Week 1','Week 2','Week 3','Week 4'], data:[4200,5100,4800,4540], total:'₹18,640' },
+  90: { labels:['Jan','Feb','Mar'], data:[38000,42000,44800], total:'₹1,24,800' },
+};
+let earningsChart;
+window.__chartBuilt = false;
+
+function buildChart(period = 30) {
+  const d = EARN_DATA[period];
+  document.getElementById('chart-total-label').textContent = `${d.total} this period`;
+  const ctx = document.getElementById('earningsChart').getContext('2d');
+  if (earningsChart) earningsChart.destroy();
+  earningsChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        label: 'Earnings (₹)',
+        data: d.data,
+        borderColor: '#00f5ff',
+        backgroundColor: (ctx2) => {
+          const g = ctx2.chart.ctx.createLinearGradient(0, 0, 0, 240);
+          g.addColorStop(0, 'rgba(0,245,255,.18)');
+          g.addColorStop(1, 'rgba(0,245,255,.01)');
+          return g;
+        },
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.45,
+        pointBackgroundColor: '#00f5ff',
+        pointRadius: 4,
+        pointHoverRadius: 7,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend:{ display:false }, tooltip:{ backgroundColor:'#111827', titleColor:'#f0f6ff', bodyColor:'#8b97a9', borderColor:'rgba(0,245,255,.3)', borderWidth:1, padding:10, callbacks:{ label: ctx => ` ₹${ctx.raw.toLocaleString()}` } } },
+      scales: {
+        x:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#4a5568', font:{ family:'Inter', size:11 } } },
+        y:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#4a5568', font:{ family:'Inter', size:11 }, callback: v => '₹'+v.toLocaleString() } }
+      }
+    }
+  });
+  window.__chartBuilt = true;
+}
+
+document.getElementById('earn-period').addEventListener('change', e => {
+  buildChart(+e.target.value);
+});
+
+/* Transactions */
+const TXNS = [
+  { icon:'⚡', title:'Electrical Repair — Rahul Kumar', date:'18 Apr 2026', amount:599, type:'credit' },
+  { icon:'❄️', title:'AC Servicing — Priya Sharma',    date:'18 Apr 2026', amount:-0, type:'credit', note:'In Progress' },
+  { icon:'🔌', title:'Wiring Installation — Vikram',   date:'17 Apr 2026', amount:1200, type:'credit' },
+  { icon:'🔋', title:'Inverter Repair — Sunita Patel', date:'16 Apr 2026', amount:450,  type:'credit' },
+  { icon:'💳', title:'Payout to Bank Account',         date:'15 Apr 2026', amount:-8000, type:'debit' },
+  { icon:'🌀', title:'Fan Installation — Deepak Gupta',date:'15 Apr 2026', amount:350,  type:'credit' },
+];
+const txnEl = document.getElementById('txn-list');
+if (txnEl) {
+  txnEl.innerHTML = TXNS.map(t => `
+    <div class="txn-item">
+      <div class="txn-icon" style="background:rgba(0,245,255,.08)">${t.icon}</div>
+      <div class="txn-body">
+        <div class="txn-title">${t.title}</div>
+        <div class="txn-date">${t.date}</div>
+      </div>
+      <div class="txn-amount ${t.amount < 0 ? 'debit' : 'credit'}">${t.amount < 0 ? '-₹'+Math.abs(t.amount).toLocaleString() : '+₹'+t.amount.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('withdraw-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('withdraw-btn');
+  btn.textContent = 'Processing…';
+  btn.disabled = true;
+  await delay(1500);
+  btn.disabled = false;
+  btn.innerHTML = `
+    <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+    Withdraw`;
+  showToast('💰 ₹12,380 withdrawal initiated to your bank!', 'success');
+});
+
+/* ── 12. MESSAGES / CHAT ── */
+const CONTACTS = [];
+const CHAT_HISTORY = {};
+
+let activeContact = null;
+
+const contactListEl = document.getElementById('contact-list');
+contactListEl.innerHTML = CONTACTS.map(c => `
+  <div class="contact-item" id="ci-${c.id}" data-cid="${c.id}">
+    <div class="contact-avatar">${c.initials}${c.online ? '<span class="contact-online-dot"></span>' : ''}</div>
+    <div class="contact-body">
+      <div class="contact-name">${c.name}</div>
+      <div class="contact-last">${c.lastMsg}</div>
+    </div>
+    <div class="contact-meta">
+      <div class="contact-time">${c.time}</div>
+      ${c.unread ? `<div class="contact-unread">${c.unread}</div>` : ''}
+    </div>
+  </div>
+`).join('');
+
+document.querySelectorAll('.contact-item').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.contact-item').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+    const cid = el.dataset.cid;
+    activeContact = CONTACTS.find(c => c.id === cid);
+    loadChat(activeContact, CHAT_HISTORY[cid] || []);
+    // clear unread
+    const unreadEl = el.querySelector('.contact-unread');
+    if (unreadEl) unreadEl.remove();
+  });
+});
+
+function loadChat(contact, history) {
+  document.getElementById('chat-empty-state').style.display = 'none';
+  document.getElementById('chat-win-avatar').textContent = contact.initials;
+  document.getElementById('chat-win-name').textContent = contact.name;
+  document.getElementById('chat-win-status').textContent = contact.online ? '🟢 Online' : '⚫ Offline';
+  const msgsEl = document.getElementById('chat-messages');
+  msgsEl.innerHTML = history.map(m => `
+    <div class="msg-row ${m.from}">
+      <div class="msg-avatar ${m.from}">${m.from === 'me' ? 'A' : contact.initials[0]}</div>
+      <div>
+        <div class="msg-bubble ${m.from}">${m.text}</div>
+        <div class="msg-time">${m.time}</div>
+      </div>
+    </div>
+  `).join('');
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || !activeContact) return;
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+  const msgsEl = document.getElementById('chat-messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row me';
+  row.innerHTML = `<div class="msg-avatar me">A</div><div><div class="msg-bubble me">${text}</div><div class="msg-time">${time}</div></div>`;
+  msgsEl.appendChild(row);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+  input.value = '';
+  // Simulate reply
+  if (Math.random() > 0.4) {
+    setTimeout(() => {
+      const replies = ['👍 Got it, thanks!', 'Ok, I\'ll be waiting.', 'Sure, no problem!', 'Please hurry, it\'s urgent.'];
+      const rep = document.createElement('div');
+      rep.className = 'msg-row them';
+      rep.innerHTML = `<div class="msg-avatar them">${activeContact.initials[0]}</div><div><div class="msg-bubble them">${replies[Math.floor(Math.random()*replies.length)]}</div><div class="msg-time">${time}</div></div>`;
+      msgsEl.appendChild(rep);
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }, 1200);
+  }
+}
+
+document.getElementById('chat-send-btn').addEventListener('click', sendMsg);
+document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+
+document.getElementById('chat-search').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.contact-item').forEach(el => {
+    const name = el.querySelector('.contact-name').textContent.toLowerCase();
+    el.style.display = name.includes(q) ? '' : 'none';
+  });
+});
+
+/* ── 13. PROFILE FORMS ── */
+document.getElementById('prof-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.submitter;
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  await delay(800);
+  const fn = document.getElementById('pf-fn').value.trim();
+  const ln = document.getElementById('pf-ln').value.trim();
+  const fullName = `${fn} ${ln}`.trim();
+  setEl('prof-name-disp', fullName);
+  setEl('sm-name-sidebar', fullName);
+  btn.textContent = 'Save Changes'; btn.disabled = false;
+  showToast('✅ Profile updated!', 'success');
+});
+
+document.getElementById('prof-pro-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.submitter;
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  
+  // Scrape modified data
+  const spec = document.getElementById('pf-cat').value;
+  const slots = [...document.querySelectorAll('#pf-slots-grid input[type="checkbox"]:checked')].map(cb => cb.value);
+  const pincs = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => c.dataset.pin);
+  
+  // Persist locally for session
+  let parsed = {};
+  if (sessionStorage.getItem('ns_sm_user')) {
+    try { parsed = JSON.parse(sessionStorage.getItem('ns_sm_user')); } catch(err){}
+  }
+  parsed.spec = spec;
+  parsed.slots = slots;
+  parsed.pincs = pincs;
+  sessionStorage.setItem('ns_sm_user', JSON.stringify(parsed));
+  
+  // Immediately update local reference object
+  SM.spec = spec;
+  SM.slots = slots;
+  SM.pincs = pincs;
+  
+  await delay(800);
+  btn.textContent = 'Update Profile'; btn.disabled = false;
+  showToast('✅ Professional details updated!', 'success');
+});
+
+/* Pincode Auto-Fill & Add Logic */
+const SM_PINDATA = {
+  '400058': 'Andheri West', '400051': 'Bandra East', '400001': 'Fort / CST',
+  '400070': 'Kurla West',   '400002': 'Kalbadevi',   '400069': 'Andheri East',
+  '400053': 'Andheri West (Ext)', '400052': 'Khar West', '400050': 'Bandra West'
+};
+
+const pinIn = document.getElementById('pf-pin-input');
+const pinArea = document.getElementById('pf-pin-area');
+const pinAdd = document.getElementById('pf-pin-add');
+const pinList = document.getElementById('pf-pincodes-list');
+
+pinIn.addEventListener('input', e => {
+  const val = e.target.value.replace(/\D/g, '');
+  e.target.value = val;
+  if (val.length === 6) {
+    if (SM_PINDATA[val]) {
+      pinArea.value = SM_PINDATA[val];
+      pinAdd.disabled = false;
+    } else {
+      pinArea.value = 'Unknown Area';
+      pinAdd.disabled = true;
+    }
+  } else {
+    pinArea.value = '';
+    pinAdd.disabled = true;
+  }
+});
+
+pinAdd.addEventListener('click', () => {
+  const val = pinIn.value;
+  const area = pinArea.value;
+  // avoid duplicates
+  if ([...pinList.querySelectorAll('.pf-pin-chip')].some(c => c.dataset.pin === val)) {
+    showToast('Pincode already added', 'warn'); return;
+  }
+  const span = document.createElement('span');
+  span.className = 'pf-pin-chip';
+  span.dataset.pin = val;
+  span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
+  pinList.appendChild(span);
+  pinIn.value = '';
+  pinArea.value = '';
+  pinAdd.disabled = true;
+});
+
+// Remove pincode
+pinList.addEventListener('click', e => {
+  if (e.target.classList.contains('rm-pin')) {
+    e.target.parentElement.remove();
+  }
+});
+
+/* RATE CARD LOGIC */
+const SM_RATE_CARD_PROBLEMS = {
+  'Electrical': [
+    { id: 'elec_1',  title: 'Ceiling Fan Installation',         priceRange: '₹300 – ₹450',       defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
+    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',   priceRange: '₹200 – ₹350',       defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
+    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',   priceRange: '₹250 – ₹400',       defaultPrice: 325,  remark: 'Customer provided' },
+    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',   priceRange: '₹120 – ₹200 /light',defaultPrice: 160,  remark: 'Simple point + fitting' },
+    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting', priceRange: '₹350 – ₹700',       defaultPrice: 525,  remark: 'Size & height dependent' },
+    { id: 'elec_6',  title: 'Switch / Socket Replacement',      priceRange: '₹80 – ₹150 /piece', defaultPrice: 115,  remark: '5A or 15A normal switch' },
+    { id: 'elec_7',  title: 'New Switch Board Installation',    priceRange: '₹600 – ₹1200',      defaultPrice: 900,  remark: '4–8 switches (board by customer)' },
+    { id: 'elec_8',  title: 'Power Point (15A) Installation',   priceRange: '₹350 – ₹550',       defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
+    { id: 'elec_9',  title: 'Fault Finding + Repair',           priceRange: '₹250 – ₹500',       defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
+    { id: 'elec_10', title: 'Full Room Wiring (new points)',    priceRange: '₹900 – ₹1800 /room',defaultPrice: 1350, remark: '4–6 points, labour only' },
+    { id: 'elec_11', title: 'Inverter / Battery Connection',    priceRange: '₹600 – ₹1200',      defaultPrice: 900,  remark: 'Connection & testing' },
+    { id: 'elec_12', title: 'MCB / Main Switch Change',         priceRange: '₹350 – ₹650',       defaultPrice: 500,  remark: 'Customer MCB provided' },
+    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',      priceRange: '₹500 – ₹900',       defaultPrice: 700,  remark: 'Heavy duty labour only' },
+    { id: 'elec_14', title: 'Motor / Pump Connection',          priceRange: '₹400 – ₹750',       defaultPrice: 575,  remark: 'Connection, testing & safety check' },
+  ],
+  'Plumbing': [
+    { id: 'plum_1', title: 'Tap & Sink Leakage Fix', defaultPrice: 200 }, { id: 'plum_2', title: 'Motor Pump Install/Repair', defaultPrice: 700 }, 
+    { id: 'plum_3', title: 'Drain/Pipe Unclogging', defaultPrice: 400 }, { id: 'plum_4', title: 'Flush/Commode Repair', defaultPrice: 350 },
+    { id: 'plum_5', title: 'Bathroom Fittings Install', defaultPrice: 450 }, { id: 'plum_6', title: 'Water Tank Installation', defaultPrice: 1200 },
+    { id: 'plum_7', title: 'Concealed Pipeline Work', defaultPrice: 1800 }
+  ],
+  'AC Servicing': [
+    { id: 'ac_1', title: 'Split AC Regular Service', defaultPrice: 499 }, { id: 'ac_2', title: 'Window AC Regular Service', defaultPrice: 399 }, 
+    { id: 'ac_3', title: 'AC Gas Refill', defaultPrice: 1200 }, { id: 'ac_4', title: 'PCB Circuit Repair', defaultPrice: 1500 },
+    { id: 'ac_5', title: 'AC Install / Dismantle', defaultPrice: 800 }, { id: 'ac_6', title: 'Water Leakage Fix', defaultPrice: 400 },
+    { id: 'ac_7', title: 'Compressor Replacement', defaultPrice: 2500 }
+  ],
+  'Carpentry':  [
+    { id: 'carp_1', title: 'Door Lock/Hinge Fix', defaultPrice: 250 }, { id: 'carp_2', title: 'Furniture Assembly', defaultPrice: 600 },
+    { id: 'carp_3', title: 'Bed / Sofa Repair', defaultPrice: 800 }, { id: 'carp_4', title: 'Window Mosquito Net Fix', defaultPrice: 400 },
+    { id: 'carp_5', title: 'Custom Wardrobe Work', defaultPrice: 3500 }, { id: 'carp_6', title: 'Modular Kitchen Repairs', defaultPrice: 1200 },
+    { id: 'carp_7', title: 'Wood Polishing', defaultPrice: 2000 }
+  ],
+  'Cleaning':   [
+    { id: 'clean_1', title: '1 BHK Full Deep Clean', defaultPrice: 1499 }, { id: 'clean_2', title: '2 BHK Full Deep Clean', defaultPrice: 2199 },
+    { id: 'clean_3', title: '3 BHK Full Deep Clean', defaultPrice: 2899 }, { id: 'clean_4', title: 'Sofa/Carpet Dry Clean', defaultPrice: 799 },
+    { id: 'clean_5', title: 'Bathroom Deep Clean', defaultPrice: 599 }, { id: 'clean_6', title: 'Kitchen Deep Clean', defaultPrice: 899 },
+    { id: 'clean_7', title: 'Pest Control Services', defaultPrice: 1100 }
+  ],
+  'Painting':   [
+    { id: 'paint_1', title: 'Touch-up & Patch Repair', defaultPrice: 800 }, { id: 'paint_2', title: 'Single Room Custom Paint', defaultPrice: 2500 },
+    { id: 'paint_3', title: '2 BHK Full Painting', defaultPrice: 8000 }, { id: 'paint_4', title: 'Exterior Wall Painting', defaultPrice: 12000 },
+    { id: 'paint_5', title: 'Waterproofing Treatment', defaultPrice: 3500 }, { id: 'paint_6', title: 'Door/Window Enamel Paint', defaultPrice: 1500 }
+  ]
+};
+
+function renderRateCard() {
+  const problems = SM_RATE_CARD_PROBLEMS[SM.spec] || SM_RATE_CARD_PROBLEMS['Electrical'];
+  const listEl = document.getElementById('rate-card-list');
+  if(!listEl) return;
+  // Retrieve custom rates from storage if any
+  let customRates = {};
+  const storedSM = sessionStorage.getItem('ns_sm_user');
+  if(storedSM) {
+    try { customRates = JSON.parse(storedSM).rates || {}; } catch(e){}
+  }
+  
+  listEl.innerHTML = problems.map(p => {
+    const val = customRates[p.id] || '';
+    return `
+      <div class="form-group" style="margin-bottom:12px">
+        <label for="rc-${p.id}" style="display:flex; justify-content:space-between">
+          <span>${p.title}</span><span style="color:var(--text-m);font-weight:400;font-size:0.75rem">Custom price (₹)</span>
+        </label>
+        <input type="number" id="rc-${p.id}" data-rcid="${p.id}" value="${val}" placeholder="${p.defaultPrice}" min="50" style="background:rgba(0,0,0,0.2)"/>
+      </div>
+    `;
+  }).join('');
+}
+// wait for DOM to load fully
+setTimeout(renderRateCard, 100);
+
+document.getElementById('rate-card-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.submitter;
+  btn.textContent = 'Saving...'; btn.disabled = true;
+  
+  const savedRates = {};
+  document.querySelectorAll('#rate-card-list input').forEach(inp => {
+    savedRates[inp.dataset.rcid] = Number(inp.value) || 0;
+  });
+
+  const storedSM = sessionStorage.getItem('ns_sm_user');
+  if(storedSM) {
+    try {
+      const parsed = JSON.parse(storedSM);
+      parsed.rates = Object.assign({}, parsed.rates || {}, savedRates);
+      sessionStorage.setItem('ns_sm_user', JSON.stringify(parsed));
+    } catch(e){}
+  }
+  
+  await delay(800);
+  btn.textContent = 'Save Pricing'; btn.disabled = false;
+  showToast('✅ Rate card prices updated successfully!', 'success');
+});
+
+document.getElementById('avail-toggle').addEventListener('change', e => {
+  isOnline = e.target.checked;
+  document.getElementById('sm-online-toggle').classList.toggle('offline', !isOnline);
+  document.getElementById('sm-online-label').textContent = isOnline ? 'Online' : 'Offline';
+  document.getElementById('avail-status-txt').textContent = isOnline ? 'Currently accepting new jobs' : 'Not accepting new jobs';
+  showToast(isOnline ? '✅ You are now Online' : '⏸ You are now Offline', isOnline ? 'success' : 'warn');
+});
+
+/* ── 14. 3D TILT ── */
+document.querySelectorAll('.tilt-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width/2) / (r.width/2) * 6;
+    const y = -(e.clientY - r.top  - r.height/2) / (r.height/2) * 6;
+    card.style.transform = `perspective(700px) rotateX(${y}deg) rotateY(${x}deg) translateY(-3px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transition = 'transform .5s cubic-bezier(.4,0,.2,1)';
+    card.style.transform = '';
+    setTimeout(() => { card.style.transition = ''; }, 500);
+  });
+});
+
+/* ── 15. LOGOUT ── */
+document.getElementById('sm-logout-btn').addEventListener('click', () => {
+  showToast('👋 Logging out…', 'info');
+  setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+});
+
+/* ── 16. UTILS ── */
+function statusClass(s) {
+  return { pending:'badge-amber', ongoing:'badge-cyan', completed:'badge-green', cancelled:'badge-red' }[s] || '';
+}
+function statusBadge(s) { return statusClass(s); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('sm-toast');
+  t.textContent = msg;
+  t.className = `sm-toast ${type}`;
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => t.classList.remove('show'), 4200);
+}
