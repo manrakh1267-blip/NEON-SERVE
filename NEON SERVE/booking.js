@@ -774,3 +774,21 @@ function showToast(msg, type = 'info') {
 document.getElementById('s3-next')?.addEventListener('click', () => {
   setTimeout(updateDetailsStep, 50); // after goToStep renders
 });
+
+/* Auto-Select Service from URL Parameter */
+document.addEventListener('DOMContentLoaded', () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const serviceParam = urlParams.get('service');
+  if (serviceParam) {
+    const card = document.querySelector(`.svc-card[data-sid="${serviceParam}"]`);
+    if (card) {
+      // Expand the category
+      card.querySelector('.svc-card-inner')?.click();
+      
+      // Scroll to the card slightly to ensure it's in view
+      setTimeout(() => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+  }
+});

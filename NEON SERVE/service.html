@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Service Details - NeonServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Trust Page Specific Styles */
+    .service-hero {
+      padding-top: 140px; padding-bottom: 60px;
+      text-align: center;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .service-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      margin-bottom: 16px;
+    }
+    .service-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto 32px auto;
+    }
+    .trust-section {
+      padding: 80px 24px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 32px;
+      margin-top: 40px;
+    }
+    .trust-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 32px;
+      text-align: left;
+    }
+    .trust-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      color: var(--cyan);
+    }
+    .trust-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+    .booking-cta-section {
+      text-align: center;
+      padding: 60px 24px;
+      background: linear-gradient(180deg, transparent, rgba(0, 245, 255, 0.05));
+    }
+    .cta-book-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.1rem;
+      padding: 16px 32px;
+      box-shadow: var(--glow-btn);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== NAVIGATION ========== -->
+  <nav id="navbar" class="navbar" aria-label="Main Navigation">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo" id="nav-logo-link" aria-label="NeonServe Home">
+        <svg class="nav-logo-icon" viewBox="0 0 44 44" fill="none">
+          <polygon points="22,2 42,13 42,31 22,42 2,31 2,13" fill="none" stroke="url(#navGrad)" stroke-width="1.8"/>
+          <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-size="13" font-weight="700" fill="url(#navGrad)" font-family="Space Grotesk">NS</text>
+          <defs>
+            <linearGradient id="navGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00f5ff"/>
+              <stop offset="100%" stop-color="#00ff88"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>NeonServe</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-sm btn-ghost">← Back Home</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== DYNAMIC CONTENT AREA ========== -->
+  <main id="dynamic-content">
+    <!-- Rendered by JS -->
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" id="contact" aria-label="Footer">
+    <div class="container">
+      <div class="footer-bottom" style="text-align: center; width: 100%; border-top: none;">
+        <p>© 2026 NeonServe Technologies Pvt. Ltd. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="service.js"></script>
+</body>
+</html>
