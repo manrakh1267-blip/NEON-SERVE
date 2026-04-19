@@ -234,7 +234,7 @@ function renderBookingsTable(filter) {
   }
   tbody.innerHTML = filtered.map(b => {
     // Determine what to show in the Technician column
-    const smAccepted = ['accepted_by_sm','estimated','bargaining','counter_bargaining','ongoing','completed'].includes(b.status);
+    const smAccepted = ['accepted_by_sm','estimated','bargaining','counter_bargaining','upcoming','ongoing','completed'].includes(b.status);
     const techCell = smAccepted
       ? `<span style="font-weight:600">${b.tech}</span>`
       : b.status === 'pending'
@@ -289,7 +289,7 @@ function openBookingDetail(id) {
   if (!b) return;
 
   // ── SM identity: only reveal after acceptance ──
-  const smRevealed = ['accepted_by_sm','estimated','bargaining','counter_bargaining','ongoing','completed'].includes(b.status);
+  const smRevealed = ['accepted_by_sm','estimated','bargaining','counter_bargaining','upcoming','ongoing','completed'].includes(b.status);
   const techDisplay = smRevealed
     ? b.tech
     : b.status === 'pending'
