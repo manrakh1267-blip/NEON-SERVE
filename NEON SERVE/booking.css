@@ -261,6 +261,21 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .pass-eye-bk{position:absolute;right:13px;top:calc(50% + 9px);transform:translateY(-50%);color:var(--text-m);transition:color var(--t);}
 .pass-eye-bk:hover{color:var(--cyan);}
 
+/* Phone Country Code */
+.phone-group-bk { position: relative; z-index: 10; }
+.phone-input-wrap { display: flex; position: relative; border-radius: 12px; background: rgba(255,255,255,.05); border: 1.5px solid var(--border); transition: all var(--t); }
+[data-theme="light"] .phone-input-wrap { background: #f8fafc; }
+.phone-input-wrap:focus-within { border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(0,245,255,.08); }
+.phone-input-wrap input { flex: 1; border: none !important; background: transparent !important; box-shadow: none !important; border-radius: 0 12px 12px 0 !important; }
+.country-select { display: flex; align-items: center; gap: 6px; padding: 0 12px; border: none; background: transparent; color: var(--text); font-size: .9rem; cursor: pointer; border-right: 1px solid var(--border); border-radius: 12px 0 0 12px; transition: background var(--t); }
+.country-select:hover { background: rgba(255,255,255,.05); }
+.country-select svg { color: var(--text-m); }
+.country-dropdown { position: absolute; top: calc(100% + 6px); left: 0; width: 220px; max-height: 200px; overflow-y: auto; background: var(--bg-c); border: 1px solid var(--border); border-radius: 12px; padding: 6px; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,.5); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all var(--t); }
+.country-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.cd-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: .85rem; color: var(--text-s); transition: all var(--t); font-weight: 500; }
+.cd-item span { font-size: 1rem; }
+.cd-item:hover { background: rgba(0,245,255,.08); color: var(--cyan); }
+
 /* ────────────────────────────────────────
    STEP 5 — CONFIRM
 ───────────────────────────────────────── */
