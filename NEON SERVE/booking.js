@@ -280,18 +280,29 @@ pinInput.addEventListener('input', e => {
       .then(data => {
         if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
           const offices = data[0].PostOffice;
-          const city    = offices[0].District || offices[0].Block || offices[0].Division;
+          const city    = offices[0].District || offices[0].Division;
           const state   = offices[0].State;
 
-          // Populate area dropdown with ALL localities for this pin
-          areaInput.innerHTML = offices.map((po, i) =>
-            `<option value="${po.Name}">${po.Name}</option>`
+          // Build unique area list using Division (actual neighborhood) not post office name
+          const seen = new Set();
+          const areaOptions = [];
+          offices.forEach(po => {
+            const areaLabel = po.Division || po.Block || po.Name;
+            if (!seen.has(areaLabel)) {
+              seen.add(areaLabel);
+              areaOptions.push(areaLabel);
+            }
+          });
+
+          // Populate area dropdown
+          areaInput.innerHTML = areaOptions.map(a =>
+            `<option value="${a}">${a}</option>`
           ).join('');
           areaInput.disabled = false;
 
           // Default to first option
-          CS.area = offices[0].Name;
-          areaInput.value = offices[0].Name;
+          CS.area = areaOptions[0];
+          areaInput.value = areaOptions[0];
 
           document.getElementById('bk-city').value = city;
           CS.city = city;
@@ -300,11 +311,12 @@ pinInput.addEventListener('input', e => {
           CS.state = state;
 
           pinArea.className = 'pincode-area matched';
-          pinLabel.textContent = `✓ ${city}, ${state} — ${offices.length} area(s) found`;
+          pinLabel.textContent = `✓ ${city}, ${state} — select your area below`;
 
           // Listen for area selection change
           areaInput.onchange = () => {
             CS.area = areaInput.value;
+            checkS3();
           };
 
         } else {
@@ -546,19 +558,6 @@ async function renderSummary() {
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
     ${prefRow}
   `;
-  /* Estimated price — only show for Instant booking type (+₹10 fee), hide otherwise */
-  const priceEl = document.getElementById('summary-price');
-  const priceSection = priceEl?.closest('.summary-price-row')?.parentElement;
-  if (CS.bookingType === 'instant') {
-    if (priceEl) priceEl.textContent = '₹10';
-  } else {
-    // Hide price section — serviceman will provide estimate
-    if (priceEl) priceEl.closest('.summary-price-row').innerHTML = `
-      <span>Estimated Charges</span>
-      <span style="color:var(--cyan);font-size:.85rem">To be estimated by Pro</span>
-    `;
-  }
-
   /* Instant ₹10 fee row */
   const feeRow = document.getElementById('instant-fee-row');
   if (feeRow) feeRow.style.display = CS.bookingType === 'instant' ? 'flex' : 'none';
