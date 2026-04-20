@@ -1,4 +1,4 @@
-const serviceData = {
+﻿const serviceData = {
   'cleaning': {
     title: 'Deep Cleaning Services',
     subtitle: 'Professional, eco-friendly home sanitization by vetted experts.',
@@ -108,3 +108,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('dynamic-content').innerHTML = html;
 });
+
