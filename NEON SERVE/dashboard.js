@@ -76,7 +76,7 @@ async function initDashboard() {
           id:             o.id,
           service:        o.service + (o.issue ? ' — ' + o.issue : ''),
           icon:           o.icon || serviceIcon(o.service),
-          date:           o.date + (o.time && o.time !== '—' ? ' Â· ' + o.time : ''),
+          date:           o.date + (o.time && o.time !== '—' ? ' · ' + o.time : ''),
           tech:           o.smName || 'Pending',
           status:         o.status,
           amount:         '₹' + (o.amount || 0),
@@ -101,7 +101,7 @@ async function initDashboard() {
             id:             o.id,
             service:        o.service + (o.issue ? ' — ' + o.issue : ''),
             icon:           o.icon || serviceIcon(o.service),
-            date:           o.date + (o.time && o.time !== '—' ? ' Â· ' + o.time : ''),
+            date:           o.date + (o.time && o.time !== '—' ? ' · ' + o.time : ''),
             tech:           o.smName || 'Pending',
             status:         o.status,
             amount:         '₹' + (o.amount || 0),
@@ -214,7 +214,7 @@ function bookingItemHTML(b) {
       <div class="booking-item-icon" style="background:rgba(0,245,255,.08)">${b.icon}</div>
       <div class="booking-item-body">
         <div class="booking-item-title">${b.service}</div>
-        <div class="booking-item-meta">ðŸ“… ${b.date} Â· ðŸ‘· ${b.tech}</div>
+        <div class="booking-item-meta">ðŸ“… ${b.date} · ðŸ‘· ${b.tech}</div>
       </div>
       <span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span>
       <span class="booking-amount">${b.amount}</span>
@@ -242,12 +242,12 @@ function renderBookingsTable(filter) {
     if (smAccepted) {
       techCell = `<span style="font-weight:600">${b.tech}</span>`;
     } else if (b.status === 'pending') {
-      techCell = `<span style="color:var(--text-muted);font-size:.82rem">ðŸ” Finding a pro…</span>`;
+      techCell = `<span style="color:var(--text-muted);font-size:.82rem">🔍 Finding a pro…</span>`;
     } else { // assigned
       if (b.type?.includes('Instant') || b.type?.includes('Preferred')) {
-        techCell = `<span style="color:var(--amber);font-size:.82rem">â³ Awaiting acceptance</span>`;
+        techCell = `<span style="color:var(--amber);font-size:.82rem">⏳ Awaiting acceptance</span>`;
       } else {
-        techCell = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">â³ Waiting for Pro</span>`;
+        techCell = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
       }
     }
 
@@ -304,8 +304,8 @@ function openBookingDetail(id) {
   const techDisplay = smRevealed
     ? b.tech
     : b.status === 'pending'
-      ? 'ðŸ” Finding a professional…'
-      : 'â³ Awaiting acceptance';
+      ? '🔍 Finding a professional…'
+      : '⏳ Awaiting acceptance';
 
   document.getElementById('bd-icon').textContent    = b.icon || 'ðŸ ';
   document.getElementById('bd-title').textContent   = b.service;
@@ -321,7 +321,7 @@ function openBookingDetail(id) {
     amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
   } else if (b.status === 'assigned') {
     if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
-      amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">â³ Waiting for Pro</span>`;
+      amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
     } else {
       amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting to all pros…</span>`;
     }
@@ -532,7 +532,7 @@ function openBookingDetail(id) {
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
       <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(255,179,71,.07);border:1px dashed rgba(255,179,71,.3);font-size:.82rem;color:var(--amber)">
-        â³ Your offer of <strong>₹${b.bargainAmount}</strong> has been sent to the pro. Waiting for their response…
+        ⏳ Your offer of <strong>₹${b.bargainAmount}</strong> has been sent to the pro. Waiting for their response…
       </div>`;
   } else if (b.status === 'upcoming' || b.status === 'ongoing') {
     // Generate deterministic OTP based on booking ID
@@ -1101,7 +1101,7 @@ setInterval(() => {
     const diff = expiresAt - Date.now();
     
     if (diff <= 0) {
-      el.textContent = 'â³ Reassigning...';
+      el.textContent = '⏳ Reassigning...';
       const orderId = el.dataset.id;
       if (!el.dataset.triggered) {
          el.dataset.triggered = "true";
@@ -1112,7 +1112,7 @@ setInterval(() => {
     } else {
       const m = Math.floor(diff / 60000);
       const s = Math.floor((diff % 60000) / 1000);
-      el.textContent = `â³ Accepts in ${m}:${s.toString().padStart(2, '0')}`;
+      el.textContent = `⏳ Accepts in ${m}:${s.toString().padStart(2, '0')}`;
     }
   });
 }, 1000);
