@@ -150,25 +150,25 @@
         <div class="form-group-bk">
           <label for="bk-pincode">PIN Code <span class="req">*</span></label>
           <div class="pincode-wrap">
-            <input type="text" id="bk-pincode" maxlength="6" placeholder="e.g. 400058" autocomplete="postal-code"/>
+            <input type="text" id="bk-pincode" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"/>
             <div class="pincode-area" id="pincode-area">
               <svg viewBox="0 0 20 20" fill="currentColor" width="14"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
               <span id="pincode-label">Enter pincode to detect area</span>
             </div>
           </div>
           <div class="pincode-chips" id="pincode-chips">
-            <span class="pincode-hint">Quick pick:</span>
-            <button class="pchip" data-pin="400001">400001</button>
-            <button class="pchip" data-pin="400051">400051</button>
-            <button class="pchip" data-pin="400058">400058</button>
-            <button class="pchip" data-pin="400070">400070</button>
-            <button class="pchip" data-pin="400002">400002</button>
+            <span class="pincode-hint">Works for all India:</span>
+            <button class="pchip" data-pin="110001">Delhi</button>
+            <button class="pchip" data-pin="400058">Mumbai</button>
+            <button class="pchip" data-pin="560001">Bengaluru</button>
+            <button class="pchip" data-pin="600001">Chennai</button>
+            <button class="pchip" data-pin="700001">Kolkata</button>
           </div>
         </div>
         <div class="form-row-2">
           <div class="form-group-bk">
             <label for="bk-city">City</label>
-            <input type="text" id="bk-city" value="Mumbai" readonly/>
+            <input type="text" id="bk-city" placeholder="Auto-detected" readonly/>
           </div>
           <div class="form-group-bk">
             <label for="bk-area">Area / Locality</label>

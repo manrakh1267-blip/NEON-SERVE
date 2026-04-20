@@ -103,10 +103,8 @@ const SERVICES = [
   { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',       icon:'🎨', price:2499, spec:'Painting'     },
 ];
 
-const PINDATA = {
-  '400058':'Andheri West','400051':'Bandra East','400001':'Fort / CST',
-  '400070':'Kurla West',  '400002':'Kalbadevi'
-};
+const PINDATA = {}; // No longer used — India Post API handles all pincodes
+
 
 /* ═══════════════════════════════════════════════════════════
    STEP NAVIGATION
@@ -185,7 +183,6 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
         <div class="svc-i-name">${i.title}</div>
         <div class="svc-i-remark">${i.remark || ''}</div>
       </div>
-     
     </div>
   `).join('');
 
@@ -259,24 +256,50 @@ pinInput.addEventListener('input', e => {
   const val = e.target.value.replace(/\D/g, '');
   e.target.value = val;
   CS.pincode = val;
-  if (val.length === 6) {
-    if (PINDATA[val]) {
-      pinArea.className = 'pincode-area matched';
-      pinLabel.textContent = `✓ Area detected: ${PINDATA[val]}`;
-      areaInput.value = PINDATA[val];
-      CS.area = PINDATA[val];
-    } else {
-      pinArea.className = 'pincode-area error';
-      pinLabel.textContent = 'Service may not be available in this area';
-      areaInput.value = '';
-      CS.area = '';
-    }
-  } else {
-    pinArea.className = 'pincode-area';
-    pinLabel.textContent = 'Enter pincode to detect area';
-  }
+
+  // Reset
+  pinArea.className = 'pincode-area';
+  pinLabel.textContent = 'Enter pincode to detect area';
+  areaInput.value = '';
+  CS.area = '';
+  document.getElementById('bk-city').value = '';
+  CS.city = '';
   checkS3(); updatePill();
+
+  if (val.length === 6) {
+    pinArea.className = 'pincode-area';
+    pinLabel.textContent = '🔍 Detecting area…';
+
+    fetch(`https://api.postalpincode.in/pincode/${val}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
+          const po       = data[0].PostOffice[0];
+          const areaName = po.Name;
+          const city     = po.District || po.Block || po.Division;
+          const state    = po.State;
+
+          pinArea.className = 'pincode-area matched';
+          pinLabel.textContent = `✓ ${areaName}, ${city}, ${state}`;
+
+          areaInput.value = areaName;
+          CS.area = areaName;
+          document.getElementById('bk-city').value = city;
+          CS.city = city;
+        } else {
+          pinArea.className = 'pincode-area error';
+          pinLabel.textContent = '✗ Invalid PIN code — please check and try again';
+        }
+        checkS3(); updatePill();
+      })
+      .catch(() => {
+        pinArea.className = 'pincode-area error';
+        pinLabel.textContent = '⚠ Could not fetch area. Please fill manually.';
+        checkS3();
+      });
+  }
 });
+
 
 document.querySelectorAll('.pchip').forEach(chip => {
   chip.addEventListener('click', () => {
