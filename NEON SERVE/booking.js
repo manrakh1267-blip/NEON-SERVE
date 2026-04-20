@@ -347,11 +347,10 @@ const ALL_SLOTS = [
 function renderSlots() {
   document.getElementById('slot-avail-msg').style.display = 'none';
   if (!CS.date) return;
-  DOM.slotsGrid.innerHTML = ALL_SLOTS.map((s, i) => {
-    const isBooked = (CS.date + i) % 4 === 0;
-    const isSel    = CS.timeSlot === s;
-    const cls = `slot-btn ${isBooked ? 'booked' : isSel ? 'selected' : 'available'}`;
-    return `<button class="${cls}" ${isBooked ? 'disabled' : ''}>${s}</button>`;
+  DOM.slotsGrid.innerHTML = ALL_SLOTS.map((s) => {
+    const isSel = CS.timeSlot === s;
+    const cls = `slot-btn ${isSel ? 'selected' : 'available'}`;
+    return `<button class="${cls}">${s}</button>`;
   }).join('');
 
   document.querySelectorAll('.slot-btn.available').forEach(b => {
