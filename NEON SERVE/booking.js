@@ -322,11 +322,20 @@ const s3Next = document.getElementById('s3-next');
 
 function renderMockCal() {
   const daysEl = document.getElementById('bk-cal-days');
+  const now = new Date();
+  const currentDay = now.getDate();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+  
+  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const monthEl = document.getElementById('bk-cal-month');
+  if (monthEl) monthEl.textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
   let html = '';
-  for (let i = 0; i < 3; i++) html += `<div class="mcd empty"></div>`;
-  for (let d = 1; d <= 30; d++) {
-    const isPast  = d < 18;
-    const isToday = d === 18;
+  for (let i = 0; i < firstDay; i++) html += `<div class="mcd empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isPast  = d < currentDay;
+    const isToday = d === currentDay;
     const isSel   = CS.date === d;
     const cls = ['mcd', isPast ? 'past' : 'available', isToday ? 'today' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
     html += `<div class="${cls}" data-d="${d}">${d}</div>`;
@@ -335,6 +344,8 @@ function renderMockCal() {
   document.querySelectorAll('.mcd.available').forEach(el => {
     el.addEventListener('click', () => {
       CS.date = parseInt(el.dataset.d);
+      CS.timeSlot = null; // Reset slot when day changes
+      s3Next.disabled = true;
       renderMockCal();
       renderSlots();
     });
@@ -351,7 +362,31 @@ const ALL_SLOTS = [
 function renderSlots() {
   document.getElementById('slot-avail-msg').style.display = 'none';
   if (!CS.date) return;
+  
+  const now = new Date();
+  const currentDay = now.getDate();
+  const currentHour = now.getHours();
+  const currentMinute = now.getMinutes();
+
   DOM.slotsGrid.innerHTML = ALL_SLOTS.map((s) => {
+    let isPast = false;
+    if (CS.date === currentDay) {
+      const parts = s.match(/(\d+):(\d+)\s(AM|PM)/);
+      let hour = parseInt(parts[1], 10);
+      const min = parseInt(parts[2], 10);
+      const ampm = parts[3];
+      if (ampm === 'PM' && hour !== 12) hour += 12;
+      if (ampm === 'AM' && hour === 12) hour = 0;
+      
+      if (hour < currentHour || (hour === currentHour && min <= currentMinute)) {
+        isPast = true;
+      }
+    }
+
+    if (isPast) {
+      return `<button class="slot-btn past" disabled style="opacity:0.3;cursor:not-allowed">${s}</button>`;
+    }
+
     const isSel = CS.timeSlot === s;
     const cls = `slot-btn ${isSel ? 'selected' : 'available'}`;
     return `<button class="${cls}">${s}</button>`;
@@ -368,7 +403,7 @@ function renderSlots() {
   });
 }
 
-s3Next.addEventListener('click', () => goToStep(3));
+s3Next.addEventListener('click', () => goToStep(5));
 
 /* ═══════════════════════════════════════════════════════════
    STEP 5 — YOUR DETAILS
