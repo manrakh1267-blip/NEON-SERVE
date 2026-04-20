@@ -1119,11 +1119,9 @@ setInterval(() => {
 
 /* ================================================================
    FEEDBACK SYSTEM
-   - Shows modal after service is completed
-   - Blocks new bookings until feedback is submitted
    ================================================================ */
 
-const FB_KEY = 'ns_feedback_done'; // localStorage: Set of order IDs with feedback submitted
+const FB_KEY = 'ns_feedback_done';
 
 function getPendingFeedbackBooking() {
   const done = JSON.parse(localStorage.getItem(FB_KEY) || '[]');
@@ -1137,33 +1135,154 @@ function isFeedbackRequired() {
 function openFeedbackModal(bookingId) {
   const b = BOOKINGS.find(x => x.id === bookingId) || getPendingFeedbackBooking();
   if (!b) return;
-  const backdrop = document.getElementById('feedback-backdrop');
-  document.getElementById('fb-booking-id').textContent = b.id;
+
+  // Close booking detail modal if open
+  const bdBackdrop = document.getElementById('bd-backdrop');
+  if (bdBackdrop) bdBackdrop.hidden = true;
+
+  // Populate booking info panel
+  document.getElementById('fb-booking-id').textContent  = b.id;
+  document.getElementById('fb-info-service').textContent = b.service || '—';
+  document.getElementById('fb-info-tech').textContent    = b.tech || b.smName || '—';
+  document.getElementById('fb-info-issue').textContent   = b.note || b.issue || 'Not specified';
+  document.getElementById('fb-info-spec').textContent    = b.specialization || b.type || b.service || '—';
+
   // Reset form
   document.querySelectorAll('.fb-star').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.fb-choice-btn').forEach(s => s.classList.remove('selected'));
-  ['fb-q1','fb-q2','fb-q3','fb-q4','fb-q5'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  ['fb-q1','fb-q2','fb-q3','fb-q4','fb-q5'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
   const commentEl = document.getElementById('fb-comment');
   if (commentEl) commentEl.value = '';
   document.getElementById('fb-error').style.display = 'none';
-  backdrop.hidden = false;
+
+  document.getElementById('feedback-backdrop').hidden = false;
 }
 
-// Star click handlers
-['fb-star-1','fb-star-3'].forEach((groupId, idx) => {
-  const group = document.getElementById(groupId);
-  if (!group) return;
-  const hiddenId = idx === 0 ? 'fb-q1' : 'fb-q3';
-  group.querySelectorAll('.fb-star').forEach(star => {
-    star.addEventListener('click', () => {
-      const val = parseInt(star.dataset.val);
-      group.querySelectorAll('.fb-star').forEach((s, i) => {
-        s.classList.toggle('active', i < val);
-      });
-      document.getElementById(hiddenId).value = val;
+// Star click handlers — uses data-group="fb-q1" / "fb-q3"
+document.querySelectorAll('.fb-star').forEach(star => {
+  star.addEventListener('click', () => {
+    const hiddenId = star.dataset.group;   // e.g. "fb-q1"
+    const val = parseInt(star.dataset.val);
+    // Highlight all stars in same group up to clicked value
+    const group = star.closest('div');
+    group.querySelectorAll('.fb-star').forEach((s, i) => {
+      s.classList.toggle('active', i < val);
     });
+    const hidden = document.getElementById(hiddenId);
+    if (hidden) hidden.value = val;
   });
 });
+
+// Choice button handlers — data-q now correctly matches "fb-q2", "fb-q4", "fb-q5"
+document.querySelectorAll('.fb-choice-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const q = btn.dataset.q;  // e.g. "fb-q2"
+    document.querySelectorAll(`.fb-choice-btn[data-q="${q}"]`).forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const hidden = document.getElementById(q);
+    if (hidden) hidden.value = btn.dataset.val;
+  });
+});
+
+// Form submit
+document.getElementById('feedback-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const answers = {
+    q1: document.getElementById('fb-q1')?.value || '',
+    q2: document.getElementById('fb-q2')?.value || '',
+    q3: document.getElementById('fb-q3')?.value || '',
+    q4: document.getElementById('fb-q4')?.value || '',
+    q5: document.getElementById('fb-q5')?.value || '',
+  };
+  const allAnswered = Object.values(answers).every(v => v !== '');
+  if (!allAnswered) {
+    document.getElementById('fb-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('fb-error').style.display = 'none';
+  const submitBtn = document.getElementById('fb-submit-btn');
+  submitBtn.textContent = 'Submitting...';
+  submitBtn.disabled = true;
+
+  const bookingId = document.getElementById('fb-booking-id').textContent;
+  const comment   = document.getElementById('fb-comment')?.value || '';
+  const b         = BOOKINGS.find(x => x.id === bookingId);
+
+  const feedbackData = {
+    ...answers,
+    comment,
+    serviceman:      b?.tech || b?.smName || '',
+    service:         b?.service || '',
+    issue:           b?.note   || b?.issue || '',
+    specialization:  b?.specialization || b?.type || b?.service || '',
+    bookingId,
+    submittedAt: new Date().toISOString()
+  };
+
+  // Save to Supabase
+  try {
+    if (typeof NSStore !== 'undefined') {
+      await NSStore.updateOrderStatus(bookingId, { feedback: feedbackData });
+    }
+  } catch(err) { console.warn('Feedback save error:', err); }
+
+  // Mark done in localStorage
+  const done = JSON.parse(localStorage.getItem(FB_KEY) || '[]');
+  if (!done.includes(bookingId)) done.push(bookingId);
+  localStorage.setItem(FB_KEY, JSON.stringify(done));
+
+  document.getElementById('feedback-backdrop').hidden = true;
+  showToast('Thank you for your feedback! You can now book a new service.', 'success');
+
+  submitBtn.textContent = 'Submit Feedback & Unlock Booking';
+  submitBtn.disabled = false;
+
+  renderBookingsTable(document.querySelector('.filter-tab.active')?.dataset.filter || 'all');
+});
+
+// Gate: intercept booking buttons
+function checkFeedbackGate(e) {
+  if (isFeedbackRequired()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    openFeedbackModal(getPendingFeedbackBooking()?.id);
+  }
+}
+
+function attachFeedbackGates() {
+  ['new-booking-btn','bookings-new-btn','sidebar-book-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.removeEventListener('click', checkFeedbackGate);
+      btn.addEventListener('click', checkFeedbackGate, true);
+    }
+  });
+  document.querySelectorAll('.quick-book-btn').forEach(btn => {
+    btn.removeEventListener('click', checkFeedbackGate);
+    btn.addEventListener('click', checkFeedbackGate, true);
+  });
+}
+
+setTimeout(() => {
+  attachFeedbackGates();
+  if (isFeedbackRequired()) {
+    setTimeout(() => openFeedbackModal(getPendingFeedbackBooking()?.id), 1800);
+  }
+}, 2000);
+
+
+
+
+
+
+
+
+
+
+
 
 // Choice button handlers
 document.querySelectorAll('.fb-choice-btn').forEach(btn => {

@@ -651,6 +651,14 @@
         </div>
       </div>
 
+      <!-- Booking info summary -->
+      <div id="fb-booking-info" style="background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.15);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;">
+        <div><div style="font-size:.68rem;color:var(--text-muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em;">Service</div><div id="fb-info-service" style="font-size:.82rem;font-weight:600;">—</div></div>
+        <div><div style="font-size:.68rem;color:var(--text-muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em;">Serviceman</div><div id="fb-info-tech" style="font-size:.82rem;font-weight:600;">—</div></div>
+        <div><div style="font-size:.68rem;color:var(--text-muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em;">Issue Reported</div><div id="fb-info-issue" style="font-size:.82rem;font-weight:600;">—</div></div>
+        <div><div style="font-size:.68rem;color:var(--text-muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em;">Specialization</div><div id="fb-info-spec" style="font-size:.82rem;font-weight:600;">—</div></div>
+      </div>
+
       <p style="font-size:.85rem;color:var(--text-secondary);margin:0 0 20px;padding:0 2px;">Your feedback helps us improve. Please complete this short review before booking your next service.</p>
 
       <form id="feedback-form" novalidate>
@@ -658,61 +666,61 @@
         <!-- Q1: Overall Rating -->
         <div style="margin-bottom:22px;">
           <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">1. How satisfied are you with the overall service? <span style="color:#ff6b6b">*</span></label>
-          <div id="fb-star-1" style="display:flex;gap:6px;" data-q="1">
-            <button type="button" class="fb-star" data-val="1">&#9733;</button>
-            <button type="button" class="fb-star" data-val="2">&#9733;</button>
-            <button type="button" class="fb-star" data-val="3">&#9733;</button>
-            <button type="button" class="fb-star" data-val="4">&#9733;</button>
-            <button type="button" class="fb-star" data-val="5">&#9733;</button>
+          <div id="fb-star-1" style="display:flex;gap:6px;">
+            <button type="button" class="fb-star" data-group="fb-q1" data-val="1">&#9733;</button>
+            <button type="button" class="fb-star" data-group="fb-q1" data-val="2">&#9733;</button>
+            <button type="button" class="fb-star" data-group="fb-q1" data-val="3">&#9733;</button>
+            <button type="button" class="fb-star" data-group="fb-q1" data-val="4">&#9733;</button>
+            <button type="button" class="fb-star" data-group="fb-q1" data-val="5">&#9733;</button>
           </div>
-          <input type="hidden" id="fb-q1" value="" required />
+          <input type="hidden" id="fb-q1" value="" />
         </div>
 
         <!-- Q2: Punctuality -->
         <div style="margin-bottom:22px;">
           <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">2. Was the serviceman on time? <span style="color:#ff6b6b">*</span></label>
           <div style="display:flex;gap:10px;">
-            <button type="button" class="fb-choice-btn" data-q="q2" data-val="Yes">&#10003; Yes, on time</button>
-            <button type="button" class="fb-choice-btn" data-q="q2" data-val="No">&#10007; Late</button>
-            <button type="button" class="fb-choice-btn" data-q="q2" data-val="Early">Early arrival</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q2" data-val="Yes">&#10003; Yes, on time</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q2" data-val="No">&#10007; Late</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q2" data-val="Early">Early arrival</button>
           </div>
-          <input type="hidden" id="fb-q2" value="" required />
+          <input type="hidden" id="fb-q2" value="" />
         </div>
 
         <!-- Q3: Professionalism -->
         <div style="margin-bottom:22px;">
           <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">3. Rate the serviceman's professionalism: <span style="color:#ff6b6b">*</span></label>
-          <div id="fb-star-3" style="display:flex;gap:6px;" data-q="3">
-            <button type="button" class="fb-star" data-val="1">&#9733;</button>
-            <button type="button" class="fb-star" data-val="2">&#9733;</button>
-            <button type="button" class="fb-star" data-val="3">&#9733;</button>
-            <button type="button" class="fb-star" data-val="4">&#9733;</button>
-            <button type="button" class="fb-star" data-val="5">&#9733;</button>
+          <div id="fb-star-3" style="display:flex;gap:6px;">
+            <button type="button" class="fb-star" data-group="fb-q3" data-val="1">&#9733;</button>
+            <button type="button" class="fb-star" data-group="fb-q3" data-val="2">&#9733;</button>
+            <button type="button" class="fb-star" data-group="fb-q3" data-val="3">&#9733;</button>
+            <button type="button" class="fb-star" data-group="fb-q3" data-val="4">&#9733;</button>
+            <button type="button" class="fb-star" data-group="fb-q3" data-val="5">&#9733;</button>
           </div>
-          <input type="hidden" id="fb-q3" value="" required />
+          <input type="hidden" id="fb-q3" value="" />
         </div>
 
         <!-- Q4: Work Quality -->
         <div style="margin-bottom:22px;">
           <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">4. Was the quality of work satisfactory? <span style="color:#ff6b6b">*</span></label>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="fb-choice-btn" data-q="q4" data-val="Excellent">Excellent</button>
-            <button type="button" class="fb-choice-btn" data-q="q4" data-val="Good">Good</button>
-            <button type="button" class="fb-choice-btn" data-q="q4" data-val="Average">Average</button>
-            <button type="button" class="fb-choice-btn" data-q="q4" data-val="Poor">Poor</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q4" data-val="Excellent">Excellent</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q4" data-val="Good">Good</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q4" data-val="Average">Average</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q4" data-val="Poor">Poor</button>
           </div>
-          <input type="hidden" id="fb-q4" value="" required />
+          <input type="hidden" id="fb-q4" value="" />
         </div>
 
         <!-- Q5: Recommendation -->
         <div style="margin-bottom:22px;">
           <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">5. Would you recommend NeonServe to a friend? <span style="color:#ff6b6b">*</span></label>
           <div style="display:flex;gap:10px;">
-            <button type="button" class="fb-choice-btn" data-q="q5" data-val="Yes">&#128077; Definitely</button>
-            <button type="button" class="fb-choice-btn" data-q="q5" data-val="Maybe">&#128528; Maybe</button>
-            <button type="button" class="fb-choice-btn" data-q="q5" data-val="No">&#128078; No</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q5" data-val="Yes">&#128077; Definitely</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q5" data-val="Maybe">&#128528; Maybe</button>
+            <button type="button" class="fb-choice-btn" data-q="fb-q5" data-val="No">&#128078; No</button>
           </div>
-          <input type="hidden" id="fb-q5" value="" required />
+          <input type="hidden" id="fb-q5" value="" />
         </div>
 
         <!-- Comments -->
@@ -727,6 +735,7 @@
       </form>
     </div>
   </div>
+
 
   <!-- Toast -->
   <div class="dash-toast" id="dash-toast"></div>
