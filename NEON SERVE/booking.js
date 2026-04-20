@@ -403,6 +403,7 @@ function updateDetailsStep() {
     if (u.lastName  && !lnIn.value) lnIn.value = u.lastName;
     if (u.phone     && !phIn.value) phIn.value = u.phone;
   }
+  checkS5(); // Re-evaluate button state after auto-fill
 }
 
 document.getElementById('s3-next')?.addEventListener('click', updateDetailsStep);
