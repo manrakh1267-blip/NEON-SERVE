@@ -261,10 +261,14 @@ pinInput.addEventListener('input', e => {
   // Reset
   pinArea.className = 'pincode-area';
   pinLabel.textContent = 'Enter pincode to detect area';
-  areaInput.value = '';
+  areaInput.innerHTML = '<option value="">-- Enter PIN code first --</option>';
+  areaInput.disabled = true;
   CS.area = '';
   document.getElementById('bk-city').value = '';
   CS.city = '';
+  const sEl = document.getElementById('bk-state');
+  if (sEl) sEl.value = '';
+  CS.state = '';
   checkS3(); updatePill();
 
   if (val.length === 6) {
@@ -275,30 +279,47 @@ pinInput.addEventListener('input', e => {
       .then(r => r.json())
       .then(data => {
         if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
-          const po       = data[0].PostOffice[0];
-          const areaName = po.Name;
-          const city     = po.District || po.Block || po.Division;
-          const state    = po.State;
+          const offices = data[0].PostOffice;
+          const city    = offices[0].District || offices[0].Block || offices[0].Division;
+          const state   = offices[0].State;
 
-          pinArea.className = 'pincode-area matched';
-          pinLabel.textContent = `✓ ${areaName}, ${city}, ${state}`;
+          // Populate area dropdown with ALL localities for this pin
+          areaInput.innerHTML = offices.map((po, i) =>
+            `<option value="${po.Name}">${po.Name}</option>`
+          ).join('');
+          areaInput.disabled = false;
 
-          areaInput.value = areaName;
-          CS.area = areaName;
+          // Default to first option
+          CS.area = offices[0].Name;
+          areaInput.value = offices[0].Name;
+
           document.getElementById('bk-city').value = city;
           CS.city = city;
           const stateInput = document.getElementById('bk-state');
           if (stateInput) stateInput.value = state;
           CS.state = state;
+
+          pinArea.className = 'pincode-area matched';
+          pinLabel.textContent = `✓ ${city}, ${state} — ${offices.length} area(s) found`;
+
+          // Listen for area selection change
+          areaInput.onchange = () => {
+            CS.area = areaInput.value;
+          };
+
         } else {
           pinArea.className = 'pincode-area error';
           pinLabel.textContent = '✖ Invalid PIN code — please check and try again';
+          areaInput.innerHTML = '<option value="">-- Invalid PIN --</option>';
+          areaInput.disabled = true;
+          CS.area = ''; CS.city = ''; CS.state = '';
         }
         checkS3(); updatePill();
       })
       .catch(() => {
         pinArea.className = 'pincode-area error';
         pinLabel.textContent = '⚠️ Could not fetch area. Please fill manually.';
+        areaInput.disabled = true;
         checkS3();
       });
   }
@@ -525,7 +546,18 @@ async function renderSummary() {
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
     ${prefRow}
   `;
-  document.getElementById('summary-price').textContent = `₹${CS.price}`;
+  /* Estimated price — only show for Instant booking type (+₹10 fee), hide otherwise */
+  const priceEl = document.getElementById('summary-price');
+  const priceSection = priceEl?.closest('.summary-price-row')?.parentElement;
+  if (CS.bookingType === 'instant') {
+    if (priceEl) priceEl.textContent = '₹10';
+  } else {
+    // Hide price section — serviceman will provide estimate
+    if (priceEl) priceEl.closest('.summary-price-row').innerHTML = `
+      <span>Estimated Charges</span>
+      <span style="color:var(--cyan);font-size:.85rem">To be estimated by Pro</span>
+    `;
+  }
 
   /* Instant ₹10 fee row */
   const feeRow = document.getElementById('instant-fee-row');
