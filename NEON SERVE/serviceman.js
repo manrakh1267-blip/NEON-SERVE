@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — SERVICEMAN DASHBOARD JS
    ============================================================ */
@@ -144,6 +144,7 @@ async function initServicemanDashboard() {
           amount:   o.amount || 0,
           note:     o.issue || 'No notes.',
           estimate: o.estimate,
+          type:     o.type || 'Standard',
           bargainAmount:  o.bargainAmount,
           counterBargain: o.counterBargain,
           rejectionLog:   o.rejectionLog || [],
@@ -369,8 +370,12 @@ function jobCardHTML(j) {
 
 function jobActions(j) {
   if (j.status === 'pending' || j.status === 'assigned') {
+    const isInstant = j.type === 'Instant Service (+₹10)';
+    const timerHtml = !isInstant
+      ? `<div style="font-weight:600;color:var(--amber);margin-bottom:8px;font-size:0.8rem;text-align:center" class="sm-timer" data-id="${j.id}" data-assigned-at="${j.assignedAt}">⏳ 10:00</div>`
+      : `<div style="font-weight:600;color:var(--cyan);margin-bottom:8px;font-size:0.8rem;text-align:center">⚡ Instant — Accept Now!</div>`;
     return `
-      <div style="font-weight:600;color:var(--amber);margin-bottom:8px;font-size:0.8rem;text-align:center" class="sm-timer" data-id="${j.id}" data-assigned-at="${j.assignedAt}">⏳ 10:00</div>
+      ${timerHtml}
       <button class="btn btn-accept" data-action="accept" data-id="${j.id}">✓ Accept</button><button class="btn btn-reject" data-action="reject" data-id="${j.id}">✗ Reject</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>
     `;
   }

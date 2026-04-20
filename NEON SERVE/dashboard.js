@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — DASHBOARD JS
    ============================================================ */
@@ -259,7 +259,7 @@ function renderBookingsTable(filter) {
       <td>${techCell}</td>
       <td><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
       <td style="font-weight:600">
-        ${b.status === 'assigned' ? `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>` : ''}
+        ${b.status === 'assigned' && b.type !== 'Instant Service (+₹10)' ? `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>` : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">Looking for a professional…</span>' : ''}
         ${b.status === 'accepted_by_sm' ? '<span style="color:var(--text-muted)">Awaiting Estimate</span>' : ''}
         ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: ₹' + (b.estimate?.total || 0) + '</span>' : ''}
@@ -312,7 +312,11 @@ function openBookingDetail(id) {
   if (b.status === 'pending') {
     amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
   } else if (b.status === 'assigned') {
-    amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
+    if (b.type !== 'Instant Service (+₹10)') {
+      amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
+    } else {
+      amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting to all pros…</span>`;
+    }
   } else if (b.status === 'estimated') {
     const est = b.estimate || {};
     amtEl.innerHTML = `
