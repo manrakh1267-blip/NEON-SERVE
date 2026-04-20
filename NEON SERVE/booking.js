@@ -1,9 +1,9 @@
 'use strict';
 /* ============================================================
-   NEONSERVE — BOOKING PAGE JS  (6-step + 3 booking modes)
+   NEONSERVE â€” BOOKING PAGE JS  (6-step + 3 booking modes)
    ============================================================ */
 
-/* ── DOM refs ─────────────────────────────────────────────── */
+/* â”€â”€ DOM refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const DOM = {
   steps:      document.querySelectorAll('.bk-step'),
   indicators: document.querySelectorAll('.step-item'),
@@ -13,7 +13,7 @@ const DOM = {
   slotsGrid:  document.getElementById('slots-grid'),
 };
 
-/* ── STATE ────────────────────────────────────────────────── */
+/* â”€â”€ STATE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 let CS = {
   step:        1,
   bookingType: '',          // 'standard' | 'preferred' | 'instant'
@@ -35,7 +35,7 @@ let CS = {
   isAuth:      !!localStorage.getItem('ns_user'),
 };
 
-/* ── SERVICEMEN DB — live from NSStore ──────────────────── */
+/* â”€â”€ SERVICEMEN DB â€” live from NSStore â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 let SERVICEMEN = [];
 async function initBookingData() {
   if (typeof NSStore !== 'undefined') {
@@ -47,20 +47,20 @@ initBookingData();
 
 const RATE_CARD_ISSUES = {
   'Electrical': [
-    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: '₹300 – ₹450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
-    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: '₹200 – ₹350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
-    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: '₹250 – ₹400',  defaultPrice: 325,  remark: 'Customer provided' },
-    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: '₹120 – ₹200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
-    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: '₹350 – ₹700',  defaultPrice: 525,  remark: 'Size & height dependent' },
-    { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: '₹80 – ₹150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
-    { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: '4–8 switches (board by customer)' },
-    { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: '₹350 – ₹550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
-    { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: '₹250 – ₹500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
-    { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: '₹900 – ₹1800 per room', defaultPrice: 1350, remark: '4–6 points, labour only' },
-    { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: 'Connection & testing' },
-    { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: '₹350 – ₹650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
-    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: '₹500 – ₹900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
-    { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: '₹400 – ₹750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
+    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: 'â‚¹300 â€“ â‚¹450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
+    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: 'â‚¹200 â€“ â‚¹350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
+    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: 'â‚¹250 â€“ â‚¹400',  defaultPrice: 325,  remark: 'Customer provided' },
+    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: 'â‚¹120 â€“ â‚¹200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
+    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: 'â‚¹350 â€“ â‚¹700',  defaultPrice: 525,  remark: 'Size & height dependent' },
+    { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: 'â‚¹80 â€“ â‚¹150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
+    { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: 'â‚¹600 â€“ â‚¹1200', defaultPrice: 900,  remark: '4â€“8 switches (board by customer)' },
+    { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: 'â‚¹350 â€“ â‚¹550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
+    { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: 'â‚¹250 â€“ â‚¹500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
+    { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: 'â‚¹900 â€“ â‚¹1800 per room', defaultPrice: 1350, remark: '4â€“6 points, labour only' },
+    { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: 'â‚¹600 â€“ â‚¹1200', defaultPrice: 900,  remark: 'Connection & testing' },
+    { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: 'â‚¹350 â€“ â‚¹650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
+    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: 'â‚¹500 â€“ â‚¹900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
+    { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: 'â‚¹400 â€“ â‚¹750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
   ],
   'Plumbing': [
     { id: 'plum_1', title: 'Tap & Sink Leakage Fix', defaultPrice: 200 }, { id: 'plum_2', title: 'Motor Pump Install/Repair', defaultPrice: 700 }, 
@@ -93,22 +93,22 @@ const RATE_CARD_ISSUES = {
   ]
 };
 
-/* ── SERVICES ─────────────────────────────────────────────── */
+/* â”€â”€ SERVICES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const SERVICES = [
-  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'⚡', price:599,  spec:'Electrical'   },
-  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',      icon:'🔧', price:499,  spec:'Plumbing'     },
-  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair',  icon:'❄️', price:899,  spec:'AC Servicing' },
-  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',      icon:'🪚', price:699,  spec:'Carpentry'    },
-  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',         icon:'✨', price:1499, spec:'Cleaning'     },
-  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',       icon:'🎨', price:2499, spec:'Painting'     },
+  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'âš¡', price:599,  spec:'Electrical'   },
+  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',      icon:'ðŸ”§', price:499,  spec:'Plumbing'     },
+  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair',  icon:'â„ï¸', price:899,  spec:'AC Servicing' },
+  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',      icon:'ðŸªš', price:699,  spec:'Carpentry'    },
+  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',         icon:'âœ¨', price:1499, spec:'Cleaning'     },
+  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',       icon:'ðŸŽ¨', price:2499, spec:'Painting'     },
 ];
 
-const PINDATA = {}; // No longer used — India Post API handles all pincodes
+const PINDATA = {}; // No longer used â€” India Post API handles all pincodes
 
 
-/* ═══════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    STEP NAVIGATION
-═══════════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function goToStep(target, dir = 'forward') {
   DOM.steps.forEach(s => s.classList.remove('active', 'going-back'));
   const el = document.getElementById(`step-${target}`);
@@ -140,9 +140,9 @@ function updatePill() {
   const visible = CS.step > 1 && CS.step < 6;
   DOM.pill.style.display = visible ? 'flex' : 'none';
   if (visible) {
-    document.getElementById('sp-service').textContent = CS.serviceName || '—';
-    document.getElementById('sp-pin').textContent     = CS.pincode    ? `📍 ${CS.pincode}` : 'Location';
-    document.getElementById('sp-time').textContent    = CS.timeSlot   ? `🕐 ${CS.timeSlot}` : 'Time';
+    document.getElementById('sp-service').textContent = CS.serviceName || 'â€”';
+    document.getElementById('sp-pin').textContent     = CS.pincode    ? `ðŸ“ ${CS.pincode}` : 'Location';
+    document.getElementById('sp-time').textContent    = CS.timeSlot   ? `ðŸ• ${CS.timeSlot}` : 'Time';
   }
 }
 
@@ -151,13 +151,13 @@ document.querySelectorAll('.btn-back').forEach(btn => {
   btn.addEventListener('click', () => goToStep(parseInt(btn.dataset.target), 'back'));
 });
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 1 — BOOKING TYPE
-═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   STEP 1 â€” BOOKING TYPE
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 const BTYPE_META = {
-  standard:  { icon:'📋', label:'Standard Service',       color:'cyan',  msg:'Smart auto-assignment — best matching pro will be allocated.' },
-  preferred: { icon:'⭐', label:'Preferred Serviceman',   color:'amber', msg:'Enter your preferred serviceman ID in Your Details step.' },
-  instant:   { icon:'⚡', label:'Instant Service (+₹10)', color:'green', msg:'Request broadcast to ALL matching servicemen — first available wins!' },
+  standard:  { icon:'ðŸ“‹', label:'Standard Service',       color:'cyan',  msg:'Smart auto-assignment â€” best matching pro will be allocated.' },
+  preferred: { icon:'â­', label:'Preferred Serviceman',   color:'amber', msg:'Enter your preferred serviceman ID in Your Details step.' },
+  instant:   { icon:'âš¡', label:'Instant Service (+â‚¹10)', color:'green', msg:'Request broadcast to ALL matching servicemen â€” first available wins!' },
 };
 
 document.querySelectorAll('.btype-card').forEach(card => {
@@ -172,9 +172,9 @@ document.querySelectorAll('.btype-card').forEach(card => {
 
 document.getElementById('s0-next').addEventListener('click', () => goToStep(2));
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 2 — SERVICE SELECTION
-═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   STEP 2 â€” SERVICE SELECTION
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 DOM.svGrid.innerHTML = SERVICES.map(s => {
   const issues = RATE_CARD_ISSUES[s.spec] || [];
   const issueHtml = issues.map(i => `
@@ -189,7 +189,7 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
   return `
   <div class="svc-card toggle-card" data-sid="${s.id}">
     <div class="svc-card-inner">
-      <div class="svc-check">✓</div>
+      <div class="svc-check">âœ“</div>
       <div class="svc-icon">${s.icon}</div>
       <div class="svc-name">${s.name}</div>
       <div class="svc-desc">${s.desc}</div>
@@ -211,7 +211,7 @@ document.querySelectorAll('.svc-card').forEach(card => {
     if (!isAct) card.classList.add('expanded');
   });
 
-  // selecting an issue — clicking ANYWHERE on the label box selects it
+  // selecting an issue â€” clicking ANYWHERE on the label box selects it
   card.querySelectorAll('.svc-issue-item').forEach(item => {
     item.addEventListener('click', e => {
       e.stopPropagation();
@@ -236,9 +236,9 @@ document.querySelectorAll('.svc-card').forEach(card => {
 });
 document.getElementById('s1-next').addEventListener('click', () => goToStep(3));
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 3 — LOCATION
-═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   STEP 3 â€” LOCATION
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 const pinInput  = document.getElementById('bk-pincode');
 const pinArea   = document.getElementById('pincode-area');
 const pinLabel  = document.getElementById('pincode-label');
@@ -249,7 +249,8 @@ const s2Next    = document.getElementById('s2-next');
 function checkS3() {
   const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
   const addrOk = addrInput.value.trim().length > 5;
-  s2Next.disabled = !(pinOk && addrOk);
+  const areaOk = !!(CS.area && CS.city);
+  s2Next.disabled = !(pinOk && addrOk && areaOk);
 }
 
 pinInput.addEventListener('input', e => {
@@ -268,7 +269,7 @@ pinInput.addEventListener('input', e => {
 
   if (val.length === 6) {
     pinArea.className = 'pincode-area';
-    pinLabel.textContent = '🔍 Detecting area…';
+    pinLabel.textContent = 'ðŸ” Detecting areaâ€¦';
 
     fetch(`https://api.postalpincode.in/pincode/${val}`)
       .then(r => r.json())
@@ -280,7 +281,7 @@ pinInput.addEventListener('input', e => {
           const state    = po.State;
 
           pinArea.className = 'pincode-area matched';
-          pinLabel.textContent = `✓ ${areaName}, ${city}, ${state}`;
+          pinLabel.textContent = `âœ“ ${areaName}, ${city}, ${state}`;
 
           areaInput.value = areaName;
           CS.area = areaName;
@@ -288,13 +289,13 @@ pinInput.addEventListener('input', e => {
           CS.city = city;
         } else {
           pinArea.className = 'pincode-area error';
-          pinLabel.textContent = '✗ Invalid PIN code — please check and try again';
+          pinLabel.textContent = 'âœ— Invalid PIN code â€” please check and try again';
         }
         checkS3(); updatePill();
       })
       .catch(() => {
         pinArea.className = 'pincode-area error';
-        pinLabel.textContent = '⚠ Could not fetch area. Please fill manually.';
+        pinLabel.textContent = 'âš  Could not fetch area. Please fill manually.';
         checkS3();
       });
   }
@@ -311,9 +312,9 @@ document.querySelectorAll('.pchip').forEach(chip => {
 addrInput.addEventListener('input', e => { CS.address = e.target.value; checkS3(); });
 s2Next.addEventListener('click', () => goToStep(4));
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 4 — DATE & TIME
-═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   STEP 4 â€” DATE & TIME
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 const s3Next = document.getElementById('s3-next');
 
 function renderMockCal() {
@@ -366,9 +367,9 @@ function renderSlots() {
 
 s3Next.addEventListener('click', () => goToStep(5));
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 5 — YOUR DETAILS
-═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   STEP 5 â€” YOUR DETAILS
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 const fnIn  = document.getElementById('bk-fname');
 const lnIn  = document.getElementById('bk-lname');
 const phIn  = document.getElementById('bk-phone');
@@ -457,13 +458,13 @@ prefSmInput?.addEventListener('input', e => {
     CS.prefSmObj = match;
     prefSmResult.className = 'pref-sm-result found';
     prefSmResult.innerHTML = `
-      ✓ <strong>${match.name}</strong> — ${match.role}
-      &nbsp;·&nbsp; ⭐ ${match.rating} &nbsp;·&nbsp; ${match.jobs} jobs
-      &nbsp;·&nbsp; Covers: ${match.pincs.join(', ')}
+      âœ“ <strong>${match.name}</strong> â€” ${match.role}
+      &nbsp;Â·&nbsp; â­ ${match.rating} &nbsp;Â·&nbsp; ${match.jobs} jobs
+      &nbsp;Â·&nbsp; Covers: ${match.pincs.join(', ')}
     `;
   } else {
     prefSmResult.className = 'pref-sm-result error';
-    prefSmResult.textContent = `✗ No serviceman found with ID "${val}". Check your booking confirmation for the correct ID.`;
+    prefSmResult.textContent = `âœ— No serviceman found with ID "${val}". Check your booking confirmation for the correct ID.`;
   }
   checkS5();
 });
@@ -486,9 +487,9 @@ s4Next.addEventListener('click', () => {
   goToStep(6);
 });
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 6 — SUMMARY & AUTH GATE
-═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   STEP 6 â€” SUMMARY & AUTH GATE
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 async function renderSummary() {
   const bMeta = BTYPE_META[CS.bookingType] || BTYPE_META.standard;
 
@@ -503,19 +504,19 @@ async function renderSummary() {
   const sumDiv = document.getElementById('summary-rows');
   let prefRow = '';
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
-    prefRow = `<div class="sum-row"><span class="sum-row-label">Preferred Pro</span><span class="sum-row-val" style="color:var(--amber)">⭐ ${CS.prefSmObj.name} (${CS.prefSmObj.id})</span></div>`;
+    prefRow = `<div class="sum-row"><span class="sum-row-label">Preferred Pro</span><span class="sum-row-val" style="color:var(--amber)">â­ ${CS.prefSmObj.name} (${CS.prefSmObj.id})</span></div>`;
   }
   sumDiv.innerHTML = `
     <div class="sum-row"><span class="sum-row-label">Booking Type</span><span class="sum-row-val">${bMeta.icon} ${bMeta.label}</span></div>
     <div class="sum-row"><span class="sum-row-label">Service</span><span class="sum-row-val">${CS.serviceName}</span></div>
     <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">Apr ${CS.date}, 2026 at ${CS.timeSlot}</span></div>
-    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val">${CS.address}<br>${CS.pincode} — ${CS.area}</span></div>
+    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val">${CS.address}<br>${CS.pincode} â€” ${CS.area}</span></div>
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
     ${prefRow}
   `;
-  document.getElementById('summary-price').textContent = `₹${CS.price}`;
+  document.getElementById('summary-price').textContent = `â‚¹${CS.price}`;
 
-  /* Instant ₹10 fee row */
+  /* Instant â‚¹10 fee row */
   const feeRow = document.getElementById('instant-fee-row');
   if (feeRow) feeRow.style.display = CS.bookingType === 'instant' ? 'flex' : 'none';
 
@@ -527,12 +528,12 @@ async function renderSummary() {
     if (authCard) {
       authCard.innerHTML = `
         <div style="text-align:center;padding:28px 20px;">
-          <div style="font-size:2rem;margin-bottom:12px;">👋</div>
+          <div style="font-size:2rem;margin-bottom:12px;">ðŸ‘‹</div>
           <p style="color:var(--text-s);margin-bottom:20px;font-size:.9rem">
             Signed in as <strong style="color:var(--cyan)">${userName}</strong>
           </p>
           <button class="btn-confirm" id="final-confirm-btn">
-            ${CS.bookingType === 'instant' ? '⚡ Confirm &amp; Broadcast (₹10)' : 'Confirm Booking Now'}
+            ${CS.bookingType === 'instant' ? 'âš¡ Confirm &amp; Broadcast (â‚¹10)' : 'Confirm Booking Now'}
           </button>
         </div>
       `;
@@ -569,7 +570,7 @@ document.getElementById('ag-login-btn')?.addEventListener('click', async e => {
   const email = document.getElementById('ag-l-email').value.trim();
   if (!email) { document.getElementById('ag-l-error').textContent = 'Please enter your email.'; return; }
   document.getElementById('ag-l-error').textContent = '';
-  btn.textContent = 'Authenticating…'; btn.disabled = true;
+  btn.textContent = 'Authenticatingâ€¦'; btn.disabled = true;
   await delay(900);
   const nameParts = email.split('@')[0].replace(/[._-]/g,' ').split(' ');
   localStorage.setItem('ns_user', JSON.stringify({
@@ -592,16 +593,16 @@ document.getElementById('ag-signup-btn')?.addEventListener('click', async e => {
   if (!fn || !em || !ph) { errEl.textContent = 'Please fill in all required fields.'; return; }
   if (!terms)            { errEl.textContent = 'Please accept the Terms of Service.';  return; }
   errEl.textContent = '';
-  btn.textContent = 'Creating Account…'; btn.disabled = true;
+  btn.textContent = 'Creating Accountâ€¦'; btn.disabled = true;
   await delay(1000);
   localStorage.setItem('ns_user', JSON.stringify({ firstName:fn, lastName:ln, email:em, phone:ph, role:'customer' }));
   CS.isAuth = true;
   startAssignment();
 });
 
-/* ═══════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    ASSIGNMENT ENGINE  (3 modes)
-═══════════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 async function startAssignment() {
   // Show assignment animation
   DOM.steps.forEach(s => s.classList.remove('active'));
@@ -609,7 +610,7 @@ async function startAssignment() {
   DOM.pill.style.display = 'none';
 
   const svc = SERVICES.find(s => s.id === CS.serviceId);
-  document.getElementById('assign-service-icon').textContent = svc?.icon || '🔧';
+  document.getElementById('assign-service-icon').textContent = svc?.icon || 'ðŸ”§';
 
   const a1 = document.getElementById('acrit-1');
   const a2 = document.getElementById('acrit-2');
@@ -617,19 +618,19 @@ async function startAssignment() {
 
   // Customise labels based on booking mode
   if (CS.bookingType === 'preferred') {
-    document.querySelector('.assign-title').textContent = 'Connecting you with your preferred pro…';
+    document.querySelector('.assign-title').textContent = 'Connecting you with your preferred proâ€¦';
     a1.querySelector('.acrit-label').textContent = 'Verifying Serviceman ID';
     a2.querySelector('.acrit-label').textContent = 'Confirming Pincode Coverage';
     a3.querySelector('.acrit-label').textContent = 'Checking Availability';
   } else if (CS.bookingType === 'instant') {
-    document.querySelector('.assign-title').textContent = '⚡ Broadcasting to all matching pros…';
+    document.querySelector('.assign-title').textContent = 'âš¡ Broadcasting to all matching prosâ€¦';
     a1.querySelector('.acrit-label').textContent = 'Matching Specialization';
     a2.querySelector('.acrit-label').textContent = 'Broadcasting to Area Pincodes';
-    a3.querySelector('.acrit-label').textContent = 'First Available Responding…';
+    a3.querySelector('.acrit-label').textContent = 'First Available Respondingâ€¦';
     // change ring colors to green for instant
     document.querySelectorAll('.assign-ring').forEach(r => { r.style.borderColor = 'rgba(0,255,136,0.5)'; });
   } else {
-    document.querySelector('.assign-title').textContent = 'Finding your best match…';
+    document.querySelector('.assign-title').textContent = 'Finding your best matchâ€¦';
     a1.querySelector('.acrit-label').textContent = 'Matching Specialization';
     a2.querySelector('.acrit-label').textContent = 'Checking Pincode Coverage';
     a3.querySelector('.acrit-label').textContent = 'Verifying Time Slot';
@@ -666,19 +667,19 @@ async function showConfirmation() {
   const svc = SERVICES.find(s => s.id === CS.serviceId);
   let match = null;
 
-  /* ── MODE-SPECIFIC MATCHING LOGIC ── */
+  /* â”€â”€ MODE-SPECIFIC MATCHING LOGIC â”€â”€ */
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
     // Direct assign without checking pincode/slot (user trusts this pro)
     match = CS.prefSmObj;
     document.getElementById('done-sub').textContent =
       `${match.name} has been directly assigned per your preference.`;
-    document.getElementById('asm-match-badge').innerHTML = `⭐ Preferred Pro`;
+    document.getElementById('asm-match-badge').innerHTML = `â­ Preferred Pro`;
     document.getElementById('asm-match-badge').style.background  = 'rgba(255,179,71,.12)';
     document.getElementById('asm-match-badge').style.color       = 'var(--amber)';
     document.getElementById('asm-match-badge').style.borderColor = 'rgba(255,179,71,.3)';
 
   } else if (CS.bookingType === 'instant') {
-    // Broadcast: find ALL matching (spec + pincode) — assign highest-rated
+    // Broadcast: find ALL matching (spec + pincode) â€” assign highest-rated
     const candidates = SERVICEMEN.filter(sm =>
       sm.spec === svc.spec && sm.pincs.includes(CS.pincode)
     ).sort((a, b) => b.rating - a.rating);
@@ -686,8 +687,8 @@ async function showConfirmation() {
     match = candidates[0] || SERVICEMEN.find(sm => sm.spec === svc.spec) || null;
     if (match) {
       document.getElementById('done-sub').textContent =
-        `⚡ ${match.name} responded first from ${candidates.length || 1} matching professional${candidates.length > 1 ? 's' : ''}!`;
-      document.getElementById('asm-match-badge').innerHTML = `⚡ Instant Assign`;
+        `âš¡ ${match.name} responded first from ${candidates.length || 1} matching professional${candidates.length > 1 ? 's' : ''}!`;
+      document.getElementById('asm-match-badge').innerHTML = `âš¡ Instant Assign`;
       document.getElementById('asm-match-badge').style.background  = 'rgba(0,255,136,.12)';
       document.getElementById('asm-match-badge').style.color       = 'var(--green)';
       document.getElementById('asm-match-badge').style.borderColor = 'rgba(0,255,136,.3)';
@@ -714,24 +715,24 @@ async function showConfirmation() {
   CS.price = 0; 
   document.getElementById('summary-price').textContent = `Est. to be provided`;
 
-  /* Populate confirmation card — hide SM identity until they accept */
+  /* Populate confirmation card â€” hide SM identity until they accept */
   if (match) {
     document.getElementById('assigned-sm-card').style.display = 'block';
     document.getElementById('no-match-card').style.display    = 'none';
 
-    // Show waiting state — do NOT reveal name/phone until SM accepts
-    document.getElementById('asm-avatar').textContent  = '👷';
+    // Show waiting state â€” do NOT reveal name/phone until SM accepts
+    document.getElementById('asm-avatar').textContent  = 'ðŸ‘·';
     document.getElementById('asm-avatar').style.fontSize = '1.6rem';
     document.getElementById('asm-name').innerHTML =
       `Serviceman Assigned &nbsp;<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);animation:livePulse 1.5s ease-in-out infinite"></span>`;
-    document.getElementById('asm-role').textContent  = 'Verified Professional · Awaiting Acceptance';
+    document.getElementById('asm-role').textContent  = 'Verified Professional Â· Awaiting Acceptance';
     document.getElementById('asm-rating').innerHTML  =
-      `<span style="color:var(--amber);font-size:.82rem">⏳ Waiting for pro to accept your request…</span>`;
-    document.getElementById('asm-phone').textContent = '——————';
+      `<span style="color:var(--amber);font-size:.82rem">â³ Waiting for pro to accept your requestâ€¦</span>`;
+    document.getElementById('asm-phone').textContent = 'â€”â€”â€”â€”â€”â€”';
     document.getElementById('asm-area').textContent  = CS.area || 'Nearby';
 
-    // Match badge → "Pending Accept"
-    document.getElementById('asm-match-badge').innerHTML      = '⏳ Pending Accept';
+    // Match badge â†’ "Pending Accept"
+    document.getElementById('asm-match-badge').innerHTML      = 'â³ Pending Accept';
     document.getElementById('asm-match-badge').style.background  = 'rgba(255,179,71,.12)';
     document.getElementById('asm-match-badge').style.color       = 'var(--amber)';
     document.getElementById('asm-match-badge').style.borderColor = 'rgba(255,179,71,.3)';
@@ -746,8 +747,8 @@ async function showConfirmation() {
       <div class="asm-detail-cell"><div class="asm-detail-label">Time</div><div class="asm-detail-val" style="color:var(--cyan)">${CS.timeSlot}</div></div>
     `;
 
-    const typeTag = CS.bookingType === 'instant'   ? '⚡ Instant Broadcast' :
-                    CS.bookingType === 'preferred'  ? '⭐ Preferred Pro'     : '🎯 Smart Match';
+    const typeTag = CS.bookingType === 'instant'   ? 'âš¡ Instant Broadcast' :
+                    CS.bookingType === 'preferred'  ? 'â­ Preferred Pro'     : 'ðŸŽ¯ Smart Match';
     document.getElementById('asm-tags').innerHTML = `
       <span class="asm-tag">${svc.name} Specialist</span>
       <span class="asm-tag" style="border-color:var(--cyan);color:var(--cyan)">Price: TBD</span>
@@ -758,7 +759,7 @@ async function showConfirmation() {
   } else {
     document.getElementById('assigned-sm-card').style.display = 'none';
     document.getElementById('no-match-card').style.display    = 'flex';
-    document.getElementById('done-sub').textContent           = 'Your booking is registered — our team will allocate a pro shortly.';
+    document.getElementById('done-sub').textContent           = 'Your booking is registered â€” our team will allocate a pro shortly.';
   }
 
   /* Booking ID */
@@ -767,8 +768,8 @@ async function showConfirmation() {
 
   /* Persist booking to NSStore */
   const currentUser = NSStore.getCurrentCustomer();
-  const typeLabel = CS.bookingType === 'instant' ? '⚡ Instant' :
-                    CS.bookingType === 'preferred' ? '⭐ Preferred' : '📋 Standard';
+  const typeLabel = CS.bookingType === 'instant' ? 'âš¡ Instant' :
+                    CS.bookingType === 'preferred' ? 'â­ Preferred' : 'ðŸ“‹ Standard';
   const finalPrice = CS.bookingType === 'instant' ? CS.price + 10 : CS.price;
 
   // Also keep localStorage copy for backward-compat with dashboard
@@ -777,9 +778,9 @@ async function showConfirmation() {
     id:      bId,
     type:    typeLabel,
     service: `${CS.serviceName} - ${CS.issueName || 'General'}`,
-    date:    `Apr ${CS.date}, 2026 · ${CS.timeSlot}`,
+    date:    `Apr ${CS.date}, 2026 Â· ${CS.timeSlot}`,
     status:  match ? 'Assigned' : 'Pending',
-    pro:     match ? match.name : 'Allocating…',
+    pro:     match ? match.name : 'Allocatingâ€¦',
     price:   finalPrice,
   });
   localStorage.setItem('ns_active_jobs', JSON.stringify(jobs));
@@ -797,10 +798,10 @@ async function showConfirmation() {
         smName:        match?.name || 'Pending',
         service:       svc?.name   || CS.serviceName,
         issue:         CS.issueName || 'General',
-        icon:          svc?.icon   || '🏠',
+        icon:          svc?.icon   || 'ðŸ ',
         type:          typeLabel,
         date:          `Apr ${CS.date}, 2026`,
-        time:          CS.timeSlot || '—',
+        time:          CS.timeSlot || 'â€”',
         pincode:       CS.pincode,
         area:          CS.area,
         address:       CS.address,
@@ -813,9 +814,9 @@ async function showConfirmation() {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    UTILITIES
-═══════════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
@@ -860,3 +861,4 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 });
+
