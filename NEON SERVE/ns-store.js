@@ -206,6 +206,7 @@ const NSStore = (() => {
       address:      data.address      || '',
       amount:       data.amount       || 0,
       status:       data.smId ? 'assigned' : 'pending',
+      assignedAt:   data.smId ? new Date().toISOString() : null,
       payment:      'Pending',
     };
 
@@ -294,10 +295,15 @@ const NSStore = (() => {
       smId: newSmId,
       smName: newSmName,
       status: newStatus,
+      assignedAt: newSmId ? new Date().toISOString() : null,
       estimate: null,
       bargainAmount: null,
       counterBargain: null
     });
+  }
+
+  async function autoReassignExpiredOrder(orderId) {
+    return declineBargainAndReassign(orderId, null, 'Auto-reassigned due to 10-minute acceptance timeout');
   }
 
   async function submitCounterBargain(orderId, amount) {
@@ -332,6 +338,19 @@ const NSStore = (() => {
   function subscribeToMessages(orderId, callback) {
     return supabase.channel('msgs-' + orderId)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `orderid=eq.${orderId}` }, p => callback(p.new))
+      .subscribe();
+  }
+
+  function subscribeToOrderUpdates(orderId, callback) {
+    return supabase.channel('order-' + orderId)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` }, p => callback(p.new))
+      .subscribe();
+  }
+
+  function subscribeToUserOrders(userType, userId, callback) {
+    const filterCol = userType === 'customer' ? 'customerId' : 'smId';
+    return supabase.channel('user-orders-' + userId)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `${filterCol}=eq.${userId}` }, p => callback(p))
       .subscribe();
   }
 
@@ -411,10 +430,13 @@ const NSStore = (() => {
     acceptEstimate,
     acceptJob,
     declineBargainAndReassign,
+    autoReassignExpiredOrder,
     // Messages
     getMessages,
     sendMessage,
     subscribeToMessages,
+    subscribeToOrderUpdates,
+    subscribeToUserOrders,
     // Session
     getCurrentCustomer,
     getCurrentServiceman,

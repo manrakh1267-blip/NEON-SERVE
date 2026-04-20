@@ -681,8 +681,8 @@ async function showConfirmation() {
     const candidates = SERVICEMEN.filter(sm =>
       sm.spec === svc.spec && sm.pincs.includes(CS.pincode)
     ).sort((a, b) => b.rating - a.rating);
-    // Fallback: any matching spec, then any serviceman
-    match = candidates[0] || SERVICEMEN.find(sm => sm.spec === svc.spec) || SERVICEMEN[0] || null;
+    // Fallback: any matching spec
+    match = candidates[0] || SERVICEMEN.find(sm => sm.spec === svc.spec) || null;
     if (match) {
       document.getElementById('done-sub').textContent =
         `⚡ ${match.name} responded first from ${candidates.length || 1} matching professional${candidates.length > 1 ? 's' : ''}!`;
@@ -702,9 +702,8 @@ async function showConfirmation() {
 
     // Fallback 1: same spec, any pincode/slot
     if (!match) match = SERVICEMEN.find(sm => sm.spec === svc.spec) || null;
-    // Fallback 2: any serviceman at all
-    if (!match && SERVICEMEN.length > 0) match = SERVICEMEN[0];
-
+    
+    // We NO LONGER fall back to ANY serviceman to prevent Plumbing getting an Electrician
     if (match) {
       document.getElementById('done-sub').textContent = 'Your serviceman has been assigned. Expect a call before arrival.';
     }
@@ -749,10 +748,10 @@ async function showConfirmation() {
     const typeTag = CS.bookingType === 'instant'   ? '⚡ Instant Broadcast' :
                     CS.bookingType === 'preferred'  ? '⭐ Preferred Pro'     : '🎯 Smart Match';
     document.getElementById('asm-tags').innerHTML = `
-      <span class="asm-tag">${match.spec} Specialist</span>
+      <span class="asm-tag">${svc.name} Specialist</span>
       <span class="asm-tag" style="border-color:var(--cyan);color:var(--cyan)">Price: TBD</span>
       <span class="asm-tag">${typeTag}</span>
-      <span class="asm-tag" style="border-color:var(--amber);color:var(--amber)">Waiting for Accept</span>
+      <span class="asm-tag" id="waiting-tag" style="border-color:var(--amber);color:var(--amber)">Waiting for Accept</span>
     `;
 
   } else {

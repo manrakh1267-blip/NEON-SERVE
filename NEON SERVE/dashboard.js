@@ -86,6 +86,7 @@ async function initDashboard() {
           bargainAmount:  o.bargainAmount,
           counterBargain: o.counterBargain,
           cancelReason:   o.cancelReason || null,
+          assignedAt:     o.assignedAt || null,
         });
       });
 
@@ -110,6 +111,7 @@ async function initDashboard() {
             bargainAmount:  o.bargainAmount,
             counterBargain: o.counterBargain,
             cancelReason:   o.cancelReason || null,
+            assignedAt:     o.assignedAt || null,
           });
         }
       });
@@ -176,7 +178,8 @@ async function initDashboard() {
             amount: payload.new.amount,
             estimate: payload.new.estimate,
             bargainAmount: payload.new.bargainAmount,
-            counterBargain: payload.new.counterBargain
+            counterBargain: payload.new.counterBargain,
+            assignedAt: payload.new.assignedAt,
           };
 
           const existingIdx = BOOKINGS.findIndex(b => b.id === mapped.id);
@@ -256,7 +259,7 @@ function renderBookingsTable(filter) {
       <td>${techCell}</td>
       <td><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
       <td style="font-weight:600">
-        ${b.status === 'assigned' ? '<span style="color:var(--amber);font-size:.82rem">⏳ Waiting for Pro to Accept</span>' : ''}
+        ${b.status === 'assigned' ? `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>` : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">Looking for a professional…</span>' : ''}
         ${b.status === 'accepted_by_sm' ? '<span style="color:var(--text-muted)">Awaiting Estimate</span>' : ''}
         ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: ₹' + (b.estimate?.total || 0) + '</span>' : ''}
@@ -306,8 +309,10 @@ function openBookingDetail(id) {
 
   // ── Amount display by status ──
   const amtEl = document.getElementById('bd-amount');
-  if (b.status === 'pending' || b.status === 'assigned') {
+  if (b.status === 'pending') {
     amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
+  } else if (b.status === 'assigned') {
+    amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
   } else if (b.status === 'estimated') {
     const est = b.estimate || {};
     amtEl.innerHTML = `
@@ -1070,3 +1075,32 @@ document.getElementById('cust-chat-search')?.addEventListener('input', e => {
     el.style.display = el.dataset.smname?.toLowerCase().includes(q) ? '' : 'none';
   });
 });
+
+/* ── 16. LIVE TIMERS ── */
+setInterval(() => {
+  document.querySelectorAll('.timer-cell').forEach(el => {
+    const at = el.dataset.assignedAt;
+    if (!at || at === 'null') return;
+    const assignedTime = new Date(at).getTime();
+    if (isNaN(assignedTime)) return;
+    
+    // 10 minutes
+    const expiresAt = assignedTime + 10 * 60 * 1000;
+    const diff = expiresAt - Date.now();
+    
+    if (diff <= 0) {
+      el.textContent = '⏳ Reassigning...';
+      const orderId = el.dataset.id;
+      if (!el.dataset.triggered) {
+         el.dataset.triggered = "true";
+         if (typeof NSStore !== 'undefined' && NSStore.autoReassignExpiredOrder) {
+           NSStore.autoReassignExpiredOrder(orderId).catch(err => console.error("Reassign failed:", err));
+         }
+      }
+    } else {
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = `⏳ Accepts in ${m}:${s.toString().padStart(2, '0')}`;
+    }
+  });
+}, 1000);

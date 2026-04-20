@@ -148,6 +148,7 @@ async function initServicemanDashboard() {
           counterBargain: o.counterBargain,
           rejectionLog:   o.rejectionLog || [],
           cancelReason:   o.cancelReason || null,
+          assignedAt:     o.assignedAt || null,
         });
       });
     } catch(err) {
@@ -202,6 +203,7 @@ async function initServicemanDashboard() {
             counterBargain: o.counterBargain,
             rejectionLog:   o.rejectionLog || [],
             cancelReason:   o.cancelReason || null,
+            assignedAt:     o.assignedAt || null,
           };
 
           const existingIdx = JOBS.findIndex(j => j.id === mapped.id);
@@ -367,7 +369,10 @@ function jobCardHTML(j) {
 
 function jobActions(j) {
   if (j.status === 'pending' || j.status === 'assigned') {
-    return `<button class="btn btn-accept" data-action="accept" data-id="${j.id}">✓ Accept</button><button class="btn btn-reject" data-action="reject" data-id="${j.id}">✗ Reject</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+    return `
+      <div style="font-weight:600;color:var(--amber);margin-bottom:8px;font-size:0.8rem;text-align:center" class="sm-timer" data-id="${j.id}" data-assigned-at="${j.assignedAt}">⏳ 10:00</div>
+      <button class="btn btn-accept" data-action="accept" data-id="${j.id}">✓ Accept</button><button class="btn btn-reject" data-action="reject" data-id="${j.id}">✗ Reject</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>
+    `;
   }
   if (j.status === 'accepted_by_sm') {
     return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">Provide Estimate</button>`;
@@ -1251,3 +1256,29 @@ function showToast(msg, type = 'success') {
   setTimeout(() => t.classList.add('show'), 10);
   setTimeout(() => t.classList.remove('show'), 4200);
 }
+
+/* ── 17. LIVE TIMERS ── */
+setInterval(() => {
+  document.querySelectorAll('.sm-timer').forEach(el => {
+    const at = el.dataset.assignedAt;
+    if (!at || at === 'null') return;
+    const assignedTime = new Date(at).getTime();
+    if (isNaN(assignedTime)) return;
+    
+    // 10 minutes
+    const expiresAt = assignedTime + 10 * 60 * 1000;
+    const diff = expiresAt - Date.now();
+    
+    if (diff <= 0) {
+      el.textContent = '⏳ Expired';
+      const card = el.closest('.job-card');
+      if (card) {
+        card.querySelectorAll('.btn-accept').forEach(btn => btn.disabled = true);
+      }
+    } else {
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = `⏳ Accepts in ${m}:${s.toString().padStart(2, '0')}`;
+    }
+  });
+}, 1000);

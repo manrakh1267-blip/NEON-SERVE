@@ -390,6 +390,7 @@ function renderOrdersTable(list) {
       <td>
         <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
           <span class="adm-status adm-status-${o.status}">${cap(o.status)}</span>
+          ${o.status === 'assigned' && o.assignedAt ? `<span class="admin-timer" data-assigned-at="${o.assignedAt}" style="font-size:.7rem;color:var(--amber);font-weight:600">⏳ 10:00</span>` : ''}
           ${o.status === 'cancelled' && o.cancelReason ? `<span style="font-size:.65rem;color:#ff6b6b;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${o.cancelReason}">🚫 ${o.cancelReason}</span>` : ''}
         </div>
       </td>
@@ -443,6 +444,7 @@ window.openOrderModal = async function(id) {
         <div style="font-size:.75rem;color:var(--text-m);font-family:monospace;letter-spacing:.04em;margin-bottom:6px">${o.id}</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:700;background:${sc.bg};color:${sc.color};border:1px solid ${sc.color}44">${cap(o.status)}</span>
+          ${o.status === 'assigned' && o.assignedAt ? `<span class="admin-timer" data-assigned-at="${o.assignedAt}" style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(255,179,71,.1);border:1px solid rgba(255,179,71,.3);color:var(--amber)">⏳ 10:00</span>` : ''}
           <span style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-m)">${o.type || '📋 Standard'}</span>
         </div>
       </div>
@@ -775,3 +777,25 @@ function avatarGrad(name) {
   ];
   return grads[(name.charCodeAt(0) || 0) % grads.length];
 }
+
+/* ── LIVE TIMERS ── */
+setInterval(() => {
+  document.querySelectorAll('.admin-timer').forEach(el => {
+    const at = el.dataset.assignedAt;
+    if (!at || at === 'null') return;
+    const assignedTime = new Date(at).getTime();
+    if (isNaN(assignedTime)) return;
+    
+    // 10 minutes
+    const expiresAt = assignedTime + 10 * 60 * 1000;
+    const diff = expiresAt - Date.now();
+    
+    if (diff <= 0) {
+      el.textContent = '⏳ Expired (Auto-Reassigning...)';
+    } else {
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = `⏳ Accepts in ${m}:${s.toString().padStart(2, '0')}`;
+    }
+  });
+}, 1000);
