@@ -369,11 +369,11 @@ function openBookingDetail(id) {
 
   // â”€â”€ Timeline â”€â”€
   const allSteps = [
-    { key:'booked',    label:'Booking Created',     icon:'🏠' },
-    { key:'assigned',  label:'Serviceman Assigned', icon:'🏠' },
+    { key:'booked',    label:'Booking Created',     icon:'📋' },
+    { key:'assigned',  label:'Serviceman Assigned', icon:'👷' },
     { key:'accepted',  label:'Pro Accepted',        icon:'✅' },
     { key:'estimated', label:'Estimate Sent',       icon:'💰' },
-    { key:'ongoing',   label:'Work In Progress',    icon:'🏠' },
+    { key:'ongoing',   label:'Work In Progress',    icon:'🔧' },
     { key:'completed', label:'Service Completed',   icon:'🎉' },
   ];
   const doneKeys = {
@@ -440,7 +440,7 @@ function openBookingDetail(id) {
         <!-- Material cost row -->
         <div style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">🏠 Material Cost</span>
+            <span style="color:var(--text-muted)">🔩 Material Cost</span>
             <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
