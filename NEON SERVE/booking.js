@@ -409,7 +409,38 @@ document.getElementById('s3-next')?.addEventListener('click', updateDetailsStep)
 // Also triggered when navigating forward to step 5
 const origGoToStep = goToStep;
 
-[fnIn, lnIn, phIn].forEach(el => el.addEventListener('input', checkS5));
+[fnIn, lnIn].forEach(el => el.addEventListener('input', checkS5));
+phIn?.addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, ''); // restrict to numbers only
+  checkS5();
+});
+
+/* Country Code Dropdown Logic */
+const cSelect = document.getElementById('country-select');
+const cDropdown = document.getElementById('country-dropdown');
+const csFlag = document.getElementById('cs-flag');
+const csCode = document.getElementById('cs-code');
+let selectedCountryCode = '+91';
+
+if (cSelect && cDropdown) {
+  cSelect.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cDropdown.classList.toggle('show');
+  });
+
+  document.querySelectorAll('.cd-item').forEach(item => {
+    item.addEventListener('click', () => {
+      csFlag.textContent = item.dataset.flag;
+      csCode.textContent = item.dataset.code;
+      selectedCountryCode = item.dataset.code;
+      cDropdown.classList.remove('show');
+    });
+  });
+
+  document.addEventListener('click', () => {
+    cDropdown.classList.remove('show');
+  });
+}
 
 /* Preferred SM ID live lookup */
 prefSmInput?.addEventListener('input', e => {
@@ -448,7 +479,7 @@ document.querySelectorAll('.hchip').forEach(c => {
 s4Next.addEventListener('click', () => {
   CS.user.fname = fnIn.value.trim();
   CS.user.lname = lnIn.value.trim();
-  CS.user.phone = phIn.value.trim();
+  CS.user.phone = selectedCountryCode + ' ' + phIn.value.trim();
   CS.user.email = document.getElementById('bk-email').value.trim();
   CS.user.note  = document.getElementById('bk-note').value.trim();
   goToStep(6);
