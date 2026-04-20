@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — BOOKING PAGE JS  (6-step + 3 booking modes)
    ============================================================ */
@@ -287,15 +287,18 @@ pinInput.addEventListener('input', e => {
           CS.area = areaName;
           document.getElementById('bk-city').value = city;
           CS.city = city;
+          const stateInput = document.getElementById('bk-state');
+          if (stateInput) stateInput.value = state;
+          CS.state = state;
         } else {
           pinArea.className = 'pincode-area error';
-          pinLabel.textContent = '✗ Invalid PIN code — please check and try again';
+          pinLabel.textContent = '✖ Invalid PIN code — please check and try again';
         }
         checkS3(); updatePill();
       })
       .catch(() => {
         pinArea.className = 'pincode-area error';
-        pinLabel.textContent = '⚠ Could not fetch area. Please fill manually.';
+        pinLabel.textContent = '⚠️ Could not fetch area. Please fill manually.';
         checkS3();
       });
   }
@@ -365,7 +368,7 @@ function renderSlots() {
   });
 }
 
-s3Next.addEventListener('click', () => goToStep(5));
+s3Next.addEventListener('click', () => goToStep(3));
 
 /* ═══════════════════════════════════════════════════════════
    STEP 5 — YOUR DETAILS
@@ -417,33 +420,6 @@ phIn?.addEventListener('input', e => {
   checkS5();
 });
 
-/* Country Code Dropdown Logic */
-const cSelect = document.getElementById('country-select');
-const cDropdown = document.getElementById('country-dropdown');
-const csFlag = document.getElementById('cs-flag');
-const csCode = document.getElementById('cs-code');
-let selectedCountryCode = '+91';
-
-if (cSelect && cDropdown) {
-  cSelect.addEventListener('click', (e) => {
-    e.stopPropagation();
-    cDropdown.classList.toggle('show');
-  });
-
-  document.querySelectorAll('.cd-item').forEach(item => {
-    item.addEventListener('click', () => {
-      csFlag.textContent = item.dataset.flag;
-      csCode.textContent = item.dataset.code;
-      selectedCountryCode = item.dataset.code;
-      cDropdown.classList.remove('show');
-    });
-  });
-
-  document.addEventListener('click', () => {
-    cDropdown.classList.remove('show');
-  });
-}
-
 /* Preferred SM ID live lookup */
 prefSmInput?.addEventListener('input', e => {
   const val = e.target.value.trim().toUpperCase();
@@ -481,7 +457,7 @@ document.querySelectorAll('.hchip').forEach(c => {
 s4Next.addEventListener('click', () => {
   CS.user.fname = fnIn.value.trim();
   CS.user.lname = lnIn.value.trim();
-  CS.user.phone = selectedCountryCode + ' ' + phIn.value.trim();
+  CS.user.phone = phIn.value.trim();
   CS.user.email = document.getElementById('bk-email').value.trim();
   CS.user.note  = document.getElementById('bk-note').value.trim();
   goToStep(6);
@@ -510,7 +486,7 @@ async function renderSummary() {
     <div class="sum-row"><span class="sum-row-label">Booking Type</span><span class="sum-row-val">${bMeta.icon} ${bMeta.label}</span></div>
     <div class="sum-row"><span class="sum-row-label">Service</span><span class="sum-row-val">${CS.serviceName}</span></div>
     <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">Apr ${CS.date}, 2026 at ${CS.timeSlot}</span></div>
-    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val">${CS.address}<br>${CS.pincode} — ${CS.area}</span></div>
+    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} — ${CS.pincode}</span></span></div>
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
     ${prefRow}
   `;
