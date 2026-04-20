@@ -754,54 +754,18 @@ async function showConfirmation() {
     
     // We NO LONGER fall back to ANY serviceman to prevent Plumbing getting an Electrician
     if (match) {
-      document.getElementById('done-sub').textContent = 'Your serviceman has been assigned. Expect a call before arrival.';
+      document.getElementById('done-sub').textContent = 'Your request has been sent to an available professional in your area.';
     }
   }
 
   /* Populate confirmation card — hide SM identity until they accept */
   if (match) {
     document.getElementById('assigned-sm-card').style.display = 'block';
-
-    // Show waiting state — do NOT reveal name/phone until SM accepts
-    document.getElementById('asm-avatar').textContent  = '👷';
-    document.getElementById('asm-avatar').style.fontSize = '1.6rem';
-    document.getElementById('asm-name').innerHTML =
-      `Serviceman Assigned &nbsp;<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);animation:livePulse 1.5s ease-in-out infinite"></span>`;
-    document.getElementById('asm-role').textContent  = 'Verified Professional · Awaiting Acceptance';
-    document.getElementById('asm-rating').innerHTML  =
-      `<span style="color:var(--amber);font-size:.82rem">⏳ Waiting for pro to accept your request…</span>`;
-    document.getElementById('asm-phone').textContent = '——————';
-    document.getElementById('asm-area').textContent  = CS.area || 'Nearby';
-
-    // Match badge → "Pending Accept"
-    document.getElementById('asm-match-badge').innerHTML      = '⏳ Pending Accept';
-    document.getElementById('asm-match-badge').style.background  = 'rgba(255,179,71,.12)';
-    document.getElementById('asm-match-badge').style.color       = 'var(--amber)';
-    document.getElementById('asm-match-badge').style.borderColor = 'rgba(255,179,71,.3)';
-
-    // Update done-sub message
-    document.getElementById('done-sub').textContent =
-      'A professional has been assigned. Their details will appear once they accept your request.';
-
-    document.getElementById('asm-details').innerHTML = `
-      <div class="asm-detail-cell"><div class="asm-detail-label">Service</div><div class="asm-detail-val">${svc.name} (${CS.issueName || 'General'})</div></div>
-      <div class="asm-detail-cell"><div class="asm-detail-label">Date</div><div class="asm-detail-val">Apr ${CS.date}</div></div>
-      <div class="asm-detail-cell"><div class="asm-detail-label">Time</div><div class="asm-detail-val" style="color:var(--cyan)">${CS.timeSlot}</div></div>
-    `;
-
-    const typeTag = CS.bookingType === 'instant'   ? '⚡ Instant Broadcast' :
-                    CS.bookingType === 'preferred'  ? '⭐ Preferred Pro'     : '🎯 Smart Match';
-    document.getElementById('asm-tags').innerHTML = `
-      <span class="asm-tag">${svc.name} Specialist</span>
-      <span class="asm-tag" style="border-color:var(--cyan);color:var(--cyan)">Price: TBD</span>
-      <span class="asm-tag">${typeTag}</span>
-      <span class="asm-tag" id="waiting-tag" style="border-color:var(--amber);color:var(--amber)">Waiting for Accept</span>
-    `;
-
+    
+    // (The HTML already contains the static "Waiting for Acceptance" layout we created earlier)
+    
   } else {
     document.getElementById('assigned-sm-card').style.display = 'none';
-    document.getElementById('no-match-card').style.display    = 'flex';
-    document.getElementById('done-sub').textContent           = 'Your booking is registered — our team will allocate a pro shortly.';
   }
 
   /* Booking ID — generate and show */
