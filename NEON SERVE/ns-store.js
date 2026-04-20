@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    NEONSERVE — ns-store.js (Supabase Real-Time DB)
    ============================================================ */
 'use strict';
@@ -164,7 +164,7 @@ const NSStore = (() => {
 
     const { data, error } = await supabase.from('orders')
       .select('*')
-      .or(`customerId.eq.${c.id},customerName.eq.${c.name}`)
+      .or(`customerId.eq.${c.id},customerName.eq."${c.name}"`)
       .order('createdAt', { ascending: false });
     if (error) return [];
     return data || [];
