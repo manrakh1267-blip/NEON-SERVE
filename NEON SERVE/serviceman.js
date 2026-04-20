@@ -370,7 +370,7 @@ function jobCardHTML(j) {
 
 function jobActions(j) {
   if (j.status === 'pending' || j.status === 'assigned') {
-    const isInstant = j.type === 'Instant Service (+₹10)';
+    const isInstant = j.type?.includes('Instant') || j.type === 'Instant Service (+₹10)';
     const timerHtml = !isInstant
       ? `<div style="font-weight:600;color:var(--amber);margin-bottom:8px;font-size:0.8rem;text-align:center" class="sm-timer" data-id="${j.id}" data-assigned-at="${j.assignedAt}">⏳ 10:00</div>`
       : `<div style="font-weight:600;color:var(--cyan);margin-bottom:8px;font-size:0.8rem;text-align:center">⚡ Instant — Accept Now!</div>`;
@@ -818,7 +818,7 @@ async function initMessages() {
         <div class="contact-avatar">${initials}</div>
         <div class="contact-body">
           <div class="contact-name">${j.customer}</div>
-          <div class="contact-last" style="font-size:.72rem;color:var(--text-m)">${j.service || 'Service'} · ${isCompleted ? '🔒 Closed' : '✅ Active'}</div>
+          <div class="contact-last" style="font-size:.72rem;color:var(--text-m)">${j.id} · ${j.service || 'Service'} · ${isCompleted ? '🔒 Closed' : '✅ Active'}</div>
         </div>
         <div class="contact-meta">
           <div class="contact-time" style="font-size:.7rem;color:var(--text-m)">${j.date?.split(',')[0] || ''}</div>
@@ -1269,17 +1269,16 @@ setInterval(() => {
     if (!at || at === 'null') return;
     const assignedTime = new Date(at).getTime();
     if (isNaN(assignedTime)) return;
-    
-    // 10 minutes
+
+    // 10 minutes window
     const expiresAt = assignedTime + 10 * 60 * 1000;
     const diff = expiresAt - Date.now();
-    
+
     if (diff <= 0) {
       el.textContent = '⏳ Expired';
-      const card = el.closest('.job-card');
-      if (card) {
-        card.querySelectorAll('.btn-accept').forEach(btn => btn.disabled = true);
-      }
+      // NOTE: Do NOT disable Accept button here — the serviceman can still accept
+      // if the system has not reassigned it yet. NSStore.autoReassignExpiredOrder
+      // handles actual reassignment asynchronously.
     } else {
       const m = Math.floor(diff / 60000);
       const s = Math.floor((diff % 60000) / 1000);
