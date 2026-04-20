@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
@@ -104,6 +104,10 @@
           <button class="adm-nav-item" data-panel="create-sm" id="anav-create-sm">
             <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
             <span>Create Serviceman</span>
+          </button>
+          <button class="adm-nav-item" data-panel="revenue" id="anav-revenue">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg>
+            <span>Commission Revenue</span>
           </button>
         </div>
       </nav>
@@ -490,6 +494,57 @@
                   <p class="adm-empty-msg">No servicemen created in this session.</p>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── COMMISSION REVENUE PANEL ── -->
+        <section class="adm-panel" id="panel-revenue">
+          <div class="adm-card" style="margin-bottom:20px">
+            <div class="adm-card-header"><h2 class="adm-card-title">Commission Revenue Overview</h2><button class="adm-link-btn" onclick="renderRevenue()">↻ Refresh</button></div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:8px 0;">
+              <div style="background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.15);border-radius:12px;padding:20px;text-align:center;">
+                <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Earned</div>
+                <div style="font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#00f5ff,#00ff88);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">&#8377;<span id="rev-total-earned">0</span></div>
+              </div>
+              <div style="background:rgba(255,77,77,.06);border:1px solid rgba(255,77,77,.15);border-radius:12px;padding:20px;text-align:center;">
+                <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Pending</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#ff6b6b;">&#8377;<span id="rev-total-pending">0</span></div>
+              </div>
+              <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);border-radius:12px;padding:20px;text-align:center;">
+                <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Collected</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#00ff88;">&#8377;<span id="rev-total-collected">0</span></div>
+              </div>
+              <div style="background:rgba(255,170,0,.06);border:1px solid rgba(255,170,0,.15);border-radius:12px;padding:20px;text-align:center;">
+                <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Servicemen with Dues</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#ffaa00;"><span id="rev-sm-with-dues">0</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-Serviceman Dues -->  
+          <div class="adm-card" style="margin-bottom:20px">
+            <div class="adm-card-header"><h2 class="adm-card-title">Serviceman Dues Status</h2></div>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead><tr>
+                  <th>Serviceman</th><th>Total Services</th><th>Total Service Value</th><th>Total Commission</th><th>Paid</th><th>Pending</th><th>Status</th>
+                </tr></thead>
+                <tbody id="rev-sm-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- All Commission Records -->
+          <div class="adm-card">
+            <div class="adm-card-header"><h2 class="adm-card-title">All Commission Records</h2></div>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead><tr>
+                  <th>Batch</th><th>Serviceman</th><th>Service Value</th><th>Commission (5%)</th><th>Status</th><th>Generated</th><th>Paid On</th>
+                </tr></thead>
+                <tbody id="rev-all-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading…</td></tr></tbody>
+              </table>
             </div>
           </div>
         </section>

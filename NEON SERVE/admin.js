@@ -102,6 +102,7 @@ const PAGE_TITLES = {
   servicemen: ['Serviceman Accounts', 'View all active and inactive servicemen'],
   orders:     ['Order History', 'All bookings across the platform'],
   'create-sm':['Create Serviceman', 'Add a new serviceman account with credentials'],
+  revenue:    ['Commission Revenue', 'NeonServe platform fee earnings from servicemen'],
 };
 
 function setupNavigation() {
@@ -802,4 +803,85 @@ setInterval(() => {
   });
 }, 1000);
 
+/* ================================================================
+   COMMISSION REVENUE PANEL
+================================================================ */
+async function renderRevenue() {
+  if (typeof NSStore === 'undefined' || !NSStore.getCommissions) return;
 
+  const [commissions, orders, sms] = await Promise.all([
+    NSStore.getCommissions(),
+    getAllOrders(),
+    getAllServicemen()
+  ]);
+
+  const totalEarned    = commissions.reduce((s,c) => s + (c.commissionamount||0), 0);
+  const totalPending   = commissions.filter(c=>c.status==='pending').reduce((s,c)=>s+(c.commissionamount||0),0);
+  const totalCollected = commissions.filter(c=>c.status==='paid').reduce((s,c)=>s+(c.commissionamount||0),0);
+
+  // Group by serviceman
+  const bySmId = {};
+  commissions.forEach(c => {
+    if (!bySmId[c.smid]) bySmId[c.smid] = { name: c.smname, records: [] };
+    bySmId[c.smid].records.push(c);
+  });
+  const smWithDues = Object.values(bySmId).filter(s => s.records.some(r => r.status === 'pending')).length;
+
+  // Update summary cards
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setText('rev-total-earned',    totalEarned.toFixed(2));
+  setText('rev-total-pending',   totalPending.toFixed(2));
+  setText('rev-total-collected', totalCollected.toFixed(2));
+  setText('rev-sm-with-dues',    smWithDues);
+
+  // Per-SM table
+  const smTbody = document.getElementById('rev-sm-tbody');
+  if (smTbody) {
+    if (Object.keys(bySmId).length === 0) {
+      smTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No commission records yet.</td></tr>`;
+    } else {
+      smTbody.innerHTML = Object.entries(bySmId).map(([smId, { name, records }]) => {
+        const smOrders   = orders.filter(o => o.smid === smId && o.status === 'completed');
+        const svcValue   = smOrders.reduce((s,o) => s+(o.amount||0), 0);
+        const totalComm  = records.reduce((s,c) => s+(c.commissionamount||0), 0);
+        const paid       = records.filter(r=>r.status==='paid').reduce((s,c)=>s+(c.commissionamount||0),0);
+        const pending    = records.filter(r=>r.status==='pending').reduce((s,c)=>s+(c.commissionamount||0),0);
+        return `<tr>
+          <td style="font-weight:600;">${name || smId}</td>
+          <td>${smOrders.length}</td>
+          <td>Rs${svcValue.toFixed(2)}</td>
+          <td style="font-weight:700;">Rs${totalComm.toFixed(2)}</td>
+          <td style="color:#00ff88;">Rs${paid.toFixed(2)}</td>
+          <td style="color:${pending>0?'#ff6b6b':'var(--adm-text-muted)'};">Rs${pending.toFixed(2)}</td>
+          <td><span style="padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:${pending>0?'rgba(255,77,77,.12)':'rgba(0,255,136,.1)'};color:${pending>0?'#ff6b6b':'#00ff88'}">${pending>0?'DUES PENDING':'CLEAR'}</span></td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  // All records table
+  const allTbody = document.getElementById('rev-all-tbody');
+  if (allTbody) {
+    if (commissions.length === 0) {
+      allTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No commission records yet.</td></tr>`;
+    } else {
+      allTbody.innerHTML = commissions.map(c => `
+        <tr>
+          <td>Batch #${c.batchnumber||1}</td>
+          <td style="font-weight:600;">${c.smname||c.smid}</td>
+          <td>Rs${(c.totalserviceamount||0).toFixed(2)}</td>
+          <td style="font-weight:700;">Rs${(c.commissionamount||0).toFixed(2)}</td>
+          <td><span style="padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:${c.status==='pending'?'rgba(255,77,77,.12)':'rgba(0,255,136,.1)'};color:${c.status==='pending'?'#ff6b6b':'#00ff88'}">${c.status==='pending'?'UNPAID':'PAID'}</span></td>
+          <td style="color:var(--adm-text-muted);">${c.createdat ? new Date(c.createdat).toLocaleDateString('en-IN') : '—'}</td>
+          <td style="color:var(--adm-text-muted);">${c.paidat ? new Date(c.paidat).toLocaleDateString('en-IN') : '—'}</td>
+        </tr>
+      `).join('');
+    }
+  }
+}
+
+// Auto-load revenue when panel is navigated to
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-panel="revenue"]');
+  if (btn) setTimeout(renderRevenue, 100);
+});

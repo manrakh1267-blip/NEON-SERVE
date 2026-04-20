@@ -400,8 +400,100 @@ const NSStore = (() => {
     }));
   }
 
-  return {
-    supabase, // Expose supabase client directly if UI wants realtime channels
+
+
+
+  /* ═══════════════════════════════════════════════════════════
+     COMMISSION SYSTEM
+     - 5% commission on every service amount
+     - Generated every 5 completed services per serviceman
+     - Unpaid dues block Priority/Instant job acceptance
+  ═══════════════════════════════════════════════════════════ */
+
+  async function getCommissions() {
+    const { data, error } = await supabase
+      .from('commissions').select('*').order('createdat', { ascending: false });
+    if (error) { console.warn('getCommissions:', error.message); return []; }
+    return data || [];
+  }
+
+  async function getCommissionsByServiceman(smId) {
+    const { data, error } = await supabase
+      .from('commissions').select('*')
+      .eq('smid', smId).order('createdat', { ascending: false });
+    if (error) { console.warn('getCommissionsBySM:', error.message); return []; }
+    return data || [];
+  }
+
+  async function hasPendingDues(smId) {
+    const { data, error } = await supabase
+      .from('commissions').select('id').eq('smid', smId).eq('status', 'pending');
+    if (error) { console.warn('hasPendingDues:', error.message); return false; }
+    return (data || []).length > 0;
+  }
+
+  async function getTotalPendingDues(smId) {
+    const { data, error } = await supabase
+      .from('commissions').select('commissionamount').eq('smid', smId).eq('status', 'pending');
+    if (error) { return 0; }
+    return (data || []).reduce((s, r) => s + (r.commissionamount || 0), 0);
+  }
+
+  async function markCommissionPaid(commissionId) {
+    const { error } = await supabase
+      .from('commissions').update({ status: 'paid', paidat: new Date().toISOString() })
+      .eq('id', commissionId);
+    if (error) throw new Error('Commission pay failed: ' + error.message);
+    return true;
+  }
+
+  async function markAllDuesPaid(smId) {
+    const { error } = await supabase
+      .from('commissions').update({ status: 'paid', paidat: new Date().toISOString() })
+      .eq('smid', smId).eq('status', 'pending');
+    if (error) throw new Error('Bulk pay failed: ' + error.message);
+    return true;
+  }
+
+  // Called after each job completion — checks if a commission batch is due
+  async function checkAndGenerateCommission(smId, smName, completedOrder) {
+    try {
+      // Count total completed orders for this SM
+      const { data: completedOrders, error } = await supabase
+        .from('orders').select('id, amount').eq('smid', smId).eq('status', 'completed');
+      if (error || !completedOrders) return;
+
+      const count = completedOrders.length;
+      // Every 5th completed service generates a commission batch
+      if (count > 0 && count % 5 === 0) {
+        // Get the last 5 orders
+        const last5 = completedOrders.slice(-5);
+        const totalServiceAmt = last5.reduce((s, o) => s + (o.amount || 0), 0);
+        const commissionAmt   = Math.round(totalServiceAmt * 0.05 * 100) / 100;
+        const orderIds        = last5.map(o => o.id);
+
+        // Check if we already generated commission for this exact batch
+        const { data: existing } = await supabase
+          .from('commissions').select('id').eq('smid', smId)
+          .contains('orderids', orderIds).limit(1);
+        if (existing && existing.length > 0) return; // already generated
+
+        await supabase.from('commissions').insert([{
+          smid:              smId,
+          smname:            smName,
+          batchnumber:       Math.floor(count / 5),
+          orderids:          orderIds,
+          totalserviceamount: totalServiceAmt,
+          commissionamount:  commissionAmt,
+          status:            'pending',
+          createdat:         new Date().toISOString(),
+          paidat:            null
+        }]);
+      }
+    } catch(e) { console.warn('Commission generation error:', e.message); }
+  }
+
+  window.NSStore = {
     // Servicemen
     getServicemen,
     getActiveServicemen,
@@ -442,8 +534,17 @@ const NSStore = (() => {
     getCurrentServiceman,
     setCustomerSession,
     setServicemanSession,
+    // Commissions
+    getCommissions,
+    getCommissionsByServiceman,
+    hasPendingDues,
+    getTotalPendingDues,
+    markCommissionPaid,
+    markAllDuesPaid,
+    checkAndGenerateCommission,
   };
 
 })();
+
 
 

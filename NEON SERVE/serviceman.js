@@ -444,8 +444,14 @@ function attachJobActions() {
 
         if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) await NSStore.updateOrderStatus(id, {status:'completed'});
         job.status = 'completed';
-        showToast(`🎉 Job ${id} marked complete! ₹${job.amount} earned.`, 'success');
+        showToast(`Job ${id} marked complete! Rs${job.amount} earned.`, 'success');
         renderJobs(); renderTodayJobs();
+        // Generate commission if due (every 5 completed services)
+        if (typeof NSStore !== 'undefined' && NSStore.checkAndGenerateCommission) {
+          const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+          await NSStore.checkAndGenerateCommission(smUser.id, `${smUser.firstName||''} ${smUser.lastName||''}`.trim(), job);
+          checkDuesBadge();
+        }
       } else if (action === 'detail') {
         openJobModal(id);
       }
@@ -1287,4 +1293,157 @@ setInterval(() => {
   });
 }, 1000);
 
+/* ================================================================
+   COMMISSION / DUES SYSTEM
+================================================================ */
 
+let SM_HAS_DUES = false;
+
+async function checkDuesBadge() {
+  if (typeof NSStore === 'undefined') return;
+  const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+  if (!smUser.id) return;
+  try {
+    SM_HAS_DUES = await NSStore.hasPendingDues(smUser.id);
+    const badge = document.getElementById('dues-badge');
+    if (badge) {
+      badge.style.display = SM_HAS_DUES ? 'inline-flex' : 'none';
+      badge.textContent = SM_HAS_DUES ? '!' : '';
+    }
+  } catch(e) {}
+}
+
+async function loadDuesPanel() {
+  if (typeof NSStore === 'undefined') return;
+  const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+  if (!smUser.id) return;
+
+  const commissions = await NSStore.getCommissionsByServiceman(smUser.id);
+  const pendingList = commissions.filter(c => c.status === 'pending');
+  const paidList    = commissions.filter(c => c.status === 'paid');
+
+  const pendingTotal = pendingList.reduce((s, c) => s + (c.commissionamount || 0), 0);
+  const paidTotal    = paidList.reduce((s, c) => s + (c.commissionamount || 0), 0);
+
+  // Count completed jobs
+  const completedJobs = JOBS.filter(j => j.status === 'completed').length;
+  const nextIn = completedJobs % 5 === 0 ? 5 : (5 - (completedJobs % 5));
+
+  // Update summary cards
+  const el = id => document.getElementById(id);
+  if (el('dues-pending-total')) el('dues-pending-total').textContent = pendingTotal.toFixed(2);
+  if (el('dues-paid-total'))    el('dues-paid-total').textContent    = paidTotal.toFixed(2);
+  if (el('dues-next-in'))       el('dues-next-in').textContent       = nextIn + ' jobs';
+  if (el('dues-alert-amount'))  el('dues-alert-amount').textContent  = 'Rs' + pendingTotal.toFixed(2);
+
+  // Alert banner
+  const banner = el('dues-alert-banner');
+  if (banner) banner.style.display = pendingTotal > 0 ? 'flex' : 'none';
+
+  // Pay All button
+  const payBtn = el('pay-all-dues-btn');
+  if (payBtn) payBtn.style.display = pendingTotal > 0 ? 'flex' : 'none';
+
+  // Render history table
+  const histEl = el('dues-history-list');
+  if (!histEl) return;
+  if (commissions.length === 0) {
+    histEl.innerHTML = `<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:.85rem;">No commission records yet. Complete 5 services to generate your first batch.</div>`;
+    return;
+  }
+
+  histEl.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(255,255,255,.08);">
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Batch</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Services Value</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Commission (5%)</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Status</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Date</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${commissions.map(c => `
+            <tr style="border-bottom:1px solid rgba(255,255,255,.04);" id="comm-row-${c.id}">
+              <td style="padding:12px 14px;font-weight:600;">Batch #${c.batchnumber || 1}</td>
+              <td style="padding:12px 14px;">Rs${(c.totalserviceamount || 0).toFixed(2)}</td>
+              <td style="padding:12px 14px;font-weight:700;color:${c.status==='pending'?'#ff6b6b':'var(--green)'};">Rs${(c.commissionamount || 0).toFixed(2)}</td>
+              <td style="padding:12px 14px;">
+                <span style="padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:${c.status==='pending'?'rgba(255,77,77,.12)':'rgba(0,255,136,.1)'};color:${c.status==='pending'?'#ff6b6b':'var(--green)'}">${c.status === 'pending' ? 'UNPAID' : 'PAID'}</span>
+              </td>
+              <td style="padding:12px 14px;color:var(--text-muted);">${c.createdat ? new Date(c.createdat).toLocaleDateString('en-IN') : '—'}</td>
+              <td style="padding:12px 14px;">
+                ${c.status === 'pending'
+                  ? `<button class="btn btn-accept" style="font-size:.75rem;padding:6px 12px;" onclick="payCommission('${c.id}')">Pay Rs${(c.commissionamount||0).toFixed(2)}</button>`
+                  : `<span style="color:var(--text-muted);font-size:.75rem;">Paid ${c.paidat ? new Date(c.paidat).toLocaleDateString('en-IN') : ''}</span>`
+                }
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function payCommission(commissionId) {
+  if (!confirm('Confirm payment of this commission batch to NeonServe?')) return;
+  try {
+    await NSStore.markCommissionPaid(commissionId);
+    showToast('Commission paid successfully! Priority & Instant jobs unlocked.', 'success');
+    SM_HAS_DUES = false;
+    loadDuesPanel();
+    checkDuesBadge();
+    renderJobs();
+  } catch(e) { showToast('Payment failed. Try again.', 'error'); }
+}
+
+// Pay All Dues button
+document.getElementById('pay-all-dues-btn')?.addEventListener('click', async () => {
+  if (!confirm('Pay ALL outstanding commission dues to NeonServe?')) return;
+  try {
+    const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+    await NSStore.markAllDuesPaid(smUser.id);
+    showToast('All dues cleared! Priority & Instant jobs are now unlocked.', 'success');
+    SM_HAS_DUES = false;
+    loadDuesPanel();
+    checkDuesBadge();
+    renderJobs();
+  } catch(e) { showToast('Payment failed. Try again.', 'error'); }
+});
+
+// Gate Accept for Priority/Instant jobs when dues exist
+const _origAttachJobActions = attachJobActions;
+function attachJobActionsWithDuesCheck() {
+  _origAttachJobActions();
+}
+
+// Override jobActions to add dues gate on Priority/Instant
+const _origJobActions = jobActions;
+function jobActionsWithDues(j) {
+  const isPriorityOrInstant = j.type?.toLowerCase().includes('instant') || j.type?.toLowerCase().includes('priority');
+  if (SM_HAS_DUES && isPriorityOrInstant && (j.status === 'pending' || j.status === 'assigned')) {
+    return `
+      <div style="background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.25);border-radius:10px;padding:10px 14px;font-size:.78rem;color:#ff6b6b;text-align:center;">
+        <strong>Dues Unpaid</strong><br/>Clear your commission dues to accept Priority &amp; Instant jobs.
+        <br/><button class="btn" style="margin-top:8px;background:rgba(255,77,77,.2);color:#ff6b6b;border:1px solid rgba(255,77,77,.3);padding:5px 12px;font-size:.75rem;" onclick="document.querySelector('[data-panel=dues]').click()">View Dues</button>
+      </div>`;
+  }
+  return _origJobActions(j);
+}
+
+// Replace jobActions globally
+window.jobActions = jobActionsWithDues;
+
+// Load dues on startup
+setTimeout(() => {
+  checkDuesBadge();
+}, 2500);
+
+// Load dues panel when navigated to
+document.querySelectorAll('[data-panel="dues"]').forEach(btn => {
+  btn.addEventListener('click', () => loadDuesPanel());
+});
