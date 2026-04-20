@@ -319,7 +319,7 @@ function openBookingDetail(id) {
   if (b.status === 'pending') {
     amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
   } else if (b.status === 'assigned') {
-    if (b.type !== 'Instant Service (+₹10)') {
+    if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
       amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
     } else {
       amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting to all pros…</span>`;
