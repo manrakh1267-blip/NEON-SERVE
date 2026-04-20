@@ -283,24 +283,21 @@ pinInput.addEventListener('input', e => {
           const city    = offices[0].District || offices[0].Division;
           const state   = offices[0].State;
 
-          // Build unique area list using Division (actual neighborhood) not post office name
+          // Populate dropdown with actual post office/locality names for this PIN
           const seen = new Set();
           const areaOptions = [];
           offices.forEach(po => {
-            const areaLabel = po.Division || po.Block || po.Name;
-            if (!seen.has(areaLabel)) {
-              seen.add(areaLabel);
-              areaOptions.push(areaLabel);
+            if (!seen.has(po.Name)) {
+              seen.add(po.Name);
+              areaOptions.push(po.Name);
             }
           });
 
-          // Populate area dropdown
           areaInput.innerHTML = areaOptions.map(a =>
             `<option value="${a}">${a}</option>`
           ).join('');
           areaInput.disabled = false;
 
-          // Default to first option
           CS.area = areaOptions[0];
           areaInput.value = areaOptions[0];
 
@@ -311,9 +308,8 @@ pinInput.addEventListener('input', e => {
           CS.state = state;
 
           pinArea.className = 'pincode-area matched';
-          pinLabel.textContent = `✓ ${city}, ${state} — select your area below`;
+          pinLabel.textContent = `✓ ${city}, ${state} — select your locality below`;
 
-          // Listen for area selection change
           areaInput.onchange = () => {
             CS.area = areaInput.value;
             checkS3();
@@ -364,20 +360,28 @@ function renderMockCal() {
   const monthEl = document.getElementById('bk-cal-month');
   if (monthEl) monthEl.textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
 
+  // Auto-select today if nothing selected yet
+  if (!CS.date) CS.date = currentDay;
+
   let html = '';
   for (let i = 0; i < firstDay; i++) html += `<div class="mcd empty"></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const isPast  = d < currentDay;
     const isToday = d === currentDay;
     const isSel   = CS.date === d;
-    const cls = ['mcd', isPast ? 'past' : 'available', isToday ? 'today' : '', isSel ? 'selected' : ''].filter(Boolean).join(' ');
+    // Only apply 'today' glow when NOT also selected — prevents double highlight
+    const cls = ['mcd',
+      isPast ? 'past' : 'available',
+      (isToday && !isSel) ? 'today' : '',
+      isSel ? 'selected' : ''
+    ].filter(Boolean).join(' ');
     html += `<div class="${cls}" data-d="${d}">${d}</div>`;
   }
   daysEl.innerHTML = html;
   document.querySelectorAll('.mcd.available').forEach(el => {
     el.addEventListener('click', () => {
       CS.date = parseInt(el.dataset.d);
-      CS.timeSlot = null; // Reset slot when day changes
+      CS.timeSlot = null;
       s3Next.disabled = true;
       renderMockCal();
       renderSlots();
@@ -385,6 +389,9 @@ function renderMockCal() {
   });
 }
 renderMockCal();
+// Auto-show slots for today on first load
+renderSlots();
+
 
 const ALL_SLOTS = [
   '08:00 AM','09:00 AM','10:00 AM','11:00 AM',
@@ -721,19 +728,13 @@ async function showConfirmation() {
     document.getElementById('asm-match-badge').style.borderColor = 'rgba(255,179,71,.3)';
 
   } else if (CS.bookingType === 'instant') {
-    // Broadcast: find ALL matching (spec + pincode) — assign highest-rated
     const candidates = SERVICEMEN.filter(sm =>
       sm.spec === svc.spec && sm.pincs.includes(CS.pincode)
     ).sort((a, b) => b.rating - a.rating);
-    // Fallback: any matching spec
     match = candidates[0] || SERVICEMEN.find(sm => sm.spec === svc.spec) || null;
     if (match) {
       document.getElementById('done-sub').textContent =
-        `⚡ ${match.name} responded first from ${candidates.length || 1} matching professional${candidates.length > 1 ? 's' : ''}!`;
-      document.getElementById('asm-match-badge').innerHTML = `⚡ Instant Assign`;
-      document.getElementById('asm-match-badge').style.background  = 'rgba(0,255,136,.12)';
-      document.getElementById('asm-match-badge').style.color       = 'var(--green)';
-      document.getElementById('asm-match-badge').style.borderColor = 'rgba(0,255,136,.3)';
+        `⚡ Your service has been broadcast to ${match.name} and nearby professionals.`;
     }
 
   } else {
@@ -804,8 +805,8 @@ async function showConfirmation() {
     document.getElementById('done-sub').textContent           = 'Your booking is registered — our team will allocate a pro shortly.';
   }
 
-  /* Booking ID */
-  const bId = 'NB-' + Math.floor(1000 + Math.random() * 9000);
+  /* Booking ID — generate and show */
+  const bId = 'NS-' + Math.random().toString(36).substr(2,4).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900);
   document.getElementById('booking-id-text').textContent = bId;
 
   /* Persist booking to NSStore */
