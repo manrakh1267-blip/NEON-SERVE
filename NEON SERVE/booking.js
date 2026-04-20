@@ -185,7 +185,7 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
         <div class="svc-i-name">${i.title}</div>
         <div class="svc-i-remark">${i.remark || ''}</div>
       </div>
-      <div class="svc-i-price">${i.priceRange || '₹' + i.defaultPrice}</div>
+     
     </div>
   `).join('');
 
