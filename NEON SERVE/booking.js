@@ -342,7 +342,11 @@ document.querySelectorAll('.pchip').forEach(chip => {
 });
 
 addrInput.addEventListener('input', e => { CS.address = e.target.value; checkS3(); });
-s2Next.addEventListener('click', () => goToStep(4));
+s2Next.addEventListener('click', () => {
+  goToStep(4);
+  // Re-render calendar and slots every time step 4 is entered
+  setTimeout(() => { renderMockCal(); renderSlots(); }, 50);
+});
 
 /* ═══════════════════════════════════════════════════════════
    STEP 4 — DATE & TIME
@@ -754,14 +758,9 @@ async function showConfirmation() {
     }
   }
 
-  // Remove fixed price assignment to allow Estimation flow
-  CS.price = 0; 
-  document.getElementById('summary-price').textContent = `Est. to be provided`;
-
   /* Populate confirmation card — hide SM identity until they accept */
   if (match) {
     document.getElementById('assigned-sm-card').style.display = 'block';
-    document.getElementById('no-match-card').style.display    = 'none';
 
     // Show waiting state — do NOT reveal name/phone until SM accepts
     document.getElementById('asm-avatar').textContent  = '👷';
