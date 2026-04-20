@@ -213,7 +213,7 @@ function bookingItemHTML(b) {
         <div class="booking-item-title">${b.service}</div>
         <div class="booking-item-meta">📅 ${b.date} · 👷 ${b.tech}</div>
       </div>
-      <span class="booking-status status-${b.status}">${capitalise(b.status)}</span>
+      <span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span>
       <span class="booking-amount">${b.amount}</span>
     </div>
   `;
@@ -254,7 +254,7 @@ function renderBookingsTable(filter) {
       </td>
       <td>${b.date}</td>
       <td>${techCell}</td>
-      <td><span class="booking-status status-${b.status}">${capitalise(b.status)}</span></td>
+      <td><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
       <td style="font-weight:600">
         ${b.status === 'assigned' ? '<span style="color:var(--amber);font-size:.82rem">⏳ Waiting for Pro to Accept</span>' : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">Looking for a professional…</span>' : ''}
@@ -338,6 +338,7 @@ function openBookingDetail(id) {
     bargaining:        { label:'Bargaining',        msg:'Your counter-offer is with the pro.',          color:'var(--amber)'  },
     counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered — accept or bargain again.',     color:'var(--purple)' },
     ongoing:           { label:'Ongoing',           msg:'Work is currently in progress.',               color:'var(--green)'  },
+    upcoming:          { label:'Ongoing',           msg:'Work is scheduled and active.',                color:'var(--purple)' },
     completed:         { label:'Completed',         msg:'Service completed! Rate your pro.',            color:'var(--green)'  },
     cancelled:         { label:'Cancelled',         msg:'This booking has been cancelled.',             color:'#ff6b6b'       },
   };
@@ -365,6 +366,7 @@ function openBookingDetail(id) {
     estimated:          ['booked','assigned','accepted','estimated'],
     bargaining:         ['booked','assigned','accepted','estimated'],
     counter_bargaining: ['booked','assigned','accepted','estimated'],
+    upcoming:           ['booked','assigned','accepted','estimated','ongoing'],
     ongoing:            ['booked','assigned','accepted','estimated','ongoing'],
     completed:          ['booked','assigned','accepted','estimated','ongoing','completed'],
     cancelled:          ['booked'],

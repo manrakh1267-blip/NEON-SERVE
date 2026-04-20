@@ -28,8 +28,8 @@
 }
 [data-theme="light"] {
   --bg-base:    #eef2f6;
-  --bg-surface: #ffffff;
-  --bg-card:    #ffffff;
+  --bg-surface: #fdfbf7;
+  --bg-card:    #f4f5f7;
   --border:     rgba(0,0,0,0.12);
   --border-acc: rgba(0, 180, 255, 0.3);
   --text-pri:   #0f172a;

@@ -11,7 +11,7 @@
   --t:260ms cubic-bezier(.4,0,.2,1);
 }
 [data-theme="light"]{
-  --bg:#f0f4f8; --bg-s:#fff; --bg-c:#fff;
+  --bg:#f0f4f8; --bg-s:#fdfbf7; --bg-c:#f4f5f7;
   --border:rgba(0,0,0,.08); --text:#0d1117; --text-s:#4a5568;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
