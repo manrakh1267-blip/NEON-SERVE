@@ -369,12 +369,12 @@ function openBookingDetail(id) {
 
   // â”€â”€ Timeline â”€â”€
   const allSteps = [
-    { key:'booked',    label:'Booking Created',     icon:'📋' },
-    { key:'assigned',  label:'Serviceman Assigned', icon:'👷' },
-    { key:'accepted',  label:'Pro Accepted',        icon:'✅' },
-    { key:'estimated', label:'Estimate Sent',       icon:'💰' },
-    { key:'ongoing',   label:'Work In Progress',    icon:'🔧' },
-    { key:'completed', label:'Service Completed',   icon:'🎉' },
+    { key:'booked',    label:'Booking Created'     },
+    { key:'assigned',  label:'Serviceman Assigned' },
+    { key:'accepted',  label:'Pro Accepted'        },
+    { key:'estimated', label:'Estimate Sent'       },
+    { key:'ongoing',   label:'Work In Progress'    },
+    { key:'completed', label:'Service Completed'   },
   ];
   const doneKeys = {
     pending:            ['booked'],
@@ -394,13 +394,13 @@ function openBookingDetail(id) {
     const active = doneKeys[doneKeys.length - 1] === step.key;
     return `
       <div class="bd-tl-item ${done ? 'done' : ''} ${active ? 'active' : ''}">
-        <div class="bd-tl-dot">${done ? 'âœ“' : (i+1)}</div>
+        <div class="bd-tl-dot">${done ? '&#10003;' : (i+1)}</div>
         <div class="bd-tl-line"></div>
-        <div class="bd-tl-label">${step.icon} ${step.label}</div>
+        <div class="bd-tl-label">${step.label}</div>
       </div>`;
   }).join('');
 
-  // â”€â”€ Detailed Estimate Card â”€â”€
+  // ——— Detailed Estimate Card ———
   const estCard = document.getElementById('bd-estimate-card');
   const extraActions = document.getElementById('bd-extra-actions');
 
