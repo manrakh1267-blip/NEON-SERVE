@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
@@ -57,6 +57,28 @@
       to   { opacity:1; transform:translateY(0); }
     }
     @keyframes barRun { to { width:100%; } }
+
+    /* ── Feedback Modal ── */
+    .fb-star {
+      background: none; border: none; font-size: 2rem; cursor: pointer;
+      color: rgba(255,255,255,.2); transition: color .15s, transform .15s;
+      padding: 0; line-height: 1;
+    }
+    .fb-star:hover, .fb-star.active { color: #FFB347; transform: scale(1.15); }
+    .fb-choice-btn {
+      background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.12);
+      color: var(--text-primary); border-radius: 10px; padding: 8px 16px;
+      font-size: .82rem; cursor: pointer; transition: all .18s; font-family: inherit;
+    }
+    .fb-choice-btn:hover { background: rgba(0,245,255,.08); border-color: rgba(0,245,255,.3); }
+    .fb-choice-btn.selected { background: rgba(0,245,255,.12); border-color: #00f5ff; color: #00f5ff; font-weight: 600; }
+    .fb-blocked-msg {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; background: rgba(255,179,71,.08);
+      border: 1px solid rgba(255,179,71,.25); border-radius: 10px;
+      font-size: .8rem; color: var(--amber); cursor: pointer;
+    }
+    .fb-blocked-msg:hover { background: rgba(255,179,71,.14); }
   </style>
   <!-- Prevent flash of wrong theme -->
   <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('ns-theme')||'dark');</script>
@@ -616,8 +638,99 @@
     </div>
   </div>
 
+  <!-- ══ FEEDBACK MODAL ══ -->
+  <div class="bd-backdrop" id="feedback-backdrop" hidden>
+    <div class="bd-modal glass-card" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+      <div class="bd-header">
+        <div class="bd-header-left">
+          <div class="bd-service-icon" style="background:linear-gradient(135deg,rgba(0,255,136,.15),rgba(0,245,255,.15));border-color:rgba(0,255,136,.3)">&#11088;</div>
+          <div>
+            <h2 class="bd-title">Rate Your Experience</h2>
+            <div class="bd-booking-id" id="fb-booking-id">NB-0000</div>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size:.85rem;color:var(--text-secondary);margin:0 0 20px;padding:0 2px;">Your feedback helps us improve. Please complete this short review before booking your next service.</p>
+
+      <form id="feedback-form" novalidate>
+
+        <!-- Q1: Overall Rating -->
+        <div style="margin-bottom:22px;">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">1. How satisfied are you with the overall service? <span style="color:#ff6b6b">*</span></label>
+          <div id="fb-star-1" style="display:flex;gap:6px;" data-q="1">
+            <button type="button" class="fb-star" data-val="1">&#9733;</button>
+            <button type="button" class="fb-star" data-val="2">&#9733;</button>
+            <button type="button" class="fb-star" data-val="3">&#9733;</button>
+            <button type="button" class="fb-star" data-val="4">&#9733;</button>
+            <button type="button" class="fb-star" data-val="5">&#9733;</button>
+          </div>
+          <input type="hidden" id="fb-q1" value="" required />
+        </div>
+
+        <!-- Q2: Punctuality -->
+        <div style="margin-bottom:22px;">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">2. Was the serviceman on time? <span style="color:#ff6b6b">*</span></label>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="fb-choice-btn" data-q="q2" data-val="Yes">&#10003; Yes, on time</button>
+            <button type="button" class="fb-choice-btn" data-q="q2" data-val="No">&#10007; Late</button>
+            <button type="button" class="fb-choice-btn" data-q="q2" data-val="Early">Early arrival</button>
+          </div>
+          <input type="hidden" id="fb-q2" value="" required />
+        </div>
+
+        <!-- Q3: Professionalism -->
+        <div style="margin-bottom:22px;">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">3. Rate the serviceman's professionalism: <span style="color:#ff6b6b">*</span></label>
+          <div id="fb-star-3" style="display:flex;gap:6px;" data-q="3">
+            <button type="button" class="fb-star" data-val="1">&#9733;</button>
+            <button type="button" class="fb-star" data-val="2">&#9733;</button>
+            <button type="button" class="fb-star" data-val="3">&#9733;</button>
+            <button type="button" class="fb-star" data-val="4">&#9733;</button>
+            <button type="button" class="fb-star" data-val="5">&#9733;</button>
+          </div>
+          <input type="hidden" id="fb-q3" value="" required />
+        </div>
+
+        <!-- Q4: Work Quality -->
+        <div style="margin-bottom:22px;">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">4. Was the quality of work satisfactory? <span style="color:#ff6b6b">*</span></label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="fb-choice-btn" data-q="q4" data-val="Excellent">Excellent</button>
+            <button type="button" class="fb-choice-btn" data-q="q4" data-val="Good">Good</button>
+            <button type="button" class="fb-choice-btn" data-q="q4" data-val="Average">Average</button>
+            <button type="button" class="fb-choice-btn" data-q="q4" data-val="Poor">Poor</button>
+          </div>
+          <input type="hidden" id="fb-q4" value="" required />
+        </div>
+
+        <!-- Q5: Recommendation -->
+        <div style="margin-bottom:22px;">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:10px;color:var(--text-primary);">5. Would you recommend NeonServe to a friend? <span style="color:#ff6b6b">*</span></label>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="fb-choice-btn" data-q="q5" data-val="Yes">&#128077; Definitely</button>
+            <button type="button" class="fb-choice-btn" data-q="q5" data-val="Maybe">&#128528; Maybe</button>
+            <button type="button" class="fb-choice-btn" data-q="q5" data-val="No">&#128078; No</button>
+          </div>
+          <input type="hidden" id="fb-q5" value="" required />
+        </div>
+
+        <!-- Comments -->
+        <div style="margin-bottom:24px;">
+          <label style="display:block;font-weight:600;font-size:.88rem;margin-bottom:8px;color:var(--text-primary);">Any additional comments? (optional)</label>
+          <textarea id="fb-comment" rows="3" placeholder="Tell us more about your experience…" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text-primary);border-radius:10px;padding:10px 14px;font-size:.85rem;font-family:inherit;outline:none;resize:vertical;box-sizing:border-box;"></textarea>
+        </div>
+
+        <div id="fb-error" style="display:none;color:#ff6b6b;font-size:.82rem;margin-bottom:12px;padding:8px 12px;background:rgba(255,77,77,.08);border-radius:8px;border:1px solid rgba(255,77,77,.2);">Please answer all required questions before submitting.</div>
+
+        <button type="submit" id="fb-submit-btn" class="btn btn-primary" style="width:100%;padding:14px;font-size:1rem;">Submit Feedback &amp; Unlock Booking</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="dash-toast" id="dash-toast"></div>
+
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="ns-store.js"></script>

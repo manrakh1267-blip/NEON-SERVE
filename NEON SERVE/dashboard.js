@@ -1117,5 +1117,147 @@ setInterval(() => {
   });
 }, 1000);
 
+/* ================================================================
+   FEEDBACK SYSTEM
+   - Shows modal after service is completed
+   - Blocks new bookings until feedback is submitted
+   ================================================================ */
+
+const FB_KEY = 'ns_feedback_done'; // localStorage: Set of order IDs with feedback submitted
+
+function getPendingFeedbackBooking() {
+  const done = JSON.parse(localStorage.getItem(FB_KEY) || '[]');
+  return BOOKINGS.find(b => b.status === 'completed' && !done.includes(b.id));
+}
+
+function isFeedbackRequired() {
+  return !!getPendingFeedbackBooking();
+}
+
+function openFeedbackModal(bookingId) {
+  const b = BOOKINGS.find(x => x.id === bookingId) || getPendingFeedbackBooking();
+  if (!b) return;
+  const backdrop = document.getElementById('feedback-backdrop');
+  document.getElementById('fb-booking-id').textContent = b.id;
+  // Reset form
+  document.querySelectorAll('.fb-star').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.fb-choice-btn').forEach(s => s.classList.remove('selected'));
+  ['fb-q1','fb-q2','fb-q3','fb-q4','fb-q5'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  const commentEl = document.getElementById('fb-comment');
+  if (commentEl) commentEl.value = '';
+  document.getElementById('fb-error').style.display = 'none';
+  backdrop.hidden = false;
+}
+
+// Star click handlers
+['fb-star-1','fb-star-3'].forEach((groupId, idx) => {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  const hiddenId = idx === 0 ? 'fb-q1' : 'fb-q3';
+  group.querySelectorAll('.fb-star').forEach(star => {
+    star.addEventListener('click', () => {
+      const val = parseInt(star.dataset.val);
+      group.querySelectorAll('.fb-star').forEach((s, i) => {
+        s.classList.toggle('active', i < val);
+      });
+      document.getElementById(hiddenId).value = val;
+    });
+  });
+});
+
+// Choice button handlers
+document.querySelectorAll('.fb-choice-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const q = btn.dataset.q;
+    document.querySelectorAll(`.fb-choice-btn[data-q="${q}"]`).forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById(btn.dataset.q).value = btn.dataset.val;
+  });
+});
+
+// Form submit
+document.getElementById('feedback-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const answers = {
+    q1: document.getElementById('fb-q1')?.value,
+    q2: document.getElementById('fb-q2')?.value,
+    q3: document.getElementById('fb-q3')?.value,
+    q4: document.getElementById('fb-q4')?.value,
+    q5: document.getElementById('fb-q5')?.value,
+  };
+  const allAnswered = Object.values(answers).every(v => v !== '');
+  if (!allAnswered) {
+    document.getElementById('fb-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('fb-error').style.display = 'none';
+  const btn = document.getElementById('fb-submit-btn');
+  btn.textContent = 'Submitting...';
+  btn.disabled = true;
+
+  const bookingId = document.getElementById('fb-booking-id').textContent;
+  const comment   = document.getElementById('fb-comment')?.value || '';
+
+  // Save to Supabase
+  try {
+    if (typeof NSStore !== 'undefined') {
+      await NSStore.updateOrderStatus(bookingId, {
+        feedback: { ...answers, comment, submittedAt: new Date().toISOString() }
+      });
+    }
+  } catch(err) { console.warn('Feedback save error:', err); }
+
+  // Mark as done in localStorage
+  const done = JSON.parse(localStorage.getItem(FB_KEY) || '[]');
+  if (!done.includes(bookingId)) done.push(bookingId);
+  localStorage.setItem(FB_KEY, JSON.stringify(done));
+
+  document.getElementById('feedback-backdrop').hidden = true;
+  showToast('Thank you for your feedback! You can now book a new service.', 'success');
+
+  btn.textContent = 'Submit Feedback & Unlock Booking';
+  btn.disabled = false;
+
+  // Refresh bookings display
+  renderBookingsTable(document.querySelector('.filter-tab.active')?.dataset.filter || 'all');
+});
+
+// Gate: intercept all booking buttons
+function checkFeedbackGate(e) {
+  if (isFeedbackRequired()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const pending = getPendingFeedbackBooking();
+    openFeedbackModal(pending?.id);
+  }
+}
+
+// Attach gate to all booking-trigger buttons after dashboard loads
+function attachFeedbackGates() {
+  ['new-booking-btn','bookings-new-btn','sidebar-book-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.removeEventListener('click', checkFeedbackGate);
+      btn.addEventListener('click', checkFeedbackGate, true);
+    }
+  });
+  document.querySelectorAll('.quick-book-btn').forEach(btn => {
+    btn.removeEventListener('click', checkFeedbackGate);
+    btn.addEventListener('click', checkFeedbackGate, true);
+  });
+}
+
+// Run gate setup after dashboard is initialized
+const _origInit = window.initDashboard;
+setTimeout(() => {
+  attachFeedbackGates();
+  // Auto-show feedback if there's a pending one from a previous session
+  if (isFeedbackRequired()) {
+    const pending = getPendingFeedbackBooking();
+    setTimeout(() => openFeedbackModal(pending.id), 1800);
+  }
+}, 2000);
+
+
 
 
