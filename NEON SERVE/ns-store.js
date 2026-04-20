@@ -358,16 +358,16 @@ const NSStore = (() => {
      SESSION HELPERS (Synchronous, local only)
   ═══════════════════════════════════════════════════════════ */
   function getCurrentCustomer() {
-    try { return JSON.parse(sessionStorage.getItem('ns_user') || 'null'); } catch { return null; }
+    try { return JSON.parse(localStorage.getItem('ns_user') || 'null'); } catch { return null; }
   }
 
   function getCurrentServiceman() {
-    try { return JSON.parse(sessionStorage.getItem('ns_sm_user') || 'null'); } catch { return null; }
+    try { return JSON.parse(localStorage.getItem('ns_sm_user') || 'null'); } catch { return null; }
   }
 
   function setCustomerSession(customer) {
     const names = customer.name ? customer.name.split(' ') : [''];
-    sessionStorage.setItem('ns_user', JSON.stringify({
+    localStorage.setItem('ns_user', JSON.stringify({
       id:        customer.id,
       firstName: names[0] || '',
       lastName:  names.slice(1).join(' ') || '',
@@ -378,7 +378,7 @@ const NSStore = (() => {
   }
 
   function setServicemanSession(sm) {
-    sessionStorage.setItem('ns_sm_user', JSON.stringify({
+    localStorage.setItem('ns_sm_user', JSON.stringify({
       id:        sm.id,
       firstName: sm.name.split(' ')[0] || '',
       lastName:  sm.name.split(' ').slice(1).join(' ') || '',
@@ -393,7 +393,7 @@ const NSStore = (() => {
       jobs:      sm.jobs,
       userType:  'serviceman',
     }));
-    sessionStorage.setItem('ns_user', JSON.stringify({
+    localStorage.setItem('ns_user', JSON.stringify({
       firstName: sm.name.split(' ')[0] || '',
       lastName:  sm.name.split(' ').slice(1).join(' ') || '',
       role:      'serviceman',

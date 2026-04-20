@@ -32,7 +32,7 @@ let CS = {
   date:        null,
   timeSlot:    null,
   user: { fname:'', lname:'', phone:'', email:'', note:'', source:'' },
-  isAuth:      !!sessionStorage.getItem('ns_user'),
+  isAuth:      !!localStorage.getItem('ns_user'),
 };
 
 /* ── SERVICEMEN DB — live from NSStore ──────────────────── */
@@ -395,8 +395,8 @@ function updateDetailsStep() {
     CS.prefSmId  = '';
     CS.prefSmObj = null;
   }
-  // Pre-fill from sessionStorage if logged in
-  const stored = sessionStorage.getItem('ns_user');
+  // Pre-fill from localStorage if logged in
+  const stored = localStorage.getItem('ns_user');
   if (stored) {
     const u = JSON.parse(stored);
     if (u.firstName && !fnIn.value) fnIn.value = u.firstName;
@@ -519,9 +519,9 @@ async function renderSummary() {
   if (feeRow) feeRow.style.display = CS.bookingType === 'instant' ? 'flex' : 'none';
 
   /* If already logged in, skip auth & show direct confirm */
-  if (CS.isAuth || sessionStorage.getItem('ns_user')) {
+  if (CS.isAuth || localStorage.getItem('ns_user')) {
     const authCard = document.querySelector('.auth-gate-card');
-    const stored   = sessionStorage.getItem('ns_user');
+    const stored   = localStorage.getItem('ns_user');
     const userName = stored ? (JSON.parse(stored).firstName || CS.user.fname || 'User') : CS.user.fname;
     if (authCard) {
       authCard.innerHTML = `
@@ -571,7 +571,7 @@ document.getElementById('ag-login-btn')?.addEventListener('click', async e => {
   btn.textContent = 'Authenticating…'; btn.disabled = true;
   await delay(900);
   const nameParts = email.split('@')[0].replace(/[._-]/g,' ').split(' ');
-  sessionStorage.setItem('ns_user', JSON.stringify({
+  localStorage.setItem('ns_user', JSON.stringify({
     firstName: cap(nameParts[0] || CS.user.fname || 'User'),
     lastName:  cap(nameParts[1] || CS.user.lname || ''),
     email, role: 'customer'
@@ -593,7 +593,7 @@ document.getElementById('ag-signup-btn')?.addEventListener('click', async e => {
   errEl.textContent = '';
   btn.textContent = 'Creating Account…'; btn.disabled = true;
   await delay(1000);
-  sessionStorage.setItem('ns_user', JSON.stringify({ firstName:fn, lastName:ln, email:em, phone:ph, role:'customer' }));
+  localStorage.setItem('ns_user', JSON.stringify({ firstName:fn, lastName:ln, email:em, phone:ph, role:'customer' }));
   CS.isAuth = true;
   startAssignment();
 });
@@ -770,8 +770,8 @@ async function showConfirmation() {
                     CS.bookingType === 'preferred' ? '⭐ Preferred' : '📋 Standard';
   const finalPrice = CS.bookingType === 'instant' ? CS.price + 10 : CS.price;
 
-  // Also keep sessionStorage copy for backward-compat with dashboard
-  const jobs = JSON.parse(sessionStorage.getItem('ns_active_jobs') || '[]');
+  // Also keep localStorage copy for backward-compat with dashboard
+  const jobs = JSON.parse(localStorage.getItem('ns_active_jobs') || '[]');
   jobs.push({
     id:      bId,
     type:    typeLabel,
@@ -781,7 +781,7 @@ async function showConfirmation() {
     pro:     match ? match.name : 'Allocating…',
     price:   finalPrice,
   });
-  sessionStorage.setItem('ns_active_jobs', JSON.stringify(jobs));
+  localStorage.setItem('ns_active_jobs', JSON.stringify(jobs));
 
   // Persist to NSStore for cross-page visibility
   try {

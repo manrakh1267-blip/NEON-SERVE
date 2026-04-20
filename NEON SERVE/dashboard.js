@@ -5,7 +5,7 @@
 
 /* ── 0. WELCOME SPLASH ── */
 (function() {
-  const raw = sessionStorage.getItem('ns_user');
+  const raw = localStorage.getItem('ns_user');
   const splash = document.getElementById('ns-splash');
   if (!splash) return;
   // Show first name on splash immediately (before fonts load)
@@ -20,8 +20,8 @@
   }, 1100);
 })();
 
-/* ── 1. Load user from sessionStorage ── */
-const user = JSON.parse(sessionStorage.getItem('ns_user') || 'null') || {
+/* ── 1. Load user from localStorage ── */
+const user = JSON.parse(localStorage.getItem('ns_user') || 'null') || {
   firstName: 'Guest',
   lastName:  'User',
   email:     'guest@neonserve.in',
@@ -90,8 +90,8 @@ async function initDashboard() {
         });
       });
 
-      // Also check sessionStorage bookings placed this browser session
-      const sessionJobs = JSON.parse(sessionStorage.getItem('ns_active_jobs') || '[]');
+      // Also check localStorage bookings placed this browser session
+      const sessionJobs = JSON.parse(localStorage.getItem('ns_active_jobs') || '[]');
       const allOrders   = sessionJobs.length ? await NSStore.getOrders() : [];
       sessionJobs.forEach(j => {
         if (BOOKINGS.find(b => b.id === j.id)) return; // already loaded above
@@ -745,7 +745,7 @@ function updateThemeIcon() {
 
 /* ── 9. LOGOUT ── */
 document.getElementById('logout-btn')?.addEventListener('click', () => {
-  sessionStorage.removeItem('ns_user');
+  localStorage.removeItem('ns_user');
   window.location.href = 'index.html';
 });
 
@@ -779,7 +779,7 @@ document.getElementById('profile-form')?.addEventListener('submit', async e => {
     await NSStore.updateCustomer(user.email, { name, phone: ph });
     // Update session
     const sess = NSStore.getCurrentCustomer();
-    if (sess) { sess.firstName = fn; sess.lastName = ln; sess.phone = ph; sessionStorage.setItem('ns_user', JSON.stringify(sess)); }
+    if (sess) { sess.firstName = fn; sess.lastName = ln; sess.phone = ph; localStorage.setItem('ns_user', JSON.stringify(sess)); }
   }
   setEl('profile-fullname', name);
   setEl('user-name-sm', name);
@@ -828,8 +828,8 @@ document.getElementById('delete-account-btn')?.addEventListener('click', async (
     if (user.email && typeof NSStore !== 'undefined') {
       await NSStore.deleteCustomer(user.email);
     }
-    sessionStorage.removeItem('ns_user');
-    sessionStorage.removeItem('ns_active_jobs');
+    localStorage.removeItem('ns_user');
+    localStorage.removeItem('ns_active_jobs');
     showToast('Account deleted. Redirecting…', 'error');
     setTimeout(() => { window.location.href = 'index.html'; }, 2000);
   } catch {

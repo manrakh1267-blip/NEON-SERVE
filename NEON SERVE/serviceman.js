@@ -48,7 +48,7 @@ let SM = {
 };
 
 try {
-  const storedSM = sessionStorage.getItem('ns_sm_user');
+  const storedSM = localStorage.getItem('ns_sm_user');
   if (storedSM) {
     const data = JSON.parse(storedSM);
     SM.firstName = data.firstName || '';
@@ -117,7 +117,7 @@ function setEl(id, text) {
 }
 
 /* ── 3. JOBS DATA — live from NSStore ── */
-const SM_USER = JSON.parse(sessionStorage.getItem('ns_sm_user') || 'null');
+const SM_USER = JSON.parse(localStorage.getItem('ns_sm_user') || 'null');
 let JOBS = [];
 
 async function initServicemanDashboard() {
@@ -1038,13 +1038,13 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   
   // Persist locally for session
   let parsed = {};
-  if (sessionStorage.getItem('ns_sm_user')) {
-    try { parsed = JSON.parse(sessionStorage.getItem('ns_sm_user')); } catch(err){}
+  if (localStorage.getItem('ns_sm_user')) {
+    try { parsed = JSON.parse(localStorage.getItem('ns_sm_user')); } catch(err){}
   }
   parsed.spec = spec;
   parsed.slots = slots;
   parsed.pincs = pincs;
-  sessionStorage.setItem('ns_sm_user', JSON.stringify(parsed));
+  localStorage.setItem('ns_sm_user', JSON.stringify(parsed));
   
   // Immediately update local reference object
   SM.spec = spec;
@@ -1164,7 +1164,7 @@ function renderRateCard() {
   if(!listEl) return;
   // Retrieve custom rates from storage if any
   let customRates = {};
-  const storedSM = sessionStorage.getItem('ns_sm_user');
+  const storedSM = localStorage.getItem('ns_sm_user');
   if(storedSM) {
     try { customRates = JSON.parse(storedSM).rates || {}; } catch(e){}
   }
@@ -1194,12 +1194,12 @@ document.getElementById('rate-card-form')?.addEventListener('submit', async e =>
     savedRates[inp.dataset.rcid] = Number(inp.value) || 0;
   });
 
-  const storedSM = sessionStorage.getItem('ns_sm_user');
+  const storedSM = localStorage.getItem('ns_sm_user');
   if(storedSM) {
     try {
       const parsed = JSON.parse(storedSM);
       parsed.rates = Object.assign({}, parsed.rates || {}, savedRates);
-      sessionStorage.setItem('ns_sm_user', JSON.stringify(parsed));
+      localStorage.setItem('ns_sm_user', JSON.stringify(parsed));
     } catch(e){}
   }
   
