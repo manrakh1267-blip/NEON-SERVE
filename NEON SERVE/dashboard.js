@@ -1,6 +1,6 @@
 ﻿'use strict';
 /* ============================================================
-   NEONSERVE â€” DASHBOARD JS
+   NEONSERVE — DASHBOARD JS
    ============================================================ */
 
 /* â”€â”€ 0. WELCOME SPLASH â”€â”€ */
@@ -58,7 +58,7 @@ function setVal(id, val) {
   if (el) el.value = val || '';
 }
 
-/* â”€â”€ 2. Booking data â€” live from NSStore â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* â”€â”€ 2. Booking data — live from NSStore â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 let BOOKINGS = [];
 
 async function initDashboard() {
@@ -74,12 +74,12 @@ async function initDashboard() {
         if (BOOKINGS.find(b => b.id === o.id)) return; // dedupe
         BOOKINGS.push({
           id:             o.id,
-          service:        o.service + (o.issue ? ' â€” ' + o.issue : ''),
+          service:        o.service + (o.issue ? ' — ' + o.issue : ''),
           icon:           o.icon || serviceIcon(o.service),
-          date:           o.date + (o.time && o.time !== 'â€”' ? ' Â· ' + o.time : ''),
+          date:           o.date + (o.time && o.time !== '—' ? ' Â· ' + o.time : ''),
           tech:           o.smName || 'Pending',
           status:         o.status,
-          amount:         'â‚¹' + (o.amount || 0),
+          amount:         '₹' + (o.amount || 0),
           rawAmount:      o.amount || 0,
           type:           o.type || 'Standard',
           estimate:       o.estimate,
@@ -99,12 +99,12 @@ async function initDashboard() {
         if (o) {
           BOOKINGS.unshift({
             id:             o.id,
-            service:        o.service + (o.issue ? ' â€” ' + o.issue : ''),
+            service:        o.service + (o.issue ? ' — ' + o.issue : ''),
             icon:           o.icon || serviceIcon(o.service),
-            date:           o.date + (o.time && o.time !== 'â€”' ? ' Â· ' + o.time : ''),
+            date:           o.date + (o.time && o.time !== '—' ? ' Â· ' + o.time : ''),
             tech:           o.smName || 'Pending',
             status:         o.status,
-            amount:         'â‚¹' + (o.amount || 0),
+            amount:         '₹' + (o.amount || 0),
             rawAmount:      o.amount || 0,
             type:           o.type || 'Standard',
             estimate:       o.estimate,
@@ -147,7 +147,7 @@ async function initDashboard() {
   if (upcomingList) {
     const activeItems = BOOKINGS.filter(b => b.status !== 'completed' && b.status !== 'cancelled');
     if (activeItems.length === 0) {
-      upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No active bookings. Book a service! ðŸŽ‰</p>';
+      upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No active bookings. Book a service! 🎉</p>';
     } else {
       upcomingList.innerHTML = '';
       activeItems.forEach(b => {
@@ -166,14 +166,14 @@ async function initDashboard() {
       .channel('customer-orders')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
         if (payload.new && (payload.new.customerId === user.id || payload.new.customerName === fullName)) {
-          showToast('Live Update Received âš¡', 'success');
+          showToast('Live Update Received ⚡', 'success');
           
           const mapped = {
             id: payload.new.id,
-            service: payload.new.service + (payload.new.issue ? ' â€” ' + payload.new.issue : ''),
+            service: payload.new.service + (payload.new.issue ? ' — ' + payload.new.issue : ''),
             icon: payload.new.icon || 'ðŸ ',
             tech: payload.new.smName || 'Pending',
-            date: payload.new.date + ' - ' + (payload.new.time || 'â€”'),
+            date: payload.new.date + ' - ' + (payload.new.time || '—'),
             status: payload.new.status,
             amount: payload.new.amount,
             estimate: payload.new.estimate,
@@ -242,7 +242,7 @@ function renderBookingsTable(filter) {
     if (smAccepted) {
       techCell = `<span style="font-weight:600">${b.tech}</span>`;
     } else if (b.status === 'pending') {
-      techCell = `<span style="color:var(--text-muted);font-size:.82rem">ðŸ” Finding a proâ€¦</span>`;
+      techCell = `<span style="color:var(--text-muted);font-size:.82rem">ðŸ” Finding a pro…</span>`;
     } else { // assigned
       if (b.type?.includes('Instant') || b.type?.includes('Preferred')) {
         techCell = `<span style="color:var(--amber);font-size:.82rem">â³ Awaiting acceptance</span>`;
@@ -266,14 +266,14 @@ function renderBookingsTable(filter) {
       <td>${techCell}</td>
       <td><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
       <td style="font-weight:600">
-        ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">âš¡ Broadcastingâ€¦ (â‚¹10 Paid)</span>' : ''}
+        ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
         ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'accepted_by_sm' ? '<span style="color:var(--text-muted)">Awaiting Estimate</span>' : ''}
-        ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: â‚¹' + (b.estimate?.total || 0) + '</span>' : ''}
-        ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Your Offer: â‚¹' + b.bargainAmount + ' (Waiting for Pro)</span>' : ''}
-        ${b.status === 'counter_bargaining' ? '<span style="color:var(--cyan)">Pro Counter: â‚¹' + b.counterBargain + '</span>' : ''}
-        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining') ? (typeof b.amount === 'number' ? 'â‚¹'+b.amount : b.amount) : ''}
+        ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: ₹' + (b.estimate?.total || 0) + '</span>' : ''}
+        ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Your Offer: ₹' + b.bargainAmount + ' (Waiting for Pro)</span>' : ''}
+        ${b.status === 'counter_bargaining' ? '<span style="color:var(--cyan)">Pro Counter: ₹' + b.counterBargain + '</span>' : ''}
+        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining') ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
       </td>
       <td>
         ${b.status === 'estimated' || b.status === 'counter_bargaining'
@@ -304,13 +304,13 @@ function openBookingDetail(id) {
   const techDisplay = smRevealed
     ? b.tech
     : b.status === 'pending'
-      ? 'ðŸ” Finding a professionalâ€¦'
+      ? 'ðŸ” Finding a professional…'
       : 'â³ Awaiting acceptance';
 
   document.getElementById('bd-icon').textContent    = b.icon || 'ðŸ ';
   document.getElementById('bd-title').textContent   = b.service;
   document.getElementById('bd-booking-id').textContent = `Booking ID: ${b.id}`;
-  document.getElementById('bd-date').textContent    = b.date || 'â€”';
+  document.getElementById('bd-date').textContent    = b.date || '—';
   document.getElementById('bd-tech').textContent    = techDisplay;
   document.getElementById('bd-tech').style.color    = smRevealed ? '' : 'var(--amber)';
   document.getElementById('bd-type').textContent    = b.type || 'Standard';
@@ -318,48 +318,48 @@ function openBookingDetail(id) {
   // â”€â”€ Amount display by status â”€â”€
   const amtEl = document.getElementById('bd-amount');
   if (b.status === 'pending') {
-    amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD â€” awaiting estimate</span>`;
+    amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
   } else if (b.status === 'assigned') {
     if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
       amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">â³ Waiting for Pro</span>`;
     } else {
-      amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">âš¡ Broadcasting to all prosâ€¦</span>`;
+      amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting to all pros…</span>`;
     }
   } else if (b.status === 'estimated') {
     const est = b.estimate || {};
     amtEl.innerHTML = `
-      <div style="font-size:.8rem;color:var(--cyan);font-weight:700">Estimate: â‚¹${est.total || b.rawAmount}</div>
+      <div style="font-size:.8rem;color:var(--cyan);font-weight:700">Estimate: ₹${est.total || b.rawAmount}</div>
       <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">
-        Travel â‚¹${est.travel||0} + Material â‚¹${est.material||0} + Service â‚¹${est.service||0}
+        Travel ₹${est.travel||0} + Material ₹${est.material||0} + Service ₹${est.service||0}
       </div>`;
   } else if (b.status === 'bargaining') {
-    amtEl.innerHTML = `<span style="color:var(--amber);font-size:.82rem">Your offer: â‚¹${b.bargainAmount} â€” waiting for pro</span>`;
+    amtEl.innerHTML = `<span style="color:var(--amber);font-size:.82rem">Your offer: ₹${b.bargainAmount} — waiting for pro</span>`;
   } else if (b.status === 'counter_bargaining') {
     amtEl.innerHTML = `
-      <div style="color:var(--cyan);font-size:.82rem;font-weight:600">Pro counter: â‚¹${b.counterBargain}</div>
-      <div style="font-size:.7rem;color:var(--text-muted)">Your original offer was â‚¹${b.bargainAmount}</div>`;
+      <div style="color:var(--cyan);font-size:.82rem;font-weight:600">Pro counter: ₹${b.counterBargain}</div>
+      <div style="font-size:.7rem;color:var(--text-muted)">Your original offer was ₹${b.bargainAmount}</div>`;
   } else if (b.status === 'cancelled') {
     amtEl.innerHTML = `
       <div style="color:#ff6b6b;font-size:.82rem">Cancelled</div>
       ${b.cancelReason ? `<div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">Reason: ${b.cancelReason}</div>` : ''}`;
   } else {
-    amtEl.textContent = b.amount || 'â€”';
+    amtEl.textContent = b.amount || '—';
   }
 
   // â”€â”€ Status bar â”€â”€
   const statusMap = {
-    pending:           { label:'Pending',          msg:'Looking for a professional near youâ€¦',        color:'var(--amber)'  },
-    assigned:          { label:'Assigned',          msg:'Serviceman assigned â€” waiting for acceptance.',color:'var(--cyan)'   },
+    pending:           { label:'Pending',          msg:'Looking for a professional near you…',        color:'var(--amber)'  },
+    assigned:          { label:'Assigned',          msg:'Serviceman assigned — waiting for acceptance.',color:'var(--cyan)'   },
     accepted_by_sm:    { label:'Accepted',          msg:'Pro accepted! Estimate incoming shortly.',     color:'var(--green)'  },
     estimated:         { label:'Estimate Ready',    msg:'Review the estimate and accept or bargain.',   color:'var(--cyan)'   },
     bargaining:        { label:'Bargaining',        msg:'Your counter-offer is with the pro.',          color:'var(--amber)'  },
-    counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered â€” accept or bargain again.',     color:'var(--purple)' },
+    counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered — accept or bargain again.',     color:'var(--purple)' },
     ongoing:           { label:'Ongoing',           msg:'Work is currently in progress.',               color:'var(--green)'  },
     upcoming:          { label:'Ongoing',           msg:'Work is scheduled and active.',                color:'var(--purple)' },
     completed:         { label:'Completed',         msg:'Service completed! Rate your pro.',            color:'var(--green)'  },
     cancelled:         { label:'Cancelled',         msg:'This booking has been cancelled.',             color:'#ff6b6b'       },
   };
-  const st = statusMap[b.status] || { label: capitalise(b.status), msg:'â€”', color:'var(--text-muted)' };
+  const st = statusMap[b.status] || { label: capitalise(b.status), msg:'—', color:'var(--text-muted)' };
   const pill = document.getElementById('bd-status-pill');
   pill.textContent = st.label;
   pill.style.background   = st.color + '22';
@@ -371,10 +371,10 @@ function openBookingDetail(id) {
   const allSteps = [
     { key:'booked',    label:'Booking Created',     icon:'ðŸ“‹' },
     { key:'assigned',  label:'Serviceman Assigned', icon:'ðŸ‘·' },
-    { key:'accepted',  label:'Pro Accepted',        icon:'âœ…' },
-    { key:'estimated', label:'Estimate Sent',       icon:'ðŸ’°' },
+    { key:'accepted',  label:'Pro Accepted',        icon:'✅' },
+    { key:'estimated', label:'Estimate Sent',       icon:'💰' },
     { key:'ongoing',   label:'Work In Progress',    icon:'ðŸ”§' },
-    { key:'completed', label:'Service Completed',   icon:'ðŸŽ‰' },
+    { key:'completed', label:'Service Completed',   icon:'🎉' },
   ];
   const doneKeys = {
     pending:            ['booked'],
@@ -422,15 +422,15 @@ function openBookingDetail(id) {
     estCard.innerHTML = `
       <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(0,245,255,.05),rgba(0,255,136,.03));border:1.5px solid rgba(0,245,255,.2)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem">ðŸ’° Estimate from Serviceman</div>
-          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--cyan)">â‚¹${total}</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem">💰 Estimate from Serviceman</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--cyan)">₹${total}</div>
         </div>
 
         <!-- Travel cost row -->
         <div style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
             <span style="color:var(--text-muted)">ðŸš— Travel Charge</span>
-            <span style="font-weight:600;color:var(--text-primary)">â‚¹${travel}</span>
+            <span style="font-weight:600;color:var(--text-primary)">₹${travel}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
             <div style="height:100%;width:${pct(travel)}%;background:rgba(0,245,255,.6);border-radius:99px;transition:width .4s ease"></div>
@@ -441,7 +441,7 @@ function openBookingDetail(id) {
         <div style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
             <span style="color:var(--text-muted)">ðŸ”© Material Cost</span>
-            <span style="font-weight:600;color:var(--text-primary)">â‚¹${material}</span>
+            <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
             <div style="height:100%;width:${pct(material)}%;background:rgba(255,179,71,.7);border-radius:99px;transition:width .4s ease"></div>
@@ -452,7 +452,7 @@ function openBookingDetail(id) {
         <div style="margin-bottom:16px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
             <span style="color:var(--text-muted)">ðŸ›  Service Fee</span>
-            <span style="font-weight:600;color:var(--text-primary)">â‚¹${service}</span>
+            <span style="font-weight:600;color:var(--text-primary)">₹${service}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
             <div style="height:100%;width:${pct(service)}%;background:rgba(0,255,136,.7);border-radius:99px;transition:width .4s ease"></div>
@@ -462,7 +462,7 @@ function openBookingDetail(id) {
         <!-- Divider + Total -->
         <div style="border-top:1px solid rgba(0,245,255,.15);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
           <span style="font-size:.78rem;color:var(--text-muted)">Total payable after service</span>
-          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:var(--cyan)">â‚¹${total}</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:var(--cyan)">₹${total}</span>
         </div>
 
         <!-- Action buttons -->
@@ -470,12 +470,12 @@ function openBookingDetail(id) {
           <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,255,136,.12);border:1.5px solid rgba(0,255,136,.35);color:var(--green);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
             onmouseover="this.style.background='rgba(0,255,136,.22)'" onmouseout="this.style.background='rgba(0,255,136,.12)'">
-            âœ… Accept â‚¹${total}
+            ✅ Accept ₹${total}
           </button>
           <button onclick="closeBookingDetail();promptBargain('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
             onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
-            ðŸ’° Bargain
+            💰 Bargain
           </button>
           <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
@@ -486,9 +486,9 @@ function openBookingDetail(id) {
       </div>`;
 
   } else if (b.status === 'counter_bargaining') {
-    const origEst     = b.estimate?.total || 'â€”';
-    const yourOffer   = b.bargainAmount   || 'â€”';
-    const counterOffer= b.counterBargain  || 'â€”';
+    const origEst     = b.estimate?.total || '—';
+    const yourOffer   = b.bargainAmount   || '—';
+    const counterOffer= b.counterBargain  || '—';
 
     estCard.style.display = 'block';
     estCard.innerHTML = `
@@ -498,32 +498,32 @@ function openBookingDetail(id) {
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
           <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)">
             <div style="font-size:.68rem;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Original Est.</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text-secondary)">â‚¹${origEst}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text-secondary)">₹${origEst}</div>
           </div>
           <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.2)">
             <div style="font-size:.68rem;color:var(--amber);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Your Offer</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--amber)">â‚¹${yourOffer}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--amber)">₹${yourOffer}</div>
           </div>
           <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(123,97,255,.1);border:1px solid rgba(123,97,255,.3)">
             <div style="font-size:.68rem;color:var(--purple);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Pro Counter</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--purple)">â‚¹${counterOffer}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--purple)">₹${counterOffer}</div>
           </div>
         </div>
 
         <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:12px;text-align:center">
-          Pro countered at <strong style="color:var(--purple)">â‚¹${counterOffer}</strong> â€” accept it or send a lower bargain
+          Pro countered at <strong style="color:var(--purple)">₹${counterOffer}</strong> — accept it or send a lower bargain
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,255,136,.12);border:1.5px solid rgba(0,255,136,.35);color:var(--green);font-weight:700;font-size:.82rem;cursor:pointer"
             onmouseover="this.style.background='rgba(0,255,136,.22)'" onmouseout="this.style.background='rgba(0,255,136,.12)'">
-            âœ… Accept â‚¹${counterOffer}
+            ✅ Accept ₹${counterOffer}
           </button>
           <button onclick="closeBookingDetail();promptBargain('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer"
             onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
-            ðŸ’° Bargain Lower
+            💰 Bargain Lower
           </button>
         </div>
       </div>`;
@@ -532,7 +532,7 @@ function openBookingDetail(id) {
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
       <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(255,179,71,.07);border:1px dashed rgba(255,179,71,.3);font-size:.82rem;color:var(--amber)">
-        â³ Your offer of <strong>â‚¹${b.bargainAmount}</strong> has been sent to the pro. Waiting for their responseâ€¦
+        â³ Your offer of <strong>₹${b.bargainAmount}</strong> has been sent to the pro. Waiting for their response…
       </div>`;
   } else if (b.status === 'upcoming' || b.status === 'ongoing') {
     // Generate deterministic OTP based on booking ID
@@ -569,7 +569,7 @@ function openBookingDetail(id) {
 
   confirmBtn.onclick = async () => {
     if (!selectedReason) return;
-    confirmBtn.textContent = 'Cancellingâ€¦';
+    confirmBtn.textContent = 'Cancelling…';
     confirmBtn.disabled = true;
     try {
       if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) {
@@ -583,7 +583,7 @@ function openBookingDetail(id) {
       const cancelled = BOOKINGS.filter(x => x.status === 'cancelled').length;
       document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count')?.textContent && (document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count').textContent = cancelled);
       document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count')?.textContent && (document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count').textContent = upcoming);
-      showToast(`Booking ${b.id} cancelled â€” "${selectedReason}"`, 'success');
+      showToast(`Booking ${b.id} cancelled — "${selectedReason}"`, 'success');
     } catch(e) {
       alert('Cancel failed: ' + e.message);
       confirmBtn.disabled = false;
@@ -617,8 +617,8 @@ window.promptBargain = async function(id) {
 
   const amtStr = prompt(
     estimateTotal
-      ? `Enter your counter-offer (â‚¹) â€” must be less than â‚¹${estimateTotal}:`
-      : 'Enter your counter-offer (â‚¹):'
+      ? `Enter your counter-offer (₹) — must be less than ₹${estimateTotal}:`
+      : 'Enter your counter-offer (₹):'
   );
 
   if (!amtStr) return; // cancelled
@@ -630,12 +630,12 @@ window.promptBargain = async function(id) {
   }
 
   if (estimateTotal && amt >= estimateTotal) {
-    showToast(`âš  Your offer must be less than the estimate (â‚¹${estimateTotal}). Please bargain lower.`, 'error');
+    showToast(`âš  Your offer must be less than the estimate (₹${estimateTotal}). Please bargain lower.`, 'error');
     return;
   }
 
   await NSStore.submitBargain(id, amt);
-  showToast(`ðŸ’° Counter-offer of â‚¹${amt} sent to serviceman!`, 'success');
+  showToast(`💰 Counter-offer of ₹${amt} sent to serviceman!`, 'success');
   setTimeout(() => location.reload(), 1200);
 };
 
@@ -648,7 +648,7 @@ window.rejectBargainEst = async function(id) {
 
 /* â”€â”€ 3. NOTIFICATIONS â”€â”€ */
 const NOTIFS = [
-  { id:1, unread:true,  icon:'âœ…', bg:'rgba(0,255,136,.1)', title:'Booking Confirmed',        msg:`Your ${user.service || 'service'} booking is confirmed for ${user.bookingDate || 'the upcoming date'}.`,    time:'Just now' },
+  { id:1, unread:true,  icon:'✅', bg:'rgba(0,255,136,.1)', title:'Booking Confirmed',        msg:`Your ${user.service || 'service'} booking is confirmed for ${user.bookingDate || 'the upcoming date'}.`,    time:'Just now' },
   { id:2, unread:true,  icon:'ðŸ‘·', bg:'rgba(0,245,255,.1)', title:'Technician Assigned',       msg:'Rajesh M. has been assigned to your Deep Cleaning request.',                                                   time:'2 hours ago' },
   { id:3, unread:true,  icon:'â­', bg:'rgba(255,179,71,.1)', title:'Rate Your Last Service',   msg:'How was your Plumbing experience? Leave a quick review.',                                                       time:'Yesterday' },
   { id:4, unread:false, icon:'ðŸŽ', bg:'rgba(123,97,255,.1)', title:'Exclusive Offer!',         msg:'Get 20% off on your next AC Service booking. Use code COOL20.',                                                time:'2 days ago' },
@@ -780,7 +780,7 @@ document.querySelectorAll('.quick-book-btn').forEach(btn => {
 document.getElementById('profile-form')?.addEventListener('submit', async e => {
   e.preventDefault();
   const btn = document.getElementById('profile-save-btn');
-  btn.textContent = 'Savingâ€¦'; btn.disabled = true;
+  btn.textContent = 'Saving…'; btn.disabled = true;
   await new Promise(r => setTimeout(r, 900));
   const fn = document.getElementById('pf-fname').value.trim();
   const ln = document.getElementById('pf-lname').value.trim();
@@ -801,7 +801,7 @@ document.getElementById('profile-form')?.addEventListener('submit', async e => {
   setEl('user-avatar-sm', init);
   setEl('topbar-avatar', init);
   btn.textContent = 'Save Changes'; btn.disabled = false;
-  showToast('âœ… Profile updated successfully!', 'success');
+  showToast('✅ Profile updated successfully!', 'success');
 });
 
 /* â”€â”€ 13. PASSWORD FORM â”€â”€ (connected to Supabase) */
@@ -812,14 +812,14 @@ document.getElementById('pwd-form')?.addEventListener('submit', async e => {
   if (np.length < 8) { showToast('âš  Password must be at least 8 characters.', 'error'); return; }
   if (np !== cp)     { showToast('âš  Passwords do not match.', 'error'); return; }
   const btn = e.submitter;
-  btn.textContent = 'Updatingâ€¦'; btn.disabled = true;
+  btn.textContent = 'Updating…'; btn.disabled = true;
   try {
     if (user.email && typeof NSStore !== 'undefined') {
       const ok = await NSStore.updatePassword(user.email, np);
       if (!ok) throw new Error('DB update failed');
     }
     document.getElementById('pwd-form').reset();
-    showToast('âœ… Password updated successfully!', 'success');
+    showToast('✅ Password updated successfully!', 'success');
   } catch {
     showToast('âŒ Failed to update password. Try again.', 'error');
   } finally {
@@ -842,21 +842,21 @@ document.getElementById('delete-account-btn')?.addEventListener('click', async (
     }
     localStorage.removeItem('ns_user');
     localStorage.removeItem('ns_active_jobs');
-    showToast('Account deleted. Redirectingâ€¦', 'error');
+    showToast('Account deleted. Redirecting…', 'error');
     setTimeout(() => { window.location.href = 'index.html'; }, 2000);
   } catch {
     showToast('âŒ Could not delete account. Contact support.', 'error');
   }
 });
 document.getElementById('export-data-btn')?.addEventListener('click', () => {
-  showToast('Data export initiated â€” check your email.', 'success');
+  showToast('Data export initiated — check your email.', 'success');
 });
 
 /* â”€â”€ 15. HELPERS â”€â”€ */
 function capitalise(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
 
 function formatDate(d) {
-  if (!d) return 'â€”';
+  if (!d) return '—';
   if (typeof d === 'string') {
     try { d = new Date(d); } catch { return d; }
   }
@@ -865,10 +865,10 @@ function formatDate(d) {
 
 function serviceIcon(s) {
   const map = {
-    'Deep Cleaning':'ðŸ§¹','Plumbing':'ðŸ”§','Electrical':'âš¡',
-    'Painting':'ðŸŽ¨','Carpentry':'ðŸªš','AC Service':'â„ï¸',
+    'Deep Cleaning':'🧹','Plumbing':'🔧','Electrical':'⚡',
+    'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️',
   };
-  return map[s] || 'ðŸ ';
+  return map[s] || '🏠';
 }
 
 function servicePrice(s) {
@@ -963,15 +963,15 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
       if (b.status === 'estimated') {
         html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                    <div style="color:#00f5ff;font-weight:700;font-size:.9rem;">Professional's Estimate</div>
-                   <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#fff;">â‚¹` + total + `</div>
+                   <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#fff;">₹` + total + `</div>
                  </div>
-                 <div style="font-size:.75rem;color:var(--text-m);margin-bottom:12px;">Breakdown: Travel â‚¹`+(est.travel||0)+` + Material â‚¹`+(est.material||0)+` + Service â‚¹`+(est.service||0)+`</div>`;
+                 <div style="font-size:.75rem;color:var(--text-m);margin-bottom:12px;">Breakdown: Travel ₹`+(est.travel||0)+` + Material ₹`+(est.material||0)+` + Service ₹`+(est.service||0)+`</div>`;
       } else {
         html += `<div style="color:#00f5ff;font-weight:700;font-size:.9rem;margin-bottom:8px;">Negotiation in Progress</div>
                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;text-align:center;">
-                   <div style="background:rgba(255,255,255,.05);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--text-m);">Orig. Est</div><div style="font-weight:700;">â‚¹`+(b.estimate?.total||'--')+`</div></div>
-                   <div style="background:rgba(255,179,71,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--amber);">Your Offer</div><div style="font-weight:700;color:var(--amber);">â‚¹`+(b.bargainAmount||'--')+`</div></div>
-                   <div style="background:rgba(123,97,255,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--purple);">Counter</div><div style="font-weight:700;color:var(--purple);">â‚¹`+(b.counterBargain||'--')+`</div></div>
+                   <div style="background:rgba(255,255,255,.05);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--text-m);">Orig. Est</div><div style="font-weight:700;">₹`+(b.estimate?.total||'--')+`</div></div>
+                   <div style="background:rgba(255,179,71,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--amber);">Your Offer</div><div style="font-weight:700;color:var(--amber);">₹`+(b.bargainAmount||'--')+`</div></div>
+                   <div style="background:rgba(123,97,255,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--purple);">Counter</div><div style="font-weight:700;color:var(--purple);">₹`+(b.counterBargain||'--')+`</div></div>
                  </div>`;
       }
       
