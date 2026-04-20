@@ -1,9 +1,9 @@
-'use strict';
+﻿'use strict';
 /* ============================================================
-   NEONSERVE — DASHBOARD JS
+   NEONSERVE â€” DASHBOARD JS
    ============================================================ */
 
-/* ── 0. WELCOME SPLASH ── */
+/* â”€â”€ 0. WELCOME SPLASH â”€â”€ */
 (function() {
   const raw = localStorage.getItem('ns_user');
   const splash = document.getElementById('ns-splash');
@@ -20,7 +20,7 @@
   }, 1100);
 })();
 
-/* ── 1. Load user from localStorage ── */
+/* â”€â”€ 1. Load user from localStorage â”€â”€ */
 const user = JSON.parse(localStorage.getItem('ns_user') || 'null') || {
   firstName: 'Guest',
   lastName:  'User',
@@ -58,7 +58,7 @@ function setVal(id, val) {
   if (el) el.value = val || '';
 }
 
-/* ── 2. Booking data — live from NSStore ──────────────────── */
+/* â”€â”€ 2. Booking data â€” live from NSStore â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 let BOOKINGS = [];
 
 async function initDashboard() {
@@ -74,12 +74,12 @@ async function initDashboard() {
         if (BOOKINGS.find(b => b.id === o.id)) return; // dedupe
         BOOKINGS.push({
           id:             o.id,
-          service:        o.service + (o.issue ? ' — ' + o.issue : ''),
+          service:        o.service + (o.issue ? ' â€” ' + o.issue : ''),
           icon:           o.icon || serviceIcon(o.service),
-          date:           o.date + (o.time && o.time !== '—' ? ' · ' + o.time : ''),
+          date:           o.date + (o.time && o.time !== 'â€”' ? ' Â· ' + o.time : ''),
           tech:           o.smName || 'Pending',
           status:         o.status,
-          amount:         '₹' + (o.amount || 0),
+          amount:         'â‚¹' + (o.amount || 0),
           rawAmount:      o.amount || 0,
           type:           o.type || 'Standard',
           estimate:       o.estimate,
@@ -99,12 +99,12 @@ async function initDashboard() {
         if (o) {
           BOOKINGS.unshift({
             id:             o.id,
-            service:        o.service + (o.issue ? ' — ' + o.issue : ''),
+            service:        o.service + (o.issue ? ' â€” ' + o.issue : ''),
             icon:           o.icon || serviceIcon(o.service),
-            date:           o.date + (o.time && o.time !== '—' ? ' · ' + o.time : ''),
+            date:           o.date + (o.time && o.time !== 'â€”' ? ' Â· ' + o.time : ''),
             tech:           o.smName || 'Pending',
             status:         o.status,
-            amount:         '₹' + (o.amount || 0),
+            amount:         'â‚¹' + (o.amount || 0),
             rawAmount:      o.amount || 0,
             type:           o.type || 'Standard',
             estimate:       o.estimate,
@@ -147,7 +147,7 @@ async function initDashboard() {
   if (upcomingList) {
     const activeItems = BOOKINGS.filter(b => b.status !== 'completed' && b.status !== 'cancelled');
     if (activeItems.length === 0) {
-      upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No active bookings. Book a service! 🎉</p>';
+      upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No active bookings. Book a service! ðŸŽ‰</p>';
     } else {
       upcomingList.innerHTML = '';
       activeItems.forEach(b => {
@@ -166,14 +166,14 @@ async function initDashboard() {
       .channel('customer-orders')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
         if (payload.new && (payload.new.customerId === user.id || payload.new.customerName === fullName)) {
-          showToast('Live Update Received ⚡', 'success');
+          showToast('Live Update Received âš¡', 'success');
           
           const mapped = {
             id: payload.new.id,
-            service: payload.new.service + (payload.new.issue ? ' — ' + payload.new.issue : ''),
-            icon: payload.new.icon || '🏠',
+            service: payload.new.service + (payload.new.issue ? ' â€” ' + payload.new.issue : ''),
+            icon: payload.new.icon || 'ðŸ ',
             tech: payload.new.smName || 'Pending',
-            date: payload.new.date + ' - ' + (payload.new.time || '—'),
+            date: payload.new.date + ' - ' + (payload.new.time || 'â€”'),
             status: payload.new.status,
             amount: payload.new.amount,
             estimate: payload.new.estimate,
@@ -214,7 +214,7 @@ function bookingItemHTML(b) {
       <div class="booking-item-icon" style="background:rgba(0,245,255,.08)">${b.icon}</div>
       <div class="booking-item-body">
         <div class="booking-item-title">${b.service}</div>
-        <div class="booking-item-meta">📅 ${b.date} · 👷 ${b.tech}</div>
+        <div class="booking-item-meta">ðŸ“… ${b.date} Â· ðŸ‘· ${b.tech}</div>
       </div>
       <span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span>
       <span class="booking-amount">${b.amount}</span>
@@ -242,12 +242,12 @@ function renderBookingsTable(filter) {
     if (smAccepted) {
       techCell = `<span style="font-weight:600">${b.tech}</span>`;
     } else if (b.status === 'pending') {
-      techCell = `<span style="color:var(--text-muted);font-size:.82rem">🔍 Finding a pro…</span>`;
+      techCell = `<span style="color:var(--text-muted);font-size:.82rem">ðŸ” Finding a proâ€¦</span>`;
     } else { // assigned
       if (b.type?.includes('Instant') || b.type?.includes('Preferred')) {
-        techCell = `<span style="color:var(--amber);font-size:.82rem">⏳ Awaiting acceptance</span>`;
+        techCell = `<span style="color:var(--amber);font-size:.82rem">â³ Awaiting acceptance</span>`;
       } else {
-        techCell = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
+        techCell = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">â³ Waiting for Pro</span>`;
       }
     }
 
@@ -266,100 +266,100 @@ function renderBookingsTable(filter) {
       <td>${techCell}</td>
       <td><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
       <td style="font-weight:600">
-        ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
+        ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">âš¡ Broadcastingâ€¦ (â‚¹10 Paid)</span>' : ''}
         ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'accepted_by_sm' ? '<span style="color:var(--text-muted)">Awaiting Estimate</span>' : ''}
-        ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: ₹' + (b.estimate?.total || 0) + '</span>' : ''}
-        ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Your Offer: ₹' + b.bargainAmount + ' (Waiting for Pro)</span>' : ''}
-        ${b.status === 'counter_bargaining' ? '<span style="color:var(--cyan)">Pro Counter: ₹' + b.counterBargain + '</span>' : ''}
-        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining') ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
+        ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: â‚¹' + (b.estimate?.total || 0) + '</span>' : ''}
+        ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Your Offer: â‚¹' + b.bargainAmount + ' (Waiting for Pro)</span>' : ''}
+        ${b.status === 'counter_bargaining' ? '<span style="color:var(--cyan)">Pro Counter: â‚¹' + b.counterBargain + '</span>' : ''}
+        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining') ? (typeof b.amount === 'number' ? 'â‚¹'+b.amount : b.amount) : ''}
       </td>
       <td>
         ${b.status === 'estimated' || b.status === 'counter_bargaining'
           ? `<button class="action-btn" style="color:var(--green);border-color:var(--green);padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();acceptBargainEst('${b.id}')">Accept</button>
              <button class="action-btn" style="color:var(--amber);border-color:var(--amber);margin-top:4px;padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();promptBargain('${b.id}')">Bargain</button>
              <button class="action-btn" style="color:#ff6b6b;border-color:#ff6b6b;margin-top:4px;padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();rejectBargainEst('${b.id}')">Reject</button>`
-          : `<span class="action-view-hint">View →</span>`}
+          : `<span class="action-view-hint">View â†’</span>`}
       </td>
     </tr>`;
   }).join('');
 
 
-  // Row click → open detail modal
+  // Row click â†’ open detail modal
   tbody.querySelectorAll('.booking-row').forEach(row => {
     row.addEventListener('click', () => openBookingDetail(row.dataset.id));
   });
 }
 
-/* ── BOOKING DETAIL MODAL ── */
+/* â”€â”€ BOOKING DETAIL MODAL â”€â”€ */
 const bdBackdrop = document.getElementById('bd-backdrop');
 
 function openBookingDetail(id) {
   const b = BOOKINGS.find(x => x.id === id);
   if (!b) return;
 
-  // ── SM identity: only reveal after acceptance ──
+  // â”€â”€ SM identity: only reveal after acceptance â”€â”€
   const smRevealed = ['accepted_by_sm','estimated','bargaining','counter_bargaining','upcoming','ongoing','completed'].includes(b.status);
   const techDisplay = smRevealed
     ? b.tech
     : b.status === 'pending'
-      ? '🔍 Finding a professional…'
-      : '⏳ Awaiting acceptance';
+      ? 'ðŸ” Finding a professionalâ€¦'
+      : 'â³ Awaiting acceptance';
 
-  document.getElementById('bd-icon').textContent    = b.icon || '🏠';
+  document.getElementById('bd-icon').textContent    = b.icon || 'ðŸ ';
   document.getElementById('bd-title').textContent   = b.service;
   document.getElementById('bd-booking-id').textContent = `Booking ID: ${b.id}`;
-  document.getElementById('bd-date').textContent    = b.date || '—';
+  document.getElementById('bd-date').textContent    = b.date || 'â€”';
   document.getElementById('bd-tech').textContent    = techDisplay;
   document.getElementById('bd-tech').style.color    = smRevealed ? '' : 'var(--amber)';
   document.getElementById('bd-type').textContent    = b.type || 'Standard';
 
-  // ── Amount display by status ──
+  // â”€â”€ Amount display by status â”€â”€
   const amtEl = document.getElementById('bd-amount');
   if (b.status === 'pending') {
-    amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
+    amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD â€” awaiting estimate</span>`;
   } else if (b.status === 'assigned') {
     if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
-      amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
+      amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">â³ Waiting for Pro</span>`;
     } else {
-      amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting to all pros…</span>`;
+      amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">âš¡ Broadcasting to all prosâ€¦</span>`;
     }
   } else if (b.status === 'estimated') {
     const est = b.estimate || {};
     amtEl.innerHTML = `
-      <div style="font-size:.8rem;color:var(--cyan);font-weight:700">Estimate: ₹${est.total || b.rawAmount}</div>
+      <div style="font-size:.8rem;color:var(--cyan);font-weight:700">Estimate: â‚¹${est.total || b.rawAmount}</div>
       <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">
-        Travel ₹${est.travel||0} + Material ₹${est.material||0} + Service ₹${est.service||0}
+        Travel â‚¹${est.travel||0} + Material â‚¹${est.material||0} + Service â‚¹${est.service||0}
       </div>`;
   } else if (b.status === 'bargaining') {
-    amtEl.innerHTML = `<span style="color:var(--amber);font-size:.82rem">Your offer: ₹${b.bargainAmount} — waiting for pro</span>`;
+    amtEl.innerHTML = `<span style="color:var(--amber);font-size:.82rem">Your offer: â‚¹${b.bargainAmount} â€” waiting for pro</span>`;
   } else if (b.status === 'counter_bargaining') {
     amtEl.innerHTML = `
-      <div style="color:var(--cyan);font-size:.82rem;font-weight:600">Pro counter: ₹${b.counterBargain}</div>
-      <div style="font-size:.7rem;color:var(--text-muted)">Your original offer was ₹${b.bargainAmount}</div>`;
+      <div style="color:var(--cyan);font-size:.82rem;font-weight:600">Pro counter: â‚¹${b.counterBargain}</div>
+      <div style="font-size:.7rem;color:var(--text-muted)">Your original offer was â‚¹${b.bargainAmount}</div>`;
   } else if (b.status === 'cancelled') {
     amtEl.innerHTML = `
       <div style="color:#ff6b6b;font-size:.82rem">Cancelled</div>
       ${b.cancelReason ? `<div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">Reason: ${b.cancelReason}</div>` : ''}`;
   } else {
-    amtEl.textContent = b.amount || '—';
+    amtEl.textContent = b.amount || 'â€”';
   }
 
-  // ── Status bar ──
+  // â”€â”€ Status bar â”€â”€
   const statusMap = {
-    pending:           { label:'Pending',          msg:'Looking for a professional near you…',        color:'var(--amber)'  },
-    assigned:          { label:'Assigned',          msg:'Serviceman assigned — waiting for acceptance.',color:'var(--cyan)'   },
+    pending:           { label:'Pending',          msg:'Looking for a professional near youâ€¦',        color:'var(--amber)'  },
+    assigned:          { label:'Assigned',          msg:'Serviceman assigned â€” waiting for acceptance.',color:'var(--cyan)'   },
     accepted_by_sm:    { label:'Accepted',          msg:'Pro accepted! Estimate incoming shortly.',     color:'var(--green)'  },
     estimated:         { label:'Estimate Ready',    msg:'Review the estimate and accept or bargain.',   color:'var(--cyan)'   },
     bargaining:        { label:'Bargaining',        msg:'Your counter-offer is with the pro.',          color:'var(--amber)'  },
-    counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered — accept or bargain again.',     color:'var(--purple)' },
+    counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered â€” accept or bargain again.',     color:'var(--purple)' },
     ongoing:           { label:'Ongoing',           msg:'Work is currently in progress.',               color:'var(--green)'  },
     upcoming:          { label:'Ongoing',           msg:'Work is scheduled and active.',                color:'var(--purple)' },
     completed:         { label:'Completed',         msg:'Service completed! Rate your pro.',            color:'var(--green)'  },
     cancelled:         { label:'Cancelled',         msg:'This booking has been cancelled.',             color:'#ff6b6b'       },
   };
-  const st = statusMap[b.status] || { label: capitalise(b.status), msg:'—', color:'var(--text-muted)' };
+  const st = statusMap[b.status] || { label: capitalise(b.status), msg:'â€”', color:'var(--text-muted)' };
   const pill = document.getElementById('bd-status-pill');
   pill.textContent = st.label;
   pill.style.background   = st.color + '22';
@@ -367,14 +367,14 @@ function openBookingDetail(id) {
   pill.style.borderColor  = st.color + '55';
   document.getElementById('bd-status-msg').textContent = st.msg;
 
-  // ── Timeline ──
+  // â”€â”€ Timeline â”€â”€
   const allSteps = [
-    { key:'booked',    label:'Booking Created',     icon:'📋' },
-    { key:'assigned',  label:'Serviceman Assigned', icon:'👷' },
-    { key:'accepted',  label:'Pro Accepted',        icon:'✅' },
-    { key:'estimated', label:'Estimate Sent',       icon:'💰' },
-    { key:'ongoing',   label:'Work In Progress',    icon:'🔧' },
-    { key:'completed', label:'Service Completed',   icon:'🎉' },
+    { key:'booked',    label:'Booking Created',     icon:'ðŸ“‹' },
+    { key:'assigned',  label:'Serviceman Assigned', icon:'ðŸ‘·' },
+    { key:'accepted',  label:'Pro Accepted',        icon:'âœ…' },
+    { key:'estimated', label:'Estimate Sent',       icon:'ðŸ’°' },
+    { key:'ongoing',   label:'Work In Progress',    icon:'ðŸ”§' },
+    { key:'completed', label:'Service Completed',   icon:'ðŸŽ‰' },
   ];
   const doneKeys = {
     pending:            ['booked'],
@@ -394,13 +394,13 @@ function openBookingDetail(id) {
     const active = doneKeys[doneKeys.length - 1] === step.key;
     return `
       <div class="bd-tl-item ${done ? 'done' : ''} ${active ? 'active' : ''}">
-        <div class="bd-tl-dot">${done ? '✓' : (i+1)}</div>
+        <div class="bd-tl-dot">${done ? 'âœ“' : (i+1)}</div>
         <div class="bd-tl-line"></div>
         <div class="bd-tl-label">${step.icon} ${step.label}</div>
       </div>`;
   }).join('');
 
-  // ── Detailed Estimate Card ──
+  // â”€â”€ Detailed Estimate Card â”€â”€
   const estCard = document.getElementById('bd-estimate-card');
   const extraActions = document.getElementById('bd-extra-actions');
 
@@ -422,15 +422,15 @@ function openBookingDetail(id) {
     estCard.innerHTML = `
       <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(0,245,255,.05),rgba(0,255,136,.03));border:1.5px solid rgba(0,245,255,.2)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem">💰 Estimate from Serviceman</div>
-          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--cyan)">₹${total}</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem">ðŸ’° Estimate from Serviceman</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--cyan)">â‚¹${total}</div>
         </div>
 
         <!-- Travel cost row -->
         <div style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">🚗 Travel Charge</span>
-            <span style="font-weight:600;color:var(--text-primary)">₹${travel}</span>
+            <span style="color:var(--text-muted)">ðŸš— Travel Charge</span>
+            <span style="font-weight:600;color:var(--text-primary)">â‚¹${travel}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
             <div style="height:100%;width:${pct(travel)}%;background:rgba(0,245,255,.6);border-radius:99px;transition:width .4s ease"></div>
@@ -440,8 +440,8 @@ function openBookingDetail(id) {
         <!-- Material cost row -->
         <div style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">🔩 Material Cost</span>
-            <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
+            <span style="color:var(--text-muted)">ðŸ”© Material Cost</span>
+            <span style="font-weight:600;color:var(--text-primary)">â‚¹${material}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
             <div style="height:100%;width:${pct(material)}%;background:rgba(255,179,71,.7);border-radius:99px;transition:width .4s ease"></div>
@@ -451,8 +451,8 @@ function openBookingDetail(id) {
         <!-- Service cost row -->
         <div style="margin-bottom:16px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">🛠 Service Fee</span>
-            <span style="font-weight:600;color:var(--text-primary)">₹${service}</span>
+            <span style="color:var(--text-muted)">ðŸ›  Service Fee</span>
+            <span style="font-weight:600;color:var(--text-primary)">â‚¹${service}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
             <div style="height:100%;width:${pct(service)}%;background:rgba(0,255,136,.7);border-radius:99px;transition:width .4s ease"></div>
@@ -462,7 +462,7 @@ function openBookingDetail(id) {
         <!-- Divider + Total -->
         <div style="border-top:1px solid rgba(0,245,255,.15);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
           <span style="font-size:.78rem;color:var(--text-muted)">Total payable after service</span>
-          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:var(--cyan)">₹${total}</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:var(--cyan)">â‚¹${total}</span>
         </div>
 
         <!-- Action buttons -->
@@ -470,60 +470,60 @@ function openBookingDetail(id) {
           <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,255,136,.12);border:1.5px solid rgba(0,255,136,.35);color:var(--green);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
             onmouseover="this.style.background='rgba(0,255,136,.22)'" onmouseout="this.style.background='rgba(0,255,136,.12)'">
-            ✅ Accept ₹${total}
+            âœ… Accept â‚¹${total}
           </button>
           <button onclick="closeBookingDetail();promptBargain('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
             onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
-            💰 Bargain
+            ðŸ’° Bargain
           </button>
           <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
             onmouseover="this.style.background='rgba(255,77,77,.18)'" onmouseout="this.style.background='rgba(255,77,77,.08)'">
-            ❌ Reject
+            âŒ Reject
           </button>
         </div>
       </div>`;
 
   } else if (b.status === 'counter_bargaining') {
-    const origEst     = b.estimate?.total || '—';
-    const yourOffer   = b.bargainAmount   || '—';
-    const counterOffer= b.counterBargain  || '—';
+    const origEst     = b.estimate?.total || 'â€”';
+    const yourOffer   = b.bargainAmount   || 'â€”';
+    const counterOffer= b.counterBargain  || 'â€”';
 
     estCard.style.display = 'block';
     estCard.innerHTML = `
       <div style="margin:16px 0;padding:18px;border-radius:14px;background:rgba(123,97,255,.06);border:1.5px solid rgba(123,97,255,.25)">
-        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px">🤝 Negotiation in Progress</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px">ðŸ¤ Negotiation in Progress</div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
           <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)">
             <div style="font-size:.68rem;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Original Est.</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text-secondary)">₹${origEst}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text-secondary)">â‚¹${origEst}</div>
           </div>
           <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.2)">
             <div style="font-size:.68rem;color:var(--amber);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Your Offer</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--amber)">₹${yourOffer}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--amber)">â‚¹${yourOffer}</div>
           </div>
           <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(123,97,255,.1);border:1px solid rgba(123,97,255,.3)">
             <div style="font-size:.68rem;color:var(--purple);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Pro Counter</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--purple)">₹${counterOffer}</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--purple)">â‚¹${counterOffer}</div>
           </div>
         </div>
 
         <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:12px;text-align:center">
-          Pro countered at <strong style="color:var(--purple)">₹${counterOffer}</strong> — accept it or send a lower bargain
+          Pro countered at <strong style="color:var(--purple)">â‚¹${counterOffer}</strong> â€” accept it or send a lower bargain
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,255,136,.12);border:1.5px solid rgba(0,255,136,.35);color:var(--green);font-weight:700;font-size:.82rem;cursor:pointer"
             onmouseover="this.style.background='rgba(0,255,136,.22)'" onmouseout="this.style.background='rgba(0,255,136,.12)'">
-            ✅ Accept ₹${counterOffer}
+            âœ… Accept â‚¹${counterOffer}
           </button>
           <button onclick="closeBookingDetail();promptBargain('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer"
             onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
-            💰 Bargain Lower
+            ðŸ’° Bargain Lower
           </button>
         </div>
       </div>`;
@@ -532,7 +532,7 @@ function openBookingDetail(id) {
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
       <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(255,179,71,.07);border:1px dashed rgba(255,179,71,.3);font-size:.82rem;color:var(--amber)">
-        ⏳ Your offer of <strong>₹${b.bargainAmount}</strong> has been sent to the pro. Waiting for their response…
+        â³ Your offer of <strong>â‚¹${b.bargainAmount}</strong> has been sent to the pro. Waiting for their responseâ€¦
       </div>`;
   } else if (b.status === 'upcoming' || b.status === 'ongoing') {
     // Generate deterministic OTP based on booking ID
@@ -548,7 +548,7 @@ function openBookingDetail(id) {
       </div>`;
   }
 
-  // ── Cancel section (only before acceptance) ──
+  // â”€â”€ Cancel section (only before acceptance) â”€â”€
   const cancellable = ['pending', 'assigned'].includes(b.status);
   document.getElementById('bd-cancel-section').style.display = cancellable ? 'block' : 'none';
 
@@ -569,7 +569,7 @@ function openBookingDetail(id) {
 
   confirmBtn.onclick = async () => {
     if (!selectedReason) return;
-    confirmBtn.textContent = 'Cancelling…';
+    confirmBtn.textContent = 'Cancellingâ€¦';
     confirmBtn.disabled = true;
     try {
       if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) {
@@ -583,7 +583,7 @@ function openBookingDetail(id) {
       const cancelled = BOOKINGS.filter(x => x.status === 'cancelled').length;
       document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count')?.textContent && (document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count').textContent = cancelled);
       document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count')?.textContent && (document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count').textContent = upcoming);
-      showToast(`Booking ${b.id} cancelled — "${selectedReason}"`, 'success');
+      showToast(`Booking ${b.id} cancelled â€” "${selectedReason}"`, 'success');
     } catch(e) {
       alert('Cancel failed: ' + e.message);
       confirmBtn.disabled = false;
@@ -617,25 +617,25 @@ window.promptBargain = async function(id) {
 
   const amtStr = prompt(
     estimateTotal
-      ? `Enter your counter-offer (₹) — must be less than ₹${estimateTotal}:`
-      : 'Enter your counter-offer (₹):'
+      ? `Enter your counter-offer (â‚¹) â€” must be less than â‚¹${estimateTotal}:`
+      : 'Enter your counter-offer (â‚¹):'
   );
 
   if (!amtStr) return; // cancelled
   const amt = parseInt(amtStr);
 
   if (isNaN(amt) || amt <= 0) {
-    showToast('⚠ Please enter a valid amount.', 'error');
+    showToast('âš  Please enter a valid amount.', 'error');
     return;
   }
 
   if (estimateTotal && amt >= estimateTotal) {
-    showToast(`⚠ Your offer must be less than the estimate (₹${estimateTotal}). Please bargain lower.`, 'error');
+    showToast(`âš  Your offer must be less than the estimate (â‚¹${estimateTotal}). Please bargain lower.`, 'error');
     return;
   }
 
   await NSStore.submitBargain(id, amt);
-  showToast(`💰 Counter-offer of ₹${amt} sent to serviceman!`, 'success');
+  showToast(`ðŸ’° Counter-offer of â‚¹${amt} sent to serviceman!`, 'success');
   setTimeout(() => location.reload(), 1200);
 };
 
@@ -646,13 +646,13 @@ window.rejectBargainEst = async function(id) {
   location.reload();
 };
 
-/* ── 3. NOTIFICATIONS ── */
+/* â”€â”€ 3. NOTIFICATIONS â”€â”€ */
 const NOTIFS = [
-  { id:1, unread:true,  icon:'✅', bg:'rgba(0,255,136,.1)', title:'Booking Confirmed',        msg:`Your ${user.service || 'service'} booking is confirmed for ${user.bookingDate || 'the upcoming date'}.`,    time:'Just now' },
-  { id:2, unread:true,  icon:'👷', bg:'rgba(0,245,255,.1)', title:'Technician Assigned',       msg:'Rajesh M. has been assigned to your Deep Cleaning request.',                                                   time:'2 hours ago' },
-  { id:3, unread:true,  icon:'⭐', bg:'rgba(255,179,71,.1)', title:'Rate Your Last Service',   msg:'How was your Plumbing experience? Leave a quick review.',                                                       time:'Yesterday' },
-  { id:4, unread:false, icon:'🎁', bg:'rgba(123,97,255,.1)', title:'Exclusive Offer!',         msg:'Get 20% off on your next AC Service booking. Use code COOL20.',                                                time:'2 days ago' },
-  { id:5, unread:false, icon:'📧', bg:'rgba(0,245,255,.1)',  title:'Invoice Generated',        msg:'Invoice #INV-2201 for Deep Cleaning has been sent to your email.',                                              time:'5 days ago' },
+  { id:1, unread:true,  icon:'âœ…', bg:'rgba(0,255,136,.1)', title:'Booking Confirmed',        msg:`Your ${user.service || 'service'} booking is confirmed for ${user.bookingDate || 'the upcoming date'}.`,    time:'Just now' },
+  { id:2, unread:true,  icon:'ðŸ‘·', bg:'rgba(0,245,255,.1)', title:'Technician Assigned',       msg:'Rajesh M. has been assigned to your Deep Cleaning request.',                                                   time:'2 hours ago' },
+  { id:3, unread:true,  icon:'â­', bg:'rgba(255,179,71,.1)', title:'Rate Your Last Service',   msg:'How was your Plumbing experience? Leave a quick review.',                                                       time:'Yesterday' },
+  { id:4, unread:false, icon:'ðŸŽ', bg:'rgba(123,97,255,.1)', title:'Exclusive Offer!',         msg:'Get 20% off on your next AC Service booking. Use code COOL20.',                                                time:'2 days ago' },
+  { id:5, unread:false, icon:'ðŸ“§', bg:'rgba(0,245,255,.1)',  title:'Invoice Generated',        msg:'Invoice #INV-2201 for Deep Cleaning has been sent to your email.',                                              time:'5 days ago' },
 ];
 
 const notifList = document.getElementById('notifications-list');
@@ -684,7 +684,7 @@ document.getElementById('mark-all-read')?.addEventListener('click', () => {
   showToast('All notifications marked as read', 'success');
 });
 
-/* ── 4. PANEL NAVIGATION ── */
+/* â”€â”€ 4. PANEL NAVIGATION â”€â”€ */
 const panels    = document.querySelectorAll('.panel');
 const navItems  = document.querySelectorAll('.nav-item[data-panel]');
 const pageTitle = document.getElementById('topbar-page-title');
@@ -707,12 +707,12 @@ navItems.forEach(btn => {
   btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
 });
 
-// "View all →" and "New Booking" quick links
+// "View all â†’" and "New Booking" quick links
 document.querySelectorAll('.link-btn[data-panel]').forEach(btn => {
   btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
 });
 
-/* ── 5. FILTER TABS (bookings) ── */
+/* â”€â”€ 5. FILTER TABS (bookings) â”€â”€ */
 document.querySelectorAll('.filter-tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
@@ -721,18 +721,18 @@ document.querySelectorAll('.filter-tab').forEach(tab => {
   });
 });
 
-/* ── 6. SIDEBAR COLLAPSE ── */
+/* â”€â”€ 6. SIDEBAR COLLAPSE â”€â”€ */
 const sidebar = document.getElementById('sidebar');
 document.getElementById('sidebar-collapse')?.addEventListener('click', () => {
   sidebar.classList.toggle('collapsed');
 });
 
-/* ── 7. MOBILE TOPBAR MENU ── */
+/* â”€â”€ 7. MOBILE TOPBAR MENU â”€â”€ */
 document.getElementById('topbar-menu')?.addEventListener('click', () => {
   sidebar.classList.toggle('mobile-open');
 });
 
-/* ── 8. THEME TOGGLE ── */
+/* â”€â”€ 8. THEME TOGGLE â”€â”€ */
 const html = document.documentElement;
 const dashThemeBtn = document.getElementById('dash-theme-toggle');
 
@@ -755,16 +755,16 @@ function updateThemeIcon() {
     : `<svg viewBox="0 0 20 20" fill="currentColor" width="18"><circle cx="10" cy="10" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5"><line x1="10" y1="1" x2="10" y2="3"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="1" y1="10" x2="3" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><line x1="3.5" y1="3.5" x2="5" y2="5"/><line x1="15" y1="15" x2="16.5" y2="16.5"/><line x1="16.5" y1="3.5" x2="15" y2="5"/><line x1="5" y1="15" x2="3.5" y2="16.5"/></g></svg>`;
 }
 
-/* ── 9. LOGOUT ── */
+/* â”€â”€ 9. LOGOUT â”€â”€ */
 document.getElementById('logout-btn')?.addEventListener('click', () => {
   localStorage.removeItem('ns_user');
   window.location.href = 'index.html';
 });
 
-/* ── 10. NOTIFICATION BELL ── */
+/* â”€â”€ 10. NOTIFICATION BELL â”€â”€ */
 document.getElementById('topbar-notif')?.addEventListener('click', () => switchPanel('notifications'));
 
-/* ── 11. QUICK BOOK REDIRECT ── */
+/* â”€â”€ 11. QUICK BOOK REDIRECT â”€â”€ */
 document.querySelectorAll('.quick-book-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     window.location.href = 'booking.html';
@@ -776,11 +776,11 @@ document.querySelectorAll('.quick-book-btn').forEach(btn => {
   });
 });
 
-/* ── 12. PROFILE FORM SAVE ── */
+/* â”€â”€ 12. PROFILE FORM SAVE â”€â”€ */
 document.getElementById('profile-form')?.addEventListener('submit', async e => {
   e.preventDefault();
   const btn = document.getElementById('profile-save-btn');
-  btn.textContent = 'Saving…'; btn.disabled = true;
+  btn.textContent = 'Savingâ€¦'; btn.disabled = true;
   await new Promise(r => setTimeout(r, 900));
   const fn = document.getElementById('pf-fname').value.trim();
   const ln = document.getElementById('pf-lname').value.trim();
@@ -801,33 +801,33 @@ document.getElementById('profile-form')?.addEventListener('submit', async e => {
   setEl('user-avatar-sm', init);
   setEl('topbar-avatar', init);
   btn.textContent = 'Save Changes'; btn.disabled = false;
-  showToast('✅ Profile updated successfully!', 'success');
+  showToast('âœ… Profile updated successfully!', 'success');
 });
 
-/* ── 13. PASSWORD FORM ── (connected to Supabase) */
+/* â”€â”€ 13. PASSWORD FORM â”€â”€ (connected to Supabase) */
 document.getElementById('pwd-form')?.addEventListener('submit', async e => {
   e.preventDefault();
   const np = document.getElementById('pwd-new').value;
   const cp = document.getElementById('pwd-confirm').value;
-  if (np.length < 8) { showToast('⚠ Password must be at least 8 characters.', 'error'); return; }
-  if (np !== cp)     { showToast('⚠ Passwords do not match.', 'error'); return; }
+  if (np.length < 8) { showToast('âš  Password must be at least 8 characters.', 'error'); return; }
+  if (np !== cp)     { showToast('âš  Passwords do not match.', 'error'); return; }
   const btn = e.submitter;
-  btn.textContent = 'Updating…'; btn.disabled = true;
+  btn.textContent = 'Updatingâ€¦'; btn.disabled = true;
   try {
     if (user.email && typeof NSStore !== 'undefined') {
       const ok = await NSStore.updatePassword(user.email, np);
       if (!ok) throw new Error('DB update failed');
     }
     document.getElementById('pwd-form').reset();
-    showToast('✅ Password updated successfully!', 'success');
+    showToast('âœ… Password updated successfully!', 'success');
   } catch {
-    showToast('❌ Failed to update password. Try again.', 'error');
+    showToast('âŒ Failed to update password. Try again.', 'error');
   } finally {
     btn.textContent = 'Update Password'; btn.disabled = false;
   }
 });
 
-/* ── 14. SETTINGS TOGGLES ── */
+/* â”€â”€ 14. SETTINGS TOGGLES â”€â”€ */
 document.getElementById('setting-darkmode')?.addEventListener('change', e => {
   const next = e.target.checked ? 'dark' : 'light';
   html.setAttribute('data-theme', next);
@@ -842,21 +842,21 @@ document.getElementById('delete-account-btn')?.addEventListener('click', async (
     }
     localStorage.removeItem('ns_user');
     localStorage.removeItem('ns_active_jobs');
-    showToast('Account deleted. Redirecting…', 'error');
+    showToast('Account deleted. Redirectingâ€¦', 'error');
     setTimeout(() => { window.location.href = 'index.html'; }, 2000);
   } catch {
-    showToast('❌ Could not delete account. Contact support.', 'error');
+    showToast('âŒ Could not delete account. Contact support.', 'error');
   }
 });
 document.getElementById('export-data-btn')?.addEventListener('click', () => {
-  showToast('Data export initiated — check your email.', 'success');
+  showToast('Data export initiated â€” check your email.', 'success');
 });
 
-/* ── 15. HELPERS ── */
+/* â”€â”€ 15. HELPERS â”€â”€ */
 function capitalise(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
 
 function formatDate(d) {
-  if (!d) return '—';
+  if (!d) return 'â€”';
   if (typeof d === 'string') {
     try { d = new Date(d); } catch { return d; }
   }
@@ -865,10 +865,10 @@ function formatDate(d) {
 
 function serviceIcon(s) {
   const map = {
-    'Deep Cleaning':'🧹','Plumbing':'🔧','Electrical':'⚡',
-    'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️',
+    'Deep Cleaning':'ðŸ§¹','Plumbing':'ðŸ”§','Electrical':'âš¡',
+    'Painting':'ðŸŽ¨','Carpentry':'ðŸªš','AC Service':'â„ï¸',
   };
-  return map[s] || '🏠';
+  return map[s] || 'ðŸ ';
 }
 
 function servicePrice(s) {
@@ -888,7 +888,7 @@ function showToast(msg, type='success') {
 }
 
 /* ----------------------------------------------------------
-   MESSAGES � Customer Dashboard (Real-time via Supabase)
+   MESSAGES ï¿½ Customer Dashboard (Real-time via Supabase)
 ---------------------------------------------------------- */
 let custActiveOrder  = null;
 let custMsgChannel   = null;
@@ -898,7 +898,7 @@ document.getElementById('nav-messages')?.addEventListener('click', initCustMessa
 
 async function initCustMessages() {
   const listEl = document.getElementById('cust-contact-list');
-  listEl.innerHTML = '<p style="color:#8b97a9;font-size:.8rem;padding:12px">Loading�</p>';
+  listEl.innerHTML = '<p style="color:#8b97a9;font-size:.8rem;padding:12px">Loadingï¿½</p>';
 
   try {
     const user = NSStore.getCurrentCustomer();
@@ -920,7 +920,7 @@ async function initCustMessages() {
         <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a855f7);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;color:#fff;flex-shrink:0;">${smInitials}</div>
         <div style="flex:1;min-width:0;">
           <div style="font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.smName || 'Serviceman'}</div>
-          <div style="font-size:.72rem;color:#8b97a9;">${b.service || 'Service'} � ${isCompleted ? '?? Closed' : '? Active'}</div>
+          <div style="font-size:.72rem;color:#8b97a9;">${b.id} · ${b.service || 'Service'} · ${isCompleted ? '🔒 Closed' : '✅ Active'}</div>
         </div>
       </div>`;
     }).join('');
@@ -963,15 +963,15 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
       if (b.status === 'estimated') {
         html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                    <div style="color:#00f5ff;font-weight:700;font-size:.9rem;">Professional's Estimate</div>
-                   <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#fff;">₹` + total + `</div>
+                   <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#fff;">â‚¹` + total + `</div>
                  </div>
-                 <div style="font-size:.75rem;color:var(--text-m);margin-bottom:12px;">Breakdown: Travel ₹`+(est.travel||0)+` + Material ₹`+(est.material||0)+` + Service ₹`+(est.service||0)+`</div>`;
+                 <div style="font-size:.75rem;color:var(--text-m);margin-bottom:12px;">Breakdown: Travel â‚¹`+(est.travel||0)+` + Material â‚¹`+(est.material||0)+` + Service â‚¹`+(est.service||0)+`</div>`;
       } else {
         html += `<div style="color:#00f5ff;font-weight:700;font-size:.9rem;margin-bottom:8px;">Negotiation in Progress</div>
                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;text-align:center;">
-                   <div style="background:rgba(255,255,255,.05);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--text-m);">Orig. Est</div><div style="font-weight:700;">₹`+(b.estimate?.total||'--')+`</div></div>
-                   <div style="background:rgba(255,179,71,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--amber);">Your Offer</div><div style="font-weight:700;color:var(--amber);">₹`+(b.bargainAmount||'--')+`</div></div>
-                   <div style="background:rgba(123,97,255,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--purple);">Counter</div><div style="font-weight:700;color:var(--purple);">₹`+(b.counterBargain||'--')+`</div></div>
+                   <div style="background:rgba(255,255,255,.05);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--text-m);">Orig. Est</div><div style="font-weight:700;">â‚¹`+(b.estimate?.total||'--')+`</div></div>
+                   <div style="background:rgba(255,179,71,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--amber);">Your Offer</div><div style="font-weight:700;color:var(--amber);">â‚¹`+(b.bargainAmount||'--')+`</div></div>
+                   <div style="background:rgba(123,97,255,.1);border-radius:6px;padding:6px;"><div style="font-size:.65rem;color:var(--purple);">Counter</div><div style="font-weight:700;color:var(--purple);">â‚¹`+(b.counterBargain||'--')+`</div></div>
                  </div>`;
       }
       
@@ -997,7 +997,7 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
     input.disabled = true; input.placeholder = '[Locked] Messaging closed after service completion.';
     sendBtn.disabled = true; photoBtn.disabled = true; inputRow.style.opacity = '0.45';
   } else {
-    input.disabled = false; input.placeholder = 'Type a message�';
+    input.disabled = false; input.placeholder = 'Type a messageï¿½';
     sendBtn.disabled = false; photoBtn.disabled = false; inputRow.style.opacity = '1';
   }
 
@@ -1088,7 +1088,7 @@ document.getElementById('cust-chat-search')?.addEventListener('input', e => {
   });
 });
 
-/* ── 16. LIVE TIMERS ── */
+/* â”€â”€ 16. LIVE TIMERS â”€â”€ */
 setInterval(() => {
   document.querySelectorAll('.timer-cell').forEach(el => {
     const at = el.dataset.assignedAt;
@@ -1101,7 +1101,7 @@ setInterval(() => {
     const diff = expiresAt - Date.now();
     
     if (diff <= 0) {
-      el.textContent = '⏳ Reassigning...';
+      el.textContent = 'â³ Reassigning...';
       const orderId = el.dataset.id;
       if (!el.dataset.triggered) {
          el.dataset.triggered = "true";
@@ -1112,9 +1112,10 @@ setInterval(() => {
     } else {
       const m = Math.floor(diff / 60000);
       const s = Math.floor((diff % 60000) / 1000);
-      el.textContent = `⏳ Accepts in ${m}:${s.toString().padStart(2, '0')}`;
+      el.textContent = `â³ Accepts in ${m}:${s.toString().padStart(2, '0')}`;
     }
   });
 }, 1000);
+
 
 
