@@ -238,11 +238,18 @@ function renderBookingsTable(filter) {
   tbody.innerHTML = filtered.map(b => {
     // Determine what to show in the Technician column
     const smAccepted = ['accepted_by_sm','estimated','bargaining','counter_bargaining','upcoming','ongoing','completed'].includes(b.status);
-    const techCell = smAccepted
-      ? `<span style="font-weight:600">${b.tech}</span>`
-      : b.status === 'pending'
-        ? `<span style="color:var(--text-muted);font-size:.82rem">🔍 Finding a pro…</span>`
-        : `<span style="color:var(--amber);font-size:.82rem">⏳ Awaiting acceptance</span>`;
+    let techCell = '';
+    if (smAccepted) {
+      techCell = `<span style="font-weight:600">${b.tech}</span>`;
+    } else if (b.status === 'pending') {
+      techCell = `<span style="color:var(--text-muted);font-size:.82rem">🔍 Finding a pro…</span>`;
+    } else { // assigned
+      if (b.type?.includes('Instant') || b.type?.includes('Preferred')) {
+        techCell = `<span style="color:var(--amber);font-size:.82rem">⏳ Awaiting acceptance</span>`;
+      } else {
+        techCell = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
+      }
+    }
 
     return `
     <tr class="booking-row" data-id="${b.id}" style="cursor:pointer">
@@ -258,14 +265,14 @@ function renderBookingsTable(filter) {
       <td>${b.date}</td>
       <td>${techCell}</td>
       <td><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
-      <td style="font-weight:600">
-        ${b.status === 'assigned' && b.type !== 'Instant Service (+₹10)' ? `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>` : ''}
-        ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">Looking for a professional…</span>' : ''}
+        ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
+        ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
+        ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'accepted_by_sm' ? '<span style="color:var(--text-muted)">Awaiting Estimate</span>' : ''}
         ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: ₹' + (b.estimate?.total || 0) + '</span>' : ''}
         ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Your Offer: ₹' + b.bargainAmount + ' (Waiting for Pro)</span>' : ''}
         ${b.status === 'counter_bargaining' ? '<span style="color:var(--cyan)">Pro Counter: ₹' + b.counterBargain + '</span>' : ''}
-        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining') ? b.amount : ''}
+        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining') ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
       </td>
       <td>
         ${b.status === 'estimated' || b.status === 'counter_bargaining'
