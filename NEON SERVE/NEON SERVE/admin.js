@@ -1,0 +1,803 @@
+﻿'use strict';
+/* ============================================================
+   NEONSERVE — ADMIN PANEL JS  (real-time via NSStore)
+   ============================================================ */
+
+/* ── STATE — loaded live from NSStore ───────────────────────── */
+// NSStore is loaded via <script src="ns-store.js"> in admin.html
+// These are live arrays re-fetched each time we render
+
+async function getAllServicemen()  { return typeof NSStore !== 'undefined' ? await NSStore.getServicemen() : []; }
+async function getAllCustomers()   { return typeof NSStore !== 'undefined' ? await NSStore.getCustomers() : []; }
+async function getAllOrders()      { return typeof NSStore !== 'undefined' ? await NSStore.getOrders() : []; }
+
+let filteredOrders    = [];
+let filteredCustomers = [];
+let filteredSM        = [];
+
+
+/* ── ADMIN GATE ──────────────────────────────────────────── */
+const ADMIN_CREDS = { username: 'admin', password: 'admin123' };
+
+document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const user = document.getElementById('gate-user').value.trim();
+  const pass = document.getElementById('gate-pass').value;
+  const errEl = document.getElementById('gate-err');
+
+  if (user === ADMIN_CREDS.username && pass === ADMIN_CREDS.password) {
+    errEl.style.display = 'none';
+    const btn = document.getElementById('gate-submit');
+    btn.textContent = 'Authenticating…';
+    btn.disabled = true;
+    setTimeout(() => {
+      document.getElementById('admin-gate').style.display = 'none';
+      document.getElementById('admin-app').classList.remove('hidden');
+      initApp();
+    }, 800);
+  } else {
+    errEl.style.display = 'block';
+  }
+});
+
+/* ── INIT APP ────────────────────────────────────────────── */
+async function initApp() {
+  startClock();
+  filteredOrders    = await getAllOrders();
+  filteredCustomers = await getAllCustomers();
+  filteredSM        = await getAllServicemen();
+  renderOverview();
+  renderCustomersTable(filteredCustomers);
+  renderSMGrid(filteredSM);
+  renderOrdersTable(filteredOrders);
+  renderActivity();
+  setupNavigation();
+  setupSearch();
+  setupCreateSM();
+  setupModals();
+  setupLogout();
+  // update live badges
+  document.getElementById('badge-customers').textContent  = filteredCustomers.length;
+  document.getElementById('badge-servicemen').textContent = filteredSM.length;
+  document.getElementById('badge-orders').textContent     = filteredOrders.length;
+
+  // Real-time listeners
+  if (typeof NSStore !== 'undefined' && NSStore.supabase && !window.nsChannelSubscribed) {
+    window.nsChannelSubscribed = true;
+    const channel = NSStore.supabase.channel('admin-updates');
+    
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
+      showToast('New order update! Refreshing...', 'info');
+      setTimeout(() => initApp(), 1000);
+    });
+    
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'customers' }, payload => {
+      showToast('New customer registration! Refreshing...', 'info');
+      setTimeout(() => initApp(), 1000);
+    });
+
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'servicemen' }, payload => {
+      showToast('Serviceman profile updated! Refreshing...', 'info');
+      setTimeout(() => initApp(), 1000);
+    });
+
+    channel.subscribe();
+  }
+}
+
+/* ── CLOCK ───────────────────────────────────────────────── */
+function startClock() {
+  const el = document.getElementById('adm-clock');
+  function tick() {
+    const now = new Date();
+    el.textContent = now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+/* ── NAVIGATION ──────────────────────────────────────────── */
+const PAGE_TITLES = {
+  overview:   ['Overview', 'Welcome back, Admin'],
+  customers:  ['Customer Accounts', 'Manage and view all customer profiles'],
+  servicemen: ['Serviceman Accounts', 'View all active and inactive servicemen'],
+  orders:     ['Order History', 'All bookings across the platform'],
+  'create-sm':['Create Serviceman', 'Add a new serviceman account with credentials'],
+};
+
+function setupNavigation() {
+  document.querySelectorAll('.adm-nav-item[data-panel]').forEach(btn => {
+    btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
+  });
+  // link btns e.g. "View All →" and "+ Create Serviceman"
+  document.querySelectorAll('[data-panel]').forEach(el => {
+    if (el.tagName !== 'BUTTON' || el.classList.contains('adm-nav-item')) return;
+    el.addEventListener('click', () => switchPanel(el.dataset.panel));
+  });
+  // hamburger
+  document.getElementById('adm-hamburger').addEventListener('click', () => {
+    const sb = document.getElementById('adm-sidebar');
+    sb.classList.toggle('collapsed');
+    sb.classList.toggle('mobile-open');
+  });
+}
+
+function switchPanel(name) {
+  document.querySelectorAll('.adm-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.adm-nav-item').forEach(n => n.classList.remove('active'));
+  const panel = document.getElementById('panel-' + name);
+  const nav   = document.getElementById('anav-' + name);
+  if (panel) panel.classList.add('active');
+  if (nav)   nav.classList.add('active');
+  const [title, sub] = PAGE_TITLES[name] || [name, ''];
+  document.getElementById('adm-page-title').textContent = title;
+  document.getElementById('adm-page-sub').textContent   = sub;
+  // Close mobile sidebar
+  document.getElementById('adm-sidebar').classList.remove('mobile-open');
+}
+
+/* ── OVERVIEW ────────────────────────────────────────────── */
+async function renderOverview() {
+  const orders    = await getAllOrders();
+  const customers = await getAllCustomers();
+  const sms       = await getAllServicemen();
+  const revenue   = orders.filter(o => o.status === 'completed')
+                          .reduce((acc, o) => acc + o.amount, 0);
+  setTxt('st-customers', customers.length);
+  setTxt('st-servicemen', sms.filter(s => s.status === 'active').length);
+  setTxt('st-orders', orders.length);
+  setTxt('st-revenue', '₹' + (revenue / 1000).toFixed(1) + 'K');
+
+  // recent 5 orders
+  const tbody = document.getElementById('ov-orders-body');
+  tbody.innerHTML = orders.slice(0, 5).map(o => `
+    <tr>
+      <td>${o.id}</td>
+      <td><span style="font-weight:600;color:var(--text-p)">${o.customer}</span></td>
+      <td>${o.icon} ${o.service}</td>
+      <td><span style="font-size:0.8rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${o.type || 'Standard'}</span></td>
+      <td>${o.sm}</td>
+      <td>${o.date}</td>
+      <td style="font-weight:600;color:var(--text-p)">₹${o.amount}</td>
+      <td><span class="adm-status adm-status-${o.status}">${cap(o.status)}</span></td>
+    </tr>
+  `).join('');
+}
+
+/* ── ACTIVITY FEED ───────────────────────────────────────── */
+function renderActivity() {
+  const activities = [];
+  const feed = document.getElementById('adm-activity');
+  if (activities.length === 0) {
+    feed.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-m); font-size: 0.9rem;">No recent activity.</div>';
+    return;
+  }
+  feed.innerHTML = activities.map((a, i) => `
+    <div class="adm-activity-item">
+      <div class="adm-activity-dot-col">
+        <div class="adm-activity-dot ${a.color}"></div>
+        ${i < activities.length - 1 ? '<div class="adm-activity-line"></div>' : ''}
+      </div>
+      <div class="adm-activity-body">
+        <div class="adm-activity-msg">${a.msg}</div>
+        <div class="adm-activity-time">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── CUSTOMERS TABLE ─────────────────────────────────────── */
+function renderCustomersTable(list) {
+  if (!list) list = getAllCustomers();
+  const tbody = document.getElementById('customers-tbody');
+  setTxt('cust-count', list.length);
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-m)">No customers found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(c => `
+    <tr>
+      <td>
+        <div class="adm-user-cell">
+          <div class="adm-user-av" style="background:${avatarGrad(c.name)};color:#050810">${c.avatar}</div>
+          <div>
+            <div class="adm-user-name">${c.name}</div>
+            <div class="adm-user-id">${c.id}</div>
+          </div>
+        </div>
+      </td>
+      <td>${c.email}</td>
+      <td>${c.phone}</td>
+      <td style="font-weight:600;color:var(--text-p)">${c.orders}</td>
+      <td style="font-weight:600;color:var(--text-p)">₹${c.spent.toLocaleString()}</td>
+      <td>${c.joined}</td>
+      <td><span class="adm-status adm-status-${c.status}">${cap(c.status)}</span></td>
+      <td>
+        <button class="adm-action-btn" onclick="openCustomerModal('${c.id}')">View</button>
+        <button class="adm-action-btn danger">Block</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.openCustomerModal = async function(id) {
+  const customers = await getAllCustomers();
+  const c = customers.find(x => x.id === id);
+  if (!c) return;
+  const allOrders = await getAllOrders();
+  const orders = allOrders.filter(o => o.customerName === c.name || o.customerId === c.id);
+  document.getElementById('cust-modal-title').textContent = c.name + ' — Customer Profile';
+  document.getElementById('cust-modal-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div class="adm-user-av" style="width:52px;height:52px;font-size:1.2rem;background:${avatarGrad(c.name)};color:#050810;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700">${c.avatar}</div>
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700">${c.name}</div>
+        <div style="font-size:0.78rem;color:var(--text-m)">${c.id} · Joined ${c.joined}</div>
+        <span class="adm-status adm-status-${c.status}" style="margin-top:4px;display:inline-flex">${cap(c.status)}</span>
+      </div>
+    </div>
+    <div class="adm-detail-grid" style="margin-bottom:20px;">
+      <div class="adm-detail-cell"><div class="adm-detail-label">Email</div><div class="adm-detail-val">${c.email}</div></div>
+      <div class="adm-detail-cell"><div class="adm-detail-label">Phone</div><div class="adm-detail-val">${c.phone}</div></div>
+      <div class="adm-detail-cell"><div class="adm-detail-label">City</div><div class="adm-detail-val">${c.city}</div></div>
+      <div class="adm-detail-cell"><div class="adm-detail-label">Total Spent</div><div class="adm-detail-val" style="color:var(--green)">₹${c.spent.toLocaleString()}</div></div>
+    </div>
+    <div class="adm-modal-section">
+      <div class="adm-modal-section-title">Order History (${orders.length})</div>
+      ${orders.length === 0 ? '<p style="font-size:.85rem;color:var(--text-m)">No orders found.</p>' : orders.map(o => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:1.2rem">${o.icon}</span>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:.875rem">${o.service}</div>
+            <div style="font-size:.73rem;color:var(--text-m)">${o.id} · ${o.date} · ${o.sm}</div>
+          </div>
+          <span class="adm-status adm-status-${o.status}">${cap(o.status)}</span>
+          <span style="font-weight:700;font-size:.875rem">₹${o.amount}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('cust-modal').classList.remove('hidden');
+};
+
+/* ── SERVICEMEN GRID ──────────────────────────────────────── */
+function renderSMGrid(list) {
+  const grid = document.getElementById('sm-cards-grid');
+  if (list.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-m)">No servicemen found.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(sm => `
+    <div class="adm-sm-card" onclick="openSMModal('${sm.id}')">
+      <div class="adm-sm-card-top">
+        <div class="adm-sm-avatar">${sm.avatar}</div>
+        <div>
+          <div class="adm-sm-name">${sm.name}</div>
+          <div class="adm-sm-role">${sm.role} · ${sm.spec}</div>
+        </div>
+        <span class="adm-status adm-status-${sm.status} adm-sm-badge">${cap(sm.status)}</span>
+      </div>
+      <div class="adm-sm-stats">
+        <div class="adm-sm-stat"><div class="adm-sm-stat-num">⭐ ${sm.rating}</div><div class="adm-sm-stat-label">Rating</div></div>
+        <div class="adm-sm-stat"><div class="adm-sm-stat-num">${sm.jobs}</div><div class="adm-sm-stat-label">Jobs Done</div></div>
+        <div class="adm-sm-stat"><div class="adm-sm-stat-num">${sm.slots.length}</div><div class="adm-sm-stat-label">Time Slots</div></div>
+      </div>
+      <div class="adm-sm-pincodes">
+        ${sm.pincs.slice(0,3).map(p => `<span class="adm-sm-pin">${p}</span>`).join('')}
+        ${sm.pincs.length > 3 ? `<span class="adm-sm-pin">+${sm.pincs.length - 3}</span>` : ''}
+      </div>
+      <div class="adm-sm-id">🪪 ${sm.id} · ${sm.phone}</div>
+    </div>
+  `).join('');
+}
+
+window.openSMModal = async function(id) {
+  const servicemen = await getAllServicemen();
+  const sm = servicemen.find(x => x.id === id);
+  if (!sm) return;
+  const allOrders = await getAllOrders();
+  const smOrders = allOrders.filter(o => o.smId === id);
+  document.getElementById('sm-modal-title').textContent = sm.name + ' — Serviceman Profile';
+  document.getElementById('sm-modal-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div class="adm-sm-avatar" style="width:52px;height:52px;font-size:1.1rem">${sm.avatar}</div>
+      <div style="flex:1">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700">${sm.name}</div>
+        <div style="font-size:0.78rem;color:var(--text-m)">${sm.id} · Joined ${sm.joined}</div>
+        <span class="adm-status adm-status-${sm.status}" style="margin-top:4px;display:inline-flex">${cap(sm.status)}</span>
+      </div>
+    </div>
+    <div class="adm-detail-grid" style="margin-bottom:16px;">
+      <div class="adm-detail-cell"><div class="adm-detail-label">Role</div><div class="adm-detail-val">${sm.role}</div></div>
+      <div class="adm-detail-cell"><div class="adm-detail-label">Specialization</div><div class="adm-detail-val">${sm.spec}</div></div>
+      <div class="adm-detail-cell"><div class="adm-detail-label">Phone</div><div class="adm-detail-val">${sm.phone}</div></div>
+      <div class="adm-detail-cell"><div class="adm-detail-label">Email</div><div class="adm-detail-val">${sm.email}</div></div>
+      <div class="adm-detail-cell"><div class="adm-detail-label">Rating</div><div class="adm-detail-val" style="color:var(--amber)">⭐ ${sm.rating}</div></div>
+      <div class="adm-detail-cell"><div class="adm-detail-label">Jobs Completed</div><div class="adm-detail-val" style="color:var(--cyan)">${sm.jobs}</div></div>
+    </div>
+    <div class="adm-modal-section">
+      <div class="adm-modal-section-title">Login Credentials</div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.12);border-radius:10px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:.85rem">
+          <span style="color:var(--text-s)">Service ID</span><strong style="font-family:monospace;color:var(--green)">${sm.id}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.85rem">
+          <span style="color:var(--text-s)">Password</span><strong style="font-family:monospace;color:var(--green)">${sm.password}</strong>
+        </div>
+      </div>
+    </div>
+    <div class="adm-modal-section">
+      <div class="adm-modal-section-title">Service Pincodes</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">${sm.pincs.map(p => `<span class="adm-sm-pin">${p}</span>`).join('')}</div>
+      <div class="adm-modal-section-title">Available Slots</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${sm.slots.map(s => `<span style="padding:3px 10px;border-radius:99px;font-size:.72rem;background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.15);color:var(--cyan)">${s}</span>`).join('')}</div>
+    </div>
+    </div>
+    ${smOrders.length > 0 ? `
+    <div class="adm-modal-section">
+      <div class="adm-modal-section-title">Recent Orders (${smOrders.length})</div>
+      ${smOrders.slice(0,3).map(o => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:1.1rem">${o.icon}</span>
+          <div style="flex:1"><div style="font-weight:600;font-size:.85rem">${o.service}</div><div style="font-size:.72rem;color:var(--text-m)">${o.id} · ${o.customer} · ${o.date}</div></div>
+          <span class="adm-status adm-status-${o.status}">${cap(o.status)}</span>
+        </div>
+      `).join('')}
+    </div>` : ''}
+    <div style="margin-top:20px;">
+      <button class="adm-btn-primary" style="width:100%;background:rgba(255,50,50,0.1);color:#ff5555;border-color:rgba(255,50,50,0.2)" onclick="removeServiceman('${sm.id}')">Remove Serviceman Profile</button>
+    </div>
+  `;
+  document.getElementById('sm-modal').classList.remove('hidden');
+};
+
+window.removeServiceman = async function(id) {
+  if(!confirm('Are you certain you want to remove and block this serviceman account?')) return;
+  await NSStore.removeServiceman(id);
+  document.getElementById('sm-modal').classList.add('hidden');
+  filteredSM = await getAllServicemen();
+  renderSMGrid(filteredSM);
+  document.getElementById('badge-servicemen').textContent = filteredSM.length;
+  showToast('Serviceman successfully removed!', 'success');
+};
+
+/* ── ORDERS TABLE ─────────────────────────────────────────── */
+function renderOrdersTable(list) {
+  if (!list) list = getAllOrders();
+  const tbody = document.getElementById('orders-tbody');
+  setTxt('order-count', list.length);
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-m)">No orders found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(o => `
+    <tr class="adm-order-row" style="cursor:pointer" onclick="openOrderModal('${o.id}')">
+      <td><span style="font-family:monospace;font-size:.8rem;color:var(--cyan)">${o.id}</span></td>
+      <td><span style="font-weight:600;color:var(--text-p)">${o.customerName || o.customer || '—'}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:1.2rem">${o.icon || '🏠'}</span>
+          <div>
+            <div style="font-weight:500;font-size:.85rem">${o.service}</div>
+            ${o.issue ? `<div style="font-size:.7rem;color:var(--text-m)">${o.issue}</div>` : ''}
+          </div>
+        </div>
+      </td>
+      <td><span style="font-size:0.78rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${o.type || 'Standard'}</span></td>
+      <td>${(!o.smName || o.smName === 'Pending') ? `<span style="color:var(--amber)">⏳ Pending</span>` : `<span style="color:var(--cyan)">${o.smName}</span>`}</td>
+      <td><span style="font-size:.82rem">${o.date}${o.time !== '—' ? ' · '+o.time : ''}</span></td>
+      <td><span style="font-size:.8rem;color:var(--text-m)">${o.pincode}</span></td>
+      <td style="font-weight:700;color:var(--text-p)">₹${o.amount}</td>
+      <td>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+          <span class="adm-status adm-status-${o.status}">${cap(o.status)}</span>
+          ${o.status === 'assigned' && o.assignedAt ? `<span class="admin-timer" data-assigned-at="${o.assignedAt}" style="font-size:.7rem;color:var(--amber);font-weight:600">⏳ 10:00</span>` : ''}
+          ${o.status === 'cancelled' && o.cancelReason ? `<span style="font-size:.65rem;color:#ff6b6b;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${o.cancelReason}">🚫 ${o.cancelReason}</span>` : ''}
+        </div>
+      </td>
+      <td onclick="event.stopPropagation()">
+        <button class="adm-action-btn" onclick="openOrderModal('${o.id}')">Details</button>
+      </td>
+    </tr>
+  `).join('');
+
+  // update stats
+  setTxt('os-total',     list.length);
+  setTxt('os-completed', list.filter(o=>o.status==='completed').length);
+  setTxt('os-upcoming',  list.filter(o=>o.status==='upcoming').length);
+  setTxt('os-pending',   list.filter(o=>o.status==='pending').length);
+  setTxt('os-revenue',   '₹' + list.filter(o=>o.payment==='Paid').reduce((a,o)=>a+o.amount,0).toLocaleString());
+}
+
+
+window.openOrderModal = async function(id) {
+  const orders = await getAllOrders();
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+
+  const servicemen = await getAllServicemen();
+  const sm = servicemen.find(s => s.id === o.smId);
+  const customers = await getAllCustomers();
+  const cust = customers.find(c => c.id === o.customerId || c.name === (o.customerName || o.customer));
+
+  const isCancelled = o.status === 'cancelled';
+  const statusColors = {
+    pending:            { color:'var(--amber)',  bg:'rgba(255,179,71,.12)'  },
+    assigned:           { color:'var(--cyan)',   bg:'rgba(0,245,255,.12)'   },
+    accepted_by_sm:     { color:'var(--green)',  bg:'rgba(0,255,136,.12)'   },
+    estimated:          { color:'var(--cyan)',   bg:'rgba(0,245,255,.12)'   },
+    bargaining:         { color:'var(--amber)',  bg:'rgba(255,179,71,.12)'  },
+    counter_bargaining: { color:'var(--purple)', bg:'rgba(123,97,255,.12)'  },
+    ongoing:            { color:'var(--purple)', bg:'rgba(123,97,255,.12)'  },
+    completed:          { color:'var(--green)',  bg:'rgba(0,255,136,.12)'   },
+    cancelled:          { color:'#ff6b6b',       bg:'rgba(255,77,77,.12)'   },
+  };
+  const sc = statusColors[o.status] || { color:'var(--text-m)', bg:'rgba(255,255,255,.05)' };
+
+  document.getElementById('order-modal-title').textContent = 'Booking Details — ' + o.id;
+  document.getElementById('order-modal-body').innerHTML = `
+
+    <!-- Service Header -->
+    <div style="display:flex;align-items:center;gap:16px;padding:18px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;margin-bottom:20px;">
+      <div style="width:58px;height:58px;border-radius:14px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0">${o.icon || '🏠'}</div>
+      <div style="flex:1">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:4px">${o.service}${o.issue ? ' — ' + o.issue : ''}</div>
+        <div style="font-size:.75rem;color:var(--text-m);font-family:monospace;letter-spacing:.04em;margin-bottom:6px">${o.id}</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:700;background:${sc.bg};color:${sc.color};border:1px solid ${sc.color}44">${cap(o.status)}</span>
+          ${o.status === 'assigned' && o.assignedAt ? `<span class="admin-timer" data-assigned-at="${o.assignedAt}" style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(255,179,71,.1);border:1px solid rgba(255,179,71,.3);color:var(--amber)">⏳ 10:00</span>` : ''}
+          <span style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-m)">${o.type || '📋 Standard'}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cancellation Banner (only if cancelled) -->
+    ${isCancelled ? `
+    <div style="padding:14px 16px;border-radius:12px;background:rgba(255,77,77,.08);border:1.5px dashed rgba(255,77,77,.35);margin-bottom:20px;display:flex;gap:12px;align-items:flex-start">
+      <div style="font-size:1.4rem;flex-shrink:0">🚫</div>
+      <div>
+        <div style="font-weight:700;color:#ff6b6b;font-size:.88rem;margin-bottom:4px">Booking Cancelled</div>
+        <div style="font-size:.82rem;color:var(--text-s)">
+          <strong>Reason:</strong> ${o.cancelReason || 'No reason provided by customer'}
+        </div>
+      </div>
+    </div>` : ''}
+
+    <!-- Info Grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px">
+      <div style="padding:13px 16px;background:var(--bg-s)">
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px">👤 Customer</div>
+        <div style="font-weight:600;font-size:.9rem">${o.customerName || o.customer || '—'}</div>
+        ${cust ? `<div style="font-size:.72rem;color:var(--text-m);margin-top:2px">${cust.email} · ${cust.phone || '—'}</div>` : ''}
+      </div>
+      <div style="padding:13px 16px;background:var(--bg-s)">
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px">👷 Assigned To</div>
+        <div style="font-weight:600;font-size:.9rem;color:${o.smName && o.smName !== 'Pending' ? 'var(--cyan)' : 'var(--amber)'}">${o.smName || 'Pending Assignment'}</div>
+        ${sm ? `<div style="font-size:.72rem;color:var(--text-m);margin-top:2px">${sm.id} · ${sm.phone}</div>` : ''}
+      </div>
+      <div style="padding:13px 16px;background:var(--bg-s)">
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px">📅 Date & Time</div>
+        <div style="font-weight:600;font-size:.9rem">${o.date}${o.time && o.time !== '—' ? ' · ' + o.time : ''}</div>
+      </div>
+      <div style="padding:13px 16px;background:var(--bg-s)">
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px">📍 Location</div>
+        <div style="font-weight:600;font-size:.9rem">${o.pincode || '—'}${o.area ? ' · ' + o.area : ''}</div>
+        ${o.address ? `<div style="font-size:.72rem;color:var(--text-m);margin-top:2px">${o.address}</div>` : ''}
+      </div>
+      <div style="padding:13px 16px;background:var(--bg-s)">
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px">💰 Amount</div>
+        <div style="font-weight:700;font-size:1.1rem;color:var(--text-p)">₹${o.amount}</div>
+      </div>
+      <div style="padding:13px 16px;background:var(--bg-s)">
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px">💳 Payment</div>
+        <div style="font-weight:600;font-size:.9rem;color:${o.payment === 'Paid' ? 'var(--green)' : 'var(--amber)'}">${o.payment === 'Paid' ? '✅ Paid' : '⏳ ' + (o.payment || 'Pending')}</div>
+      </div>
+    </div>
+
+    <!-- Assigned Serviceman card (if present) -->
+    ${sm ? `
+    <div style="margin-bottom:20px">
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:10px">Assigned Serviceman</div>
+      <div style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(0,255,136,.04);border:1px solid rgba(0,255,136,.15);border-radius:12px;">
+        <div class="adm-sm-avatar" style="width:44px;height:44px;font-size:.95rem;flex-shrink:0">${sm.avatar}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:.92rem">${sm.name}</div>
+          <div style="font-size:.76rem;color:var(--text-m);margin-top:2px">${sm.role} · ${sm.spec} · ⭐ ${sm.rating} · ${sm.jobs} jobs done</div>
+          <div style="font-size:.72rem;color:var(--text-m);margin-top:2px">📞 ${sm.phone} &nbsp;|&nbsp; 🪪 ${sm.id}</div>
+        </div>
+        <span style="padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.25);color:var(--green)">Verified</span>
+      </div>
+    </div>` : ''}
+
+    <!-- Admin Status Control -->
+    <div style="padding:14px 16px;border-radius:12px;background:rgba(0,245,255,.04);border:1px solid rgba(0,245,255,.1);display:flex;align-items:center;gap:12px;">
+      <div style="flex:1">
+        <div style="font-size:.78rem;font-weight:600;color:var(--text-s);margin-bottom:4px">Update Order Status</div>
+        <select id="adm-status-change" style="background:var(--bg-c);border:1px solid var(--border);color:var(--text-p);padding:6px 10px;border-radius:8px;font-size:.82rem;outline:none;width:100%">
+          <option value="">— Select new status —</option>
+          <option value="pending" ${o.status==='pending'?'selected':''}>Pending</option>
+          <option value="assigned" ${o.status==='assigned'?'selected':''}>Assigned</option>
+          <option value="accepted_by_sm" ${o.status==='accepted_by_sm'?'selected':''}>Accepted by SM</option>
+          <option value="ongoing" ${o.status==='ongoing'?'selected':''}>Ongoing</option>
+          <option value="completed" ${o.status==='completed'?'selected':''}>Completed</option>
+          <option value="cancelled" ${o.status==='cancelled'?'selected':''}>Cancelled</option>
+        </select>
+      </div>
+      <button class="adm-btn-primary" style="flex-shrink:0" onclick="adminUpdateOrderStatus('${o.id}')">Update</button>
+    </div>
+  `;
+  document.getElementById('order-modal').classList.remove('hidden');
+};
+
+window.adminUpdateOrderStatus = async function(id) {
+  const newStatus = document.getElementById('adm-status-change').value;
+  if (!newStatus) return;
+  await NSStore.updateOrderStatus(id, { status: newStatus });
+  document.getElementById('order-modal').classList.add('hidden');
+  filteredOrders = await getAllOrders();
+  renderOrdersTable(filteredOrders);
+  showToast(`Order ${id} status → ${newStatus}`, 'success');
+};
+
+
+
+/* ── SEARCH & FILTER ─────────────────────────────────────── */
+function setupSearch() {
+  // Customers
+  document.getElementById('customer-search').addEventListener('input', async e => {
+    const q = e.target.value.toLowerCase();
+    const customers = await getAllCustomers();
+    renderCustomersTable(customers.filter(c =>
+      c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.id.toLowerCase().includes(q)
+    ));
+  });
+  document.getElementById('customer-filter').addEventListener('change', async e => {
+    const v = e.target.value;
+    const customers = await getAllCustomers();
+    renderCustomersTable(v === 'all' ? customers : customers.filter(c => c.status === v));
+  });
+
+  // SM
+  document.getElementById('sm-search').addEventListener('input', async e => {
+    const q = e.target.value.toLowerCase();
+    const sms = await getAllServicemen();
+    renderSMGrid(sms.filter(s =>
+      s.name.toLowerCase().includes(q) || s.spec.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)
+    ));
+  });
+  document.getElementById('sm-filter').addEventListener('change', async e => {
+    const v = e.target.value;
+    const sms = await getAllServicemen();
+    renderSMGrid(v === 'all' ? sms : sms.filter(s => s.spec === v));
+  });
+
+  // Orders
+  document.getElementById('order-search').addEventListener('input', applyOrderFilters);
+  document.getElementById('order-status-filter').addEventListener('change', applyOrderFilters);
+  document.getElementById('order-svc-filter').addEventListener('change', applyOrderFilters);
+
+  // Order filter tabs
+  document.querySelectorAll('.adm-ftab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.adm-ftab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      applyOrderFilters();
+    });
+  });
+}
+
+async function applyOrderFilters() {
+  const q       = document.getElementById('order-search').value.toLowerCase();
+  const status  = document.getElementById('order-status-filter').value;
+  const svc     = document.getElementById('order-svc-filter').value;
+  const tabFilter = document.querySelector('.adm-ftab.active')?.dataset.filter || 'all';
+
+  const orders = await getAllOrders();
+  filteredOrders = orders.filter(o => {
+    const cName    = (o.customerName || o.customer || '').toLowerCase();
+    const matchQ   = !q || o.id.toLowerCase().includes(q) || cName.includes(q) || o.service.toLowerCase().includes(q);
+    const matchSt  = status === 'all' || o.status === status;
+    const matchSvc = svc === 'all' || o.service === svc;
+    const matchTab = tabFilter === 'all' || o.status === tabFilter;
+    return matchQ && matchSt && matchSvc && matchTab;
+  });
+  renderOrdersTable(filteredOrders);
+}
+
+/* ── CREATE SERVICEMAN ───────────────────────────────────── */
+function setupCreateSM() {
+  // ID generator
+  document.getElementById('gen-id-btn').addEventListener('click', () => {
+    const spec = document.getElementById('csm-spec').value;
+    const prefix = spec ? spec.substring(0,2).toUpperCase() : 'SM';
+    const num = Math.floor(700 + Math.random() * 299);
+    document.getElementById('csm-id').value = `NS-${prefix}-${num}`;
+    updatePreview();
+  });
+
+  // Password generator
+  document.getElementById('gen-pass-btn').addEventListener('click', () => {
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!';
+    let pass = '';
+    for (let i = 0; i < 10; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+    document.getElementById('csm-password').value = pass;
+    updatePreview();
+  });
+
+  // Live preview on input
+  ['csm-fname','csm-lname','csm-spec','csm-role','csm-id','csm-password'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updatePreview);
+  });
+
+  // Reset
+  document.getElementById('csm-reset').addEventListener('click', () => {
+    document.getElementById('create-sm-form').reset();
+    document.getElementById('csm-preview-card').querySelector('.adm-cred-box').style.display = 'none';
+    updatePreview();
+  });
+
+  // Submit
+  document.getElementById('create-sm-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fname = document.getElementById('csm-fname').value.trim();
+    const lname = document.getElementById('csm-lname').value.trim();
+    const name  = `${fname} ${lname}`.trim();
+    const spec  = document.getElementById('csm-spec').value;
+    const role  = document.getElementById('csm-role').value.trim() || spec + ' Expert';
+    const phone = document.getElementById('csm-phone').value.trim();
+    const pinRaw= document.getElementById('csm-pincodes').value;
+    const smId  = document.getElementById('csm-id').value.trim();
+    const pass  = document.getElementById('csm-password').value.trim();
+    const email = document.getElementById('csm-email').value.trim();
+
+    if (!fname || !lname || !spec || !phone || !pinRaw || !smId || !pass) {
+      showToast('⚠ Please fill in all required fields.', 'error'); return;
+    }
+
+    const slots = [...document.querySelectorAll('#csm-slots input:checked')].map(cb => cb.value);
+    const pincs = pinRaw.split(',').map(p => p.trim()).filter(Boolean);
+
+    const btn = document.getElementById('csm-submit');
+    btn.textContent = 'Creating…'; btn.disabled = true;
+    await new Promise(r => setTimeout(r, 800));
+
+    try {
+      const newSM = await NSStore.createServiceman({
+        id: smId, name, firstName: fname, lastName: lname, role, spec, phone,
+        email: email || '',
+        password: pass, pincs, slots,
+      });
+
+      // Show creds
+      document.getElementById('cred-id').textContent   = newSM.id;
+      document.getElementById('cred-pass').textContent = pass;
+      document.getElementById('csm-cred-box').style.display = 'block';
+
+      // Add to recently created list
+      const recent   = document.getElementById('recently-created');
+      const emptyMsg = recent.querySelector('.adm-empty-msg');
+      if (emptyMsg) emptyMsg.remove();
+      recent.insertAdjacentHTML('afterbegin', `
+        <div class="adm-recent-item">
+          <div class="adm-recent-av">${name[0].toUpperCase()}</div>
+          <div>
+            <div class="adm-recent-name">${name}</div>
+            <div class="adm-recent-id">${newSM.id} · ${spec}</div>
+          </div>
+          <span class="adm-status adm-status-active">Active</span>
+        </div>
+      `);
+
+      // Refresh SM grid & badge counts
+      filteredSM = await getAllServicemen();
+      renderSMGrid(filteredSM);
+      document.getElementById('badge-servicemen').textContent = filteredSM.length;
+
+      btn.textContent = 'Create Serviceman Account'; btn.disabled = false;
+      showToast(`✅ Serviceman "${name}" created — ID: ${newSM.id}`, 'success');
+      updatePreview();
+    } catch(err) {
+      btn.textContent = 'Create Serviceman Account'; btn.disabled = false;
+      showToast('⚠ ' + (err.message || 'Failed to create serviceman.'), 'error');
+    }
+  });
+}
+
+function updatePreview() {
+  const fname = document.getElementById('csm-fname').value.trim();
+  const lname = document.getElementById('csm-lname').value.trim();
+  const name  = fname || lname ? `${fname} ${lname}`.trim() : 'Full Name';
+  const spec = document.getElementById('csm-spec').value || 'Specialization';
+  const role = document.getElementById('csm-role').value.trim() || 'Role';
+  const id   = document.getElementById('csm-id').value.trim() || '—';
+
+  setTxt('pv-avatar', fname ? fname[0].toUpperCase() : '?');
+  setTxt('pv-name', name);
+  setTxt('pv-role', `${role} · ${spec}`);
+  setTxt('pv-id', `ID: ${id}`);
+  const credPass = document.getElementById('csm-password').value;
+  if (credPass) {
+    document.getElementById('cred-id').textContent   = id;
+    document.getElementById('cred-pass').textContent = credPass;
+  }
+}
+
+/* ── MODALS SETUP ────────────────────────────────────────── */
+function setupModals() {
+  document.getElementById('cust-modal-close').addEventListener('click',  () => document.getElementById('cust-modal').classList.add('hidden'));
+  document.getElementById('sm-modal-close').addEventListener('click',    () => document.getElementById('sm-modal').classList.add('hidden'));
+  document.getElementById('order-modal-close').addEventListener('click', () => document.getElementById('order-modal').classList.add('hidden'));
+
+  // Click outside to close
+  ['cust-modal','sm-modal','order-modal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+      if (e.target.id === id) e.target.classList.add('hidden');
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      ['cust-modal','sm-modal','order-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+  });
+}
+
+/* ── LOGOUT ──────────────────────────────────────────────── */
+function setupLogout() {
+  document.getElementById('adm-logout').addEventListener('click', () => {
+    document.getElementById('admin-app').classList.add('hidden');
+    document.getElementById('admin-gate').style.display = '';
+    document.getElementById('gate-user').value = '';
+    document.getElementById('gate-pass').value = '';
+    document.getElementById('gate-submit').textContent = 'Sign In to Admin Panel';
+    document.getElementById('gate-submit').disabled = false;
+  });
+}
+
+/* ── TOAST ───────────────────────────────────────────────── */
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('adm-toast');
+  t.textContent = msg;
+  t.className = `adm-toast ${type}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+/* ── HELPERS ─────────────────────────────────────────────── */
+function setTxt(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+function avatarGrad(name) {
+  const grads = [
+    'linear-gradient(135deg,#00f5ff,#00ff88)',
+    'linear-gradient(135deg,#7b61ff,#00f5ff)',
+    'linear-gradient(135deg,#00ff88,#7b61ff)',
+    'linear-gradient(135deg,#ffb347,#00f5ff)',
+    'linear-gradient(135deg,#00f5ff,#7b61ff)',
+  ];
+  return grads[(name.charCodeAt(0) || 0) % grads.length];
+}
+
+/* ── LIVE TIMERS ── */
+setInterval(() => {
+  document.querySelectorAll('.admin-timer').forEach(el => {
+    const at = el.dataset.assignedAt;
+    if (!at || at === 'null') return;
+    const assignedTime = new Date(at).getTime();
+    if (isNaN(assignedTime)) return;
+    
+    // 10 minutes
+    const expiresAt = assignedTime + 10 * 60 * 1000;
+    const diff = expiresAt - Date.now();
+    
+    if (diff <= 0) {
+      el.textContent = '⏳ Expired (Auto-Reassigning...)';
+    } else {
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = `⏳ Accepts in ${m}:${s.toString().padStart(2, '0')}`;
+    }
+  });
+}, 1000);
+
+

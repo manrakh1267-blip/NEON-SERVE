@@ -1,0 +1,449 @@
+﻿/* ============================================================
+   NEONSERVE — ns-store.js (Supabase Real-Time DB)
+   ============================================================ */
+'use strict';
+
+const NSStore = (() => {
+
+  const SUPABASE_URL = 'https://scabvygsdaibzpoeonsm.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_WtAJ5x-2LpPv4NjYcUobQg_OkKYUO3k';
+  
+  // Create Supabase client (requires supabase-js CDN in HTML)
+  const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+  if (!supabase) {
+    console.error('Supabase client not found. Ensure the CDN script is included before ns-store.js.');
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     SERVICEMEN
+  ═══════════════════════════════════════════════════════════ */
+  async function getServicemen() {
+    const { data, error } = await supabase.from('servicemen').select('*');
+    if (error) { console.error('Error fetching servicemen:', error); return []; }
+    return data || [];
+  }
+
+  async function getActiveServicemen() {
+    const { data, error } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    if (error) return [];
+    return data || [];
+  }
+
+  async function getServicemanById(id) {
+    const { data, error } = await supabase.from('servicemen').select('*').ilike('id', id).single();
+    if (error) return null;
+    return data;
+  }
+
+  async function authenticateServiceman(id, password) {
+    const sm = await getServicemanById(id);
+    if (!sm || sm.password !== password) return null;
+    return sm;
+  }
+
+  async function createServiceman(data) {
+    // Check if exists
+    const existing = await getServicemanById(data.id);
+    if (existing) throw new Error(`Serviceman ID "${data.id}" already exists.`);
+
+    const newSM = {
+      id:       data.id,
+      name:     data.name,
+      role:     data.role,
+      spec:     data.spec,
+      phone:    data.phone,
+      email:    data.email || data.id.toLowerCase().replace(/-/g,'.') + '@neonserve.in',
+      password: data.password,
+      pincs:    data.pincs || [],
+      slots:    data.slots || [],
+      rating:   0,
+      jobs:     0,
+      joined:   new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
+      status:   'active',
+      avatar:   (data.name[0] || 'S').toUpperCase(),
+      rates:    data.rates || {},
+    };
+
+    const { error } = await supabase.from('servicemen').insert([newSM]);
+    if (error) throw new Error('Failed to create serviceman: ' + error.message);
+    return newSM;
+  }
+
+  async function updateServiceman(id, updates) {
+    const { error } = await supabase.from('servicemen').update(updates).ilike('id', id);
+    return !error;
+  }
+
+  async function removeServiceman(id) {
+    const { error } = await supabase.from('servicemen').delete().eq('id', id);
+    return !error;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     CUSTOMERS
+  ═══════════════════════════════════════════════════════════ */
+  async function getCustomers() {
+    const { data, error } = await supabase.from('customers').select('*');
+    if (error) return [];
+    return data || [];
+  }
+
+  async function getCustomerByEmail(email) {
+    const { data, error } = await supabase.from('customers').select('*').ilike('email', email).single();
+    if (error) return null;
+    return data;
+  }
+
+  async function authenticateCustomer(email, password) {
+    const c = await getCustomerByEmail(email);
+    if (!c || c.password !== password) return null;
+    return c;
+  }
+
+  async function createCustomer(data) {
+    const existing = await getCustomerByEmail(data.email);
+    if (existing) throw new Error('An account with this email already exists.');
+
+    const names  = (data.name || data.firstName + ' ' + (data.lastName || '')).trim();
+    // Get count to generate ID
+    const { count } = await supabase.from('customers').select('*', { count: 'exact', head: true });
+    const nextId = 'CU' + String((count || 0) + 1).padStart(3, '0');
+
+    const newC = {
+      id:       nextId,
+      name:     names,
+      email:    data.email,
+      password: data.password,
+      phone:    data.phone || '',
+      city:     data.city  || 'Mumbai',
+      joined:   new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
+      status:   'active',
+      avatar:   (names[0] || 'U').toUpperCase(),
+      orders:   0,
+      spent:    0,
+    };
+
+    const { error } = await supabase.from('customers').insert([newC]);
+    if (error) throw new Error('Failed to create customer: ' + error.message);
+    return newC;
+  }
+
+  async function updateCustomer(email, updates) {
+    const { error } = await supabase.from('customers').update(updates).ilike('email', email);
+    return !error;
+  }
+
+  async function updatePassword(email, newPassword) {
+    const { error } = await supabase.from('customers').update({ password: newPassword }).ilike('email', email);
+    return !error;
+  }
+
+  async function deleteCustomer(email) {
+    const { error } = await supabase.from('customers').delete().ilike('email', email);
+    return !error;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     ORDERS / BOOKINGS
+  ═══════════════════════════════════════════════════════════ */
+  async function getOrders() {
+    const { data, error } = await supabase.from('orders').select('*').order('createdAt', { ascending: false });
+    if (error) return [];
+    return data || [];
+  }
+
+  async function getBookingsForCustomer(emailOrId) {
+    // Find customer first
+    let c = await getCustomerByEmail(emailOrId);
+    if (!c) {
+      const { data } = await supabase.from('customers').select('*').eq('id', emailOrId).single();
+      c = data;
+    }
+    if (!c) return [];
+
+    const { data, error } = await supabase.from('orders')
+      .select('*')
+      .or(`customerId.eq.${c.id},customerName.eq.${c.name}`)
+      .order('createdAt', { ascending: false });
+    if (error) return [];
+    return data || [];
+  }
+
+  async function getBookingsForServiceman(smId) {
+    const { data, error } = await supabase.from('orders')
+      .select('*')
+      .eq('smId', smId)
+      .order('createdAt', { ascending: false });
+    if (error) {
+      // Fallback: try ilike in case of case mismatch
+      const { data: d2 } = await supabase.from('orders')
+        .select('*')
+        .ilike('smId', smId)
+        .order('createdAt', { ascending: false });
+      return d2 || [];
+    }
+    return data || [];
+  }
+
+  async function createBooking(data) {
+    // Use caller-provided ID if present (from booking.js), else generate one
+    const newId = data.id || ('NB-' + Math.floor(1000 + Math.random() * 9000));
+    const order  = {
+      id:           newId,
+      customerId:   data.customerId   || null,
+      customerName: data.customerName || '',
+      smId:         data.smId         || null,
+      smName:       data.smName       || 'Pending',
+      service:      data.service      || '',
+      issue:        data.issue        || '',
+      icon:         data.icon         || '🏠',
+      type:         data.type         || 'Standard',
+      date:         data.date         || '',
+      time:         data.time         || '',
+      pincode:      data.pincode      || '',
+      area:         data.area         || '',
+      address:      data.address      || '',
+      amount:       data.amount       || 0,
+      status:       data.smId ? 'assigned' : 'pending',
+      assignedAt:   data.smId ? new Date().toISOString() : null,
+      payment:      'Pending',
+    };
+
+    const { error } = await supabase.from('orders').insert([order]);
+    if (error) throw new Error('Failed to create booking: ' + error.message);
+
+    // Update customer stats
+    if (data.customerId) {
+      const { data: cust } = await supabase.from('customers').select('orders, spent').eq('id', data.customerId).single();
+      if (cust) {
+        await supabase.from('customers').update({
+          orders: (cust.orders || 0) + 1,
+          spent: (cust.spent || 0) + (data.amount || 0)
+        }).eq('id', data.customerId);
+      }
+    }
+    return order;
+  }
+
+  async function updateOrderStatus(orderId, updates) {
+    const { error } = await supabase.from('orders').update(updates).eq('id', orderId);
+    if (error) throw new Error('DB update failed: ' + error.message);
+    return true;
+  }
+
+  async function submitEstimate(orderId, estimateData) {
+    return updateOrderStatus(orderId, {
+      status: 'estimated',
+      estimate: estimateData,
+      bargainAmount: null
+    });
+  }
+
+  async function submitBargain(orderId, amount) {
+    return updateOrderStatus(orderId, {
+      status: 'bargaining',
+      bargainAmount: amount
+    });
+  }
+
+  async function acceptEstimate(orderId) {
+    // Fetch current order to determine final amount
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) return false;
+    
+    const finalAmount = order.bargainAmount !== null ? order.bargainAmount : (order.estimate?.total || order.amount);
+
+    return updateOrderStatus(orderId, {
+      status: 'ongoing',
+      amount: finalAmount
+    });
+  }
+
+  async function declineBargainAndReassign(orderId, smId, reason) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) return false;
+    
+    const logEntry = { smId: smId, smName: order.smName, reason: reason, date: new Date().toISOString(), lastBargain: order.bargainAmount };
+    
+    // Find active SMs
+    const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    
+    const candidates = (activeSMs || []).filter(s => 
+      s.spec === order.service && 
+      (s.pincs.includes(order.pincode) || s.pincs.length === 0) &&
+      (s.slots.includes(order.time) || order.time === '—' || s.slots.length === 0) &&
+      s.id !== smId
+    );
+    
+    let newSmId = '';
+    let newSmName = 'Pending';
+    let newStatus = 'pending';
+    
+    if (candidates.length > 0) {
+      const nextSM = candidates[Math.floor(Math.random() * candidates.length)];
+      newSmId = nextSM.id;
+      newSmName = nextSM.name;
+      newStatus = 'assigned';
+    }
+    
+    const rejectionLog = order.rejectionLog || [];
+    rejectionLog.push(logEntry);
+    
+    return updateOrderStatus(orderId, {
+      rejectionLog,
+      smId: newSmId,
+      smName: newSmName,
+      status: newStatus,
+      assignedAt: newSmId ? new Date().toISOString() : null,
+      estimate: null,
+      bargainAmount: null,
+      counterBargain: null
+    });
+  }
+
+  async function autoReassignExpiredOrder(orderId) {
+    return declineBargainAndReassign(orderId, null, 'Auto-reassigned due to 10-minute acceptance timeout');
+  }
+
+  async function submitCounterBargain(orderId, amount) {
+    return updateOrderStatus(orderId, {
+      status: 'counter_bargaining',
+      counterBargain: amount
+    });
+  }
+
+  async function acceptJob(orderId) {
+    return updateOrderStatus(orderId, {
+      status: 'accepted_by_sm'
+    });
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     MESSAGES
+  ═══════════════════════════════════════════════════════════ */
+  async function getMessages(orderId) {
+    const { data, error } = await supabase.from('messages').select('*').eq('orderid', orderId).order('createdat', { ascending: true });
+    if (error) { console.warn('getMessages:', error.message); return []; }
+    return data || [];
+  }
+
+  async function sendMessage(data) {
+    const msg = { orderid: data.orderId, senderid: data.senderId, senderrole: data.senderRole, text: data.text || '', photos: data.photos || [] };
+    const { data: ins, error } = await supabase.from('messages').insert([msg]).select().single();
+    if (error) throw new Error('Failed to send message: ' + error.message);
+    return ins;
+  }
+
+  function subscribeToMessages(orderId, callback) {
+    return supabase.channel('msgs-' + orderId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `orderid=eq.${orderId}` }, p => callback(p.new))
+      .subscribe();
+  }
+
+  function subscribeToOrderUpdates(orderId, callback) {
+    return supabase.channel('order-' + orderId)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` }, p => callback(p.new))
+      .subscribe();
+  }
+
+  function subscribeToUserOrders(userType, userId, callback) {
+    const filterCol = userType === 'customer' ? 'customerId' : 'smId';
+    return supabase.channel('user-orders-' + userId)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `${filterCol}=eq.${userId}` }, p => callback(p))
+      .subscribe();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     SESSION HELPERS (Synchronous, local only)
+  ═══════════════════════════════════════════════════════════ */
+  function getCurrentCustomer() {
+    try { return JSON.parse(localStorage.getItem('ns_user') || 'null'); } catch { return null; }
+  }
+
+  function getCurrentServiceman() {
+    try { return JSON.parse(localStorage.getItem('ns_sm_user') || 'null'); } catch { return null; }
+  }
+
+  function setCustomerSession(customer) {
+    const names = customer.name ? customer.name.split(' ') : [''];
+    localStorage.setItem('ns_user', JSON.stringify({
+      id:        customer.id,
+      firstName: names[0] || '',
+      lastName:  names.slice(1).join(' ') || '',
+      email:     customer.email,
+      phone:     customer.phone || '',
+      role:      'customer',
+    }));
+  }
+
+  function setServicemanSession(sm) {
+    localStorage.setItem('ns_sm_user', JSON.stringify({
+      id:        sm.id,
+      firstName: sm.name.split(' ')[0] || '',
+      lastName:  sm.name.split(' ').slice(1).join(' ') || '',
+      name:      sm.name,
+      role:      sm.role,
+      spec:      sm.spec,
+      email:     sm.email,
+      phone:     sm.phone,
+      pincs:     sm.pincs,
+      slots:     sm.slots,
+      rating:    sm.rating,
+      jobs:      sm.jobs,
+      userType:  'serviceman',
+    }));
+    localStorage.setItem('ns_user', JSON.stringify({
+      firstName: sm.name.split(' ')[0] || '',
+      lastName:  sm.name.split(' ').slice(1).join(' ') || '',
+      role:      'serviceman',
+    }));
+  }
+
+  return {
+    supabase, // Expose supabase client directly if UI wants realtime channels
+    // Servicemen
+    getServicemen,
+    getActiveServicemen,
+    getServicemanById,
+    authenticateServiceman,
+    createServiceman,
+    updateServiceman,
+    removeServiceman,
+    // Customers
+    getCustomers,
+    getCustomerByEmail,
+    authenticateCustomer,
+    createCustomer,
+    updateCustomer,
+    updatePassword,
+    deleteCustomer,
+    // Orders
+    getOrders,
+    getBookingsForCustomer,
+    getBookingsForServiceman,
+    createBooking,
+    updateOrderStatus,
+    submitEstimate,
+    submitBargain,
+    submitCounterBargain,
+    acceptEstimate,
+    acceptJob,
+    declineBargainAndReassign,
+    autoReassignExpiredOrder,
+    // Messages
+    getMessages,
+    sendMessage,
+    subscribeToMessages,
+    subscribeToOrderUpdates,
+    subscribeToUserOrders,
+    // Session
+    getCurrentCustomer,
+    getCurrentServiceman,
+    setCustomerSession,
+    setServicemanSession,
+  };
+
+})();
+
+
