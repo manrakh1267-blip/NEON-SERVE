@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — DASHBOARD JS
    ============================================================ */
@@ -171,7 +171,7 @@ async function initDashboard() {
           const mapped = {
             id: payload.new.id,
             service: payload.new.service + (payload.new.issue ? ' — ' + payload.new.issue : ''),
-            icon: payload.new.icon || 'ðŸ ',
+            icon: payload.new.icon || '🏠 ',
             tech: payload.new.smName || 'Pending',
             date: payload.new.date + ' - ' + (payload.new.time || '—'),
             status: payload.new.status,
@@ -214,7 +214,7 @@ function bookingItemHTML(b) {
       <div class="booking-item-icon" style="background:rgba(0,245,255,.08)">${b.icon}</div>
       <div class="booking-item-body">
         <div class="booking-item-title">${b.service}</div>
-        <div class="booking-item-meta">ðŸ“… ${b.date} · ðŸ‘· ${b.tech}</div>
+        <div class="booking-item-meta">📅 ${b.date} · 👷 ${b.tech}</div>
       </div>
       <span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span>
       <span class="booking-amount">${b.amount}</span>
@@ -280,7 +280,7 @@ function renderBookingsTable(filter) {
           ? `<button class="action-btn" style="color:var(--green);border-color:var(--green);padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();acceptBargainEst('${b.id}')">Accept</button>
              <button class="action-btn" style="color:var(--amber);border-color:var(--amber);margin-top:4px;padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();promptBargain('${b.id}')">Bargain</button>
              <button class="action-btn" style="color:#ff6b6b;border-color:#ff6b6b;margin-top:4px;padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();rejectBargainEst('${b.id}')">Reject</button>`
-          : `<span class="action-view-hint">View â†’</span>`}
+          : `<span class="action-view-hint">View →</span>`}
       </td>
     </tr>`;
   }).join('');
@@ -307,7 +307,7 @@ function openBookingDetail(id) {
       ? '🔍 Finding a professional…'
       : '⏳ Awaiting acceptance';
 
-  document.getElementById('bd-icon').textContent    = b.icon || 'ðŸ ';
+  document.getElementById('bd-icon').textContent    = b.icon || '🏠 ';
   document.getElementById('bd-title').textContent   = b.service;
   document.getElementById('bd-booking-id').textContent = `Booking ID: ${b.id}`;
   document.getElementById('bd-date').textContent    = b.date || '—';
@@ -369,11 +369,11 @@ function openBookingDetail(id) {
 
   // â”€â”€ Timeline â”€â”€
   const allSteps = [
-    { key:'booked',    label:'Booking Created',     icon:'ðŸ“‹' },
-    { key:'assigned',  label:'Serviceman Assigned', icon:'ðŸ‘·' },
+    { key:'booked',    label:'Booking Created',     icon:'🏠' },
+    { key:'assigned',  label:'Serviceman Assigned', icon:'🏠' },
     { key:'accepted',  label:'Pro Accepted',        icon:'✅' },
     { key:'estimated', label:'Estimate Sent',       icon:'💰' },
-    { key:'ongoing',   label:'Work In Progress',    icon:'ðŸ”§' },
+    { key:'ongoing',   label:'Work In Progress',    icon:'🏠' },
     { key:'completed', label:'Service Completed',   icon:'🎉' },
   ];
   const doneKeys = {
@@ -429,7 +429,7 @@ function openBookingDetail(id) {
         <!-- Travel cost row -->
         <div style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">ðŸš— Travel Charge</span>
+            <span style="color:var(--text-muted)">🚗 Travel Charge</span>
             <span style="font-weight:600;color:var(--text-primary)">₹${travel}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
@@ -440,7 +440,7 @@ function openBookingDetail(id) {
         <!-- Material cost row -->
         <div style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">ðŸ”© Material Cost</span>
+            <span style="color:var(--text-muted)">🏠 Material Cost</span>
             <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
@@ -451,7 +451,7 @@ function openBookingDetail(id) {
         <!-- Service cost row -->
         <div style="margin-bottom:16px">
           <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">ðŸ›  Service Fee</span>
+            <span style="color:var(--text-muted)">🛠 Service Fee</span>
             <span style="font-weight:600;color:var(--text-primary)">₹${service}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
@@ -493,7 +493,7 @@ function openBookingDetail(id) {
     estCard.style.display = 'block';
     estCard.innerHTML = `
       <div style="margin:16px 0;padding:18px;border-radius:14px;background:rgba(123,97,255,.06);border:1.5px solid rgba(123,97,255,.25)">
-        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px">ðŸ¤ Negotiation in Progress</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px">🤝 Negotiation in Progress</div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
           <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)">
@@ -649,10 +649,10 @@ window.rejectBargainEst = async function(id) {
 /* â”€â”€ 3. NOTIFICATIONS â”€â”€ */
 const NOTIFS = [
   { id:1, unread:true,  icon:'✅', bg:'rgba(0,255,136,.1)', title:'Booking Confirmed',        msg:`Your ${user.service || 'service'} booking is confirmed for ${user.bookingDate || 'the upcoming date'}.`,    time:'Just now' },
-  { id:2, unread:true,  icon:'ðŸ‘·', bg:'rgba(0,245,255,.1)', title:'Technician Assigned',       msg:'Rajesh M. has been assigned to your Deep Cleaning request.',                                                   time:'2 hours ago' },
+  { id:2, unread:true,  icon:'🏠', bg:'rgba(0,245,255,.1)', title:'Technician Assigned',       msg:'Rajesh M. has been assigned to your Deep Cleaning request.',                                                   time:'2 hours ago' },
   { id:3, unread:true,  icon:'â­', bg:'rgba(255,179,71,.1)', title:'Rate Your Last Service',   msg:'How was your Plumbing experience? Leave a quick review.',                                                       time:'Yesterday' },
-  { id:4, unread:false, icon:'ðŸŽ', bg:'rgba(123,97,255,.1)', title:'Exclusive Offer!',         msg:'Get 20% off on your next AC Service booking. Use code COOL20.',                                                time:'2 days ago' },
-  { id:5, unread:false, icon:'ðŸ“§', bg:'rgba(0,245,255,.1)',  title:'Invoice Generated',        msg:'Invoice #INV-2201 for Deep Cleaning has been sent to your email.',                                              time:'5 days ago' },
+  { id:4, unread:false, icon:'🎁', bg:'rgba(123,97,255,.1)', title:'Exclusive Offer!',         msg:'Get 20% off on your next AC Service booking. Use code COOL20.',                                                time:'2 days ago' },
+  { id:5, unread:false, icon:'🏠', bg:'rgba(0,245,255,.1)',  title:'Invoice Generated',        msg:'Invoice #INV-2201 for Deep Cleaning has been sent to your email.',                                              time:'5 days ago' },
 ];
 
 const notifList = document.getElementById('notifications-list');
