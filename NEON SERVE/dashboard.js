@@ -142,15 +142,15 @@ async function initDashboard() {
   const cancelledTabCount = document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count');
   if (cancelledTabCount) cancelledTabCount.textContent = cancelled;
 
-  // Render upcoming list on overview
+  // Render upcoming/active list on overview
   const upcomingList = document.getElementById('upcoming-list');
   if (upcomingList) {
-    const upcomingItems = BOOKINGS.filter(b => isUpcoming(b.status));
-    if (upcomingItems.length === 0) {
-      upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No upcoming bookings. Book a service! 🎉</p>';
+    const activeItems = BOOKINGS.filter(b => b.status !== 'completed' && b.status !== 'cancelled');
+    if (activeItems.length === 0) {
+      upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No active bookings. Book a service! 🎉</p>';
     } else {
       upcomingList.innerHTML = '';
-      upcomingItems.forEach(b => {
+      activeItems.forEach(b => {
         upcomingList.insertAdjacentHTML('beforeend', bookingItemHTML(b));
       });
     }
@@ -210,7 +210,7 @@ initDashboard();
 
 function bookingItemHTML(b) {
   return `
-    <div class="booking-item">
+    <div class="booking-item" onclick="openBookingDetail('${b.id}')" style="cursor:pointer">
       <div class="booking-item-icon" style="background:rgba(0,245,255,.08)">${b.icon}</div>
       <div class="booking-item-body">
         <div class="booking-item-title">${b.service}</div>
