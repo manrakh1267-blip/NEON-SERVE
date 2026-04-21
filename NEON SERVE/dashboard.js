@@ -180,6 +180,7 @@ async function initDashboard() {
             bargainAmount: payload.new.bargainAmount,
             counterBargain: payload.new.counterBargain,
             assignedAt: payload.new.assignedAt,
+            payment: payload.new.payment,
           };
 
           const existingIdx = BOOKINGS.findIndex(b => b.id === mapped.id);
@@ -540,13 +541,60 @@ function openBookingDetail(id) {
     const num = parseInt(b.id.replace(/\D/g, '')) || 0;
     const otp = String((num * 73 + 1234) % 10000).padStart(4, '0');
     
+    let paymentSection = '';
+    if (b.payment === 'Paid (Online)') {
+      paymentSection = `
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);text-align:center;">
+          <div style="font-size:.85rem;color:var(--green);font-weight:700;">✅ Paid Online Successfully</div>
+        </div>`;
+    } else if (b.payment === 'Pending (Offline)') {
+      paymentSection = `
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(255,179,71,.1);border:1px solid rgba(255,179,71,.3);text-align:center;">
+          <div style="font-size:.85rem;color:var(--amber);font-weight:700;">💵 Pay Offline (Cash/UPI to Pro)</div>
+        </div>`;
+    } else {
+      const amtStr = String(b.estimate?.total || b.counterBargain || b.amount || 0).replace(/[^\d.]/g, '');
+      const amt = parseFloat(amtStr) || 0;
+      paymentSection = `
+        <div style="margin-top:12px;padding:14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);">
+          <div style="font-size:.8rem;color:var(--text-primary);margin-bottom:10px;font-weight:600;text-align:center;">Select Payment Mode</div>
+          <div style="display:flex;gap:10px;">
+            <button onclick="processCustomerPayment('${b.id}', ${amt}, 'online')" style="flex:1;padding:10px;border-radius:8px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.3);color:var(--cyan);font-weight:600;font-size:.8rem;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(0,245,255,.2)'" onmouseout="this.style.background='rgba(0,245,255,.1)'">
+              💳 Pay Online
+            </button>
+            <button onclick="processCustomerPayment('${b.id}', ${amt}, 'offline')" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:var(--text-primary);font-weight:600;font-size:.8rem;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='rgba(255,255,255,.05)'">
+              💵 Pay Offline
+            </button>
+          </div>
+        </div>`;
+    }
+
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
       <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(123,97,255,.08),rgba(0,245,255,.05));border:1px solid rgba(123,97,255,.3);text-align:center;width:100%;">
         <div style="font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Verification PIN</div>
         <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;letter-spacing:0.15em;color:var(--cyan)">${otp}</div>
         <div style="font-size:.8rem;color:var(--text-primary);margin-top:6px">Share this PIN with your pro to mark the job as complete.</div>
-      </div>`;
+      </div>
+      ${paymentSection}
+    `;
+  } else if (b.status === 'completed') {
+    extraActions.style.display = 'block';
+    let paymentStatusHtml = '';
+    if (b.payment === 'Paid (Online)') {
+      paymentStatusHtml = `<div style="color:var(--green);font-weight:600;font-size:.85rem;margin-bottom:8px;">✅ Paid Online</div>`;
+    } else if (b.payment === 'Pending (Offline)' || b.payment === 'Paid (Offline)' || b.payment === 'Paid') {
+      paymentStatusHtml = `<div style="color:var(--text-primary);font-weight:600;font-size:.85rem;margin-bottom:8px;">💵 Paid Offline</div>`;
+    } else {
+      paymentStatusHtml = `<div style="color:var(--text-primary);font-weight:600;font-size:.85rem;margin-bottom:8px;">✅ Service Completed</div>`;
+    }
+    
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);text-align:center;">
+        ${paymentStatusHtml}
+        <div style="font-size:.8rem;color:var(--text-muted);">Thank you for choosing NeonServe!</div>
+      </div>
+    `;
   }
 
   // â”€â”€ Cancel section (only before acceptance) â”€â”€
@@ -645,6 +693,68 @@ window.rejectBargainEst = async function(id) {
     await NSStore.updateOrderStatus(id, { status: 'cancelled' });
   }
   location.reload();
+};
+
+window.processCustomerPayment = async function(orderId, amount, mode) {
+  if (mode === 'offline') {
+    if (!confirm('Are you sure you want to pay offline (Cash or direct UPI to Pro)?')) return;
+    
+    showToast('Updating payment mode...', 'info');
+    try {
+      if (typeof NSStore !== 'undefined') {
+        await NSStore.updateOrderStatus(orderId, { payment: 'Pending (Offline)' });
+      }
+      const b = BOOKINGS.find(x => x.id === orderId);
+      if (b) b.payment = 'Pending (Offline)';
+      openBookingDetail(orderId);
+      showToast('Payment mode set to Offline', 'success');
+    } catch(e) {
+      showToast('Failed to update payment mode', 'error');
+    }
+    return;
+  }
+
+  // Online Payment via Razorpay
+  const user = JSON.parse(localStorage.getItem('ns_user') || '{}');
+  if (!amount || amount <= 0) amount = 100; // fallback if parsing failed
+
+  var options = {
+      "key": "rzp_test_SgGT27zqNCMtuH", 
+      "amount": Math.round(Number(amount) * 100).toString(),
+      "currency": "INR",
+      "name": "NeonServe",
+      "description": "Service Payment - " + orderId,
+      "image": "https://i.postimg.cc/mD8VpQ9q/logo.png",
+      "handler": async function (response) {
+          showToast('Payment successful! Verifying...', 'info');
+          try {
+            if (typeof NSStore !== 'undefined') {
+              await NSStore.updateOrderStatus(orderId, { payment: 'Paid (Online)' });
+            }
+            const b = BOOKINGS.find(x => x.id === orderId);
+            if (b) b.payment = 'Paid (Online)';
+            openBookingDetail(orderId);
+            showToast('✅ Payment Successful!', 'success');
+          } catch(e) {
+            showToast('Payment failed to update in database', 'error');
+          }
+      },
+      "prefill": {
+          "name": (user.firstName || '') + ' ' + (user.lastName || ''),
+          "email": user.email || "customer@neonserve.in",
+          "contact": user.phone || "9999999999"
+      },
+      "theme": {
+          "color": "#050810",
+          "backdrop_color": "rgba(0,0,0,0.8)"
+      }
+  };
+  
+  var rzp1 = new Razorpay(options);
+  rzp1.on('payment.failed', function (response){
+      showToast('Payment failed: ' + response.error.description, 'error');
+  });
+  rzp1.open();
 };
 
 /* â”€â”€ 3. NOTIFICATIONS â”€â”€ */

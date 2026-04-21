@@ -212,6 +212,7 @@ async function initServicemanDashboard() {
             rejectionLog:   o.rejectionLog || [],
             cancelReason:   o.cancelReason || null,
             assignedAt:     o.assignedAt || null,
+            payment:        o.payment || 'Pending',
           };
 
           const existingIdx = JOBS.findIndex(j => j.id === mapped.id);
@@ -377,6 +378,7 @@ function jobCardHTML(j) {
       <div class="jmg-item"><div class="jmg-label">Date & Time</div><div class="jmg-val">📅 ${j.date} ${j.time}</div></div>
       <div class="jmg-item"><div class="jmg-label">Address</div><div class="jmg-val" title="${j.address}">📍 ${j.address.split(',')[0]}…</div></div>
       <div class="jmg-item"><div class="jmg-label">Amount</div><div class="jmg-val" style="color:var(--green);font-weight:700">₹${j.amount}</div></div>
+      ${(j.status === 'ongoing' || j.status === 'completed' || j.status === 'upcoming') && j.payment ? `<div class="jmg-item" style="grid-column: span 2"><div class="jmg-label">Payment Mode</div><div class="jmg-val" style="color:${j.payment.includes('Paid (Online)') ? 'var(--green)' : 'var(--amber)'};font-weight:600">${j.payment.includes('Paid (Online)') ? '💳 Paid Online' : '💵 Collect Cash/Offline'}</div></div>` : ''}
     </div>
     <div class="job-card-actions">${actions}</div>
   </div>`;
@@ -529,6 +531,7 @@ window.openJobModal = function(id) {
     <div class="modal-row"><span class="modal-row-label">Date & Time</span><span class="modal-row-val">📅 ${j.date} at ${j.time}</span></div>
     <div class="modal-row"><span class="modal-row-label">Amount</span>${amountHtml}</div>
     <div class="modal-row"><span class="modal-row-label">Status</span><span class="badge-pill ${statusBadge(j.status)}">${statusLabel(j.status)}</span></div>
+    ${(j.status === 'ongoing' || j.status === 'completed' || j.status === 'upcoming') && j.payment ? `<div class="modal-row"><span class="modal-row-label">Payment Mode</span><span class="modal-row-val" style="color:${j.payment.includes('Paid (Online)') ? 'var(--green)' : 'var(--amber)'};font-weight:700">${j.payment.includes('Paid (Online)') ? '💳 Paid Online (No Cash)' : '💵 Collect Cash/Offline'}</span></div>` : ''}
     <div class="modal-row"><span class="modal-row-label">Note</span><span class="modal-row-val" style="color:var(--text-s)">${j.note}</span></div>
   `;
   const actDiv = document.getElementById('modal-actions');
