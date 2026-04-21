@@ -503,6 +503,19 @@ const NSStore = (() => {
     } catch(e) { console.warn('Commission generation error:', e.message); }
   }
 
+  /* Push a notification to a Serviceman via Supabase */
+  async function pushSmNotification(smId, msg) {
+    try {
+      // Fetch existing notifications array
+      const { data, error } = await supabase.from('servicemen').select('notifications').ilike('id', smId).single();
+      if (error) return false;
+      const existing = Array.isArray(data?.notifications) ? data.notifications : [];
+      const updated = [...existing, { msg, time: new Date().toISOString(), read: false }];
+      await supabase.from('servicemen').update({ notifications: updated }).ilike('id', smId);
+      return true;
+    } catch(e) { return false; }
+  }
+
   window.NSStore = {
     // Servicemen
     getServicemen,
@@ -552,6 +565,8 @@ const NSStore = (() => {
     markCommissionPaid,
     markAllDuesPaid,
     checkAndGenerateCommission,
+    // Notifications
+    pushSmNotification,
     // Client Instance
     supabase,
   };

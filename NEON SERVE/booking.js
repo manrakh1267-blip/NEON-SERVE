@@ -806,13 +806,10 @@ async function showConfirmation() {
       // Offline -> Transfer to another pro
       const originalProId = CS.prefSmObj.id;
       
-      const notifs = JSON.parse(localStorage.getItem('ns_notifs_' + originalProId) || '[]');
-      notifs.push({
-        msg: `🚨 Losing Customers! A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman.`,
-        time: new Date().toISOString(),
-        read: false
-      });
-      localStorage.setItem('ns_notifs_' + originalProId, JSON.stringify(notifs));
+      // Notify serviceman via Supabase (cross-tab safe)
+      if (typeof NSStore !== 'undefined' && NSStore.pushSmNotification) {
+        await NSStore.pushSmNotification(originalProId, `🚨 Losing Customers! A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman.`);
+      }
 
       // Find standard match
       match = SERVICEMEN.find(sm =>

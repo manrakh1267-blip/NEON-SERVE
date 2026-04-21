@@ -1639,12 +1639,32 @@ document.querySelectorAll('[data-panel="dues"]').forEach(btn => {
 });
 
 /* ── NOTIFICATIONS LOGIC ── */
-function loadNotifications() {
+async function loadNotifications() {
   if (!SM_USER || !SM_USER.id) return;
-  const notifs = JSON.parse(localStorage.getItem('ns_notifs_' + SM_USER.id) || '[]');
   const listEl = document.getElementById('notif-list');
   const pipEl = document.getElementById('notif-pip');
   if (!listEl) return;
+
+  let notifs = [];
+
+  // Try Supabase first
+  try {
+    if (typeof NSStore !== 'undefined') {
+      const { data } = await NSStore.supabase
+        .from('servicemen')
+        .select('notifications')
+        .ilike('id', SM_USER.id)
+        .single();
+      if (data && Array.isArray(data.notifications)) {
+        notifs = data.notifications;
+      }
+    }
+  } catch(e) {}
+
+  // Fallback to localStorage
+  if (!notifs.length) {
+    notifs = JSON.parse(localStorage.getItem('ns_notifs_' + SM_USER.id) || '[]');
+  }
   
   if (!notifs.length) {
     listEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-m);font-size:0.8rem;">No notifications</div>';
@@ -1663,21 +1683,27 @@ function loadNotifications() {
   `).join('');
 }
 
-document.getElementById('sm-notif-btn')?.addEventListener('click', (e) => {
+document.getElementById('sm-notif-btn')?.addEventListener('click', async (e) => {
   e.stopPropagation();
   const dd = document.getElementById('notif-dropdown');
   if (!dd) return;
   if (dd.style.display === 'none') {
     dd.style.display = 'block';
-    if (SM_USER && SM_USER.id) {
+    // Mark all as read in Supabase
+    if (SM_USER && SM_USER.id && typeof NSStore !== 'undefined') {
+      try {
+        const { data } = await NSStore.supabase.from('servicemen').select('notifications').ilike('id', SM_USER.id).single();
+        if (data && Array.isArray(data.notifications)) {
+          const readNotifs = data.notifications.map(n => ({...n, read: true}));
+          await NSStore.supabase.from('servicemen').update({ notifications: readNotifs }).ilike('id', SM_USER.id);
+        }
+      } catch(e) {}
+       // Also clear localStorage fallback
        let notifs = JSON.parse(localStorage.getItem('ns_notifs_' + SM_USER.id) || '[]');
        notifs = notifs.map(n => ({...n, read: true}));
        localStorage.setItem('ns_notifs_' + SM_USER.id, JSON.stringify(notifs));
-       loadNotifications(); // re-render without highlights
     }
-  } else {
-    dd.style.display = 'none';
-  }
+    loadNotifications(); // re-render without highlights
 });
 
 document.addEventListener('click', (e) => {
