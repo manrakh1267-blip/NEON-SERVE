@@ -808,10 +808,8 @@ async function showConfirmation() {
       
       const notifs = JSON.parse(localStorage.getItem('ns_notifs_' + originalProId) || '[]');
       notifs.push({
-        id: Date.now().toString(),
-        title: "🚨 Losing Customers!",
-        body: `A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman. You are losing customers!`,
-        date: new Date().toLocaleDateString('en-IN') + ' ' + new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'}),
+        msg: `🚨 Losing Customers! A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman.`,
+        time: new Date().toISOString(),
         read: false
       });
       localStorage.setItem('ns_notifs_' + originalProId, JSON.stringify(notifs));
