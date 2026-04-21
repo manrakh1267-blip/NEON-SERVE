@@ -232,7 +232,7 @@ function renderBookingsTable(filter) {
       : BOOKINGS.filter(b => b.status === filter);
       
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted)">No bookings found in this category.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">No bookings found in this category.</td></tr>`;
     return;
   }
   tbody.innerHTML = filtered.map(b => {
@@ -262,6 +262,7 @@ function renderBookingsTable(filter) {
           </div>
         </div>
       </td>
+      <td><span style="font-size:0.78rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${b.type || 'Standard'}</span></td>
       <td>${b.date}</td>
       <td>${techCell}</td>
       <td><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>

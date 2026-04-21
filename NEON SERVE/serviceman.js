@@ -322,7 +322,7 @@ function renderTodayJobs() {
     <div class="tj-item" onclick="openJobModal('${j.id}')">
       <div class="tj-icon">${j.icon}</div>
       <div class="tj-body">
-        <div class="tj-title">${j.service}</div>
+        <div class="tj-title">${j.service} <span style="font-size:0.7rem;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--text-s)">${j.type || 'Standard'}</span></div>
         <div class="tj-meta">👤 ${j.customer} · 🕐 ${j.time}</div>
       </div>
       <span class="tj-status ${statusClass(j.status)}">${cap(j.status)}</span>
@@ -352,7 +352,7 @@ function jobCardHTML(j) {
       <div class="job-service">
         <div class="job-icon">${j.icon}</div>
         <div>
-          <div class="job-service-name">${j.service}</div>
+          <div class="job-service-name">${j.service} <span style="font-size:0.75rem;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--text-s)">${j.type || 'Standard'}</span></div>
           <div class="job-id">${j.id}</div>
         </div>
       </div>
