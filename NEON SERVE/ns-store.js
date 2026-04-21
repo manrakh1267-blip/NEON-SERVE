@@ -374,6 +374,7 @@ const NSStore = (() => {
 
   function setCustomerSession(customer) {
     const names = customer.name ? customer.name.split(' ') : [''];
+    localStorage.removeItem('ns_sm_user'); // clear any stale SM session
     localStorage.setItem('ns_user', JSON.stringify({
       id:        customer.id,
       firstName: names[0] || '',
@@ -385,6 +386,7 @@ const NSStore = (() => {
   }
 
   function setServicemanSession(sm) {
+    localStorage.removeItem('ns_user'); // clear any stale customer session
     localStorage.setItem('ns_sm_user', JSON.stringify({
       id:        sm.id,
       firstName: sm.name.split(' ')[0] || '',
