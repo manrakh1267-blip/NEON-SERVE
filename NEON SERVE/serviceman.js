@@ -746,7 +746,7 @@ function buildChart(period = 30) {
       plugins: { legend:{ display:false }, tooltip:{ backgroundColor:'#111827', titleColor:'#f0f6ff', bodyColor:'#8b97a9', borderColor:'rgba(0,245,255,.3)', borderWidth:1, padding:10, callbacks:{ label: ctx => ` ₹${ctx.raw.toLocaleString()}` } } },
       scales: {
         x:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#4a5568', font:{ family:'Inter', size:11 } } },
-        y:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#4a5568', font:{ family:'Inter', size:11 }, callback: v => '₹'+v.toLocaleString() } }
+        y:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#4a5568', font:{ family:'Inter', size:11 }, callback: v => '₹' + (v >= 1000 ? (v/1000) + 'K' : v) } }
       }
     }
   });
@@ -764,13 +764,34 @@ function renderTransactions() {
   // Compute totals
   const totalEarned = completed.reduce((sum, j) => sum + (j.amount || 0), 0);
   const now = new Date();
-  const thisMonth = completed.filter(j => {
-    if(!j.date) return false;
-    // Basic date parsing to check if it's the current month and year
-    // Example date: '18 Apr 2026' or '18 Apr'
-    const currentMonth = now.toLocaleString('default', { month: 'short' });
-    return j.date.includes(currentMonth) && (j.date.includes(now.getFullYear().toString()) || !j.date.match(/\d{4}/));
-  }).reduce((sum, j) => sum + (j.amount || 0), 0);
+  const currentMonth = now.toLocaleString('default', { month: 'short' });
+  
+  let weeks = [0, 0, 0, 0];
+  let thisMonth = 0;
+  
+  completed.forEach(j => {
+    if (!j.date) return;
+    const isThisMonth = j.date.includes(currentMonth) && (j.date.includes(now.getFullYear().toString()) || !j.date.match(/\d{4}/));
+    if (isThisMonth) {
+      thisMonth += (j.amount || 0);
+      const match = j.date.match(/\d+/);
+      let day = 1;
+      if (match) day = parseInt(match[0]);
+      if (day <= 7) weeks[0] += (j.amount || 0);
+      else if (day <= 14) weeks[1] += (j.amount || 0);
+      else if (day <= 21) weeks[2] += (j.amount || 0);
+      else weeks[3] += (j.amount || 0);
+    }
+  });
+  
+  EARN_DATA[30].data = weeks;
+  EARN_DATA[30].total = '₹' + thisMonth.toLocaleString('en-IN');
+  
+  // Rebuild chart if active
+  const periodSel = document.getElementById('earn-period');
+  if (periodSel && periodSel.value == '30' && window.__chartBuilt) {
+     buildChart(30);
+  }
   
   // Update Cards
   setEl('earn-balance', totalEarned.toLocaleString('en-IN'));
@@ -779,7 +800,7 @@ function renderTransactions() {
   
   // Compute chart total
   const chartTotalEl = document.getElementById('chart-total-label');
-  if (chartTotalEl) chartTotalEl.textContent = '₹' + totalEarned.toLocaleString('en-IN') + ' Total';
+  if (chartTotalEl) chartTotalEl.textContent = '₹' + thisMonth.toLocaleString('en-IN') + ' this period';
   
   const txnEl = document.getElementById('txn-list');
   if (txnEl) {
@@ -788,10 +809,10 @@ function renderTransactions() {
       return;
     }
     txnEl.innerHTML = completed.reverse().map(t => `
-      <div class="txn-item">
+      <div class="txn-item" onclick="openJobModal('${t.id}')" style="cursor:pointer; transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
         <div class="txn-icon" style="background:rgba(0,245,255,.08)">${t.icon || '💰'}</div>
         <div class="txn-body">
-          <div class="txn-title">${t.service}</div>
+          <div class="txn-title">${t.service} <span style="font-size:0.75rem;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--text-s)">${t.id}</span></div>
           <div class="txn-date">${t.date || ''}</div>
         </div>
         <div class="txn-amount credit">+₹${(t.amount || 0).toLocaleString('en-IN')}</div>
