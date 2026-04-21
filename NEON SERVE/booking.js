@@ -569,7 +569,7 @@ phIn?.addEventListener('input', e => {
 });
 
 /* Preferred SM ID live lookup */
-prefSmInput?.addEventListener('input', e => {
+prefSmInput?.addEventListener('input', async e => {
   const val = e.target.value.trim().toUpperCase();
   CS.prefSmId = val;
   CS.prefSmObj = null;
@@ -577,7 +577,7 @@ prefSmInput?.addEventListener('input', e => {
 
   if (!val) { checkS5(); return; }
 
-  const match = SERVICEMEN.find(sm => sm.id === val);
+  const match = SERVICEMEN.find(sm => sm.id.toUpperCase() === val || sm.smcode === val);
   if (match) {
     CS.prefSmObj = match;
     prefSmResult.className = 'pref-sm-result found';
@@ -586,9 +586,29 @@ prefSmInput?.addEventListener('input', e => {
       &nbsp;·&nbsp; ⭐ ${match.rating} &nbsp;·&nbsp; ${match.jobs} jobs
       &nbsp;·&nbsp; Covers: ${match.pincs.join(', ')}
     `;
+
+    // Unpaid Dues Penalty Check
+    if (typeof NSStore !== 'undefined') {
+      const hasDues = await NSStore.hasPendingDues(match.id);
+      if (hasDues) {
+        prefSmResult.className = 'pref-sm-result error';
+        prefSmResult.innerHTML = `✗ This Professional is out for a few days. Please book Standard or Instant service.`;
+        CS.prefSmObj = null; // Unbind so they cannot proceed with this SM
+        
+        // Notify the serviceman (localStorage)
+        const notifs = JSON.parse(localStorage.getItem('ns_notifs_' + match.id) || '[]');
+        notifs.push({
+          msg: `A customer tried to book you using your Referral Code, but because you didn't pay your dues, this booking was blocked and sent to other servicemen.`,
+          time: new Date().toISOString(),
+          read: false
+        });
+        localStorage.setItem('ns_notifs_' + match.id, JSON.stringify(notifs));
+      }
+    }
+
   } else {
     prefSmResult.className = 'pref-sm-result error';
-    prefSmResult.textContent = `✗ No serviceman found with ID "${val}". Check your booking confirmation for the correct ID.`;
+    prefSmResult.textContent = `✗ No serviceman found with code "${val}". Check your confirmation for the correct code.`;
   }
   checkS5();
 });

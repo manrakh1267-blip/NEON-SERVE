@@ -151,7 +151,14 @@ async function initServicemanDashboard() {
           cancelReason:   o.cancelReason || null,
           assignedAt:     o.assignedAt || null,
         });
-      });
+      }
+      
+      const smCodeEl = document.getElementById('sm-code-sidebar');
+      if (smCodeEl && SM_USER.smcode) {
+        smCodeEl.textContent = SM_USER.smcode;
+      } else if (smCodeEl) {
+        smCodeEl.textContent = 'NO CODE';
+      }
     } catch(err) {
       console.error('[NeonServe] Failed to load jobs:', err);
     }
@@ -307,6 +314,7 @@ function renderTodayJobs() {
   const todayStr = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
   const today = JOBS.filter(j => {
     if (j.status === 'completed' || j.status === 'cancelled') return false;
+    if (SM_HAS_DUES && j.type?.toLowerCase().includes('priority') && (j.status === 'pending' || j.status === 'assigned')) return false;
     if (!j.date) return false;
     const d = j.date.toLowerCase().replace(/,/g,'').trim();
     return d.includes(todayStr.toLowerCase().replace(/,/g,'').trim()) ||
@@ -336,7 +344,12 @@ let jobFilter = 'all';
 
 function renderJobs() {
   const grid = document.getElementById('jobs-grid');
-  const filtered = jobFilter === 'all' ? JOBS : JOBS.filter(j => j.status === jobFilter);
+  let filtered = jobFilter === 'all' ? JOBS : JOBS.filter(j => j.status === jobFilter);
+  
+  if (SM_HAS_DUES) {
+    filtered = filtered.filter(j => !(j.type?.toLowerCase().includes('priority') && (j.status === 'pending' || j.status === 'assigned')));
+  }
+  
   if (!filtered.length) {
     grid.innerHTML = '<p style="color:var(--text-m);font-size:.875rem;padding:20px">No jobs in this category.</p>';
     return;
@@ -1466,11 +1479,10 @@ function attachJobActionsWithDuesCheck() {
 // Override jobActions to add dues gate on Priority/Instant
 const _origJobActions = jobActions;
 function jobActionsWithDues(j) {
-  const isPriorityOrInstant = j.type?.toLowerCase().includes('instant') || j.type?.toLowerCase().includes('priority');
-  if (SM_HAS_DUES && isPriorityOrInstant && (j.status === 'pending' || j.status === 'assigned')) {
+  if (SM_HAS_DUES && (j.status === 'pending' || j.status === 'assigned')) {
     return `
       <div style="background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.25);border-radius:10px;padding:10px 14px;font-size:.78rem;color:#ff6b6b;text-align:center;">
-        <strong>Dues Unpaid</strong><br/>Clear your commission dues to accept Priority &amp; Instant jobs.
+        <strong>Dues Unpaid</strong><br/>Clear your commission dues to accept any new jobs.
         <br/><button class="btn" style="margin-top:8px;background:rgba(255,77,77,.2);color:#ff6b6b;border:1px solid rgba(255,77,77,.3);padding:5px 12px;font-size:.75rem;" onclick="document.querySelector('[data-panel=dues]').click()">View Dues</button>
       </div>`;
   }
@@ -1483,9 +1495,59 @@ window.jobActions = jobActionsWithDues;
 // Load dues on startup
 setTimeout(() => {
   checkDuesBadge();
+  loadNotifications();
 }, 2500);
 
 // Load dues panel when navigated to
 document.querySelectorAll('[data-panel="dues"]').forEach(btn => {
   btn.addEventListener('click', () => loadDuesPanel());
+});
+
+/* ── NOTIFICATIONS LOGIC ── */
+function loadNotifications() {
+  if (!SM_USER || !SM_USER.id) return;
+  const notifs = JSON.parse(localStorage.getItem('ns_notifs_' + SM_USER.id) || '[]');
+  const listEl = document.getElementById('notif-list');
+  const pipEl = document.getElementById('notif-pip');
+  if (!listEl) return;
+  
+  if (!notifs.length) {
+    listEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-m);font-size:0.8rem;">No notifications</div>';
+    if(pipEl) pipEl.style.display = 'none';
+    return;
+  }
+  
+  const hasUnread = notifs.some(n => !n.read);
+  if(pipEl) pipEl.style.display = hasUnread ? 'block' : 'none';
+  
+  listEl.innerHTML = notifs.slice().reverse().map(n => `
+    <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.05);background:${n.read ? 'transparent' : 'rgba(0,245,255,0.05)'};">
+      <div style="font-size:0.8rem;color:var(--text-p);margin-bottom:4px;">${n.msg}</div>
+      <div style="font-size:0.65rem;color:var(--text-m);">${new Date(n.time).toLocaleString('en-IN')}</div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('sm-notif-btn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const dd = document.getElementById('notif-dropdown');
+  if (!dd) return;
+  if (dd.style.display === 'none') {
+    dd.style.display = 'block';
+    if (SM_USER && SM_USER.id) {
+       let notifs = JSON.parse(localStorage.getItem('ns_notifs_' + SM_USER.id) || '[]');
+       notifs = notifs.map(n => ({...n, read: true}));
+       localStorage.setItem('ns_notifs_' + SM_USER.id, JSON.stringify(notifs));
+       loadNotifications(); // re-render without highlights
+    }
+  } else {
+    dd.style.display = 'none';
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const dd = document.getElementById('notif-dropdown');
+  if (dd && dd.style.display === 'block' && !e.target.closest('.notif-dropdown-wrapper')) {
+    dd.style.display = 'none';
+  }
 });

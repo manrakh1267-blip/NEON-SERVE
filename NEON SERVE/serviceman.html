@@ -53,7 +53,11 @@
     <div class="sm-user-avatar" id="sm-avatar-sidebar">A</div>
     <div class="sm-user-info">
       <span class="sm-user-name" id="sm-name-sidebar">Loading…</span>
-      <span class="sm-user-role">Electrician · Elite</span>
+      <span class="sm-user-role" id="sm-role-sidebar">Electrician · Elite</span>
+      <div style="margin-top:5px;display:flex;align-items:center;gap:5px;">
+         <span style="font-size:0.65rem;color:var(--text-m);text-transform:uppercase;letter-spacing:0.04em;">Your ID:</span>
+         <span style="font-size:0.75rem;font-family:monospace;font-weight:700;color:var(--cyan);background:rgba(0,245,255,0.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(0,245,255,0.2);cursor:help;" id="sm-code-sidebar" title="Share this 9-digit code with customers for direct Priority/Standard bookings.">—</span>
+      </div>
     </div>
   </div>
 
@@ -102,10 +106,18 @@
       </button>
 
       <!-- Notifications -->
-      <button class="sm-icon-btn notif-rel" id="sm-notif-btn" aria-label="Notifications">
-        <svg viewBox="0 0 20 20" fill="currentColor" width="17"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
-        <span class="notif-pip" id="notif-pip"></span>
-      </button>
+      <div class="notif-dropdown-wrapper" style="position:relative;">
+        <button class="sm-icon-btn notif-rel" id="sm-notif-btn" aria-label="Notifications">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="17"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+          <span class="notif-pip" id="notif-pip" style="display:none"></span>
+        </button>
+        <div class="notif-dropdown glass-card" id="notif-dropdown" style="display:none;position:absolute;top:44px;right:0;width:320px;z-index:100;padding:0;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.08);">
+          <div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.05);font-weight:600;font-size:0.9rem;background:rgba(0,0,0,0.2);">Notifications</div>
+          <div id="notif-list" style="max-height:300px;overflow-y:auto;background:var(--card);">
+             <div style="padding:16px;text-align:center;color:var(--text-m);font-size:0.8rem;">No notifications</div>
+          </div>
+        </div>
+      </div>
 
       <!-- Avatar -->
       <div class="sm-topbar-avatar" id="sm-topbar-avatar">A</div>

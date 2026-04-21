@@ -39,6 +39,12 @@ const NSStore = (() => {
   async function authenticateServiceman(id, password) {
     const sm = await getServicemanById(id);
     if (!sm || sm.password !== password) return null;
+    
+    // Auto-generate 9-digit referral code for legacy accounts
+    if (!sm.smcode) {
+      sm.smcode = Math.floor(100000000 + Math.random() * 900000000).toString();
+      await updateServiceman(sm.id, { smcode: sm.smcode });
+    }
     return sm;
   }
 
@@ -63,6 +69,7 @@ const NSStore = (() => {
       status:   'active',
       avatar:   (data.name[0] || 'S').toUpperCase(),
       rates:    data.rates || {},
+      smcode:   Math.floor(100000000 + Math.random() * 900000000).toString(),
     };
 
     const { error } = await supabase.from('servicemen').insert([newSM]);
@@ -392,6 +399,7 @@ const NSStore = (() => {
       rating:    sm.rating,
       jobs:      sm.jobs,
       userType:  'serviceman',
+      smcode:    sm.smcode,
     }));
     localStorage.setItem('ns_user', JSON.stringify({
       firstName: sm.name.split(' ')[0] || '',
