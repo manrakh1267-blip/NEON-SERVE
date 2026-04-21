@@ -591,18 +591,9 @@ prefSmInput?.addEventListener('input', async e => {
     if (typeof NSStore !== 'undefined') {
       const hasDues = await NSStore.hasPendingDues(match.id);
       if (hasDues) {
-        prefSmResult.className = 'pref-sm-result error';
-        prefSmResult.innerHTML = `✗ This Professional is out for a few days. Please book Standard or Instant service.`;
-        CS.prefSmObj = null; // Unbind so they cannot proceed with this SM
-        
-        // Notify the serviceman (localStorage)
-        const notifs = JSON.parse(localStorage.getItem('ns_notifs_' + match.id) || '[]');
-        notifs.push({
-          msg: `A customer tried to book you using your Referral Code, but because you didn't pay your dues, this booking was blocked and sent to other servicemen.`,
-          time: new Date().toISOString(),
-          read: false
-        });
-        localStorage.setItem('ns_notifs_' + match.id, JSON.stringify(notifs));
+        CS.prefSmOffline = true;
+      } else {
+        CS.prefSmOffline = false;
       }
     }
 
@@ -811,14 +802,58 @@ async function showConfirmation() {
 
   /* ── MODE-SPECIFIC MATCHING LOGIC ── */
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
-    // Direct assign without checking pincode/slot (user trusts this pro)
-    match = CS.prefSmObj;
-    document.getElementById('done-sub').textContent =
-      `${match.name} has been directly assigned per your preference.`;
-    document.getElementById('asm-match-badge').innerHTML = `⭐ Preferred Pro`;
-    document.getElementById('asm-match-badge').style.background  = 'rgba(255,179,71,.12)';
-    document.getElementById('asm-match-badge').style.color       = 'var(--amber)';
-    document.getElementById('asm-match-badge').style.borderColor = 'rgba(255,179,71,.3)';
+    if (CS.prefSmOffline) {
+      // Offline -> Transfer to another pro
+      const originalProId = CS.prefSmObj.id;
+      
+      const notifs = JSON.parse(localStorage.getItem('ns_notifs_' + originalProId) || '[]');
+      notifs.push({
+        id: Date.now().toString(),
+        title: "🚨 Losing Customers!",
+        body: `A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman. You are losing customers!`,
+        date: new Date().toLocaleDateString('en-IN') + ' ' + new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'}),
+        read: false
+      });
+      localStorage.setItem('ns_notifs_' + originalProId, JSON.stringify(notifs));
+
+      // Find standard match
+      match = SERVICEMEN.find(sm =>
+        sm.spec === svc.spec &&
+        sm.pincs.includes(CS.pincode) &&
+        sm.slots.includes(CS.timeSlot) &&
+        sm.id !== originalProId
+      ) || null;
+
+      document.getElementById('done-sub').innerHTML = `<span style="color:var(--amber);font-weight:600">This serviceman is out of town and therefore we are transferring to another serviceman.</span><br><br>Your request has been sent to an available professional in your area.`;
+      
+      CS.bookingType = 'standard'; // Downgrade to standard
+
+      setTimeout(() => {
+        const badge = document.getElementById('asm-match-badge');
+        if (badge) {
+          badge.innerHTML = `🔄 Transferred Pro`;
+          badge.style.background  = 'rgba(255,179,71,.12)';
+          badge.style.color       = 'var(--amber)';
+          badge.style.borderColor = 'rgba(255,179,71,.3)';
+        }
+      }, 50);
+
+    } else {
+      // Direct assign without checking pincode/slot (user trusts this pro)
+      match = CS.prefSmObj;
+      document.getElementById('done-sub').textContent =
+        `${match.name} has been directly assigned per your preference.`;
+      
+      setTimeout(() => {
+        const badge = document.getElementById('asm-match-badge');
+        if (badge) {
+          badge.innerHTML = `⭐ Preferred Pro`;
+          badge.style.background  = 'rgba(255,179,71,.12)';
+          badge.style.color       = 'var(--amber)';
+          badge.style.borderColor = 'rgba(255,179,71,.3)';
+        }
+      }, 50);
+    }
 
   } else if (CS.bookingType === 'instant') {
     const candidates = SERVICEMEN.filter(sm =>
