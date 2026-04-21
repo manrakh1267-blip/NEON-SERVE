@@ -1456,7 +1456,7 @@ async function loadDuesPanel() {
               <td style="padding:12px 14px;color:var(--text-muted);">${c.createdat ? new Date(c.createdat).toLocaleDateString('en-IN') : '—'}</td>
               <td style="padding:12px 14px;">
                 ${c.status === 'pending'
-                  ? `<button class="btn btn-accept" style="font-size:.75rem;padding:6px 12px;" onclick="payCommission('${c.id}')">Pay Rs${(c.commissionamount||0).toFixed(2)}</button>`
+                  ? `<button class="btn btn-accept" style="font-size:.75rem;padding:6px 12px;" onclick="payCommission('${c.id}', ${(c.commissionamount||0)})">Pay Rs${(c.commissionamount||0).toFixed(2)}</button>`
                   : `<span style="color:var(--text-muted);font-size:.75rem;">Paid ${c.paidat ? new Date(c.paidat).toLocaleDateString('en-IN') : ''}</span>`
                 }
               </td>
@@ -1468,30 +1468,63 @@ async function loadDuesPanel() {
   `;
 }
 
-async function payCommission(commissionId) {
-  if (!confirm('Confirm payment of this commission batch to NeonServe?')) return;
-  try {
-    await NSStore.markCommissionPaid(commissionId);
-    showToast('Commission paid successfully! Priority & Instant jobs unlocked.', 'success');
-    SM_HAS_DUES = false;
-    loadDuesPanel();
-    checkDuesBadge();
-    renderJobs();
-  } catch(e) { showToast('Payment failed. Try again.', 'error'); }
+let currentPaymentTarget = null; // can be 'all' or a specific commissionId
+
+async function payCommission(commissionId, amount) {
+  currentPaymentTarget = commissionId;
+  openPaymentModal(amount);
 }
 
 // Pay All Dues button
 document.getElementById('pay-all-dues-btn')?.addEventListener('click', async () => {
-  if (!confirm('Pay ALL outstanding commission dues to NeonServe?')) return;
+  const pendingTotal = parseFloat(document.getElementById('dues-pending-total').textContent) || 0;
+  if (pendingTotal <= 0) return;
+  currentPaymentTarget = 'all';
+  openPaymentModal(pendingTotal);
+});
+
+function openPaymentModal(amount) {
+  const modal = document.getElementById('payment-modal-backdrop');
+  if (!modal) return;
+  document.getElementById('payment-amount').textContent = Number(amount).toFixed(2);
+  // Update QR code to contain the amount (just for visual representation)
+  document.getElementById('payment-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=NeonServePayment_INR_${amount}&color=050810&bgcolor=ffffff`;
+  modal.hidden = false;
+}
+
+function closePaymentModal() {
+  const modal = document.getElementById('payment-modal-backdrop');
+  if (modal) modal.hidden = true;
+  currentPaymentTarget = null;
+}
+
+document.getElementById('payment-close-x')?.addEventListener('click', closePaymentModal);
+document.getElementById('payment-cancel-btn')?.addEventListener('click', closePaymentModal);
+
+document.getElementById('payment-confirm-btn')?.addEventListener('click', async () => {
+  const btn = document.getElementById('payment-confirm-btn');
+  btn.disabled = true;
+  btn.textContent = 'Processing...';
+  
   try {
     const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
-    await NSStore.markAllDuesPaid(smUser.id);
-    showToast('All dues cleared! Priority & Instant jobs are now unlocked.', 'success');
+    if (currentPaymentTarget === 'all') {
+      await NSStore.markAllDuesPaid(smUser.id);
+    } else if (currentPaymentTarget) {
+      await NSStore.markCommissionPaid(currentPaymentTarget);
+    }
+    showToast('Payment successful! Priority & Instant jobs unlocked.', 'success');
     SM_HAS_DUES = false;
     loadDuesPanel();
     checkDuesBadge();
     renderJobs();
-  } catch(e) { showToast('Payment failed. Try again.', 'error'); }
+  } catch(e) {
+    showToast('Payment failed. Try again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Simulate Payment';
+    closePaymentModal();
+  }
 });
 
 // Gate Accept for Priority/Instant jobs when dues exist
