@@ -1563,7 +1563,7 @@ async function payCommission(commissionId, amount) {
           "contact": smUser.phone || "9999999999"
       },
       "theme": {
-          "color": "#050810",
+          "color": "#00ff88",
           "backdrop_color": "rgba(0,0,0,0.8)"
       }
   };
