@@ -542,7 +542,11 @@ const NSStore = (() => {
     markCommissionPaid,
     markAllDuesPaid,
     checkAndGenerateCommission,
+    // Client Instance
+    supabase,
   };
+
+  return window.NSStore;
 
 })();
 
