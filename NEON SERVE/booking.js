@@ -824,7 +824,7 @@ async function showConfirmation() {
     const candidates = SERVICEMEN.filter(sm =>
       sm.spec === svc.spec && sm.pincs.includes(CS.pincode)
     ).sort((a, b) => b.rating - a.rating);
-    match = candidates[0] || SERVICEMEN.find(sm => sm.spec === svc.spec) || null;
+    match = candidates[0] || null;
     if (match) {
       document.getElementById('done-sub').textContent =
         `⚡ Your service has been broadcast to ${match.name} and nearby professionals.`;
@@ -837,11 +837,8 @@ async function showConfirmation() {
       sm.pincs.includes(CS.pincode) &&
       sm.slots.includes(CS.timeSlot)
     ) || null;
-
-    // Fallback 1: same spec, any pincode/slot
-    if (!match) match = SERVICEMEN.find(sm => sm.spec === svc.spec) || null;
     
-    // We NO LONGER fall back to ANY serviceman to prevent Plumbing getting an Electrician
+    // We NO LONGER fall back to any other serviceman. All 3 criteria must match perfectly.
     if (match) {
       document.getElementById('done-sub').textContent = 'Your request has been sent to an available professional in your area.';
     }
