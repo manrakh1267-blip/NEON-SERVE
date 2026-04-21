@@ -1704,6 +1704,9 @@ document.getElementById('sm-notif-btn')?.addEventListener('click', async (e) => 
        localStorage.setItem('ns_notifs_' + SM_USER.id, JSON.stringify(notifs));
     }
     loadNotifications(); // re-render without highlights
+  } else {
+    dd.style.display = 'none';
+  }
 });
 
 document.addEventListener('click', (e) => {
