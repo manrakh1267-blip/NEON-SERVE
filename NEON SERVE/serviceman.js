@@ -1398,6 +1398,7 @@ async function loadDuesPanel() {
   if (!smUser.id) return;
 
   const commissions = await NSStore.getCommissionsByServiceman(smUser.id);
+  window.COMMISSIONS = commissions;
   const pendingList = commissions.filter(c => c.status === 'pending');
   const paidList    = commissions.filter(c => c.status === 'paid');
 
@@ -1446,7 +1447,7 @@ async function loadDuesPanel() {
         </thead>
         <tbody>
           ${commissions.map(c => `
-            <tr style="border-bottom:1px solid rgba(255,255,255,.04);" id="comm-row-${c.id}">
+            <tr style="border-bottom:1px solid rgba(255,255,255,.04); cursor:pointer; transition: background 0.2s;" id="comm-row-${c.id}" onclick="openBatchModal('${c.id}')" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
               <td style="padding:12px 14px;font-weight:600;">Batch #${c.batchnumber || 1}</td>
               <td style="padding:12px 14px;">Rs${(c.totalserviceamount || 0).toFixed(2)}</td>
               <td style="padding:12px 14px;font-weight:700;color:${c.status==='pending'?'#ff6b6b':'var(--green)'};">Rs${(c.commissionamount || 0).toFixed(2)}</td>
@@ -1456,7 +1457,7 @@ async function loadDuesPanel() {
               <td style="padding:12px 14px;color:var(--text-muted);">${c.createdat ? new Date(c.createdat).toLocaleDateString('en-IN') : '—'}</td>
               <td style="padding:12px 14px;">
                 ${c.status === 'pending'
-                  ? `<button class="btn btn-accept" style="font-size:.75rem;padding:6px 12px;" onclick="payCommission('${c.id}', ${(c.commissionamount||0)})">Pay Rs${(c.commissionamount||0).toFixed(2)}</button>`
+                  ? `<button class="btn btn-accept" style="font-size:.75rem;padding:6px 12px;" onclick="event.stopPropagation(); payCommission('${c.id}', ${(c.commissionamount||0)})">Pay Rs${(c.commissionamount||0).toFixed(2)}</button>`
                   : `<span style="color:var(--text-muted);font-size:.75rem;">Paid ${c.paidat ? new Date(c.paidat).toLocaleDateString('en-IN') : ''}</span>`
                 }
               </td>
@@ -1469,6 +1470,63 @@ async function loadDuesPanel() {
 }
 
 let currentPaymentTarget = null; // can be 'all' or a specific commissionId
+
+window.openBatchModal = function(id) {
+  const comm = window.COMMISSIONS?.find(x => x.id === id);
+  if (!comm) return;
+  
+  document.getElementById('modal-title').textContent = `Batch #${comm.batchnumber || 1} Details`;
+  
+  let jobsHtml = '';
+  let calculatedTotal = 0;
+  
+  (comm.orderids || []).forEach(oid => {
+    const j = JOBS.find(x => x.id === oid);
+    if (j) {
+      jobsHtml += `<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:.85rem; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+        <div><strong style="color:var(--cyan)">${j.id}</strong><br><span style="color:var(--text-s)">${j.service}</span></div>
+        <div style="font-weight:600;">₹${j.amount}</div>
+      </div>`;
+      calculatedTotal += Number(j.amount);
+    } else {
+      jobsHtml += `<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:.85rem; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
+        <div><strong style="color:var(--cyan)">${oid}</strong><br><span style="color:var(--text-s)">Completed Service</span></div>
+        <div style="font-weight:600; color:var(--text-m)">--</div>
+      </div>`;
+    }
+  });
+  
+  const total = calculatedTotal > 0 ? calculatedTotal : (comm.totalserviceamount || 0);
+  const commAmount = comm.commissionamount || 0;
+  
+  document.getElementById('modal-body').innerHTML = `
+    <div style="margin-bottom:16px;">
+      <div style="font-size:0.8rem; color:var(--text-m); margin-bottom:8px; text-transform:uppercase;">Included Services (${(comm.orderids||[]).length})</div>
+      <div style="max-height:200px; overflow-y:auto; padding-right:8px;">
+        ${jobsHtml}
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; margin-top:16px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:.85rem;">
+        <span>Total Services Amount</span>
+        <strong>₹${Number(total).toFixed(2)}</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:.9rem; color:var(--green); border-top:1px dashed rgba(255,255,255,0.1); padding-top:6px; margin-top:6px;">
+        <span><strong>Platform Fee (5%)</strong></span>
+        <strong>₹${Number(commAmount).toFixed(2)}</strong>
+      </div>
+    </div>
+  `;
+  
+  let act = '';
+  if (comm.status === 'pending') {
+    act = `<button class="btn btn-primary" onclick="payCommission('${comm.id}', ${commAmount}); document.getElementById('job-modal-backdrop').hidden=true;" style="flex:1; background: linear-gradient(135deg, #00ff88, #00b359); color: #0a0a0f;">Pay Batch Now</button>`;
+  } else {
+    act = `<button class="btn btn-ghost" disabled style="flex:1; opacity:0.6;">Paid on ${comm.paidat ? new Date(comm.paidat).toLocaleDateString('en-IN') : '—'}</button>`;
+  }
+  document.getElementById('modal-actions').innerHTML = act;
+  document.getElementById('job-modal-backdrop').hidden = false;
+};
 
 async function payCommission(commissionId, amount) {
   currentPaymentTarget = commissionId;
