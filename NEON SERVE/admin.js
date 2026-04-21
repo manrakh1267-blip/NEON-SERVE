@@ -148,11 +148,22 @@ async function renderOverview() {
   setTxt('st-orders', orders.length);
   setTxt('st-revenue', '₹' + (revenue / 1000).toFixed(1) + 'K');
 
-  // recent 5 orders
+  // recent 5 active orders (exclude completed & cancelled)
+  const activeOrders = orders
+    .filter(o => o.status !== 'completed' && o.status !== 'cancelled')
+    .slice(0, 5);
+
   const tbody = document.getElementById('ov-orders-body');
-  tbody.innerHTML = orders.slice(0, 5).map(o => `
-    <tr>
-      <td>${o.id}</td>
+  if (!activeOrders.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-m);font-size:0.85rem;">🎉 No active orders right now.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = activeOrders.map(o => `
+    <tr style="cursor:pointer;transition:background 0.15s;" 
+        onclick="openOrderModal('${o.id}')"
+        onmouseenter="this.style.background='rgba(0,245,255,0.04)'" 
+        onmouseleave="this.style.background=''">
+      <td style="font-family:monospace;font-size:0.82rem;color:var(--cyan)">${o.id}</td>
       <td><span style="font-weight:600;color:var(--text-p)">${o.customer}</span></td>
       <td>${o.icon} ${o.service}</td>
       <td><span style="font-size:0.8rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${o.type || 'Standard'}</span></td>
