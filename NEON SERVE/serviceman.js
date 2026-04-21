@@ -298,6 +298,7 @@ async function revealOverview() {
   if (SM_USER?.rating !== undefined) setEl('ov-rating', '⭐ ' + SM_USER.rating);
 
   renderTodayJobs();
+  if (typeof renderTransactions === 'function') renderTransactions();
 }
 // revealOverview() is now called from initServicemanDashboard() after DB data loads
 
@@ -705,9 +706,9 @@ document.getElementById('cal-next').addEventListener('click', () => {
 
 /* ── 11. EARNINGS CHART ── */
 const EARN_DATA = {
-  7:  { labels:['12 Apr','13 Apr','14 Apr','15 Apr','16 Apr','17 Apr','18 Apr'], data:[820,1100,0,740,1240,890,1240], total:'₹6,030' },
-  30: { labels:['Week 1','Week 2','Week 3','Week 4'], data:[4200,5100,4800,4540], total:'₹18,640' },
-  90: { labels:['Jan','Feb','Mar'], data:[38000,42000,44800], total:'₹1,24,800' },
+  7:  { labels:['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Day 7'], data:[0,0,0,0,0,0,0], total:'₹0' },
+  30: { labels:['Week 1','Week 2','Week 3','Week 4'], data:[0,0,0,0], total:'₹0' },
+  90: { labels:['Month 1','Month 2','Month 3'], data:[0,0,0], total:'₹0' },
 };
 let earningsChart;
 window.__chartBuilt = false;
@@ -756,27 +757,47 @@ document.getElementById('earn-period').addEventListener('change', e => {
   buildChart(+e.target.value);
 });
 
-/* Transactions */
-const TXNS = [
-  { icon:'⚡', title:'Electrical Repair — Rahul Kumar', date:'18 Apr 2026', amount:599, type:'credit' },
-  { icon:'❄️', title:'AC Servicing — Priya Sharma',    date:'18 Apr 2026', amount:-0, type:'credit', note:'In Progress' },
-  { icon:'🔌', title:'Wiring Installation — Vikram',   date:'17 Apr 2026', amount:1200, type:'credit' },
-  { icon:'🔋', title:'Inverter Repair — Sunita Patel', date:'16 Apr 2026', amount:450,  type:'credit' },
-  { icon:'💳', title:'Payout to Bank Account',         date:'15 Apr 2026', amount:-8000, type:'debit' },
-  { icon:'🌀', title:'Fan Installation — Deepak Gupta',date:'15 Apr 2026', amount:350,  type:'credit' },
-];
-const txnEl = document.getElementById('txn-list');
-if (txnEl) {
-  txnEl.innerHTML = TXNS.map(t => `
-    <div class="txn-item">
-      <div class="txn-icon" style="background:rgba(0,245,255,.08)">${t.icon}</div>
-      <div class="txn-body">
-        <div class="txn-title">${t.title}</div>
-        <div class="txn-date">${t.date}</div>
+/* Transactions & Earnings Computation */
+function renderTransactions() {
+  const completed = JOBS.filter(j => j.status === 'completed');
+  
+  // Compute totals
+  const totalEarned = completed.reduce((sum, j) => sum + (j.amount || 0), 0);
+  const now = new Date();
+  const thisMonth = completed.filter(j => {
+    if(!j.date) return false;
+    // Basic date parsing to check if it's the current month and year
+    // Example date: '18 Apr 2026' or '18 Apr'
+    const currentMonth = now.toLocaleString('default', { month: 'short' });
+    return j.date.includes(currentMonth) && (j.date.includes(now.getFullYear().toString()) || !j.date.match(/\d{4}/));
+  }).reduce((sum, j) => sum + (j.amount || 0), 0);
+  
+  // Update Cards
+  setEl('earn-balance', totalEarned.toLocaleString('en-IN'));
+  setEl('earn-total', '₹' + totalEarned.toLocaleString('en-IN'));
+  setEl('earn-month', '₹' + thisMonth.toLocaleString('en-IN'));
+  
+  // Compute chart total
+  const chartTotalEl = document.getElementById('chart-total-label');
+  if (chartTotalEl) chartTotalEl.textContent = '₹' + totalEarned.toLocaleString('en-IN') + ' Total';
+  
+  const txnEl = document.getElementById('txn-list');
+  if (txnEl) {
+    if (!completed.length) {
+      txnEl.innerHTML = '<p style="color:var(--text-m);font-size:.875rem;padding:20px;">No recent transactions.</p>';
+      return;
+    }
+    txnEl.innerHTML = completed.reverse().map(t => `
+      <div class="txn-item">
+        <div class="txn-icon" style="background:rgba(0,245,255,.08)">${t.icon || '💰'}</div>
+        <div class="txn-body">
+          <div class="txn-title">${t.service}</div>
+          <div class="txn-date">${t.date || ''}</div>
+        </div>
+        <div class="txn-amount credit">+₹${(t.amount || 0).toLocaleString('en-IN')}</div>
       </div>
-      <div class="txn-amount ${t.amount < 0 ? 'debit' : 'credit'}">${t.amount < 0 ? '-₹'+Math.abs(t.amount).toLocaleString() : '+₹'+t.amount.toLocaleString()}</div>
-    </div>
-  `).join('');
+    `).join('');
+  }
 }
 
 document.getElementById('withdraw-btn').addEventListener('click', async () => {
