@@ -151,7 +151,7 @@ async function initServicemanDashboard() {
           cancelReason:   o.cancelReason || null,
           assignedAt:     o.assignedAt || null,
         });
-      }
+      });
       
       const smCodeEl = document.getElementById('sm-code-sidebar');
       if (smCodeEl && SM_USER.smcode) {
@@ -1300,7 +1300,31 @@ document.querySelectorAll('.tilt-card').forEach(card => {
 /* ── 15. LOGOUT ── */
 document.getElementById('sm-logout-btn').addEventListener('click', () => {
   showToast('👋 Logging out…', 'info');
-  setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+  setTimeout(() => {
+    localStorage.removeItem('ns_sm_user');
+    localStorage.removeItem('ns_user');
+    window.location.href = 'index.html';
+  }, 1200);
+});
+
+/* Cross-tab session guard: if another tab changes auth state, redirect away */
+window.addEventListener('storage', (e) => {
+  if (e.key === 'ns_sm_user' || e.key === 'ns_user') {
+    // If ns_sm_user was removed or changed to a different user in another tab, log out here too
+    const smNow = localStorage.getItem('ns_sm_user');
+    if (!smNow) {
+      // Session was cleared in another tab — redirect to home
+      window.location.href = 'index.html';
+    } else {
+      try {
+        const parsed = JSON.parse(smNow);
+        if (SM_USER && parsed.id !== SM_USER.id) {
+          // A different serviceman logged in from another tab — force reload
+          window.location.href = 'index.html';
+        }
+      } catch(e) { window.location.href = 'index.html'; }
+    }
+  }
 });
 
 /* ── 16. UTILS ── */
