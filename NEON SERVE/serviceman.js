@@ -784,8 +784,17 @@ function renderTransactions() {
   
   let weeks = [0, 0, 0, 0];
   let thisMonth = 0;
+  let offlineTotal = 0;
+  let onlineTotal = 0;
   
   completed.forEach(j => {
+    // Separate online vs offline payments
+    if (j.payment === 'Paid (Online)') {
+      onlineTotal += (j.amount || 0);
+    } else {
+      offlineTotal += (j.amount || 0);
+    }
+
     if (!j.date) return;
     const isThisMonth = j.date.includes(currentMonth) && (j.date.includes(now.getFullYear().toString()) || !j.date.match(/\d{4}/));
     if (isThisMonth) {
@@ -810,9 +819,11 @@ function renderTransactions() {
   }
   
   // Update Cards
-  setEl('earn-balance', totalEarned.toLocaleString('en-IN'));
-  setEl('earn-total', '₹' + totalEarned.toLocaleString('en-IN'));
+  const pendingPayoutAmount = Math.round(onlineTotal * 0.95);
+  setEl('earn-balance', offlineTotal.toLocaleString('en-IN'));
+  setEl('earn-total', '₹' + offlineTotal.toLocaleString('en-IN'));
   setEl('earn-month', '₹' + thisMonth.toLocaleString('en-IN'));
+  setEl('earn-pending', '₹' + pendingPayoutAmount.toLocaleString('en-IN'));
   
   // Compute chart total
   const chartTotalEl = document.getElementById('chart-total-label');
@@ -824,16 +835,25 @@ function renderTransactions() {
       txnEl.innerHTML = '<p style="color:var(--text-m);font-size:.875rem;padding:20px;">No recent transactions.</p>';
       return;
     }
-    txnEl.innerHTML = completed.reverse().map(t => `
+    txnEl.innerHTML = completed.reverse().map(t => {
+      const isOnline = t.payment === 'Paid (Online)';
+      const payoutAmount = isOnline ? Math.round(t.amount * 0.95) : t.amount;
+      const amountColor = isOnline ? 'color:var(--amber)' : 'color:var(--green)';
+      const labelHtml = isOnline 
+        ? `<span style="font-size:0.75rem;background:rgba(255,179,71,0.1);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,179,71,0.2);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--amber)">Pending Payout from NeonServe (95%)</span>`
+        : `<span style="font-size:0.75rem;background:rgba(0,255,136,0.1);padding:2px 6px;border-radius:10px;border:1px solid rgba(0,255,136,0.2);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--green)">Offline Collected</span>`;
+
+      return `
       <div class="txn-item" onclick="openJobModal('${t.id}')" style="cursor:pointer; transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
         <div class="txn-icon" style="background:rgba(0,245,255,.08)">${t.icon || '💰'}</div>
         <div class="txn-body">
-          <div class="txn-title">${t.service} <span style="font-size:0.75rem;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--text-s)">${t.id}</span></div>
+          <div class="txn-title">${t.service} <span style="font-size:0.75rem;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--text-s)">${t.id}</span>${labelHtml}</div>
           <div class="txn-date">${t.date || ''}</div>
         </div>
-        <div class="txn-amount credit">+₹${(t.amount || 0).toLocaleString('en-IN')}</div>
+        <div class="txn-amount" style="${amountColor};font-weight:700">+₹${(payoutAmount || 0).toLocaleString('en-IN')}</div>
       </div>
-    `).join('');
+      `;
+    }).join('');
   }
 }
 
