@@ -202,6 +202,21 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .pchip{padding:4px 11px;border-radius:99px;border:1px solid var(--border);font-size:.76rem;font-weight:600;color:var(--text-s);cursor:pointer;transition:all var(--t);}
 .pchip:hover{border-color:var(--cyan);color:var(--cyan);}
 
+.btn-detect-loc {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: 99px;
+  background: rgba(0, 245, 255, 0.08); border: 1.5px solid rgba(0, 245, 255, 0.2);
+  color: var(--cyan); font-size: .85rem; font-weight: 600;
+  cursor: pointer; transition: all var(--t);
+  margin-top: 14px; margin-bottom: 8px; width: fit-content;
+}
+.btn-detect-loc:hover:not(:disabled) {
+  background: rgba(0, 245, 255, 0.15); border-color: rgba(0, 245, 255, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 245, 255, 0.2);
+}
+.btn-detect-loc:disabled {
+  opacity: 0.6; cursor: not-allowed;
+}
 /* ────────────────────────────────────────
    STEP 3 — DATE & TIME
 ───────────────────────────────────────── */

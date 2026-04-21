@@ -341,6 +341,75 @@ document.querySelectorAll('.pchip').forEach(chip => {
   });
 });
 
+const detectBtn = document.getElementById('btn-detect-loc');
+if (detectBtn) {
+  detectBtn.addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+    
+    detectBtn.innerHTML = '⏳ Detecting...';
+    detectBtn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          // Free reverse geocoding via Nominatim
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`);
+          const data = await res.json();
+          
+          if (data && data.address) {
+            const address = data.address;
+            const pin = address.postcode;
+            
+            if (pin) {
+              pinInput.value = pin;
+              pinInput.dispatchEvent(new Event('input'));
+              
+              setTimeout(() => {
+                if (!addrInput.value) {
+                  addrInput.value = data.display_name;
+                  addrInput.dispatchEvent(new Event('input'));
+                }
+              }, 800);
+            } else {
+              alert('Could not detect postal code from location. Please enter manually.');
+            }
+          } else {
+            alert('Could not resolve location. Please enter manually.');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Failed to detect location due to network error.');
+        } finally {
+          detectBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+              <circle cx="12" cy="9" r="2.5"/>
+            </svg>
+            Detect Location Automatically
+          `;
+          detectBtn.disabled = false;
+        }
+      },
+      (error) => {
+        console.error(error);
+        alert('Location access denied or unavailable.');
+        detectBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          Detect Location Automatically
+        `;
+        detectBtn.disabled = false;
+      }
+    );
+  });
+}
+
 addrInput.addEventListener('input', e => { CS.address = e.target.value; checkS3(); });
 s2Next.addEventListener('click', () => {
   goToStep(4);
