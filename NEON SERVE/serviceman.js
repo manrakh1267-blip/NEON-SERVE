@@ -1529,60 +1529,56 @@ window.openBatchModal = function(id) {
 };
 
 async function payCommission(commissionId, amount) {
-  currentPaymentTarget = commissionId;
-  openPaymentModal(amount);
+  const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+  
+  if (!amount || Number(amount) <= 0) return;
+
+  var options = {
+      "key": "rzp_test_SgGT27zqNCMtuH", // Razorpay Test Key
+      "amount": Math.round(Number(amount) * 100).toString(), // paise
+      "currency": "INR",
+      "name": "NeonServe",
+      "description": "Commission Dues Payment",
+      "image": "https://i.postimg.cc/mD8VpQ9q/logo.png",
+      "handler": async function (response) {
+          showToast('Processing payment verification...', 'info');
+          try {
+            if (commissionId === 'all') {
+              await NSStore.markAllDuesPaid(smUser.id);
+            } else {
+              await NSStore.markCommissionPaid(commissionId);
+            }
+            showToast('Payment successful! Priority & Instant jobs unlocked.', 'success');
+            SM_HAS_DUES = false;
+            loadDuesPanel();
+            checkDuesBadge();
+            renderJobs();
+          } catch(e) {
+            showToast('Payment verification failed. Try again.', 'error');
+          }
+      },
+      "prefill": {
+          "name": (smUser.firstName || '') + ' ' + (smUser.lastName || ''),
+          "email": smUser.email || "pro@neonserve.in",
+          "contact": smUser.phone || "9999999999"
+      },
+      "theme": {
+          "color": "#00f5ff"
+      }
+  };
+  
+  var rzp1 = new Razorpay(options);
+  rzp1.on('payment.failed', function (response){
+          showToast('Payment failed: ' + response.error.description, 'error');
+  });
+  rzp1.open();
 }
 
 // Pay All Dues button
 document.getElementById('pay-all-dues-btn')?.addEventListener('click', async () => {
   const pendingTotal = parseFloat(document.getElementById('dues-pending-total').textContent) || 0;
   if (pendingTotal <= 0) return;
-  currentPaymentTarget = 'all';
-  openPaymentModal(pendingTotal);
-});
-
-function openPaymentModal(amount) {
-  const modal = document.getElementById('payment-modal-backdrop');
-  if (!modal) return;
-  document.getElementById('payment-amount').textContent = Number(amount).toFixed(2);
-  // Update QR code to contain the amount (just for visual representation)
-  document.getElementById('payment-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=NeonServePayment_INR_${amount}&color=050810&bgcolor=ffffff`;
-  modal.hidden = false;
-}
-
-function closePaymentModal() {
-  const modal = document.getElementById('payment-modal-backdrop');
-  if (modal) modal.hidden = true;
-  currentPaymentTarget = null;
-}
-
-document.getElementById('payment-close-x')?.addEventListener('click', closePaymentModal);
-document.getElementById('payment-cancel-btn')?.addEventListener('click', closePaymentModal);
-
-document.getElementById('payment-confirm-btn')?.addEventListener('click', async () => {
-  const btn = document.getElementById('payment-confirm-btn');
-  btn.disabled = true;
-  btn.textContent = 'Processing...';
-  
-  try {
-    const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
-    if (currentPaymentTarget === 'all') {
-      await NSStore.markAllDuesPaid(smUser.id);
-    } else if (currentPaymentTarget) {
-      await NSStore.markCommissionPaid(currentPaymentTarget);
-    }
-    showToast('Payment successful! Priority & Instant jobs unlocked.', 'success');
-    SM_HAS_DUES = false;
-    loadDuesPanel();
-    checkDuesBadge();
-    renderJobs();
-  } catch(e) {
-    showToast('Payment failed. Try again.', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Simulate Payment';
-    closePaymentModal();
-  }
+  payCommission('all', pendingTotal);
 });
 
 // Gate Accept for Priority/Instant jobs when dues exist
