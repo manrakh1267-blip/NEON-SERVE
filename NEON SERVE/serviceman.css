@@ -237,7 +237,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 .job-service-name{font-size:.95rem;font-weight:700;}
 .job-id{font-size:.72rem;color:var(--text-m);}
 .job-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
-.jmg-item{background:var(--bg-s);border-radius:8px;padding:8px 10px;}
+.jmg-item{background:var(--bg-s);border-radius:8px;padding:8px 10px; min-width: 0;}
 .jmg-label{font-size:.65rem;color:var(--text-m);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
 .jmg-val{font-size:.82rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .job-card-actions{display:flex;gap:8px;flex-wrap:wrap;}

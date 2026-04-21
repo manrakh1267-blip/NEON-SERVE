@@ -470,7 +470,7 @@ const NSStore = (() => {
     try {
       // Count total completed orders for this SM
       const { data: completedOrders, error } = await supabase
-        .from('orders').select('id, amount').eq('smid', smId).eq('status', 'completed');
+        .from('orders').select('id, amount').eq('smId', smId).eq('status', 'completed');
       if (error || !completedOrders) return;
 
       const count = completedOrders.length;
