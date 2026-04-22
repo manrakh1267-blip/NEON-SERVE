@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — ADMIN PANEL JS  (real-time via NSStore)
    ============================================================ */
@@ -741,16 +741,17 @@ function setupModals() {
   document.getElementById('cust-modal-close').addEventListener('click',  () => document.getElementById('cust-modal').classList.add('hidden'));
   document.getElementById('sm-modal-close').addEventListener('click',    () => document.getElementById('sm-modal').classList.add('hidden'));
   document.getElementById('order-modal-close').addEventListener('click', () => document.getElementById('order-modal').classList.add('hidden'));
+  document.getElementById('hostel-modal-close').addEventListener('click',() => document.getElementById('hostel-modal').classList.add('hidden'));
 
   // Click outside to close
-  ['cust-modal','sm-modal','order-modal'].forEach(id => {
+  ['cust-modal','sm-modal','order-modal','hostel-modal'].forEach(id => {
     document.getElementById(id).addEventListener('click', e => {
       if (e.target.id === id) e.target.classList.add('hidden');
     });
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      ['cust-modal','sm-modal','order-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['cust-modal','sm-modal','order-modal','hostel-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
     }
   });
 }
@@ -997,7 +998,7 @@ async function loadAdminHostels() {
     const hostels = await NSStore.getHostels();
     if (!hostels.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">No hostels yet.</td></tr>'; return; }
     tbody.innerHTML = hostels.map(h => `
-      <tr>
+      <tr style="cursor:pointer;" onclick="openHostelModal('${h.id}')">
         <td style="font-family:monospace;font-size:12px;">${h.id}</td>
         <td style="font-weight:600;">${h.name}</td>
         <td>${h.city||'—'}</td>
@@ -1018,6 +1019,71 @@ async function deleteHostelAdmin(id) {
   if (ok) { showAdminToast('Hostel deleted.'); loadAdminHostels(); }
   else showAdminToast('Failed to delete.', 'error');
 }
+
+/* ── HOSTEL DETAIL MODAL ─────────────────────────────────── */
+window.openHostelModal = async function(id) {
+  const h = await NSStore.getHostelById(id);
+  if (!h) return;
+
+  document.getElementById('hostel-modal-title').textContent = `🏨 ${h.name}`;
+  const planBadge = h.plan && h.plan !== 'none'
+    ? `<span style="padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(0,255,136,0.12);color:#00ff88;border:1px solid rgba(0,255,136,0.25);">${h.plan}</span>`
+    : `<span style="padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.05);color:var(--text-muted);border:1px solid rgba(255,255,255,0.1);">No Plan</span>`;
+
+  document.getElementById('hostel-modal-body').innerHTML = `
+    <!-- Info grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;">
+      <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:3px;">🪪 Hostel ID</div><div style="font-family:monospace;font-weight:700;font-size:.88rem;color:var(--cyan);">${h.id}</div></div>
+      <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:3px;">👤 Owner</div><div style="font-weight:600;font-size:.88rem;">${h.owner_name||'—'}</div></div>
+      <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:3px;">📞 Phone</div><div style="font-weight:600;font-size:.88rem;">${h.phone||'—'}</div></div>
+      <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:3px;">✉️ Email</div><div style="font-size:.82rem;word-break:break-all;">${h.email||'—'}</div></div>
+      <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:3px;">🏙️ City</div><div style="font-weight:600;font-size:.88rem;">${h.city||'—'}</div></div>
+      <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:3px;">📍 Pincode</div><div style="font-weight:600;font-size:.88rem;">${h.pincode||'—'}</div></div>
+      <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:3px;">🛏️ Rooms</div><div style="font-weight:700;font-size:.92rem;color:var(--cyan);">${h.rooms||1}</div></div>
+      <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:6px;">📋 Plan</div>${planBadge}</div>
+    </div>
+
+    <!-- Password section -->
+    <div style="padding:16px;border-radius:12px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.15);margin-bottom:16px;">
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:12px;">🔑 Login Password</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(0,0,0,0.25);border-radius:8px;border:1px solid rgba(255,255,255,0.07);margin-bottom:14px;">
+        <span style="font-size:.72rem;color:var(--text-m);flex-shrink:0;">Current:</span>
+        <code style="font-family:monospace;font-size:.9rem;font-weight:700;color:#00ff88;flex:1;">${h.password||'—'}</code>
+      </div>
+      <label style="font-size:.76rem;color:var(--text-m);display:block;margin-bottom:6px;">New Password</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="hostel-new-pass" placeholder="Enter new password…"
+          style="flex:1;background:var(--bg-c,#13131f);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:9px 14px;color:#f0f6ff;font-size:.85rem;font-family:inherit;outline:none;"
+          value="" />
+        <button onclick="saveHostelPassword('${h.id}')" id="hostel-save-pass-btn"
+          style="background:linear-gradient(135deg,#00f5ff,#00ff88);color:#0d0d1a;font-weight:700;font-size:.8rem;border:none;border-radius:8px;padding:9px 16px;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;">💾 Save</button>
+      </div>
+      <div id="hostel-pass-msg" style="margin-top:8px;font-size:12px;"></div>
+    </div>
+
+    <!-- Delete -->
+    <button onclick="deleteHostelAdmin('${h.id}');document.getElementById('hostel-modal').classList.add('hidden');" 
+      style="width:100%;padding:10px;border-radius:8px;background:rgba(255,79,79,0.08);border:1px solid rgba(255,79,79,0.2);color:#ff6b6b;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;">🗑 Delete Hostel Account</button>
+  `;
+
+  document.getElementById('hostel-modal').classList.remove('hidden');
+};
+
+window.saveHostelPassword = async function(hostelId) {
+  const newPass = document.getElementById('hostel-new-pass').value.trim();
+  const msg = document.getElementById('hostel-pass-msg');
+  if (!newPass) { msg.style.color='#ff6b6b'; msg.textContent='❌ Please enter a new password.'; return; }
+  const btn = document.getElementById('hostel-save-pass-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const ok = await NSStore.updateHostel(hostelId, { password: newPass });
+  if (ok) {
+    msg.style.color = '#00ff88'; msg.textContent = '✅ Password updated successfully!';
+    showAdminToast('✅ Hostel password updated!');
+  } else {
+    msg.style.color = '#ff6b6b'; msg.textContent = '❌ Failed to update password.';
+  }
+  btn.disabled = false; btn.textContent = '💾 Save';
+};
 
 // Hostel bookings
 async function loadAdminHostelBookings() {
