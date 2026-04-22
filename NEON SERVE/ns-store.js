@@ -681,6 +681,12 @@ const NSStore = (() => {
     return !error;
   }
 
+  async function getHostelRooms(parentHostelId) {
+    const { data, error } = await supabase.from('hostels').select('id, password, status').like('id', `${parentHostelId}-R%`);
+    if (error) return [];
+    return data || [];
+  }
+
   /* Hostel Bookings */
   async function createHostelBooking(bookingData) {
     const { data, error } = await supabase.from('hostel_bookings').insert([{

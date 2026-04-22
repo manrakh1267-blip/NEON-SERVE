@@ -12,6 +12,41 @@ const HOSTEL = (() => {
 })();
 if (!HOSTEL) throw new Error('No session');
 
+// Refresh session data from DB to prevent stale statuses (e.g., admin approvals)
+window.addEventListener('DOMContentLoaded', async () => {
+  if (HOSTEL) {
+    const liveData = await NSStore.getHostelById(HOSTEL.id);
+    if (liveData) {
+      Object.assign(HOSTEL, liveData);
+      localStorage.setItem('ns_hostel_user', JSON.stringify(HOSTEL));
+      updatePlanChip();
+      if(typeof updatePlanBanners === 'function') updatePlanBanners();
+      // If student account, restrict UI
+      if (HOSTEL.owner_name === 'STUDENT') {
+        restrictStudentUI();
+      }
+    }
+  }
+});
+
+function restrictStudentUI() {
+  // Hide Profile, Plan, and Rooms nav items
+  const planBtn = document.getElementById('hnav-plan');
+  const profileBtn = document.getElementById('hnav-profile');
+  const roomsBtn = document.getElementById('hnav-rooms'); // if it exists
+  if(planBtn) planBtn.style.display = 'none';
+  if(profileBtn) profileBtn.style.display = 'none';
+  if(roomsBtn) roomsBtn.style.display = 'none';
+  
+  // Also hide the topbar plan chip
+  const chip = document.getElementById('topbar-plan-chip');
+  if(chip) chip.style.display = 'none';
+  
+  // Replace welcome sub text
+  const sub = document.getElementById('welcome-sub');
+  if(sub) sub.textContent = 'Book services for your room directly.';
+}
+
 /* ── 2. STATE ── */
 let PRICING = { monthly_per_room: 299, yearly_per_room: 249 };
 let BOOKINGS = [];
@@ -34,11 +69,12 @@ function showPanel(name) {
   const navBtn = document.getElementById(`hnav-${name}`);
   if (panel) panel.classList.add('active');
   if (navBtn) navBtn.classList.add('active');
-  const titles = { dashboard:'Dashboard', plan:'My Plan', book:'Book Service', requests:'My Requests', profile:'Profile' };
+  const titles = { dashboard:'Dashboard', plan:'My Plan', book:'Book Service', requests:'My Requests', profile:'Profile', rooms:'Manage Rooms' };
   document.getElementById('topbar-title').textContent = titles[name] || name;
   if (name === 'requests') loadRequests();
   if (name === 'plan') renderPlanCards();
   if (name === 'dashboard') refreshDashboard();
+  if (name === 'rooms') loadRooms();
 }
 
 function fmtDate(iso) {
@@ -282,7 +318,93 @@ function updatePlanBanners() {
 }
 updatePlanBanners();
 
-/* ── 11. SERVICE BOOKING ── */
+/* ── 11. MANAGE ROOMS ── */
+async function loadRooms() {
+  const tbody = document.getElementById('rooms-tbody');
+  const countText = document.getElementById('rm-count-text');
+  if(countText) countText.textContent = HOSTEL.rooms || 20;
+
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="4" class="h-table-empty">Loading rooms...</td></tr>';
+  
+  try {
+    const rooms = await NSStore.getHostelRooms(HOSTEL.id);
+    if (!rooms.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="h-table-empty">No student logins generated yet. Click "Generate Logins".</td></tr>';
+      return;
+    }
+    
+    // Sort by room number if possible
+    rooms.sort((a, b) => {
+      const aNum = parseInt(a.id.split('-R')[1]) || 0;
+      const bNum = parseInt(b.id.split('-R')[1]) || 0;
+      return aNum - bNum;
+    });
+
+    tbody.innerHTML = rooms.map((r, i) => `
+      <tr>
+        <td style="font-weight:600;">Room ${i+1}</td>
+        <td style="font-family:monospace;color:var(--cyan);">${r.id}</td>
+        <td style="font-family:monospace;letter-spacing:1px;">${r.password}</td>
+        <td><span class="badge ${r.status === 'active' ? 'badge-assigned' : 'badge-none'}">${r.status || 'Active'}</span></td>
+      </tr>
+    `).join('');
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="4" class="h-table-empty" style="color:red;">Error loading rooms.</td></tr>';
+  }
+}
+
+window.generateRoomLogins = async function() {
+  const btn = document.getElementById('generate-rooms-btn');
+  const totalRooms = parseInt(HOSTEL.rooms) || 20;
+  
+  if(!confirm(`This will generate login credentials for ${totalRooms} rooms. Continue?`)) return;
+  
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+  
+  try {
+    const existingRooms = await NSStore.getHostelRooms(HOSTEL.id);
+    let createdCount = 0;
+    
+    for(let i = 1; i <= totalRooms; i++) {
+      const roomId = `${HOSTEL.id}-R${i}`;
+      // Check if exists
+      if(existingRooms.find(r => r.id === roomId)) continue;
+      
+      // Generate random 4 digit password
+      const pass = Math.floor(1000 + Math.random() * 9000).toString();
+      
+      await NSStore.createHostel({
+        id: roomId,
+        name: `${HOSTEL.name} - Room ${i}`,
+        password: pass,
+        owner_name: 'STUDENT', // Flag to restrict UI
+        phone: HOSTEL.phone,
+        email: HOSTEL.email,
+        city: HOSTEL.city,
+        address: HOSTEL.address,
+        pincode: HOSTEL.pincode,
+        rooms: 1
+      });
+      createdCount++;
+    }
+    
+    if(createdCount > 0) {
+      showToast(`Successfully generated ${createdCount} room logins!`);
+    } else {
+      showToast('All room logins already exist.');
+    }
+    loadRooms();
+  } catch(e) {
+    showToast('Error generating logins: ' + e.message, 'error');
+  }
+  
+  btn.disabled = false;
+  btn.textContent = 'Generate Logins';
+};
+
+/* ── 12. SERVICE BOOKING ── */
 document.querySelectorAll('.svc-card').forEach(card => {
   card.addEventListener('click', () => {
     document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
