@@ -103,6 +103,7 @@ const PAGE_TITLES = {
   orders:     ['Order History', 'All bookings across the platform'],
   'create-sm':['Create Serviceman', 'Add a new serviceman account with credentials'],
   revenue:    ['Commission Revenue', 'NeonServe platform fee earnings from servicemen'],
+  hostels:    ['Hostel Management', 'Create hostel accounts and manage service requests'],
 };
 
 function setupNavigation() {
