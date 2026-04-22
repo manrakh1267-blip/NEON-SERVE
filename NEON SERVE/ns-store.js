@@ -739,6 +739,7 @@ const NSStore = (() => {
     return data || [];
   }
 
+  return window.NSStore;
 })();
 
 
