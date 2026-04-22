@@ -1371,15 +1371,51 @@ document.querySelectorAll('.sm-nav-item[data-panel="messages"]').forEach(btn => 
 document.getElementById('prof-form').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.submitter;
-  btn.textContent = 'Saving…'; btn.disabled = true;
-  await delay(800);
+  btn.textContent = 'Saving�'; btn.disabled = true;
+  
   const fn = document.getElementById('pf-fn').value.trim();
   const ln = document.getElementById('pf-ln').value.trim();
-  const fullName = `${fn} ${ln}`.trim();
-  setEl('prof-name-disp', fullName);
-  setEl('sm-name-sidebar', fullName);
+  const fullName = fn + ' ' + ln;
+  const ph = document.getElementById('pf-ph').value.trim();
+  const em = document.getElementById('pf-em').value.trim();
+  const addr = document.getElementById('pf-addr').value.trim();
+
+  try {
+    if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
+      await NSStore.updateServiceman(SM.id, { 
+        name: fullName.trim(), 
+        phone: ph, 
+        email: em 
+      });
+    }
+
+    // Update in-memory state
+    SM.name = fullName.trim();
+    SM.phone = ph;
+    SM.email = em;
+
+    // Update UI elements
+    setEl('prof-name-disp', SM.name);
+    setEl('sm-name-sidebar', SM.name);
+
+    // Update local storage session cache
+    if (localStorage.getItem('ns_sm_user')) {
+      try { 
+        let parsed = JSON.parse(localStorage.getItem('ns_sm_user'));
+        parsed.name = SM.name;
+        parsed.phone = SM.phone;
+        parsed.email = SM.email;
+        localStorage.setItem('ns_sm_user', JSON.stringify(parsed));
+      } catch(err){}
+    }
+
+    showToast('? Profile saved successfully!', 'success');
+  } catch (err) {
+    console.error('Error saving profile:', err);
+    showToast('? Failed to save profile.', 'error');
+  }
+
   btn.textContent = 'Save Changes'; btn.disabled = false;
-  showToast('✅ Profile updated!', 'success');
 });
 
 document.getElementById('prof-pro-form').addEventListener('submit', async e => {
