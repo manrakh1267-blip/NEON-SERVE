@@ -1382,11 +1382,8 @@ document.getElementById('prof-form').addEventListener('submit', async e => {
 
   try {
     if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
-      await NSStore.updateServiceman(SM.id, { 
-        name: fullName.trim(), 
-        phone: ph, 
-        email: em 
-      });
+      const success = await NSStore.updateServiceman(SM.id, { name: fullName.trim(), phone: ph, email: em });
+      if (!success) throw new Error('Database update rejected');
     }
 
     // Update in-memory state
