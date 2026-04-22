@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* ============================================================
    NEONSERVE — ADMIN PANEL JS  (real-time via NSStore)
    ============================================================ */
@@ -895,4 +895,197 @@ async function renderRevenue() {
 document.addEventListener('click', e => {
   const btn = e.target.closest('[data-panel="revenue"]');
   if (btn) setTimeout(renderRevenue, 100);
+});
+
+/* ============================================================
+   ADMIN — HOSTEL MANAGEMENT
+   ============================================================ */
+
+// Sub-tab switcher
+function switchHTab(tab) {
+  ['pricing','create','list','bookings','unlock'].forEach(t => {
+    const btn = document.getElementById(`htab-${t}`);
+    const content = document.getElementById(`htab-content-${t}`);
+    if (btn) btn.classList.toggle('active', t === tab);
+    if (content) content.style.display = t === tab ? 'block' : 'none';
+  });
+  if (tab === 'list') loadAdminHostels();
+  if (tab === 'bookings') loadAdminHostelBookings();
+  if (tab === 'unlock') loadHostelUnlockRequests();
+  if (tab === 'pricing') loadHostelPricingForm();
+}
+
+// Pricing form
+async function loadHostelPricingForm() {
+  try {
+    const p = await NSStore.getHostelPricing();
+    document.getElementById('pricing-monthly').value    = p.monthly_per_room || 299;
+    document.getElementById('pricing-yearly').value     = p.yearly_per_room  || 249;
+    document.getElementById('pricing-unlock-fee').value = p.unlock_fee       || 6000;
+    updatePricingPreview();
+  } catch(e) {}
+}
+
+function updatePricingPreview() {
+  const mo = parseFloat(document.getElementById('pricing-monthly').value) || 0;
+  const yr = parseFloat(document.getElementById('pricing-yearly').value)  || 0;
+  const fee = parseFloat(document.getElementById('pricing-unlock-fee').value) || 0;
+  const saving = mo > 0 ? Math.round(((mo - yr) / mo) * 100) : 0;
+  document.getElementById('pricing-preview').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;text-align:center;">
+      <div><div style="font-size:18px;font-weight:700;color:#ffb300;">₹${mo}</div><div style="font-size:11px;color:var(--text-secondary);">Monthly/room</div></div>
+      <div><div style="font-size:18px;font-weight:700;color:#00ff88;">₹${yr}</div><div style="font-size:11px;color:var(--text-secondary);">Yearly/room/mo (Save ${saving}%)</div></div>
+      <div><div style="font-size:18px;font-weight:700;color:#7b61ff;">₹${fee.toLocaleString('en-IN')}</div><div style="font-size:11px;color:var(--text-secondary);">SM Unlock Fee</div></div>
+    </div>
+  `;
+}
+['pricing-monthly','pricing-yearly','pricing-unlock-fee'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updatePricingPreview);
+});
+
+async function saveHostelPricing() {
+  const mo  = parseFloat(document.getElementById('pricing-monthly').value);
+  const yr  = parseFloat(document.getElementById('pricing-yearly').value);
+  const fee = parseFloat(document.getElementById('pricing-unlock-fee').value);
+  const msg = document.getElementById('pricing-msg');
+  if (!mo || !yr || !fee) { msg.style.color='#ff6b6b'; msg.textContent='❌ All fields required.'; return; }
+  const btn = document.getElementById('save-pricing-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const ok = await NSStore.updateHostelPricing(mo, yr, fee);
+    msg.style.color = ok ? '#00ff88' : '#ff6b6b';
+    msg.textContent = ok ? '✅ Pricing updated successfully!' : '❌ Failed to save.';
+  } catch(e) { msg.style.color='#ff6b6b'; msg.textContent='❌ Error: '+e.message; }
+  btn.disabled = false; btn.textContent = 'Save Pricing';
+}
+
+// Create hostel form
+const createHostelForm = document.getElementById('create-hostel-form');
+if (createHostelForm) {
+  createHostelForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('ch-msg');
+    const btn = e.submitter; btn.disabled = true; btn.textContent = 'Creating…';
+    try {
+      await NSStore.createHostel({
+        id:         document.getElementById('ch-id').value.trim(),
+        name:       document.getElementById('ch-name').value.trim(),
+        owner_name: document.getElementById('ch-owner').value.trim(),
+        phone:      document.getElementById('ch-phone').value.trim(),
+        email:      document.getElementById('ch-email').value.trim(),
+        city:       document.getElementById('ch-city').value.trim(),
+        pincode:    document.getElementById('ch-pincode').value.trim(),
+        rooms:      document.getElementById('ch-rooms').value,
+        password:   document.getElementById('ch-password').value,
+      });
+      msg.style.color = '#00ff88';
+      msg.textContent = '✅ Hostel account created successfully!';
+      createHostelForm.reset();
+    } catch(err) { msg.style.color='#ff6b6b'; msg.textContent='❌ '+err.message; }
+    btn.disabled = false; btn.textContent = 'Create Hostel Account';
+  });
+}
+
+// Load all hostels
+async function loadAdminHostels() {
+  const tbody = document.getElementById('hostels-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">Loading…</td></tr>';
+  try {
+    const hostels = await NSStore.getHostels();
+    if (!hostels.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">No hostels yet.</td></tr>'; return; }
+    tbody.innerHTML = hostels.map(h => `
+      <tr>
+        <td style="font-family:monospace;font-size:12px;">${h.id}</td>
+        <td style="font-weight:600;">${h.name}</td>
+        <td>${h.city||'—'}</td>
+        <td>${h.rooms||1}</td>
+        <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:${h.plan&&h.plan!=='none'?'rgba(0,255,136,0.1)':'rgba(255,255,255,0.04)'};color:${h.plan&&h.plan!=='none'?'#00ff88':'var(--text-muted)'};">${h.plan&&h.plan!=='none'?h.plan:'None'}</span></td>
+        <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(0,245,255,0.08);color:#00f5ff;">${h.status||'active'}</span></td>
+        <td>
+          <button onclick="deleteHostelAdmin('${h.id}')" style="background:rgba(255,79,79,0.1);border:1px solid rgba(255,79,79,0.25);color:#ff6b6b;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#ff6b6b;">Failed to load.</td></tr>'; }
+}
+
+async function deleteHostelAdmin(id) {
+  if (!confirm(`Delete hostel "${id}"? This cannot be undone.`)) return;
+  const ok = await NSStore.deleteHostel(id);
+  if (ok) { showAdminToast('Hostel deleted.'); loadAdminHostels(); }
+  else showAdminToast('Failed to delete.', 'error');
+}
+
+// Hostel bookings
+async function loadAdminHostelBookings() {
+  const tbody = document.getElementById('hostel-bookings-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">Loading…</td></tr>';
+  try {
+    const bookings = await NSStore.getAllHostelBookings();
+    if (!bookings.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">No hostel requests yet.</td></tr>'; return; }
+    tbody.innerHTML = bookings.map(b => {
+      const statusColor = { pending:'#ffb300', assigned:'#00f5ff', completed:'#00ff88' }[b.status]||'#666';
+      return `
+        <tr>
+          <td style="font-weight:600;">${b.hostel_name||b.hostel_id}</td>
+          <td>${b.service_type}</td>
+          <td style="max-width:180px;color:var(--text-secondary);font-size:12px;">${b.description||'—'}</td>
+          <td style="color:var(--text-secondary);">${b.preferred_time||'Any'}</td>
+          <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:${statusColor}18;color:${statusColor};">${b.status}</span></td>
+          <td style="color:var(--text-secondary);">${b.assigned_sm_name||'—'}</td>
+          <td style="color:var(--text-muted);font-size:11px;">${b.created_at?new Date(b.created_at).toLocaleDateString('en-IN'):'—'}</td>
+        </tr>
+      `;
+    }).join('');
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#ff6b6b;">Failed to load.</td></tr>'; }
+}
+
+// Hostel unlock requests
+async function loadHostelUnlockRequests() {
+  const tbody = document.getElementById('unlock-requests-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Loading…</td></tr>';
+  try {
+    const reqs = await NSStore.getHostelUnlockRequests();
+    if (!reqs.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">No pending unlock requests.</td></tr>'; return; }
+    tbody.innerHTML = reqs.map(sm => `
+      <tr>
+        <td style="font-family:monospace;font-size:12px;">${sm.id}</td>
+        <td style="font-weight:600;">${sm.name}</td>
+        <td>${sm.phone||'—'}</td>
+        <td>${sm.spec||'—'}</td>
+        <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(255,179,0,0.1);color:#ffb300;">Pending</span></td>
+        <td>
+          <button onclick="approveHostelUnlockAdmin('${sm.id}')" style="background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.25);color:#00ff88;padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;">
+            ✓ Approve Unlock
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#ff6b6b;">Failed to load.</td></tr>'; }
+}
+
+async function approveHostelUnlockAdmin(smId) {
+  const ok = await NSStore.approveHostelUnlock(smId);
+  if (ok) { showAdminToast('✅ Hostel unlock approved for ' + smId); loadHostelUnlockRequests(); }
+  else showAdminToast('❌ Failed to approve.', 'error');
+}
+
+function showAdminToast(msg, type='success') {
+  // Try existing admin toast if available
+  const t = document.querySelector('.adm-toast') || document.createElement('div');
+  t.className = 'adm-toast';
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;background:rgba(20,20,28,0.95);border:1px solid rgba(255,255,255,0.1);padding:14px 20px;border-radius:12px;font-size:13px;font-weight:500;color:#f0f6ff;backdrop-filter:blur(20px);box-shadow:0 8px 32px rgba(0,0,0,0.5);transition:all 0.3s;';
+  t.textContent = msg;
+  if (!t.parentNode) document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// Trigger on panel nav
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-panel="hostels"]');
+  if (btn) { setTimeout(() => { switchHTab('pricing'); loadHostelPricingForm(); }, 100); }
 });

@@ -2134,3 +2134,152 @@ document.addEventListener('click', (e) => {
     dd.style.display = 'none';
   }
 });
+
+/* ============================================================
+   HOSTEL JOBS SECTION
+   ============================================================ */
+
+(function initHostelJobs() {
+  const lockState     = document.getElementById('hostel-lock-state');
+  const unlockedState = document.getElementById('hostel-unlocked-state');
+  const unlockBtn     = document.getElementById('request-hostel-unlock-btn');
+  const refreshBtn    = document.getElementById('refresh-hostel-jobs-btn');
+  const statusMsg     = document.getElementById('hostel-unlock-status-msg');
+  const jobsList      = document.getElementById('hostel-jobs-list');
+  const matchInfo     = document.getElementById('hostel-jobs-match-info');
+  const jobsBadge     = document.getElementById('hostel-jobs-badge');
+
+  const SVC_ICONS = { Electrical:'⚡', Carpentry:'🪵', Plumbing:'🔧', 'AC Servicing':'❄️' };
+
+  function showHostelSection() {
+    const unlocked = SM.hostelUnlocked || false;
+    const unlockStatus = SM.hostelUnlockStatus || 'none';
+
+    if (unlocked) {
+      lockState.style.display = 'none';
+      unlockedState.style.display = 'block';
+      loadHostelJobs();
+    } else {
+      lockState.style.display = 'block';
+      unlockedState.style.display = 'none';
+      if (unlockStatus === 'pending') {
+        statusMsg.style.display = 'block';
+        statusMsg.style.background = 'rgba(255,179,0,0.1)';
+        statusMsg.style.border = '1px solid rgba(255,179,0,0.25)';
+        statusMsg.style.color = '#ffb300';
+        statusMsg.textContent = '⏳ Your unlock request is pending admin approval. We\'ll notify you when activated.';
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'Request Pending…';
+      }
+    }
+  }
+
+  async function loadHostelJobs() {
+    jobsList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:32px;">Loading hostel jobs…</div>';
+    try {
+      const allBookings = await NSStore.getAllHostelBookings();
+      // Filter by 3 matching criteria
+      const matched = allBookings.filter(b => {
+        if (b.status !== 'pending') return false;
+        const specMatch = b.service_type === SM.spec;
+        const pinMatch  = !SM.pincs?.length || SM.pincs.includes(b.hostel_pincode);
+        const timeMatch = !b.preferred_time || !SM.slots?.length || SM.slots.includes(b.preferred_time);
+        return specMatch && pinMatch && timeMatch;
+      });
+
+      jobsBadge.textContent = matched.length;
+      jobsBadge.style.display = matched.length ? '' : 'none';
+      matchInfo.textContent = `${matched.length} hostel job${matched.length!==1?'s':''} matching your profile`;
+
+      if (!matched.length) {
+        jobsList.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);"><div style="font-size:36px;margin-bottom:12px;">🔍</div><div>No matching hostel jobs right now.<br>Jobs are matched by specialization, pincode, and time slot.</div></div>';
+        return;
+      }
+
+      jobsList.innerHTML = matched.map(b => `
+        <div class="glass-card" style="padding:20px 22px;border:1px solid rgba(123,97,255,0.2);transition:border-color 0.25s;">
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="font-size:32px;flex-shrink:0;">${SVC_ICONS[b.service_type]||'🔨'}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong style="font-size:15px;">${b.service_type}</strong>
+                <span style="font-size:11px;background:rgba(123,97,255,0.12);color:#a78bfa;border:1px solid rgba(123,97,255,0.25);padding:3px 10px;border-radius:20px;font-weight:600;">Hostel Job</span>
+              </div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${b.description||'No description'}</div>
+              <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);flex-wrap:wrap;">
+                <span>🏨 ${b.hostel_name||'Hostel'}</span>
+                <span>📍 ${b.hostel_pincode||'—'}</span>
+                <span>🕐 ${b.preferred_time||'Flexible'}</span>
+              </div>
+            </div>
+            <button class="sm-action-btn accept-hostel-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:linear-gradient(135deg,#7b61ff,#a78bfa);box-shadow:0 4px 16px rgba(123,97,255,0.35);">
+              Accept Job
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.accept-hostel-job-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const bid = parseInt(btn.dataset.id);
+          btn.disabled = true; btn.textContent = 'Accepting…';
+          try {
+            const ok = await NSStore.assignHostelBooking(bid, SM.id, SM.name);
+            if (ok) { showToast('✅ Hostel job accepted!', 'success'); loadHostelJobs(); }
+            else { showToast('❌ Could not accept job.', 'error'); btn.disabled = false; btn.textContent = 'Accept Job'; }
+          } catch(e) { showToast('❌ Error: ' + e.message, 'error'); btn.disabled = false; btn.textContent = 'Accept Job'; }
+        });
+      });
+    } catch(e) {
+      jobsList.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:32px;">Failed to load hostel jobs.</div>';
+    }
+  }
+
+  // Unlock request button
+  if (unlockBtn) {
+    unlockBtn.addEventListener('click', async () => {
+      if (!SM.id) return showToast('❌ Session error. Re-login.', 'error');
+      unlockBtn.disabled = true; unlockBtn.textContent = 'Sending request…';
+      try {
+        const ok = await NSStore.requestHostelUnlock(SM.id);
+        if (ok) {
+          SM.hostelUnlockStatus = 'pending';
+          const stored = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+          stored.hostelUnlockStatus = 'pending';
+          localStorage.setItem('ns_sm_user', JSON.stringify(stored));
+          statusMsg.style.display = 'block';
+          statusMsg.style.background = 'rgba(255,179,0,0.1)';
+          statusMsg.style.border = '1px solid rgba(255,179,0,0.25)';
+          statusMsg.style.color = '#ffb300';
+          statusMsg.textContent = '⏳ Request sent! Admin will activate after payment confirmation.';
+          unlockBtn.textContent = 'Request Sent ✓';
+          showToast('Hostel unlock request sent to admin!');
+        } else { showToast('❌ Failed. Try again.', 'error'); unlockBtn.disabled = false; unlockBtn.textContent = 'Request Unlock — ₹6,000'; }
+      } catch(e) { showToast('❌ Error: ' + e.message, 'error'); unlockBtn.disabled = false; }
+    });
+  }
+
+  if (refreshBtn) refreshBtn.addEventListener('click', loadHostelJobs);
+
+  // Show when nav is clicked
+  document.querySelectorAll('.sm-nav-item[data-panel="hostel-jobs"]').forEach(btn => {
+    btn.addEventListener('click', showHostelSection);
+  });
+
+  // Load SM hostel unlock status from DB on boot
+  async function syncHostelStatus() {
+    try {
+      if (!SM.id || typeof NSStore === 'undefined') return;
+      const smData = await NSStore.getServicemanById(SM.id);
+      if (smData) {
+        SM.hostelUnlocked = smData.hostel_unlocked || false;
+        SM.hostelUnlockStatus = smData.hostel_unlock_status || 'none';
+        const stored = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+        stored.hostelUnlocked = SM.hostelUnlocked;
+        stored.hostelUnlockStatus = SM.hostelUnlockStatus;
+        localStorage.setItem('ns_sm_user', JSON.stringify(stored));
+      }
+    } catch(e) {}
+  }
+  syncHostelStatus();
+})();
