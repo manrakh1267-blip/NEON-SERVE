@@ -1240,8 +1240,13 @@ setInterval(() => {
 const FB_KEY = 'ns_feedback_done';
 
 function getPendingFeedbackBooking() {
+  // Check localStorage (current device) AND Supabase feedback field (all devices)
   const done = JSON.parse(localStorage.getItem(FB_KEY) || '[]');
-  return BOOKINGS.find(b => b.status === 'completed' && !done.includes(b.id));
+  return BOOKINGS.find(b =>
+    b.status === 'completed' &&
+    !done.includes(b.id) &&   // not done on this device
+    !b.feedback               // not done on any device (Supabase sync)
+  );
 }
 
 function isFeedbackRequired() {
