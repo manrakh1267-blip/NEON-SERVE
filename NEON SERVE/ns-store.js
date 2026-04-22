@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    NEONSERVE — ns-store.js (Supabase Real-Time DB)
    ============================================================ */
 'use strict';
@@ -95,7 +95,6 @@ const NSStore = (() => {
   async function removeServiceman(id) {
     const { error } = await supabase.from('servicemen').delete().eq('id', id);
     if (error) return false;
-    if (!data || data.length === 0) return false;
     return true;
   }
 
@@ -151,21 +150,18 @@ const NSStore = (() => {
   async function updateCustomer(email, updates) {
     const { error } = await supabase.from('customers').update(updates).ilike('email', email);
     if (error) return false;
-    if (!data || data.length === 0) return false;
     return true;
   }
 
   async function updatePassword(email, newPassword) {
     const { error } = await supabase.from('customers').update({ password: newPassword }).ilike('email', email);
     if (error) return false;
-    if (!data || data.length === 0) return false;
     return true;
   }
 
   async function deleteCustomer(email) {
     const { error } = await supabase.from('customers').delete().ilike('email', email);
     if (error) return false;
-    if (!data || data.length === 0) return false;
     return true;
   }
 
@@ -742,7 +738,6 @@ const NSStore = (() => {
     if (error) return [];
     return data || [];
   }
-    return window.NSStore;
 
 })();
 
