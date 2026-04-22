@@ -84,13 +84,19 @@ const NSStore = (() => {
   }
 
   async function updateServiceman(id, updates) {
-    const { error } = await supabase.from('servicemen').update(updates).ilike('id', id);
-    return !error;
+    const { data, error } = await supabase.from('servicemen').update(updates).ilike('id', id).select();
+    if (error) console.error('updateServiceman Error:', error);
+    if (!data || data.length === 0) console.warn('updateServiceman: No rows updated for ID:', id);
+    if (error) return false;
+    if (!data || data.length === 0) return false;
+    return true;
   }
 
   async function removeServiceman(id) {
     const { error } = await supabase.from('servicemen').delete().eq('id', id);
-    return !error;
+    if (error) return false;
+    if (!data || data.length === 0) return false;
+    return true;
   }
 
   /* ═══════════════════════════════════════════════════════════
@@ -144,17 +150,23 @@ const NSStore = (() => {
 
   async function updateCustomer(email, updates) {
     const { error } = await supabase.from('customers').update(updates).ilike('email', email);
-    return !error;
+    if (error) return false;
+    if (!data || data.length === 0) return false;
+    return true;
   }
 
   async function updatePassword(email, newPassword) {
     const { error } = await supabase.from('customers').update({ password: newPassword }).ilike('email', email);
-    return !error;
+    if (error) return false;
+    if (!data || data.length === 0) return false;
+    return true;
   }
 
   async function deleteCustomer(email) {
     const { error } = await supabase.from('customers').delete().ilike('email', email);
-    return !error;
+    if (error) return false;
+    if (!data || data.length === 0) return false;
+    return true;
   }
 
   /* ═══════════════════════════════════════════════════════════
