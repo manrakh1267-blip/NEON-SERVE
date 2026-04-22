@@ -71,6 +71,7 @@
       <li><button class="sm-nav-item" data-panel="profile" id="snav-profile"><svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg><span>Profile</span></button></li>
       <hr style="border:0;border-top:1px solid var(--border);margin:8px 16px;">
       <li><button class="sm-nav-item" data-panel="dues" id="snav-dues"><svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/></svg><span>Dues</span><span class="sm-nav-badge sm-nav-badge--red" id="dues-badge" style="display:none"></span></button></li>
+      <li><button class="sm-nav-item" data-panel="notifications" id="snav-notifications"><svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg><span>Notifications</span><span class="sm-nav-badge sm-nav-badge--red" id="notif-nav-badge" style="display:none"></span></button></li>
       <li><button class="sm-nav-item" data-panel="earnings" id="snav-earnings"><svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg><span>Earnings</span></button></li>
     </ul>
   </nav>
@@ -567,6 +568,51 @@
       <div id="dues-history-list">
         <div style="text-align:center; padding:32px; color:var(--text-muted); font-size:.85rem;">Loading commission records…</div>
       </div>
+    </div>
+  </main>
+
+  <!-- ─── PANEL: NOTIFICATIONS ─── -->
+  <main class="sm-panel" id="panel-notifications">
+    <div class="panel-header">
+      <div>
+        <h1 class="panel-title">Notifications</h1>
+        <p class="panel-sub">All your alerts, updates and platform messages.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="notif-mark-all-read-btn" style="font-size:0.82rem;padding:8px 14px;">
+          ✓ Mark All Read
+        </button>
+        <button class="btn btn-ghost" id="notif-clear-all-btn" style="font-size:0.82rem;padding:8px 14px;color:#ff6b6b;border-color:rgba(255,107,107,0.3);">
+          🗑 Clear All
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats strip -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+      <div class="glass-card" style="text-align:center;padding:18px;">
+        <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total</div>
+        <div style="font-size:1.8rem;font-weight:800;color:var(--cyan);" id="notif-stat-total">0</div>
+        <div style="font-size:.72rem;color:var(--text-muted);margin-top:4px;">All notifications</div>
+      </div>
+      <div class="glass-card" style="text-align:center;padding:18px;">
+        <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Unread</div>
+        <div style="font-size:1.8rem;font-weight:800;color:var(--amber);" id="notif-stat-unread">0</div>
+        <div style="font-size:.72rem;color:var(--text-muted);margin-top:4px;">Awaiting your attention</div>
+      </div>
+      <div class="glass-card" style="text-align:center;padding:18px;">
+        <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Latest</div>
+        <div style="font-size:.85rem;font-weight:600;color:var(--green);" id="notif-stat-latest">—</div>
+        <div style="font-size:.72rem;color:var(--text-muted);margin-top:4px;">Most recent alert</div>
+      </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="glass-card">
+      <div class="card-head" style="margin-bottom:0;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.05);">
+        <h2 class="card-title">All Notifications</h2>
+      </div>
+      <div id="notif-full-list" style="min-height:120px;"></div>
     </div>
   </main>
 

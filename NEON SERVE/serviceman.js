@@ -1709,6 +1709,123 @@ document.getElementById('sm-notif-btn')?.addEventListener('click', async (e) => 
   }
 });
 
+/* ── FULL NOTIFICATIONS PANEL ── */
+async function renderNotificationsPanel() {
+  const listEl = document.getElementById('notif-full-list');
+  if (!listEl) return;
+
+  let notifs = [];
+
+  // Fetch from Supabase
+  try {
+    if (typeof NSStore !== 'undefined' && SM_USER?.id) {
+      const { data } = await NSStore.supabase
+        .from('servicemen')
+        .select('notifications')
+        .ilike('id', SM_USER.id)
+        .single();
+      if (data && Array.isArray(data.notifications)) {
+        notifs = data.notifications;
+      }
+    }
+  } catch(e) {}
+
+  // Fallback to localStorage
+  if (!notifs.length && SM_USER?.id) {
+    notifs = JSON.parse(localStorage.getItem('ns_notifs_' + SM_USER.id) || '[]');
+  }
+
+  // Update stat cards
+  const total = notifs.length;
+  const unread = notifs.filter(n => !n.read).length;
+  const latest = notifs.length ? new Date(notifs[notifs.length - 1].time).toLocaleString('en-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+  const totalEl = document.getElementById('notif-stat-total');
+  const unreadEl = document.getElementById('notif-stat-unread');
+  const latestEl = document.getElementById('notif-stat-latest');
+  if (totalEl) totalEl.textContent = total;
+  if (unreadEl) unreadEl.textContent = unread;
+  if (latestEl) latestEl.textContent = latest;
+
+  // Update nav badge
+  const navBadge = document.getElementById('notif-nav-badge');
+  if (navBadge) {
+    if (unread > 0) { navBadge.style.display = 'block'; navBadge.textContent = unread > 9 ? '9+' : unread; }
+    else { navBadge.style.display = 'none'; }
+  }
+  // Also update topbar bell pip
+  const pipEl = document.getElementById('notif-pip');
+  if (pipEl) pipEl.style.display = unread > 0 ? 'block' : 'none';
+
+  if (!notifs.length) {
+    listEl.innerHTML = `
+      <div style="padding:48px 20px;text-align:center;color:var(--text-m);">
+        <div style="font-size:2.5rem;margin-bottom:12px;">🔔</div>
+        <div style="font-weight:600;font-size:1rem;margin-bottom:6px;">All Caught Up!</div>
+        <div style="font-size:.85rem;">No notifications yet. We'll let you know when something needs your attention.</div>
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = notifs.slice().reverse().map((n, i) => {
+    const isAlert = n.msg?.includes('🚨') || n.msg?.toLowerCase().includes('losing');
+    const isUnread = !n.read;
+    const iconBg = isAlert ? 'rgba(255,107,107,0.12)' : 'rgba(0,245,255,0.08)';
+    const icon = isAlert ? '🚨' : '🔔';
+    const borderLeft = isAlert ? '3px solid #ff6b6b' : (isUnread ? '3px solid var(--cyan)' : '3px solid transparent');
+    return `
+    <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.05);background:${isUnread ? 'rgba(0,245,255,0.03)' : 'transparent'};display:flex;gap:14px;align-items:flex-start;border-left:${borderLeft};transition:background 0.2s;" 
+         onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='${isUnread ? 'rgba(0,245,255,0.03)' : 'transparent'}'">
+      <div style="width:36px;height:36px;border-radius:50%;background:${iconBg};display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">${icon}</div>
+      <div style="flex:1;">
+        <div style="font-size:0.85rem;color:var(--text-p);line-height:1.5;margin-bottom:6px;">${n.msg}</div>
+        <div style="font-size:0.7rem;color:var(--text-m);">${new Date(n.time).toLocaleString('en-IN', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+      ${isUnread ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--cyan);flex-shrink:0;margin-top:4px;box-shadow:0 0 6px var(--cyan);"></span>' : ''}
+    </div>`;
+  }).join('');
+}
+
+// Wire up "Notifications" nav button
+document.querySelector('[data-panel="notifications"]')?.addEventListener('click', () => {
+  renderNotificationsPanel();
+});
+
+// Mark All Read button
+document.getElementById('notif-mark-all-read-btn')?.addEventListener('click', async () => {
+  if (!SM_USER?.id) return;
+  try {
+    if (typeof NSStore !== 'undefined') {
+      const { data } = await NSStore.supabase.from('servicemen').select('notifications').ilike('id', SM_USER.id).single();
+      if (data && Array.isArray(data.notifications)) {
+        const updated = data.notifications.map(n => ({...n, read: true}));
+        await NSStore.supabase.from('servicemen').update({ notifications: updated }).ilike('id', SM_USER.id);
+      }
+    }
+  } catch(e) {}
+  let local = JSON.parse(localStorage.getItem('ns_notifs_' + SM_USER.id) || '[]');
+  local = local.map(n => ({...n, read: true}));
+  localStorage.setItem('ns_notifs_' + SM_USER.id, JSON.stringify(local));
+  showToast('✅ All notifications marked as read.', 'success');
+  renderNotificationsPanel();
+  loadNotifications();
+});
+
+// Clear All button
+document.getElementById('notif-clear-all-btn')?.addEventListener('click', async () => {
+  if (!SM_USER?.id || !confirm('Clear all notifications? This cannot be undone.')) return;
+  try {
+    if (typeof NSStore !== 'undefined') {
+      await NSStore.supabase.from('servicemen').update({ notifications: [] }).ilike('id', SM_USER.id);
+    }
+  } catch(e) {}
+  localStorage.setItem('ns_notifs_' + SM_USER.id, '[]');
+  showToast('🗑 All notifications cleared.', 'info');
+  renderNotificationsPanel();
+  loadNotifications();
+});
+
+// Load nav badge on startup
+setTimeout(() => renderNotificationsPanel(), 3000);
 document.addEventListener('click', (e) => {
   const dd = document.getElementById('notif-dropdown');
   if (dd && dd.style.display === 'block' && !e.target.closest('.notif-dropdown-wrapper')) {
