@@ -1090,3 +1090,22 @@ document.addEventListener('click', e => {
   const btn = e.target.closest('[data-panel="hostels"]');
   if (btn) { setTimeout(() => { switchHTab('pricing'); loadHostelPricingForm(); }, 100); }
 });
+
+/* ── Hostel ID & Password Auto-Generators ── */
+function genHostelId() {
+  const cityEl = document.getElementById('ch-city');
+  const city = (cityEl && cityEl.value.trim()) ? cityEl.value.trim().toUpperCase().replace(/\s+/g,'-').slice(0,10) : 'CITY';
+  const num = Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('ch-id').value = `HST-${city}-${num}`;
+  document.getElementById('ch-id').style.borderColor = '#00f5ff';
+  setTimeout(() => document.getElementById('ch-id').style.borderColor = '', 1500);
+}
+
+function genHostelPass() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!';
+  let pass = '';
+  for (let i = 0; i < 10; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+  document.getElementById('ch-password').value = pass;
+  document.getElementById('ch-password').style.borderColor = '#00ff88';
+  setTimeout(() => document.getElementById('ch-password').style.borderColor = '', 1500);
+}

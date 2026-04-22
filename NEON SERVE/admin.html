@@ -596,7 +596,7 @@
         <form id="create-hostel-form">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
             <div class="adm-form-group">
-              <label class="adm-label">Hostel ID *</label>
+              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Hostel ID * <button type="button" onclick="genHostelId()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-family:inherit;font-weight:600;">⚡ Auto Generate</button></label>
               <input type="text" class="adm-input" id="ch-id" placeholder="HST-MUMBAI-01" required />
             </div>
             <div class="adm-form-group">
@@ -628,7 +628,7 @@
               <input type="number" class="adm-input" id="ch-rooms" placeholder="20" min="1" value="1" />
             </div>
             <div class="adm-form-group" style="grid-column:span 2;">
-              <label class="adm-label">Password *</label>
+              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Password * <button type="button" onclick="genHostelPass()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88;cursor:pointer;font-family:inherit;font-weight:600;">🔑 Auto Generate</button></label>
               <input type="text" class="adm-input" id="ch-password" placeholder="Set a strong password" required />
             </div>
           </div>
