@@ -412,12 +412,35 @@ window.generateRoomLogins = async function() {
 };
 
 /* ── 12. SERVICE BOOKING ── */
+const commonIssues = {
+  'Electrical': ['Fan not working', 'Switchboard issue', 'Plug/Socket burnt', 'Light bulb/Tube issue', 'MCB Tripping'],
+  'Carpentry': ['Door lock broken', 'Hinges loose', 'Bed/Furniture damage', 'Window stuck'],
+  'Plumbing': ['Tap leaking', 'Flush not working', 'Pipe blockage', 'Shower broken'],
+  'AC Servicing': ['Not cooling', 'Water leaking', 'Making noise', 'Remote not working', 'Gas refill needed']
+};
+
 document.querySelectorAll('.svc-card').forEach(card => {
   card.addEventListener('click', () => {
     document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
     card.classList.add('selected');
     selectedSvc = card.dataset.svc;
     document.getElementById('selected-svc-label').textContent = card.querySelector('.svc-card-name').textContent;
+    
+    // Populate issue chips
+    const chipsContainer = document.getElementById('booking-issue-chips');
+    const issues = commonIssues[selectedSvc] || [];
+    chipsContainer.innerHTML = issues.map(iss => `<div class="h-issue-chip">${iss}</div>`).join('');
+    
+    // Add chip click listeners
+    chipsContainer.querySelectorAll('.h-issue-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('selected');
+        const selectedChips = Array.from(chipsContainer.querySelectorAll('.h-issue-chip.selected')).map(c => c.textContent);
+        document.getElementById('booking-desc').value = selectedChips.join(', ');
+      });
+    });
+
+    document.getElementById('booking-desc').value = '';
     document.getElementById('booking-form-box').classList.add('show');
     document.getElementById('booking-form-box').scrollIntoView({ behavior:'smooth', block:'nearest' });
   });
@@ -429,6 +452,7 @@ document.getElementById('cancel-booking-btn').addEventListener('click', () => {
   selectedSvc = null;
   document.getElementById('booking-desc').value = '';
   document.getElementById('booking-time').value = '';
+  document.getElementById('booking-issue-chips').innerHTML = '';
 });
 
 document.getElementById('submit-booking-btn').addEventListener('click', async () => {
