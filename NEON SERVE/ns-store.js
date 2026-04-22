@@ -36,6 +36,12 @@ const NSStore = (() => {
     return data;
   }
 
+  async function getServicemanByPhone(phone) {
+    const { data, error } = await supabase.from('servicemen').select('*').ilike('phone', '%' + phone + '%').single();
+    if (error) return null;
+    return data;
+  }
+
   async function authenticateServiceman(id, password) {
     const sm = await getServicemanById(id);
     if (!sm || sm.password !== password) return null;
@@ -521,6 +527,7 @@ const NSStore = (() => {
     getServicemen,
     getActiveServicemen,
     getServicemanById,
+    getServicemanByPhone,
     authenticateServiceman,
     createServiceman,
     updateServiceman,
