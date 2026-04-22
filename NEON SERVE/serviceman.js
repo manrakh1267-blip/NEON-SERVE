@@ -875,6 +875,7 @@ document.getElementById('download-invoice-btn')?.addEventListener('click', () =>
   const smName = SM_USER ? `${SM_USER.firstName || ''} ${SM_USER.lastName || ''}`.trim() : 'Serviceman';
   const smId   = SM_USER?.id || '—';
   const smCode = SM_USER?.smcode || '—';
+  const smPhone= SM_USER?.phone || '—';
   const now    = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
   const invoiceNo = 'INV-' + Date.now().toString().slice(-6);
 
@@ -886,123 +887,242 @@ document.getElementById('download-invoice-btn')?.addEventListener('click', () =>
   const rowsHtml = completed.length ? completed.map((j, i) => {
     const isOnline = j.payment?.includes('Paid (Online)');
     const payout = isOnline ? Math.round(j.amount * 0.95) : j.amount;
-    const payMode = isOnline ? '💳 Online (95%)' : '💵 Offline (Cash)';
+    const payBadge = isOnline
+      ? `<span style="background:rgba(255,179,71,.15);color:#f59e0b;border:1px solid rgba(255,179,71,.3);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;">💳 Online</span>`
+      : `<span style="background:rgba(0,255,136,.1);color:#00ff88;border:1px solid rgba(0,255,136,.25);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;">💵 Offline</span>`;
+    const rowBg = i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent';
     return `
-      <tr style="border-bottom:1px solid #e5e7eb;">
-        <td style="padding:10px 12px;font-size:13px;color:#374151;">${i+1}</td>
-        <td style="padding:10px 12px;font-size:13px;color:#374151;">${j.id}</td>
-        <td style="padding:10px 12px;font-size:13px;color:#374151;">${j.service}</td>
-        <td style="padding:10px 12px;font-size:13px;color:#374151;">${j.customer}</td>
-        <td style="padding:10px 12px;font-size:13px;color:#374151;">${j.date}</td>
-        <td style="padding:10px 12px;font-size:13px;color:#374151;">₹${(j.amount||0).toLocaleString('en-IN')}</td>
-        <td style="padding:10px 12px;font-size:13px;color:#374151;">${payMode}</td>
-        <td style="padding:10px 12px;font-size:13px;font-weight:700;color:#059669;">₹${payout.toLocaleString('en-IN')}</td>
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.06);background:${rowBg};">
+        <td style="padding:11px 14px;font-size:13px;color:#8b97a9;">${i+1}</td>
+        <td style="padding:11px 14px;font-size:12px;font-family:monospace;color:#00f5ff;">${j.id}</td>
+        <td style="padding:11px 14px;font-size:13px;color:#e2e8f0;">${j.service}</td>
+        <td style="padding:11px 14px;font-size:13px;color:#e2e8f0;">${j.customer}</td>
+        <td style="padding:11px 14px;font-size:12px;color:#8b97a9;">${j.date}</td>
+        <td style="padding:11px 14px;font-size:13px;color:#e2e8f0;">₹${(j.amount||0).toLocaleString('en-IN')}</td>
+        <td style="padding:11px 14px;">${payBadge}</td>
+        <td style="padding:11px 14px;font-size:14px;font-weight:800;color:#00ff88;">₹${payout.toLocaleString('en-IN')}</td>
       </tr>`;
-  }).join('') : `<tr><td colspan="8" style="text-align:center;padding:24px;color:#9ca3af;font-size:13px;">No completed jobs yet.</td></tr>`;
+  }).join('') : `<tr><td colspan="8" style="text-align:center;padding:32px;color:#4a5568;font-size:13px;">No completed jobs yet.</td></tr>`;
 
   const html = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
   <title>NeonServe Invoice — ${invoiceNo}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff; color: #111; padding: 40px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
-    .logo { font-size: 26px; font-weight: 900; background: linear-gradient(135deg,#00f5ff,#00ff88); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .invoice-meta { text-align: right; font-size: 13px; color: #6b7280; }
-    .invoice-meta strong { font-size: 22px; color: #111; display: block; margin-bottom: 6px; }
-    .divider { border: none; border-top: 2px solid #e5e7eb; margin: 24px 0; }
-    .section { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
-    .info-block h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #9ca3af; margin-bottom: 8px; }
-    .info-block p  { font-size: 14px; color: #374151; line-height: 1.7; }
-    .summary-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px; }
-    .card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; text-align: center; }
-    .card .label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; margin-bottom: 6px; }
-    .card .value { font-size: 22px; font-weight: 800; }
-    .card .value.green  { color: #059669; }
-    .card .value.amber  { color: #d97706; }
-    .card .value.cyan   { color: #0891b2; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 32px; }
-    thead tr { background: #050810; color: #00f5ff; }
-    thead th { padding: 12px; font-size: 12px; text-align: left; font-weight: 600; letter-spacing: .04em; }
-    tbody tr:hover { background: #f9fafb; }
-    .total-row { background: #f0fdf4; font-weight: 800; }
-    .footer { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
-    @media print { body { padding: 20px; } }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #050810;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 48px 40px;
+    }
+    /* Neon glow background blobs */
+    body::before {
+      content: '';
+      position: fixed; top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,245,255,0.06) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed; bottom: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,255,136,0.05) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; }
+
+    /* Header */
+    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px; }
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-hex {
+      width: 46px; height: 46px;
+      background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(0,255,136,0.1));
+      border: 1.5px solid rgba(0,245,255,0.35);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 900; font-family: 'Space Grotesk', sans-serif;
+      background-clip: text;
+    }
+    .logo-text { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 800;
+      background: linear-gradient(135deg, #00f5ff, #00ff88);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .logo-sub { font-size: 12px; color: #4a5568; margin-top: 2px; }
+    .invoice-meta { text-align: right; }
+    .invoice-title { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 900;
+      background: linear-gradient(135deg, #00f5ff, #00ff88);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    .invoice-meta p { font-size: 13px; color: #4a5568; line-height: 1.8; }
+    .invoice-meta span { color: #8b97a9; }
+
+    /* Divider */
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(0,245,255,0.3), transparent); margin: 28px 0; }
+
+    /* Billing section */
+    .billing { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+    .bill-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .bill-card h4 { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: #00f5ff; margin-bottom: 12px; }
+    .bill-card .name { font-size: 16px; font-weight: 700; color: #f0f6ff; margin-bottom: 6px; }
+    .bill-card p { font-size: 13px; color: #8b97a9; line-height: 1.9; }
+    .bill-card .pill { display: inline-block; font-size: 11px; background: rgba(0,245,255,0.1); color: #00f5ff;
+      border: 1px solid rgba(0,245,255,0.2); padding: 2px 10px; border-radius: 20px; margin-top: 6px; font-family: monospace; }
+
+    /* Summary cards */
+    .summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px; }
+    .s-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .s-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .s-card.cyan::before { background: linear-gradient(90deg, #00f5ff, transparent); }
+    .s-card.green::before { background: linear-gradient(90deg, #00ff88, transparent); }
+    .s-card.amber::before { background: linear-gradient(90deg, #f59e0b, transparent); }
+    .s-card .s-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #4a5568; margin-bottom: 8px; }
+    .s-card .s-value { font-size: 22px; font-weight: 800; }
+    .s-card.cyan  .s-value { color: #00f5ff; }
+    .s-card.green .s-value { color: #00ff88; }
+    .s-card.amber .s-value { color: #f59e0b; }
+
+    /* Table */
+    .table-wrap { border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 32px; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: linear-gradient(135deg, rgba(0,245,255,0.12), rgba(0,255,136,0.06)); }
+    thead th { padding: 13px 14px; font-size: 11px; text-align: left; font-weight: 700;
+      letter-spacing: .07em; text-transform: uppercase; color: #00f5ff; border-bottom: 1px solid rgba(0,245,255,0.2); }
+    .total-row { background: linear-gradient(90deg, rgba(0,255,136,0.07), rgba(0,245,255,0.05)); }
+    .total-row td { padding: 14px; font-size: 14px; color: #e2e8f0; font-weight: 700; }
+
+    /* Footer */
+    .footer {
+      text-align: center; font-size: 12px; color: #2d3748;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .footer span { color: #4a5568; }
+
+    /* Watermark stamp */
+    .stamp {
+      position: fixed; bottom: 60px; right: 60px;
+      width: 100px; height: 100px;
+      border: 3px solid rgba(0,255,136,0.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: rgba(0,255,136,0.25);
+      text-align: center; text-transform: uppercase; letter-spacing: .1em;
+      transform: rotate(-20deg);
+      pointer-events: none;
+    }
+
+    @media print {
+      body { padding: 24px 28px; }
+      body::before, body::after { display: none; }
+      .stamp { display: none; }
+    }
   </style>
 </head>
 <body>
+<div class="wrap">
+
+  <!-- HEADER -->
   <div class="header">
-    <div>
-      <div class="logo">⬡ NeonServe</div>
-      <p style="font-size:13px;color:#6b7280;margin-top:6px;">Professional Home Services Platform</p>
+    <div class="logo-area">
+      <div>
+        <div class="logo-text">⬡ NeonServe</div>
+        <div class="logo-sub">Professional Home Services Platform</div>
+      </div>
     </div>
     <div class="invoice-meta">
-      <strong>INVOICE</strong>
-      <p>${invoiceNo}</p>
-      <p>Date: ${now}</p>
+      <div class="invoice-title">INVOICE</div>
+      <p><span>Invoice No: </span>${invoiceNo}</p>
+      <p><span>Date: </span>${now}</p>
+      <p><span>Status: </span><span style="color:#00ff88;font-weight:700;">GENERATED</span></p>
     </div>
   </div>
 
-  <hr class="divider">
+  <div class="divider"></div>
 
-  <div class="section">
-    <div class="info-block">
-      <h4>Bill To / Serviceman</h4>
-      <p><strong>${smName}</strong><br>
-         ID: ${smId}<br>
-         Code: ${smCode}<br>
-         ${SM_USER?.phone || ''}
+  <!-- BILLING INFO -->
+  <div class="billing">
+    <div class="bill-card">
+      <h4>Serviceman Details</h4>
+      <div class="name">${smName}</div>
+      <p>
+        Phone: ${smPhone}<br>
+        Serviceman ID: ${smId}
       </p>
+      <div class="pill">${smCode}</div>
     </div>
-    <div class="info-block">
+    <div class="bill-card">
       <h4>Issued By</h4>
-      <p><strong>NeonServe Pvt. Ltd.</strong><br>
-         Platform Services<br>
-         support@neonserve.in<br>
-         neon-serve.vercel.app
+      <div class="name">NeonServe Pvt. Ltd.</div>
+      <p>
+        Platform Commission Statement<br>
+        support@neonserve.in<br>
+        neon-serve.vercel.app
       </p>
     </div>
   </div>
 
-  <div class="summary-cards">
-    <div class="card">
-      <div class="label">Total Jobs</div>
-      <div class="value cyan">${completed.length}</div>
+  <!-- SUMMARY CARDS -->
+  <div class="summary">
+    <div class="s-card cyan">
+      <div class="s-label">Total Completed Jobs</div>
+      <div class="s-value">${completed.length}</div>
     </div>
-    <div class="card">
-      <div class="label">Offline Collected</div>
-      <div class="value green">₹${totalOffline.toLocaleString('en-IN')}</div>
+    <div class="s-card green">
+      <div class="s-label">Offline Collected (Cash)</div>
+      <div class="s-value">₹${totalOffline.toLocaleString('en-IN')}</div>
     </div>
-    <div class="card">
-      <div class="label">Online Payout (95%)</div>
-      <div class="value amber">₹${totalPayout.toLocaleString('en-IN')}</div>
+    <div class="s-card amber">
+      <div class="s-label">Online Payout (95%)</div>
+      <div class="s-value">₹${totalPayout.toLocaleString('en-IN')}</div>
     </div>
   </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>#</th><th>Job ID</th><th>Service</th><th>Customer</th>
-        <th>Date</th><th>Amount</th><th>Pay Mode</th><th>Your Payout</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${rowsHtml}
-      <tr class="total-row">
-        <td colspan="7" style="padding:12px;font-size:14px;text-align:right;">Total Payout</td>
-        <td style="padding:12px;font-size:16px;color:#059669;">₹${grandTotal.toLocaleString('en-IN')}</td>
-      </tr>
-    </tbody>
-  </table>
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Job ID</th><th>Service</th><th>Customer</th>
+          <th>Date</th><th>Amount</th><th>Pay Mode</th><th>Your Payout</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+        <tr class="total-row">
+          <td colspan="7" style="text-align:right;letter-spacing:.05em;text-transform:uppercase;font-size:12px;color:#00f5ff;">Grand Total Payout</td>
+          <td style="font-size:18px;font-weight:900;color:#00ff88;text-shadow:0 0 12px rgba(0,255,136,0.4);">₹${grandTotal.toLocaleString('en-IN')}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
+  <!-- FOOTER -->
   <div class="footer">
-    This invoice is auto-generated by NeonServe. For queries, contact support@neonserve.in<br>
-    Thank you for your service! 🙏
+    <span>This invoice is auto-generated by the NeonServe platform.</span><br>
+    <span>For queries: support@neonserve.in &nbsp;|&nbsp; neon-serve.vercel.app</span><br><br>
+    <span style="color:#1a2035;">Thank you for being part of NeonServe! 🙏</span>
   </div>
 
-  <script>window.onload = () => window.print();<\/script>
+</div>
+<div class="stamp">Verified<br>NeonServe</div>
+<script>window.onload = () => window.print();<\/script>
 </body>
 </html>`;
 
@@ -1013,7 +1133,7 @@ document.getElementById('download-invoice-btn')?.addEventListener('click', () =>
   a.download = `NeonServe_Invoice_${invoiceNo}.html`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('📄 Invoice downloaded! Open the file to print/save as PDF.', 'success');
+  showToast('📄 Invoice downloaded! Open & press Ctrl+P to save as PDF.', 'success');
 });
 
 /* ── 12. MESSAGES / CHAT (Real-time via Supabase) ── */
