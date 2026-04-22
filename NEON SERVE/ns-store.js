@@ -598,6 +598,7 @@ const NSStore = (() => {
     requestHostelUnlock,
     approveHostelUnlock,
     getHostelUnlockRequests,
+    getHostelRooms,
     // Notifications
     pushSmNotification,
     // Client Instance
