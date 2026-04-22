@@ -632,7 +632,7 @@ window.downloadInvoice = function() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = \`NeonServe_Invoice_\${HOSTEL.id}.html\`;
+  a.download = `NeonServe_Invoice_${HOSTEL.id}.html`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
