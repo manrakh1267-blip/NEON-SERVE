@@ -1,0 +1,355 @@
+'use strict';
+/* ============================================================
+   NeonServe — hostel.js
+   Hostel Partner Panel Logic
+   ============================================================ */
+
+/* ── 1. SESSION GUARD ── */
+const HOSTEL = (() => {
+  const raw = localStorage.getItem('ns_hostel_user');
+  if (!raw) { window.location.href = '/hostel-login'; return null; }
+  try { return JSON.parse(raw); } catch { window.location.href = '/hostel-login'; return null; }
+})();
+if (!HOSTEL) throw new Error('No session');
+
+/* ── 2. STATE ── */
+let PRICING = { monthly_per_room: 299, yearly_per_room: 249 };
+let BOOKINGS = [];
+let selectedPlan = 'monthly';
+let roomCount = HOSTEL.rooms || 1;
+let selectedSvc = null;
+
+/* ── 3. HELPERS ── */
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('h-toast');
+  t.textContent = (type === 'success' ? '✅ ' : '❌ ') + msg;
+  t.className = `h-toast show ${type}`;
+  setTimeout(() => { t.className = 'h-toast'; }, 3500);
+}
+
+function showPanel(name) {
+  document.querySelectorAll('.h-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.h-nav-item').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById(`panel-${name}`);
+  const navBtn = document.getElementById(`hnav-${name}`);
+  if (panel) panel.classList.add('active');
+  if (navBtn) navBtn.classList.add('active');
+  const titles = { dashboard:'Dashboard', plan:'My Plan', book:'Book Service', requests:'My Requests', profile:'Profile' };
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+  if (name === 'requests') loadRequests();
+  if (name === 'plan') renderPlanCards();
+  if (name === 'dashboard') refreshDashboard();
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+
+function statusBadge(s) {
+  const map = { pending:'badge-pending', assigned:'badge-assigned', completed:'badge-completed' };
+  return `<span class="badge ${map[s]||'badge-none'}">${s||'—'}</span>`;
+}
+
+/* ── 4. INIT SIDEBAR ── */
+document.getElementById('sidebar-hostel-name').textContent = HOSTEL.name || 'Hostel';
+document.getElementById('sidebar-hostel-id').textContent = HOSTEL.id || '—';
+
+const hour = new Date().getHours();
+const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+document.getElementById('welcome-greeting').textContent = `${greeting}, ${HOSTEL.name}! 👋`;
+document.getElementById('welcome-sub').textContent = `Hostel ID: ${HOSTEL.id} · ${HOSTEL.city || 'NeonServe Partner'}`;
+
+/* ── 5. PLAN CHIP ── */
+function updatePlanChip() {
+  const chip = document.getElementById('topbar-plan-chip');
+  if (!HOSTEL.plan || HOSTEL.plan === 'none') {
+    chip.textContent = 'No Plan'; chip.className = 'h-plan-chip none';
+  } else {
+    chip.textContent = HOSTEL.plan === 'monthly' ? '🟡 Monthly' : '🏆 Yearly';
+    chip.className = 'h-plan-chip';
+  }
+}
+updatePlanChip();
+
+/* ── 6. LOAD PRICING ── */
+async function loadPricing() {
+  try {
+    if (typeof NSStore !== 'undefined' && NSStore.getHostelPricing) {
+      PRICING = await NSStore.getHostelPricing();
+    }
+  } catch(e) {}
+  renderPlanCards();
+  updateTotal();
+}
+
+/* ── 7. PLAN CARDS ── */
+function renderPlanCards() {
+  const mo = PRICING.monthly_per_room || 299;
+  const yr = PRICING.yearly_per_room  || 249;
+  const saving = Math.round(((mo - yr) / mo) * 100);
+
+  document.getElementById('pricing-cards-grid').innerHTML = `
+    <div class="plan-card ${selectedPlan==='monthly'?'selected':''}" data-plan="monthly" id="card-monthly">
+      <div class="plan-card-tag monthly">📅 Monthly</div>
+      <div class="plan-price">₹${(mo * roomCount).toLocaleString('en-IN')}<span>/month</span></div>
+      <div class="plan-per-room">₹${mo}/room · ${roomCount} room${roomCount>1?'s':''}</div>
+      <ul class="plan-features">
+        <li>All 4 service types</li>
+        <li>Flexible cancellation</li>
+        <li>Priority support</li>
+      </ul>
+      <div class="plan-radio"></div>
+    </div>
+    <div class="plan-card ${selectedPlan==='yearly'?'selected':''}" data-plan="yearly" id="card-yearly">
+      <div class="plan-save-badge">Save ${saving}%</div>
+      <div class="plan-card-tag yearly">🏆 Yearly</div>
+      <div class="plan-price">₹${(yr * roomCount * 12).toLocaleString('en-IN')}<span>/year</span></div>
+      <div class="plan-per-room">₹${yr}/room/month · ${roomCount} room${roomCount>1?'s':''}</div>
+      <ul class="plan-features">
+        <li>All 4 service types</li>
+        <li>Best value — save ${saving}%</li>
+        <li>Dedicated account manager</li>
+        <li>Priority scheduling</li>
+      </ul>
+      <div class="plan-radio"></div>
+    </div>
+  `;
+
+  document.querySelectorAll('.plan-card').forEach(card => {
+    card.addEventListener('click', () => {
+      selectedPlan = card.dataset.plan;
+      renderPlanCards();
+      updateTotal();
+    });
+  });
+  updateTotal();
+}
+
+function updateTotal() {
+  const mo = PRICING.monthly_per_room || 299;
+  const yr = PRICING.yearly_per_room  || 249;
+  let amt = selectedPlan === 'monthly' ? mo * roomCount : yr * roomCount * 12;
+  document.getElementById('plan-total-amt').textContent = `₹${amt.toLocaleString('en-IN')}`;
+  const suffix = selectedPlan === 'monthly' ? '/month' : '/year';
+  document.getElementById('plan-total-row').querySelector('.label').textContent = `Total (${suffix})`;
+}
+
+/* ── 8. ROOMS COUNTER ── */
+document.getElementById('rooms-inc').addEventListener('click', () => {
+  roomCount = Math.min(roomCount + 1, 500);
+  document.getElementById('rooms-val').textContent = roomCount;
+  renderPlanCards();
+  updateTotal();
+});
+document.getElementById('rooms-dec').addEventListener('click', () => {
+  roomCount = Math.max(roomCount - 1, 1);
+  document.getElementById('rooms-val').textContent = roomCount;
+  renderPlanCards();
+  updateTotal();
+});
+document.getElementById('rooms-val').textContent = roomCount;
+
+/* ── 9. SUBSCRIBE ── */
+document.getElementById('subscribe-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('subscribe-btn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const now = new Date();
+    const end = new Date(now);
+    selectedPlan === 'monthly' ? end.setMonth(end.getMonth()+1) : end.setFullYear(end.getFullYear()+1);
+    const ok = await NSStore.updateHostelPlan(
+      HOSTEL.id, selectedPlan, roomCount,
+      now.toISOString().split('T')[0],
+      end.toISOString().split('T')[0]
+    );
+    if (ok) {
+      HOSTEL.plan = selectedPlan; HOSTEL.rooms = roomCount;
+      HOSTEL.plan_start = now.toISOString().split('T')[0];
+      HOSTEL.plan_end   = end.toISOString().split('T')[0];
+      localStorage.setItem('ns_hostel_user', JSON.stringify(HOSTEL));
+      updatePlanChip();
+      updatePlanBanners();
+      showToast('Plan subscription request sent! Admin will activate shortly.');
+    } else { showToast('Could not update plan. Try again.', 'error'); }
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg> Request Plan Subscription`;
+});
+
+/* ── 10. PLAN BANNERS ── */
+function updatePlanBanners() {
+  const plan = HOSTEL.plan;
+  const isPlan = plan && plan !== 'none';
+  const bannerEl = document.getElementById('dash-plan-banner');
+  const ppEl = document.getElementById('plan-panel-status');
+
+  if (isPlan) {
+    const label = plan === 'monthly' ? 'Monthly Plan' : 'Yearly Plan';
+    bannerEl.className = 'plan-status-banner active-plan';
+    document.getElementById('dash-plan-title').textContent = `✅ ${label} Active`;
+    document.getElementById('dash-plan-sub').textContent = `${HOSTEL.rooms || 1} rooms · Renews ${fmtDate(HOSTEL.plan_end)}`;
+    document.getElementById('dash-plan-badge').innerHTML = `<span class="badge badge-assigned">${label}</span>`;
+    ppEl.className = 'plan-status-banner active-plan';
+    document.getElementById('plan-panel-title').textContent = `✅ ${label} Active`;
+    document.getElementById('plan-panel-sub').textContent = `${HOSTEL.rooms || 1} rooms · Valid until ${fmtDate(HOSTEL.plan_end)}`;
+  } else {
+    bannerEl.className = 'plan-status-banner no-plan';
+    document.getElementById('dash-plan-title').textContent = 'No Active Plan';
+    document.getElementById('dash-plan-sub').textContent = 'Subscribe to a plan to access all 4 services.';
+    document.getElementById('dash-plan-badge').innerHTML = '';
+    ppEl.className = 'plan-status-banner no-plan';
+    document.getElementById('plan-panel-title').textContent = 'No Active Plan';
+    document.getElementById('plan-panel-sub').textContent = 'Select a plan below to get started.';
+  }
+}
+updatePlanBanners();
+
+/* ── 11. SERVICE BOOKING ── */
+document.querySelectorAll('.svc-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedSvc = card.dataset.svc;
+    document.getElementById('selected-svc-label').textContent = card.querySelector('.svc-card-name').textContent;
+    document.getElementById('booking-form-box').classList.add('show');
+    document.getElementById('booking-form-box').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  });
+});
+
+document.getElementById('cancel-booking-btn').addEventListener('click', () => {
+  document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('booking-form-box').classList.remove('show');
+  selectedSvc = null;
+  document.getElementById('booking-desc').value = '';
+  document.getElementById('booking-time').value = '';
+});
+
+document.getElementById('submit-booking-btn').addEventListener('click', async () => {
+  if (!selectedSvc) return showToast('Please select a service type.', 'error');
+  const desc = document.getElementById('booking-desc').value.trim();
+  const time = document.getElementById('booking-time').value;
+  if (!desc) return showToast('Please describe the issue.', 'error');
+  const btn = document.getElementById('submit-booking-btn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    await NSStore.createHostelBooking({
+      hostel_id:      HOSTEL.id,
+      hostel_name:    HOSTEL.name,
+      hostel_pincode: HOSTEL.pincode || '',
+      service_type:   selectedSvc,
+      description:    desc,
+      preferred_time: time,
+    });
+    showToast('Service request submitted successfully!');
+    document.getElementById('booking-desc').value = '';
+    document.getElementById('booking-time').value = '';
+    document.getElementById('booking-form-box').classList.remove('show');
+    document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+    selectedSvc = null;
+    loadRequests();
+  } catch(e) { showToast('Failed to submit request: ' + e.message, 'error'); }
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd"/></svg> Submit Request`;
+});
+
+/* ── 12. REQUESTS TABLE ── */
+async function loadRequests() {
+  const tbody = document.getElementById('requests-tbody');
+  tbody.innerHTML = '<tr><td colspan="7" class="h-table-empty">Loading…</td></tr>';
+  try {
+    BOOKINGS = await NSStore.getHostelBookings(HOSTEL.id);
+    if (!BOOKINGS.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="h-table-empty" style="padding:48px;color:var(--text-muted);">No requests yet. Use "Book Service" to get started.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = BOOKINGS.map((b, i) => `
+      <tr>
+        <td style="color:var(--text-muted);font-size:12px;">#${b.id}</td>
+        <td><strong>${b.service_type}</strong></td>
+        <td style="max-width:200px;color:var(--text-secondary);">${b.description || '—'}</td>
+        <td style="color:var(--text-secondary);">${b.preferred_time || 'Any'}</td>
+        <td>${statusBadge(b.status)}</td>
+        <td style="color:var(--text-secondary);">${b.assigned_sm_name || '—'}</td>
+        <td style="color:var(--text-muted);font-size:12px;">${fmtDate(b.created_at)}</td>
+      </tr>
+    `).join('');
+    const badge = document.getElementById('req-nav-badge');
+    const pending = BOOKINGS.filter(b => b.status === 'pending').length;
+    badge.textContent = pending; badge.style.display = pending ? '' : 'none';
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="7" class="h-table-empty">Failed to load.</td></tr>'; }
+}
+
+/* ── 13. DASHBOARD STATS ── */
+async function refreshDashboard() {
+  try {
+    BOOKINGS = await NSStore.getHostelBookings(HOSTEL.id);
+    document.getElementById('stat-rooms').textContent = HOSTEL.rooms || 1;
+    document.getElementById('stat-requests').textContent = BOOKINGS.length;
+    document.getElementById('stat-completed').textContent = BOOKINGS.filter(b=>b.status==='completed').length;
+    document.getElementById('stat-pending').textContent = BOOKINGS.filter(b=>b.status==='pending').length;
+    const recent = BOOKINGS.slice(0,3);
+    const el = document.getElementById('dash-recent-list');
+    if (!recent.length) { el.innerHTML = '<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">No requests yet.</p>'; return; }
+    el.innerHTML = recent.map(b => `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:22px;">${{Electrical:'⚡',Carpentry:'🪵',Plumbing:'🔧','AC Servicing':'❄️'}[b.service_type]||'🔨'}</span>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;">${b.service_type}</div>
+          <div style="font-size:12px;color:var(--text-secondary);">${b.description?.slice(0,60)||'—'}</div>
+        </div>
+        ${statusBadge(b.status)}
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+/* ── 14. PROFILE ── */
+document.getElementById('pf-name').value    = HOSTEL.name       || '';
+document.getElementById('pf-owner').value   = HOSTEL.owner_name || '';
+document.getElementById('pf-phone').value   = HOSTEL.phone      || '';
+document.getElementById('pf-email').value   = HOSTEL.email      || '';
+document.getElementById('pf-city').value    = HOSTEL.city       || '';
+document.getElementById('pf-pincode').value = HOSTEL.pincode    || '';
+document.getElementById('pf-address').value = HOSTEL.address    || '';
+
+document.getElementById('hostel-profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.submitter; btn.disabled = true; btn.textContent = 'Saving…';
+  const updates = {
+    name:       document.getElementById('pf-name').value.trim(),
+    owner_name: document.getElementById('pf-owner').value.trim(),
+    phone:      document.getElementById('pf-phone').value.trim(),
+    email:      document.getElementById('pf-email').value.trim(),
+    city:       document.getElementById('pf-city').value.trim(),
+    pincode:    document.getElementById('pf-pincode').value.trim(),
+    address:    document.getElementById('pf-address').value.trim(),
+  };
+  try {
+    const ok = await NSStore.updateHostel(HOSTEL.id, updates);
+    if (ok) {
+      Object.assign(HOSTEL, updates);
+      localStorage.setItem('ns_hostel_user', JSON.stringify(HOSTEL));
+      document.getElementById('sidebar-hostel-name').textContent = HOSTEL.name;
+      document.getElementById('welcome-greeting').textContent = `${greeting}, ${HOSTEL.name}! 👋`;
+      showToast('Profile updated successfully!');
+    } else { showToast('Failed to save. Try again.', 'error'); }
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Save Changes`;
+});
+
+/* ── 15. NAV ── */
+document.querySelectorAll('.h-nav-item').forEach(btn => {
+  btn.addEventListener('click', () => showPanel(btn.dataset.panel));
+});
+
+/* ── 16. LOGOUT ── */
+document.getElementById('hostel-logout-btn').addEventListener('click', () => {
+  localStorage.removeItem('ns_hostel_user');
+  window.location.href = '/hostel-login';
+});
+
+/* ── 17. BOOT ── */
+loadPricing();
+refreshDashboard();
