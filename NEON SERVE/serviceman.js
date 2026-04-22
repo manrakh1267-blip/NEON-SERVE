@@ -410,6 +410,27 @@ function jobCardHTML(j) {
 }
 
 function jobActions(j) {
+  // --- Special flow for Hostel Jobs (No estimate, no bargaining) ---
+  if (j.type === 'Hostel Job') {
+    if (j.status === 'assigned' || j.status === 'pending') {
+      return `
+        <div style="font-weight:600;color:var(--cyan);margin-bottom:8px;font-size:0.8rem;text-align:center">🏨 Directly Assigned Hostel Job</div>
+        <button class="btn btn-accept" data-action="accept-hostel" data-id="${j.id}">✓ Confirm & Add to Schedule</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>
+      `;
+    }
+    if (j.status === 'upcoming') {
+      return `<button class="btn btn-primary" data-action="start-hostel" data-id="${j.id}">▶ Start Job</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+    }
+    if (j.status === 'ongoing') {
+      return `<button class="btn btn-complete" data-action="complete-hostel" data-id="${j.id}">✔ Mark Complete</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+    }
+    if (j.status === 'completed') {
+      return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}">📋 View Summary</button>`;
+    }
+    return '';
+  }
+
+  // --- Normal flow for regular customers ---
   if (j.status === 'pending' || j.status === 'assigned') {
     const isInstant = j.type?.includes('Instant') || j.type === 'Instant Service (+₹10)';
     const timerHtml = !isInstant
@@ -457,6 +478,22 @@ function attachJobActions() {
         if (typeof NSStore !== 'undefined' && NSStore.acceptJob) await NSStore.acceptJob(id);
         job.status = 'accepted_by_sm';
         showToast(`✅ Job ${id} accepted! Please provide estimate.`, 'success');
+        renderJobs(); renderTodayJobs();
+      } else if (action === 'accept-hostel') {
+        // Hostel job flow: Skip estimate, go straight to upcoming
+        if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(id, 'upcoming');
+        job.status = 'upcoming';
+        showToast(`✅ Hostel Job confirmed! Added to your schedule.`, 'success');
+        renderJobs(); renderTodayJobs();
+      } else if (action === 'start-hostel') {
+        if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(id, 'ongoing');
+        job.status = 'ongoing';
+        showToast(`▶ Hostel Job started! Status is now ongoing.`, 'info');
+        renderJobs(); renderTodayJobs();
+      } else if (action === 'complete-hostel') {
+        if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(id, 'completed');
+        job.status = 'completed';
+        showToast(`🎉 Hostel Job marked complete!`, 'success');
         renderJobs(); renderTodayJobs();
       } else if (action === 'reject') {
         const reason = prompt('Reason for declining this job?');
@@ -562,7 +599,33 @@ window.openJobModal = function(id) {
   const actDiv = document.getElementById('modal-actions');
   actDiv.innerHTML = '';
   
-  if (j.status === 'assigned') {
+  if (j.type === 'Hostel Job') {
+    if (j.status === 'assigned' || j.status === 'pending') {
+      const a = makeBtn('btn-accept','✓ Confirm & Add to Schedule'); 
+      a.onclick = async () => { 
+        if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(j.id, 'upcoming');
+        j.status = 'upcoming';
+        closeModal(); renderJobs(); showToast(`✅ Hostel Job confirmed! Added to your schedule.`, 'success'); 
+      };
+      actDiv.append(a);
+    } else if (j.status === 'upcoming') {
+      const s = makeBtn('btn-primary','▶ Start Job'); 
+      s.onclick = async () => { 
+        if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(j.id, 'ongoing');
+        j.status = 'ongoing';
+        closeModal(); renderJobs(); showToast(`▶ Hostel Job started!`, 'info');
+      };
+      actDiv.append(s);
+    } else if (j.status === 'ongoing') {
+      const c = makeBtn('btn-complete','✔ Mark Complete'); 
+      c.onclick = async () => { 
+        if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(j.id, 'completed');
+        j.status = 'completed';
+        closeModal(); renderJobs(); showToast(`🎉 Hostel Job marked complete!`, 'success');
+      };
+      actDiv.append(c);
+    }
+  } else if (j.status === 'assigned') {
     const a = makeBtn('btn-accept','Accept Job'); 
     a.onclick = async () => { 
       await NSStore.acceptJob(j.id);
