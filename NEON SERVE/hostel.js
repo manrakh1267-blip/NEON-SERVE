@@ -559,3 +559,82 @@ document.getElementById('hostel-logout-btn').addEventListener('click', () => {
 /* ── 17. BOOT ── */
 loadPricing();
 refreshDashboard();
+
+window.downloadInvoice = function() {
+  const planName = HOSTEL.plan === 'monthly' ? 'Monthly' : 'Yearly';
+  const rooms = HOSTEL.rooms || 20;
+  const rate = HOSTEL.plan === 'monthly' ? PRICING.monthly_per_room : PRICING.yearly_per_room;
+  const duration = HOSTEL.plan === 'monthly' ? 1 : 12;
+  const total = rate * rooms * duration;
+
+  const invoiceHTML = `
+    <html>
+      <head>
+        <title>Invoice - ${HOSTEL.name}</title>
+        <style>
+          body { font-family: sans-serif; color: #333; padding: 40px; }
+          .header { display: flex; justify-content: space-between; border-bottom: 2px solid #eee; padding-bottom: 20px; }
+          h1 { color: #000; margin: 0; }
+          .invoice-details { margin-top: 40px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+          th { background: #f9f9f9; }
+          .total { font-weight: bold; font-size: 1.2em; text-align: right; margin-top: 20px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div>
+            <h1>NeonServe</h1>
+            <p>Invoice for Plan Subscription</p>
+          </div>
+          <div style="text-align: right;">
+            <strong>Date:</strong> ${new Date().toLocaleDateString()}<br>
+            <strong>Invoice #:</strong> INV-${Date.now().toString().slice(-6)}
+          </div>
+        </div>
+        <div class="invoice-details">
+          <h3>Billed To:</h3>
+          <p><strong>${HOSTEL.name}</strong> (${HOSTEL.id})<br>
+          ${HOSTEL.owner_name ? HOSTEL.owner_name + '<br>' : ''}
+          ${HOSTEL.address || 'Address not provided'}<br>
+          ${HOSTEL.city || ''} ${HOSTEL.pincode || ''}</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Rooms</th>
+              <th>Rate/Room</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>NeonServe ${planName} Plan<br><small>Valid: ${fmtDate(HOSTEL.plan_start)} to ${fmtDate(HOSTEL.plan_end)}</small></td>
+              <td>${rooms}</td>
+              <td>Rs. ${rate}/${HOSTEL.plan === 'monthly' ? 'mo' : 'mo (x12)'}</td>
+              <td>Rs. ${total.toLocaleString('en-IN')}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="total">Total Paid: Rs. ${total.toLocaleString('en-IN')}</div>
+        <div style="margin-top: 50px; font-size: 0.9em; color: #666; text-align: center;">
+          Thank you for choosing NeonServe!
+        </div>
+        <script>window.print();</script>
+      </body>
+    </html>
+  `;
+  
+  // Create a blob and download it to bypass popup blockers
+  const blob = new Blob([invoiceHTML], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = \`NeonServe_Invoice_\${HOSTEL.id}.html\`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
