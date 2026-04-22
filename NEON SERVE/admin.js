@@ -1008,7 +1008,7 @@ async function loadAdminHostels() {
         <td>${h.city||'—'}</td>
         <td>${h.rooms||1}</td>
         <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:${h.plan&&h.plan!=='none'?'rgba(0,255,136,0.1)':'rgba(255,255,255,0.04)'};color:${h.plan&&h.plan!=='none'?'#00ff88':'var(--text-muted)'};">${h.plan&&h.plan!=='none'?h.plan:'None'}</span></td>
-        <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(0,245,255,0.08);color:#00f5ff;">${h.status||'active'}</span></td>
+        <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(0,245,255,0.08);color:#00f5ff;">${(h.status || 'active').replace('_', ' ')}</span></td>
         <td>
           <button onclick="deleteHostelAdmin('${h.id}')" style="background:rgba(255,79,79,0.1);border:1px solid rgba(255,79,79,0.25);color:#ff6b6b;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;">Delete</button>
         </td>
@@ -1034,6 +1034,31 @@ window.openHostelModal = async function(id) {
     ? `<span style="padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(0,255,136,0.12);color:#00ff88;border:1px solid rgba(0,255,136,0.25);">${h.plan}</span>`
     : `<span style="padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.05);color:var(--text-muted);border:1px solid rgba(255,255,255,0.1);">No Plan</span>`;
 
+  let subscriptionActions = '';
+  if (h.status === 'plan_requested') {
+    subscriptionActions = `
+      <div style="padding:16px;border-radius:12px;background:rgba(255,165,0,0.05);border:1px solid rgba(255,165,0,0.2);margin-bottom:16px;">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--amber);margin-bottom:8px;">⏳ Plan Requested</div>
+        <p style="font-size:.8rem;color:var(--text-m);margin-bottom:12px;">Hostel has requested to subscribe to <strong>${h.plan}</strong> for <strong>${h.rooms}</strong> rooms.</p>
+        <button onclick="acceptHostelPlan('${h.id}')" style="background:#00ff88;color:#050810;font-weight:700;font-size:.8rem;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;">Accept Request</button>
+      </div>
+    `;
+  } else if (h.status === 'offline_verification') {
+    subscriptionActions = `
+      <div style="padding:16px;border-radius:12px;background:rgba(0,245,255,0.05);border:1px solid rgba(0,245,255,0.2);margin-bottom:16px;">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan);margin-bottom:8px;">🕒 Offline Verification Pending</div>
+        <p style="font-size:.8rem;color:var(--text-m);margin-bottom:12px;">Hostel has paid via offline mode. Verify payment and approve plan activation.</p>
+        <button onclick="approveHostelPlan('${h.id}')" style="background:var(--cyan);color:#050810;font-weight:700;font-size:.8rem;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;">Approve Payment & Activate Plan</button>
+      </div>
+    `;
+  } else if (h.status === 'payment_pending') {
+    subscriptionActions = `
+      <div style="padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.1);margin-bottom:16px;">
+        <div style="font-size:.75rem;color:var(--text-m);">Payment Mode Selection Pending from Hostel.</div>
+      </div>
+    `;
+  }
+
   document.getElementById('hostel-modal-body').innerHTML = `
     <!-- Info grid -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;">
@@ -1046,6 +1071,8 @@ window.openHostelModal = async function(id) {
       <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:3px;">🛏️ Rooms</div><div style="font-weight:700;font-size:.92rem;color:var(--cyan);">${h.rooms||1}</div></div>
       <div style="padding:12px 16px;background:var(--bg-s);"><div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:6px;">📋 Plan</div>${planBadge}</div>
     </div>
+
+    ${subscriptionActions}
 
     <!-- Password section -->
     <div style="padding:16px;border-radius:12px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.15);margin-bottom:16px;">
@@ -1088,6 +1115,38 @@ window.saveHostelPassword = async function(hostelId) {
   }
   btn.disabled = false; btn.textContent = '💾 Save';
 };
+
+window.acceptHostelPlan = async function(hostelId) {
+  if (!confirm('Accept this plan request? The hostel will be notified to make payment.')) return;
+  const ok = await NSStore.updateHostel(hostelId, { status: 'payment_pending' });
+  if(ok) {
+    showAdminToast('Plan accepted! Hostel must now make payment.');
+    openHostelModal(hostelId);
+    loadAdminHostels();
+  }
+};
+
+window.approveHostelPlan = async function(hostelId) {
+  if (!confirm('Approve offline payment and activate subscription for this hostel?')) return;
+  const h = await NSStore.getHostelById(hostelId);
+  const now = new Date();
+  const end = new Date(now);
+  if (h.plan === 'monthly') end.setMonth(end.getMonth()+1);
+  else end.setFullYear(end.getFullYear()+1);
+
+  const ok = await NSStore.updateHostelPlan(
+    hostelId, h.plan, h.rooms,
+    now.toISOString().split('T')[0],
+    end.toISOString().split('T')[0]
+  );
+  if(ok) {
+    await NSStore.updateHostel(hostelId, { status: 'active' });
+    showAdminToast('Payment approved and plan activated!');
+    openHostelModal(hostelId);
+    loadAdminHostels();
+  }
+};
+
 
 // Hostel bookings
 async function loadAdminHostelBookings() {

@@ -16,7 +16,7 @@ if (!HOSTEL) throw new Error('No session');
 let PRICING = { monthly_per_room: 299, yearly_per_room: 249 };
 let BOOKINGS = [];
 let selectedPlan = 'monthly';
-let roomCount = HOSTEL.rooms || 1;
+let roomCount = Math.max(HOSTEL.rooms || 20, 20);
 let selectedSvc = null;
 
 /* ── 3. HELPERS ── */
@@ -143,64 +143,141 @@ document.getElementById('rooms-inc').addEventListener('click', () => {
   updateTotal();
 });
 document.getElementById('rooms-dec').addEventListener('click', () => {
-  roomCount = Math.max(roomCount - 1, 1);
+  roomCount = Math.max(roomCount - 1, 20);
   document.getElementById('rooms-val').textContent = roomCount;
   renderPlanCards();
   updateTotal();
 });
 document.getElementById('rooms-val').textContent = roomCount;
 
-/* ── 9. SUBSCRIBE ── */
+/* ── 9. SUBSCRIBE & PAYMENT WORKFLOW ── */
 document.getElementById('subscribe-btn').addEventListener('click', async () => {
   const btn = document.getElementById('subscribe-btn');
   btn.disabled = true; btn.textContent = 'Submitting…';
   try {
-    const now = new Date();
-    const end = new Date(now);
-    selectedPlan === 'monthly' ? end.setMonth(end.getMonth()+1) : end.setFullYear(end.getFullYear()+1);
-    const ok = await NSStore.updateHostelPlan(
-      HOSTEL.id, selectedPlan, roomCount,
-      now.toISOString().split('T')[0],
-      end.toISOString().split('T')[0]
-    );
+    // Stage 1: Request Plan
+    const ok = await NSStore.updateHostel(HOSTEL.id, {
+      plan: selectedPlan,
+      rooms: roomCount,
+      status: 'plan_requested'
+    });
     if (ok) {
-      HOSTEL.plan = selectedPlan; HOSTEL.rooms = roomCount;
-      HOSTEL.plan_start = now.toISOString().split('T')[0];
-      HOSTEL.plan_end   = end.toISOString().split('T')[0];
+      HOSTEL.plan = selectedPlan;
+      HOSTEL.rooms = roomCount;
+      HOSTEL.status = 'plan_requested';
       localStorage.setItem('ns_hostel_user', JSON.stringify(HOSTEL));
       updatePlanChip();
       updatePlanBanners();
-      showToast('Plan subscription request sent! Admin will activate shortly.');
+      showToast('Plan subscription request sent! Admin will review shortly.');
     } else { showToast('Could not update plan. Try again.', 'error'); }
   } catch(e) { showToast('Error: ' + e.message, 'error'); }
   btn.disabled = false;
   btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg> Request Plan Subscription`;
 });
 
+window.selectPaymentMode = async function(mode) {
+  if(mode === 'offline') {
+    const ok = await NSStore.updateHostel(HOSTEL.id, { status: 'offline_verification' });
+    if(ok) {
+      HOSTEL.status = 'offline_verification';
+      localStorage.setItem('ns_hostel_user', JSON.stringify(HOSTEL));
+      updatePlanBanners();
+      showToast('Offline payment selected. Waiting for Admin approval.');
+    }
+  } else {
+    showToast('Online payment gateway integration pending.');
+  }
+};
+
 /* ── 10. PLAN BANNERS ── */
 function updatePlanBanners() {
   const plan = HOSTEL.plan;
-  const isPlan = plan && plan !== 'none';
+  const status = HOSTEL.status;
+  const isPlanActive = plan && plan !== 'none' && status === 'active';
+  
   const bannerEl = document.getElementById('dash-plan-banner');
   const ppEl = document.getElementById('plan-panel-status');
+  
+  // Also handle the subscription button UI
+  const subBtnContainer = document.getElementById('plan-total-row');
 
-  if (isPlan) {
+  if (isPlanActive) {
     const label = plan === 'monthly' ? 'Monthly Plan' : 'Yearly Plan';
     bannerEl.className = 'plan-status-banner active-plan';
     document.getElementById('dash-plan-title').textContent = `✅ ${label} Active`;
-    document.getElementById('dash-plan-sub').textContent = `${HOSTEL.rooms || 1} rooms · Renews ${fmtDate(HOSTEL.plan_end)}`;
+    document.getElementById('dash-plan-sub').textContent = `${HOSTEL.rooms || 20} rooms · Valid until ${fmtDate(HOSTEL.plan_end)}`;
     document.getElementById('dash-plan-badge').innerHTML = `<span class="badge badge-assigned">${label}</span>`;
+    
     ppEl.className = 'plan-status-banner active-plan';
     document.getElementById('plan-panel-title').textContent = `✅ ${label} Active`;
-    document.getElementById('plan-panel-sub').textContent = `${HOSTEL.rooms || 1} rooms · Valid until ${fmtDate(HOSTEL.plan_end)}`;
-  } else {
+    document.getElementById('plan-panel-sub').textContent = `${HOSTEL.rooms || 20} rooms · Valid until ${fmtDate(HOSTEL.plan_end)}`;
+    
+    // Show download invoice instead of subscribe
+    if(subBtnContainer) subBtnContainer.innerHTML = `
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:1.1rem;color:#00ff88;">Plan Activated!</div>
+        <div style="font-size:0.75rem;color:var(--text-m);">Your subscription is unlocked.</div>
+      </div>
+      <button class="h-btn h-btn-primary" onclick="alert('Downloading invoice...')">📥 Download Invoice</button>
+    `;
+  } 
+  else if (status === 'plan_requested') {
+    bannerEl.className = 'plan-status-banner pending-plan';
+    document.getElementById('dash-plan-title').textContent = '⏳ Plan Requested';
+    document.getElementById('dash-plan-sub').textContent = 'Waiting for Admin to accept your request.';
+    document.getElementById('dash-plan-badge').innerHTML = '';
+    
+    ppEl.className = 'plan-status-banner pending-plan';
+    document.getElementById('plan-panel-title').textContent = '⏳ Request Pending';
+    document.getElementById('plan-panel-sub').textContent = 'We have received your subscription request. Admin will review it shortly.';
+    
+    if(subBtnContainer) subBtnContainer.innerHTML = `<div style="width:100%;text-align:center;color:var(--amber);font-weight:600;padding:10px;">Waiting for admin to accept your request...</div>`;
+  }
+  else if (status === 'payment_pending') {
+    bannerEl.className = 'plan-status-banner pending-plan';
+    document.getElementById('dash-plan-title').textContent = '💳 Payment Pending';
+    document.getElementById('dash-plan-sub').textContent = 'Admin accepted your request. Please complete payment.';
+    document.getElementById('dash-plan-badge').innerHTML = '';
+    
+    ppEl.className = 'plan-status-banner pending-plan';
+    document.getElementById('plan-panel-title').textContent = '💳 Complete Payment';
+    document.getElementById('plan-panel-sub').textContent = 'Choose a payment mode below to activate your plan.';
+    
+    if(subBtnContainer) subBtnContainer.innerHTML = `
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:1rem;color:var(--text-p);">Select Payment Mode</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="h-btn" style="background:#1a1a2e;color:#fff;" onclick="selectPaymentMode('online')">Pay Online</button>
+        <button class="h-btn" style="background:var(--border);color:#fff;" onclick="selectPaymentMode('offline')">Pay Offline</button>
+      </div>
+    `;
+  }
+  else if (status === 'offline_verification') {
+    bannerEl.className = 'plan-status-banner pending-plan';
+    document.getElementById('dash-plan-title').textContent = '🕒 Offline Payment Verification';
+    document.getElementById('dash-plan-sub').textContent = 'Waiting for Admin to verify your offline payment.';
+    document.getElementById('dash-plan-badge').innerHTML = '';
+    
+    ppEl.className = 'plan-status-banner pending-plan';
+    document.getElementById('plan-panel-title').textContent = '🕒 Verifying Offline Payment';
+    document.getElementById('plan-panel-sub').textContent = 'Admin is verifying your payment. Your plan will activate once approved.';
+    
+    if(subBtnContainer) subBtnContainer.innerHTML = `<div style="width:100%;text-align:center;color:var(--cyan);font-weight:600;padding:10px;">Offline payment submitted. Awaiting Admin approval...</div>`;
+  }
+  else {
     bannerEl.className = 'plan-status-banner no-plan';
     document.getElementById('dash-plan-title').textContent = 'No Active Plan';
     document.getElementById('dash-plan-sub').textContent = 'Subscribe to a plan to access all 4 services.';
     document.getElementById('dash-plan-badge').innerHTML = '';
+    
     ppEl.className = 'plan-status-banner no-plan';
     document.getElementById('plan-panel-title').textContent = 'No Active Plan';
     document.getElementById('plan-panel-sub').textContent = 'Select a plan below to get started.';
+    
+    // Reset to default Subscribe button if elements exist
+    // It's handled by the initial HTML, but if user switches states we'd need to re-render it.
+    // Assuming page refresh for now.
   }
 }
 updatePlanBanners();
