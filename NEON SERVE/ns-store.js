@@ -84,7 +84,7 @@ const NSStore = (() => {
   }
 
   async function updateServiceman(id, updates) {
-    const { data, error } = await supabase.from('servicemen').update(updates).ilike('id', id).select();
+    const { data, error } = await supabase.from('servicemen').update(updates).eq('id', id).select();
     if (error) console.error('updateServiceman Error:', error);
     if (!data || data.length === 0) console.warn('updateServiceman: No rows updated for ID:', id);
     if (error) return false;
@@ -525,11 +525,11 @@ const NSStore = (() => {
   async function pushSmNotification(smId, msg) {
     try {
       // Fetch existing notifications array
-      const { data, error } = await supabase.from('servicemen').select('notifications').ilike('id', smId).single();
+      const { data, error } = await supabase.from('servicemen').select('notifications').eq('id', smId).single();
       if (error) return false;
       const existing = Array.isArray(data?.notifications) ? data.notifications : [];
       const updated = [...existing, { msg, time: new Date().toISOString(), read: false }];
-      await supabase.from('servicemen').update({ notifications: updated }).ilike('id', smId);
+      await supabase.from('servicemen').update({ notifications: updated }).eq('id', smId);
       return true;
     } catch(e) { return false; }
   }
