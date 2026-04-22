@@ -314,6 +314,7 @@
         <span class="perk">✓ Earnings Tracker</span>
       </div>
 
+            <!-- OTP Login UI -->
       <form class="login-form" id="serviceman-login-form" novalidate>
 
         <div class="error-msg" id="sm-error-msg" role="alert">
@@ -321,57 +322,43 @@
           <span id="sm-error-text">Invalid credentials.</span>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="sm-id">Employee / Service ID</label>
-          <div class="input-wrap">
-            <input class="form-input" type="text" id="sm-id" name="employeeId" placeholder="e.g. NS-SVC-00123" autocomplete="username" required />
-            <span class="input-icon">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M10 2a1 1 0 00-1 1v1a1 1 0 002 0V3a1 1 0 00-1-1zM4 4h3a3 3 0 000 6H4a3 3 0 000-6zm9 0h3a3 3 0 010 6h-3a3 3 0 010-6zm-9 8a1 1 0 100 2h14a1 1 0 100-2H4z" clip-rule="evenodd"/></svg>
-            </span>
+        <!-- Step 1: Phone -->
+        <div id="step-1">
+          <div class="form-group">
+            <label class="form-label" for="sm-phone">Registered Phone Number</label>
+            <div class="input-wrap">
+              <input class="form-input" type="tel" id="sm-phone" name="phone" placeholder="e.g. 9876543210" autocomplete="tel" required />
+              <span class="input-icon">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
+              </span>
+            </div>
           </div>
+          <button type="submit" class="btn-login" id="sm-send-otp-btn">
+            Send OTP to Email
+          </button>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="sm-phone">Registered Phone Number</label>
-          <div class="input-wrap">
-            <input class="form-input" type="tel" id="sm-phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" />
-            <span class="input-icon">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
-            </span>
+        <!-- Step 2: OTP -->
+        <div id="step-2" style="display:none;">
+          <div class="form-group">
+            <label class="form-label" for="sm-otp">Enter 6-digit OTP</label>
+            <div class="input-wrap">
+              <input class="form-input" type="text" id="sm-otp" name="otp" placeholder="123456" autocomplete="one-time-code" maxlength="6" />
+              <span class="input-icon">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+              </span>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">OTP sent to your registered email address.</p>
           </div>
+          <button type="button" class="btn-login" id="sm-verify-btn">
+            Verify & Sign In
+          </button>
         </div>
-
-        <div class="form-group">
-          <label class="form-label" for="sm-password">Password</label>
-          <div class="input-wrap">
-            <input class="form-input" type="password" id="sm-password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
-            <span class="input-icon">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
-            </span>
-            <button type="button" class="pass-toggle" id="sm-pass-toggle" aria-label="Toggle password visibility">
-              <svg id="sm-eye-icon" viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <label class="remember-label">
-            <input type="checkbox" id="sm-remember" />
-            <span class="custom-check"></span>
-            Keep me signed in
-          </label>
-          <a href="#" class="forgot-link">Forgot password?</a>
-        </div>
-
-        <button type="submit" class="btn-login" id="sm-submit-btn">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
-          Sign In to Dashboard
-        </button>
 
         <div class="divider">or</div>
 
         <div class="register-row">
-          New professional? <a href="#" id="sm-register-link">Join NeonServe →</a>
+          New professional? <a href="#" id="sm-register-link">Join NeonServe ?</a>
         </div>
 
       </form>
@@ -388,98 +375,108 @@
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
   <script src="ns-store.js"></script>
   <script>
-    // Password toggle
-    const smPassToggle = document.getElementById('sm-pass-toggle');
-    const smPassInput  = document.getElementById('sm-password');
-    const smEyeIcon    = document.getElementById('sm-eye-icon');
+    emailjs.init("VWFOaAwz8y5OCz4gI"); // Public Key
 
-    const eyeOpen  = `<path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>`;
-    const eyeClosed= `<path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clip-rule="evenodd"/><path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z"/>`;
+    let generatedOTP = null;
+    let currentServiceman = null;
 
-    smPassToggle.addEventListener('click', () => {
-      const isPass = smPassInput.type === 'password';
-      smPassInput.type = isPass ? 'text' : 'password';
-      smEyeIcon.innerHTML = isPass ? eyeClosed : eyeOpen;
-      smPassToggle.setAttribute('aria-label', isPass ? 'Hide password' : 'Show password');
-    });
+    const form = document.getElementById('serviceman-login-form');
+    const sendBtn = document.getElementById('sm-send-otp-btn');
+    const verifyBtn = document.getElementById('sm-verify-btn');
+    const step1 = document.getElementById('step-1');
+    const step2 = document.getElementById('step-2');
+    const errMsg = document.getElementById('sm-error-msg');
+    const errTxt = document.getElementById('sm-error-text');
 
-    // Form submit
-    document.getElementById('serviceman-login-form').addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id     = document.getElementById('sm-id').value.trim();
-      const pass   = document.getElementById('sm-password').value;
-      const errMsg = document.getElementById('sm-error-msg');
-      const errTxt = document.getElementById('sm-error-text');
-
-      if (!id) {
-        errMsg.style.display = 'flex';
-        errTxt.textContent = 'Please enter your Service ID.';
-        document.getElementById('sm-id').focus();
-        return;
-      }
-      if (!pass) {
-        errMsg.style.display = 'flex';
-        errTxt.textContent = 'Please enter your password.';
-        document.getElementById('sm-password').focus();
-        return;
-      }
-
       errMsg.style.display = 'none';
+      const phone = document.getElementById('sm-phone').value.trim();
 
-      // ── Animate button ──
-      const btn = document.getElementById('sm-submit-btn');
-      btn.innerHTML = `
-        <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" style="animation:spin 0.7s linear infinite">
-          <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
-        </svg>
-        Verifying credentials…`;
-      btn.disabled = true;
-      btn.style.animation = 'none';
+      if (!phone) {
+        errMsg.style.display = 'flex'; errTxt.textContent = 'Please enter your phone number.'; return;
+      }
 
-      setTimeout(async () => {
-        try {
-          if (typeof NSStore === 'undefined' || !NSStore.authenticateServiceman) {
-            throw new Error('Store not initialized. Please refresh the page.');
-          }
+      sendBtn.innerHTML = 'Finding Account...';
+      sendBtn.disabled = true;
 
-          // ── Authenticate against NSStore ──
-          const sm = await NSStore.authenticateServiceman(id.toUpperCase(), pass);
-
-          if (!sm) {
-            btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg> Sign In to Dashboard`;
-            btn.disabled = false; btn.style.animation = '';
-            errMsg.style.display = 'flex';
-            errTxt.textContent = 'Invalid Service ID or password. Check your credentials.';
-            return;
-          }
-
-          if (sm.status === 'inactive') {
-            btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg> Sign In to Dashboard`;
-            btn.disabled = false; btn.style.animation = '';
-            errMsg.style.display = 'flex';
-            errTxt.textContent = 'Your account is currently inactive. Please contact admin.';
-            return;
-          }
-
-          NSStore.setServicemanSession(sm);
-          window.location.href = 'serviceman.html';
-        } catch (err) {
-          console.error('[NeonServe] Serviceman login error:', err);
-          btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg> Sign In to Dashboard`;
-          btn.disabled = false; btn.style.animation = '';
-          errMsg.style.display = 'flex';
-          errTxt.textContent = err.message || 'An unexpected error occurred. Please try again later.';
+      try {
+        if (typeof NSStore === 'undefined' || !NSStore.getServicemanByPhone) {
+          throw new Error('Store not initialized. Please refresh.');
         }
-      }, 900);
+
+        const sm = await NSStore.getServicemanByPhone(phone);
+
+        if (!sm) {
+          errMsg.style.display = 'flex';
+          errTxt.textContent = 'No serviceman found with this phone number.';
+          sendBtn.innerHTML = 'Send OTP to Email'; sendBtn.disabled = false;
+          return;
+        }
+
+        if (sm.status === 'inactive') {
+          errMsg.style.display = 'flex';
+          errTxt.textContent = 'Your account is currently inactive. Please contact admin.';
+          sendBtn.innerHTML = 'Send OTP to Email'; sendBtn.disabled = false;
+          return;
+        }
+        
+        if (!sm.email) {
+          errMsg.style.display = 'flex';
+          errTxt.textContent = 'No email address registered for this account.';
+          sendBtn.innerHTML = 'Send OTP to Email'; sendBtn.disabled = false;
+          return;
+        }
+
+        currentServiceman = sm;
+        
+        // Generate 6 digit OTP
+        generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+        
+        sendBtn.innerHTML = 'Sending Email...';
+
+        // Send Email via EmailJS
+        await emailjs.send('service_neonserve', 'template_trv18ai', {
+          sm_name: sm.name || sm.id,
+          email: sm.email,
+          otp_code: generatedOTP
+        });
+
+        // Show Step 2
+        step1.style.display = 'none';
+        step2.style.display = 'block';
+        
+      } catch (err) {
+        console.error('[NeonServe] Login error:', err);
+        errMsg.style.display = 'flex';
+        errTxt.textContent = err.message || 'Error sending OTP. Try again later.';
+        sendBtn.innerHTML = 'Send OTP to Email'; sendBtn.disabled = false;
+      }
     });
 
-    // Spin keyframe
-    const styleEl = document.createElement('style');
-    styleEl.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
-    document.head.appendChild(styleEl);
+    verifyBtn.addEventListener('click', () => {
+      errMsg.style.display = 'none';
+      const enteredOtp = document.getElementById('sm-otp').value.trim();
+      
+      if (!enteredOtp) {
+        errMsg.style.display = 'flex'; errTxt.textContent = 'Please enter the 6-digit OTP.'; return;
+      }
+      
+      if (enteredOtp !== generatedOTP) {
+        errMsg.style.display = 'flex'; errTxt.textContent = 'Invalid OTP. Please try again.'; return;
+      }
+      
+      verifyBtn.innerHTML = 'Signing In...';
+      verifyBtn.disabled = true;
+      
+      // Success - create session
+      NSStore.setServicemanSession(currentServiceman);
+      window.location.href = 'serviceman.html';
+    });
   </script>
 </body>
 </html>
