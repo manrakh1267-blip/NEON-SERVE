@@ -1130,14 +1130,31 @@ window.approveHostelPlan = async function(hostelId) {
   if (!confirm('Approve offline payment and activate subscription for this hostel?')) return;
   const h = await NSStore.getHostelById(hostelId);
   const now = new Date();
-  const end = new Date(now);
-  if (h.plan === 'monthly') end.setMonth(end.getMonth()+1);
-  else end.setFullYear(end.getFullYear()+1);
+  let start = new Date(now);
+
+  if (h.plan_end) {
+    const currentEnd = new Date(h.plan_end);
+    if (currentEnd > now) {
+      start = currentEnd;
+    }
+  }
+
+  const end = new Date(start);
+  if (h.plan === 'monthly') end.setMonth(end.getMonth() + 1);
+  else end.setFullYear(end.getFullYear() + 1);
+
+  // Format as YYYY-MM-DD in local time
+  const getLocalStr = d => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
 
   const ok = await NSStore.updateHostelPlan(
     hostelId, h.plan, h.rooms,
-    now.toISOString().split('T')[0],
-    end.toISOString().split('T')[0]
+    getLocalStr(start),
+    getLocalStr(end)
   );
   if(ok) {
     await NSStore.updateHostel(hostelId, { status: 'active' });

@@ -191,6 +191,13 @@ document.getElementById('subscribe-btn').addEventListener('click', async () => {
   const btn = document.getElementById('subscribe-btn');
   btn.disabled = true; btn.textContent = 'Submitting…';
   try {
+    if (HOSTEL.plan_end) {
+      const currentEnd = new Date(HOSTEL.plan_end);
+      if (currentEnd > new Date()) {
+        alert("Don't worry! Your new subscription will start after your existing subscription completes.");
+      }
+    }
+
     // Stage 1: Request Plan
     const ok = await NSStore.updateHostel(HOSTEL.id, {
       plan: selectedPlan,
@@ -254,7 +261,7 @@ function updatePlanBanners() {
         <div style="font-weight:700;font-size:1.1rem;color:#00ff88;">Plan Activated!</div>
         <div style="font-size:0.75rem;color:var(--text-m);">Your subscription is unlocked.</div>
       </div>
-      <button class="h-btn h-btn-primary" onclick="alert('Downloading invoice...')">📥 Download Invoice</button>
+      <button class="h-btn h-btn-primary" onclick="downloadInvoice()">📥 Download Invoice</button>
     `;
   } 
   else if (status === 'plan_requested') {
