@@ -866,7 +866,154 @@ document.getElementById('withdraw-btn').addEventListener('click', async () => {
   btn.innerHTML = `
     <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
     Withdraw`;
-  showToast('💰 ₹12,380 withdrawal initiated to your bank!', 'success');
+  showToast('💰 Withdrawal initiated to your bank!', 'success');
+});
+
+/* ── INVOICE DOWNLOAD ── */
+document.getElementById('download-invoice-btn')?.addEventListener('click', () => {
+  const completed = JOBS.filter(j => j.status === 'completed');
+  const smName = SM_USER ? `${SM_USER.firstName || ''} ${SM_USER.lastName || ''}`.trim() : 'Serviceman';
+  const smId   = SM_USER?.id || '—';
+  const smCode = SM_USER?.smcode || '—';
+  const now    = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+  const invoiceNo = 'INV-' + Date.now().toString().slice(-6);
+
+  const totalOffline = completed.filter(j => !j.payment?.includes('Paid (Online)')).reduce((s,j) => s+(j.amount||0), 0);
+  const totalOnline  = completed.filter(j =>  j.payment?.includes('Paid (Online)')).reduce((s,j) => s+(j.amount||0), 0);
+  const totalPayout  = Math.round(totalOnline * 0.95);
+  const grandTotal   = totalOffline + totalPayout;
+
+  const rowsHtml = completed.length ? completed.map((j, i) => {
+    const isOnline = j.payment?.includes('Paid (Online)');
+    const payout = isOnline ? Math.round(j.amount * 0.95) : j.amount;
+    const payMode = isOnline ? '💳 Online (95%)' : '💵 Offline (Cash)';
+    return `
+      <tr style="border-bottom:1px solid #e5e7eb;">
+        <td style="padding:10px 12px;font-size:13px;color:#374151;">${i+1}</td>
+        <td style="padding:10px 12px;font-size:13px;color:#374151;">${j.id}</td>
+        <td style="padding:10px 12px;font-size:13px;color:#374151;">${j.service}</td>
+        <td style="padding:10px 12px;font-size:13px;color:#374151;">${j.customer}</td>
+        <td style="padding:10px 12px;font-size:13px;color:#374151;">${j.date}</td>
+        <td style="padding:10px 12px;font-size:13px;color:#374151;">₹${(j.amount||0).toLocaleString('en-IN')}</td>
+        <td style="padding:10px 12px;font-size:13px;color:#374151;">${payMode}</td>
+        <td style="padding:10px 12px;font-size:13px;font-weight:700;color:#059669;">₹${payout.toLocaleString('en-IN')}</td>
+      </tr>`;
+  }).join('') : `<tr><td colspan="8" style="text-align:center;padding:24px;color:#9ca3af;font-size:13px;">No completed jobs yet.</td></tr>`;
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>NeonServe Invoice — ${invoiceNo}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff; color: #111; padding: 40px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
+    .logo { font-size: 26px; font-weight: 900; background: linear-gradient(135deg,#00f5ff,#00ff88); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .invoice-meta { text-align: right; font-size: 13px; color: #6b7280; }
+    .invoice-meta strong { font-size: 22px; color: #111; display: block; margin-bottom: 6px; }
+    .divider { border: none; border-top: 2px solid #e5e7eb; margin: 24px 0; }
+    .section { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+    .info-block h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #9ca3af; margin-bottom: 8px; }
+    .info-block p  { font-size: 14px; color: #374151; line-height: 1.7; }
+    .summary-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px; }
+    .card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; text-align: center; }
+    .card .label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; margin-bottom: 6px; }
+    .card .value { font-size: 22px; font-weight: 800; }
+    .card .value.green  { color: #059669; }
+    .card .value.amber  { color: #d97706; }
+    .card .value.cyan   { color: #0891b2; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 32px; }
+    thead tr { background: #050810; color: #00f5ff; }
+    thead th { padding: 12px; font-size: 12px; text-align: left; font-weight: 600; letter-spacing: .04em; }
+    tbody tr:hover { background: #f9fafb; }
+    .total-row { background: #f0fdf4; font-weight: 800; }
+    .footer { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+    @media print { body { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="logo">⬡ NeonServe</div>
+      <p style="font-size:13px;color:#6b7280;margin-top:6px;">Professional Home Services Platform</p>
+    </div>
+    <div class="invoice-meta">
+      <strong>INVOICE</strong>
+      <p>${invoiceNo}</p>
+      <p>Date: ${now}</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="info-block">
+      <h4>Bill To / Serviceman</h4>
+      <p><strong>${smName}</strong><br>
+         ID: ${smId}<br>
+         Code: ${smCode}<br>
+         ${SM_USER?.phone || ''}
+      </p>
+    </div>
+    <div class="info-block">
+      <h4>Issued By</h4>
+      <p><strong>NeonServe Pvt. Ltd.</strong><br>
+         Platform Services<br>
+         support@neonserve.in<br>
+         neon-serve.vercel.app
+      </p>
+    </div>
+  </div>
+
+  <div class="summary-cards">
+    <div class="card">
+      <div class="label">Total Jobs</div>
+      <div class="value cyan">${completed.length}</div>
+    </div>
+    <div class="card">
+      <div class="label">Offline Collected</div>
+      <div class="value green">₹${totalOffline.toLocaleString('en-IN')}</div>
+    </div>
+    <div class="card">
+      <div class="label">Online Payout (95%)</div>
+      <div class="value amber">₹${totalPayout.toLocaleString('en-IN')}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Job ID</th><th>Service</th><th>Customer</th>
+        <th>Date</th><th>Amount</th><th>Pay Mode</th><th>Your Payout</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+      <tr class="total-row">
+        <td colspan="7" style="padding:12px;font-size:14px;text-align:right;">Total Payout</td>
+        <td style="padding:12px;font-size:16px;color:#059669;">₹${grandTotal.toLocaleString('en-IN')}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    This invoice is auto-generated by NeonServe. For queries, contact support@neonserve.in<br>
+    Thank you for your service! 🙏
+  </div>
+
+  <script>window.onload = () => window.print();<\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `NeonServe_Invoice_${invoiceNo}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📄 Invoice downloaded! Open the file to print/save as PDF.', 'success');
 });
 
 /* ── 12. MESSAGES / CHAT (Real-time via Supabase) ── */
