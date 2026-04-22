@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — SERVICEMAN DASHBOARD JS
    ============================================================ */
@@ -130,8 +130,31 @@ async function initServicemanDashboard() {
   if (SM_USER && SM_USER.id && typeof NSStore !== 'undefined') {
     console.log('[NeonServe] Loading jobs for SM:', SM_USER.id);
     try {
-      const storeBookings = await NSStore.getBookingsForServiceman(SM_USER.id);
-      console.log('[NeonServe] Jobs from DB:', storeBookings.length, storeBookings);
+      const normalBookings = await NSStore.getBookingsForServiceman(SM_USER.id);
+      
+      // Fetch assigned hostel bookings
+      let hostelBookings = [];
+      if (typeof NSStore.getAllHostelBookings === 'function') {
+         const allH = await NSStore.getAllHostelBookings();
+         hostelBookings = allH.filter(b => b.assigned_sm_id === SM_USER.id).map(b => ({
+           id: b.id.toString(),
+           service: b.service_type,
+           icon: '🏨',
+           customerName: b.hostel_name,
+           customerPhone: 'Hostel',
+           address: b.hostel_pincode,
+           date: new Date(b.created_at || Date.now()).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
+           time: b.preferred_time || 'Flexible',
+           status: b.status,
+           amount: 0,
+           issue: b.description,
+           type: 'Hostel Job',
+           assignedAt: b.created_at
+         }));
+      }
+
+      const storeBookings = [...normalBookings, ...hostelBookings];
+      console.log('[NeonServe] Jobs from DB (Normal + Hostel):', storeBookings.length, storeBookings);
       storeBookings.forEach(o => {
         JOBS.push({
           id:       o.id,
@@ -2178,21 +2201,15 @@ document.addEventListener('click', (e) => {
     jobsList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:32px;">Loading hostel jobs…</div>';
     try {
       const allBookings = await NSStore.getAllHostelBookings();
-      // Filter by 3 matching criteria
-      const matched = allBookings.filter(b => {
-        if (b.status !== 'pending') return false;
-        const specMatch = b.service_type === SM.spec;
-        const pinMatch  = !SM.pincs?.length || SM.pincs.includes(b.hostel_pincode);
-        const timeMatch = !b.preferred_time || !SM.slots?.length || SM.slots.includes(b.preferred_time);
-        return specMatch && pinMatch && timeMatch;
-      });
+      // Filter for jobs assigned specifically to this serviceman
+      const matched = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status !== 'completed' && b.status !== 'cancelled');
 
       jobsBadge.textContent = matched.length;
       jobsBadge.style.display = matched.length ? '' : 'none';
-      matchInfo.textContent = `${matched.length} hostel job${matched.length!==1?'s':''} matching your profile`;
+      matchInfo.textContent = `You have ${matched.length} active hostel job${matched.length!==1?'s':''} assigned to you.`;
 
       if (!matched.length) {
-        jobsList.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);"><div style="font-size:36px;margin-bottom:12px;">🔍</div><div>No matching hostel jobs right now.<br>Jobs are matched by specialization, pincode, and time slot.</div></div>';
+        jobsList.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);"><div style="font-size:36px;margin-bottom:12px;">✅</div><div>You have no active hostel jobs assigned.<br>New requests matching your specialization, pincode, and time slots will appear here and in My Jobs.</div></div>';
         return;
       }
 
@@ -2212,22 +2229,16 @@ document.addEventListener('click', (e) => {
                 <span>🕐 ${b.preferred_time||'Flexible'}</span>
               </div>
             </div>
-            <button class="sm-action-btn accept-hostel-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:linear-gradient(135deg,#7b61ff,#a78bfa);box-shadow:0 4px 16px rgba(123,97,255,0.35);">
-              Accept Job
+            <button class="sm-action-btn view-hostel-job-btn" data-panel="jobs" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:rgba(255,255,255,0.05);border:1px solid var(--border);">
+              View in My Jobs
             </button>
           </div>
         </div>
       `).join('');
 
-      document.querySelectorAll('.accept-hostel-job-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const bid = parseInt(btn.dataset.id);
-          btn.disabled = true; btn.textContent = 'Accepting…';
-          try {
-            const ok = await NSStore.assignHostelBooking(bid, SM.id, SM.name);
-            if (ok) { showToast('✅ Hostel job accepted!', 'success'); loadHostelJobs(); }
-            else { showToast('❌ Could not accept job.', 'error'); btn.disabled = false; btn.textContent = 'Accept Job'; }
-          } catch(e) { showToast('❌ Error: ' + e.message, 'error'); btn.disabled = false; btn.textContent = 'Accept Job'; }
+      document.querySelectorAll('.view-hostel-job-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchPanel('jobs');
         });
       });
     } catch(e) {

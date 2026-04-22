@@ -690,6 +690,37 @@ const NSStore = (() => {
 
   /* Hostel Bookings */
   async function createHostelBooking(bookingData) {
+    let status = 'pending';
+    let assigned_sm_id = null;
+    let assigned_sm_name = null;
+
+    // Search for matching premium serviceman (hostel_unlocked = true)
+    const { data: smList } = await supabase.from('servicemen').select('*').eq('hostel_unlocked', true);
+    
+    if (smList && smList.length > 0) {
+      const match = smList.find(sm => {
+        // 1. Check specialization
+        const specMatch = sm.spec === bookingData.service_type || sm.role === bookingData.service_type || (sm.spec && bookingData.service_type && sm.spec.includes(bookingData.service_type));
+        // 2. Check pincode
+        const pincMatch = sm.pincs && sm.pincs.includes(bookingData.hostel_pincode);
+        // 3. Check time slot
+        const timeMatch = sm.slots && sm.slots.some(slot => slot.includes(bookingData.preferred_time) || bookingData.preferred_time.includes(slot));
+        
+        return specMatch && pincMatch && timeMatch;
+      });
+
+      // Fallback: If no strict time match, assign based on spec and pincode alone
+      const finalMatch = match || smList.find(sm => {
+        return (sm.spec === bookingData.service_type || sm.role === bookingData.service_type) && sm.pincs && sm.pincs.includes(bookingData.hostel_pincode);
+      });
+
+      if (finalMatch) {
+        status = 'assigned';
+        assigned_sm_id = finalMatch.id;
+        assigned_sm_name = finalMatch.name;
+      }
+    }
+
     const { data, error } = await supabase.from('hostel_bookings').insert([{
       hostel_id:      bookingData.hostel_id,
       hostel_name:    bookingData.hostel_name,
@@ -697,8 +728,11 @@ const NSStore = (() => {
       service_type:   bookingData.service_type,
       description:    bookingData.description || '',
       preferred_time: bookingData.preferred_time || '',
-      status:         'pending',
+      status:         status,
+      assigned_sm_id: assigned_sm_id,
+      assigned_sm_name: assigned_sm_name
     }]).select();
+    
     if (error) throw new Error('Failed to create hostel booking: ' + error.message);
     return data[0];
   }
