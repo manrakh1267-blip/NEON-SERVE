@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* ============================================================
    NEONSERVE — SERVICEMAN DASHBOARD JS
    ============================================================ */
@@ -35,6 +35,7 @@ updateThemeIcon();
 
 /* ── 2. SERVICEMAN DATA ── */
 let SM = {
+  id: '',
   name: 'Serviceman',
   firstName: '',
   lastName: '',
@@ -51,6 +52,7 @@ try {
   const storedSM = localStorage.getItem('ns_sm_user');
   if (storedSM) {
     const data = JSON.parse(storedSM);
+    SM.id = data.id || '';
     SM.firstName = data.firstName || '';
     SM.lastName = data.lastName || '';
     SM.name = (SM.firstName || SM.lastName) ? `${SM.firstName} ${SM.lastName}`.trim() : (data.name || SM.name);
@@ -1371,7 +1373,7 @@ document.querySelectorAll('.sm-nav-item[data-panel="messages"]').forEach(btn => 
 document.getElementById('prof-form').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.submitter;
-  btn.textContent = 'Saving�'; btn.disabled = true;
+  btn.textContent = 'Saving�'; btn.disabled = true;
   
   const fn = document.getElementById('pf-fn').value.trim();
   const ln = document.getElementById('pf-ln').value.trim();
