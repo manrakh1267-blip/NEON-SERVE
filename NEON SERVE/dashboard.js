@@ -760,29 +760,18 @@ window.processCustomerPayment = async function(orderId, amount, mode) {
   rzp1.open();
 };
 
-/* â”€â”€ 3. NOTIFICATIONS â”€â”€ */
-const NOTIFS = [
-  { id:1, unread:true,  icon:'✅', bg:'rgba(0,255,136,.1)', title:'Booking Confirmed',        msg:`Your ${user.service || 'service'} booking is confirmed for ${user.bookingDate || 'the upcoming date'}.`,    time:'Just now' },
-  { id:2, unread:true,  icon:'🏠', bg:'rgba(0,245,255,.1)', title:'Technician Assigned',       msg:'Rajesh M. has been assigned to your Deep Cleaning request.',                                                   time:'2 hours ago' },
-  { id:3, unread:true,  icon:'â­', bg:'rgba(255,179,71,.1)', title:'Rate Your Last Service',   msg:'How was your Plumbing experience? Leave a quick review.',                                                       time:'Yesterday' },
-  { id:4, unread:false, icon:'🎁', bg:'rgba(123,97,255,.1)', title:'Exclusive Offer!',         msg:'Get 20% off on your next AC Service booking. Use code COOL20.',                                                time:'2 days ago' },
-  { id:5, unread:false, icon:'🏠', bg:'rgba(0,245,255,.1)',  title:'Invoice Generated',        msg:'Invoice #INV-2201 for Deep Cleaning has been sent to your email.',                                              time:'5 days ago' },
-];
-
+/* ── 3. NOTIFICATIONS ── */
 const notifList = document.getElementById('notifications-list');
 if (notifList) {
-  notifList.innerHTML = NOTIFS.map(n => `
-    <div class="notif-item ${n.unread ? 'unread' : ''}" id="notif-${n.id}">
-      <div class="notif-dot-badge"></div>
-      <div class="notif-icon" style="background:${n.bg}">${n.icon}</div>
-      <div class="notif-body">
-        <div class="notif-title">${n.title}</div>
-        <div class="notif-msg">${n.msg}</div>
-        <div class="notif-time">${n.time}</div>
-      </div>
-      ${n.unread ? `<button class="action-btn" onclick="markRead(${n.id})">Dismiss</button>` : ''}
-    </div>
-  `).join('');
+  notifList.innerHTML = `
+    <div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
+      <div style="font-size:2.8rem;margin-bottom:14px;">🔔</div>
+      <div style="font-weight:700;font-size:1rem;color:var(--text-secondary);margin-bottom:8px;">All Caught Up!</div>
+      <div style="font-size:0.85rem;line-height:1.6;">No new notifications right now.<br>We'll alert you when something needs your attention.</div>
+    </div>`;
+  // Hide the badge since no unread notifications
+  const badge = document.getElementById('notif-badge');
+  if (badge) badge.style.display = 'none';
 }
 
 window.markRead = function(id) {
