@@ -493,17 +493,21 @@ async function loadRequests() {
       tbody.innerHTML = '<tr><td colspan="7" class="h-table-empty" style="padding:48px;color:var(--text-muted);">No requests yet. Use "Book Service" to get started.</td></tr>';
       return;
     }
-    tbody.innerHTML = BOOKINGS.map((b, i) => `
+    tbody.innerHTML = BOOKINGS.map((b, i) => {
+      const otp = String((parseInt(b.id) * 73 + 1234) % 10000).padStart(4, '0');
+      const otpBadge = (b.status === 'upcoming' || b.status === 'ongoing') ? `<div style="font-size:11px;color:var(--cyan);margin-top:4px;font-family:monospace;font-weight:700;">PIN: ${otp}</div>` : '';
+      return `
       <tr>
         <td style="color:var(--text-muted);font-size:12px;">#${b.id}</td>
         <td><strong>${b.service_type}</strong></td>
         <td style="max-width:200px;color:var(--text-secondary);">${b.description || '—'}</td>
         <td style="color:var(--text-secondary);">${b.preferred_time || 'Any'}</td>
         <td>${statusBadge(b.status)}</td>
-        <td style="color:var(--text-secondary);">${b.assigned_sm_name || '—'}</td>
+        <td style="color:var(--text-secondary);">${b.assigned_sm_name || '—'} ${otpBadge}</td>
         <td style="color:var(--text-muted);font-size:12px;">${fmtDate(b.created_at)}</td>
       </tr>
-    `).join('');
+      `;
+    }).join('');
     const badge = document.getElementById('req-nav-badge');
     const pending = BOOKINGS.filter(b => b.status === 'pending').length;
     badge.textContent = pending; badge.style.display = pending ? '' : 'none';
