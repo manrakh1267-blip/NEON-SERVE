@@ -414,8 +414,8 @@ function jobActions(j) {
   if (j.type === 'Hostel Job') {
     if (j.status === 'assigned' || j.status === 'pending') {
       return `
-        <div style="font-weight:600;color:var(--cyan);margin-bottom:8px;font-size:0.8rem;text-align:center">🏨 Directly Assigned Hostel Job</div>
-        <button class="btn btn-accept" data-action="accept-hostel" data-id="${j.id}">✓ Confirm & Add to Schedule</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>
+        <div style="font-weight:600;color:var(--cyan);margin-bottom:8px;font-size:0.8rem;text-align:center">🏨 Assigned Hostel Job</div>
+        <button class="btn btn-accept" data-action="accept-hostel" data-id="${j.id}">✓ Accept</button><button class="btn btn-reject" data-action="reject-hostel" data-id="${j.id}">✗ Reject</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>
       `;
     }
     if (j.status === 'upcoming') {
@@ -483,7 +483,12 @@ function attachJobActions() {
         // Hostel job flow: Skip estimate, go straight to upcoming
         if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(id, 'upcoming');
         job.status = 'upcoming';
-        showToast(`✅ Hostel Job confirmed! Added to your schedule.`, 'success');
+        showToast(`✅ Hostel Job accepted! Added to your schedule.`, 'success');
+        renderJobs(); renderTodayJobs();
+      } else if (action === 'reject-hostel') {
+        if (typeof NSStore !== 'undefined' && NSStore.rejectHostelBooking) await NSStore.rejectHostelBooking(id);
+        JOBS.splice(JOBS.indexOf(job), 1);
+        showToast('❌ Hostel Job rejected.', 'error');
         renderJobs(); renderTodayJobs();
       } else if (action === 'start-hostel') {
         if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(id, 'ongoing');
@@ -601,13 +606,19 @@ window.openJobModal = function(id) {
   
   if (j.type === 'Hostel Job') {
     if (j.status === 'assigned' || j.status === 'pending') {
-      const a = makeBtn('btn-accept','✓ Confirm & Add to Schedule'); 
+      const a = makeBtn('btn-accept','Accept Job'); 
       a.onclick = async () => { 
         if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(j.id, 'upcoming');
         j.status = 'upcoming';
-        closeModal(); renderJobs(); showToast(`✅ Hostel Job confirmed! Added to your schedule.`, 'success'); 
+        closeModal(); renderJobs(); showToast(`✅ Hostel Job accepted! Added to schedule.`, 'success'); 
       };
-      actDiv.append(a);
+      const r = makeBtn('btn-reject','Reject');    
+      r.onclick = async () => { 
+        if (typeof NSStore !== 'undefined' && NSStore.rejectHostelBooking) await NSStore.rejectHostelBooking(j.id);
+        JOBS.splice(JOBS.indexOf(j), 1);
+        closeModal(); renderJobs(); showToast('Hostel Job rejected.', 'error');
+      };
+      actDiv.append(a, r);
     } else if (j.status === 'upcoming') {
       const s = makeBtn('btn-primary','▶ Start Job'); 
       s.onclick = async () => { 

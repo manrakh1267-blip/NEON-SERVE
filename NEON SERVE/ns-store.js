@@ -595,6 +595,7 @@ const NSStore = (() => {
     getAllHostelBookings,
     assignHostelBooking,
     updateHostelBookingStatus,
+    rejectHostelBooking,
     requestHostelUnlock,
     approveHostelUnlock,
     getHostelUnlockRequests,
@@ -760,6 +761,16 @@ const NSStore = (() => {
 
   async function updateHostelBookingStatus(bookingId, status) {
     const { error } = await supabase.from('hostel_bookings').update({ status }).eq('id', bookingId);
+    return !error;
+  }
+
+  async function rejectHostelBooking(bookingId) {
+    // Revert status to pending and remove assigned SM so it can be reassigned
+    const { error } = await supabase.from('hostel_bookings').update({
+      status: 'pending',
+      assigned_sm_id: null,
+      assigned_sm_name: null
+    }).eq('id', bookingId);
     return !error;
   }
 
