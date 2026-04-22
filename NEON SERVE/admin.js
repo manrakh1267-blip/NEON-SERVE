@@ -287,7 +287,11 @@ function renderSMGrid(list) {
           <div class="adm-sm-name">${sm.name}</div>
           <div class="adm-sm-role">${sm.role} · ${sm.spec}</div>
         </div>
-        <span class="adm-status adm-status-${sm.status} adm-sm-badge">${cap(sm.status)}</span>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+          <span class="adm-status adm-status-${sm.status} adm-sm-badge">${cap(sm.status)}</span>
+          ${sm.hostel_unlock_status === 'pending' ? '<span style="font-size:0.65rem; padding:2px 6px; border-radius:4px; background:rgba(255,165,0,0.15); color:#ffa500; border:1px solid rgba(255,165,0,0.3); font-weight:700;">🏨 Hostel: Pending</span>' : ''}
+          ${sm.hostel_unlocked ? '<span style="font-size:0.65rem; padding:2px 6px; border-radius:4px; background:rgba(0,255,136,0.15); color:#00ff88; border:1px solid rgba(0,255,136,0.3); font-weight:700;">🏨 Hostel: Approved</span>' : ''}
+        </div>
       </div>
       <div class="adm-sm-stats">
         <div class="adm-sm-stat"><div class="adm-sm-stat-num">⭐ ${sm.rating}</div><div class="adm-sm-stat-label">Rating</div></div>
