@@ -203,6 +203,14 @@
         border-radius: 9px !important;
         gap: 4px !important;
       }
+      #fb-submit-btn {
+        font-size: 0.78rem !important;
+        padding: 13px 10px !important;
+        letter-spacing: 0.02em !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
   </style>
   <!-- Prevent flash of wrong theme -->
@@ -767,7 +775,7 @@
 
   <!-- ══ FEEDBACK MODAL ══ -->
   <div class="bd-backdrop" id="feedback-backdrop" hidden>
-    <div class="bd-modal glass-card" style="max-width:480px;max-height:88vh;overflow-y:auto;padding:28px 32px;">
+    <div class="bd-modal glass-card" style="max-width:480px;max-height:88vh;overflow-y:auto;padding:22px 20px;box-sizing:border-box;width:calc(100vw - 32px);">
       <div class="bd-header">
         <div class="bd-header-left">
           <div class="bd-service-icon" style="background:linear-gradient(135deg,rgba(0,255,136,.15),rgba(0,245,255,.15));border-color:rgba(0,255,136,.3)">&#11088;</div>
@@ -858,7 +866,7 @@
 
         <div id="fb-error" style="display:none;color:#ff6b6b;font-size:.82rem;margin-bottom:12px;padding:8px 12px;background:rgba(255,77,77,.08);border-radius:8px;border:1px solid rgba(255,77,77,.2);">Please answer all required questions before submitting.</div>
 
-        <button type="submit" id="fb-submit-btn" class="btn btn-primary" style="width:100%;padding:14px;font-size:1rem;">Submit Feedback &amp; Unlock Booking</button>
+        <button type="submit" id="fb-submit-btn" class="btn btn-primary" style="width:100%;padding:13px;font-size:0.9rem;box-sizing:border-box;overflow:hidden;">Submit Feedback &#10003;</button>
       </form>
     </div>
   </div>

@@ -1353,7 +1353,7 @@ document.getElementById('feedback-form')?.addEventListener('submit', async (e) =
   document.getElementById('feedback-backdrop').hidden = true;
   showToast('Thank you for your feedback! You can now book a new service.', 'success');
 
-  submitBtn.textContent = 'Submit Feedback & Unlock Booking';
+  submitBtn.textContent = 'Submit Feedback';
   submitBtn.disabled = false;
 
   renderBookingsTable(document.querySelector('.filter-tab.active')?.dataset.filter || 'all');
@@ -1450,7 +1450,7 @@ document.getElementById('feedback-form')?.addEventListener('submit', async (e) =
   document.getElementById('feedback-backdrop').hidden = true;
   showToast('Thank you for your feedback! You can now book a new service.', 'success');
 
-  btn.textContent = 'Submit Feedback & Unlock Booking';
+  btn.textContent = 'Submit Feedback';
   btn.disabled = false;
 
   // Refresh bookings display
