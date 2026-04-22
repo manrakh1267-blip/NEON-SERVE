@@ -361,6 +361,66 @@
   </div><!-- /h-main -->
 </div><!-- /h-shell -->
 
+<!-- ══ BOOKING DETAIL MODAL ══ -->
+<div class="bd-backdrop" id="bd-backdrop" hidden>
+  <div class="bd-modal glass-card">
+    <div class="bd-header">
+      <div class="bd-header-left">
+        <div class="bd-service-icon" id="bd-icon">⚡</div>
+        <div>
+          <h2 class="bd-title" id="bd-title">Service Name</h2>
+          <div class="bd-booking-id" id="bd-booking-id">NB-0000</div>
+        </div>
+      </div>
+      <button class="bd-close" id="bd-close" aria-label="Close">✕</button>
+    </div>
+
+    <div class="bd-status-bar" id="bd-status-bar">
+      <span class="bd-status-pill" id="bd-status-pill">Pending</span>
+      <span class="bd-status-msg" id="bd-status-msg">Looking for a professional near you…</span>
+    </div>
+
+    <div class="bd-info-grid">
+      <div class="bd-info-cell">
+        <div class="bd-info-label">📅 Date & Time</div>
+        <div class="bd-info-val" id="bd-date">—</div>
+      </div>
+      <div class="bd-info-cell">
+        <div class="bd-info-label">👷 Technician</div>
+        <div class="bd-info-val" id="bd-tech">—</div>
+      </div>
+      <div class="bd-info-cell">
+        <div class="bd-info-label">💰 Amount</div>
+        <div class="bd-info-val" id="bd-amount">—</div>
+      </div>
+      <div class="bd-info-cell">
+        <div class="bd-info-label">📋 Booking Type</div>
+        <div class="bd-info-val" id="bd-type">Hostel Request</div>
+      </div>
+    </div>
+
+    <div class="bd-timeline" id="bd-timeline"></div>
+
+    <div id="bd-extra-actions" style="display:none"></div>
+
+    <div class="bd-cancel-section" id="bd-cancel-section" style="display:none">
+      <div class="bd-cancel-heading">Cancel this booking</div>
+      <p class="bd-cancel-sub">Select a reason to proceed with cancellation:</p>
+      <div class="bd-reason-grid" id="bd-reason-grid">
+        <button class="bd-reason-btn" data-reason="Found another service provider">Found another provider</button>
+        <button class="bd-reason-btn" data-reason="My issue has been resolved">Issue resolved</button>
+        <button class="bd-reason-btn" data-reason="Scheduled time no longer works">Time no longer works</button>
+        <button class="bd-reason-btn" data-reason="Other reason">Other reason</button>
+      </div>
+      <button class="bd-confirm-cancel" id="bd-confirm-cancel" disabled>Confirm Cancellation</button>
+    </div>
+
+    <div class="bd-footer">
+      <button class="bd-close-btn" id="bd-close-btn">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="h-toast" id="h-toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

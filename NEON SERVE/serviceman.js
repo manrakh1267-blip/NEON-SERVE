@@ -496,8 +496,20 @@ function attachJobActions() {
         showToast(`▶ Hostel Job started! Status is now ongoing.`, 'info');
         renderJobs(); renderTodayJobs();
       } else if (action === 'complete-hostel') {
+        const expectedOTP = String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+        const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
+        
+        if (!inputOTP) return;
+        
+        if (inputOTP !== expectedOTP) {
+          showToast('❌ Incorrect Verification PIN. Try again.', 'error');
+          return;
+        }
+
         if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(id, 'completed');
         job.status = 'completed';
+        showToast(`🎉 Hostel Job marked complete!`, 'success');
+        renderJobs(); renderTodayJobs();
         showToast(`🎉 Hostel Job marked complete!`, 'success');
         renderJobs(); renderTodayJobs();
       } else if (action === 'reject') {
@@ -630,6 +642,14 @@ window.openJobModal = function(id) {
     } else if (j.status === 'ongoing') {
       const c = makeBtn('btn-complete','✔ Mark Complete'); 
       c.onclick = async () => { 
+        const expectedOTP = String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+        const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
+        if (!inputOTP) return;
+        if (inputOTP !== expectedOTP) {
+          showToast('❌ Incorrect Verification PIN. Try again.', 'error');
+          return;
+        }
+
         if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(j.id, 'completed');
         j.status = 'completed';
         closeModal(); renderJobs(); showToast(`🎉 Hostel Job marked complete!`, 'success');

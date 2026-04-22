@@ -497,7 +497,7 @@ async function loadRequests() {
       const otp = String((parseInt(b.id) * 73 + 1234) % 10000).padStart(4, '0');
       const otpBadge = (b.status === 'upcoming' || b.status === 'ongoing') ? `<div style="font-size:11px;color:var(--cyan);margin-top:4px;font-family:monospace;font-weight:700;">PIN: ${otp}</div>` : '';
       return `
-      <tr>
+      <tr style="cursor:pointer" onclick="openBookingDetail('${b.id}')">
         <td style="color:var(--text-muted);font-size:12px;">#${b.id}</td>
         <td><strong>${b.service_type}</strong></td>
         <td style="max-width:200px;color:var(--text-secondary);">${b.description || '—'}</td>
@@ -513,6 +513,145 @@ async function loadRequests() {
     badge.textContent = pending; badge.style.display = pending ? '' : 'none';
   } catch(e) { tbody.innerHTML = '<tr><td colspan="7" class="h-table-empty">Failed to load.</td></tr>'; }
 }
+
+/* ── BOOKING DETAIL MODAL ── */
+const bdBackdrop = document.getElementById('bd-backdrop');
+
+function openBookingDetail(id) {
+  const b = BOOKINGS.find(x => String(x.id) === String(id));
+  if (!b) return;
+
+  const smRevealed = ['assigned', 'upcoming','ongoing','completed'].includes(b.status);
+  const techDisplay = smRevealed ? (b.assigned_sm_name || 'Assigned') : '🔍 Finding a professional…';
+
+  document.getElementById('bd-icon').textContent    = '🏠';
+  document.getElementById('bd-title').textContent   = b.service_type;
+  document.getElementById('bd-booking-id').textContent = `Booking ID: #${b.id}`;
+  document.getElementById('bd-date').textContent    = fmtDate(b.created_at) + (b.preferred_time ? ` (${b.preferred_time})` : '');
+  document.getElementById('bd-tech').textContent    = techDisplay;
+  document.getElementById('bd-tech').style.color    = smRevealed ? '' : 'var(--amber)';
+  document.getElementById('bd-type').textContent    = 'Hostel Subscription Request';
+  document.getElementById('bd-amount').textContent  = '₹0 (Prepaid)';
+
+  // Status bar
+  const statusMap = {
+    pending:           { label:'Pending',          msg:'Looking for an available serviceman…',       color:'var(--amber)'  },
+    assigned:          { label:'Assigned',         msg:'Serviceman assigned — waiting for acceptance.',color:'var(--cyan)'   },
+    upcoming:          { label:'Upcoming',         msg:'Job accepted and scheduled.',                color:'var(--purple)' },
+    ongoing:           { label:'Ongoing',          msg:'Work is currently in progress.',             color:'var(--green)'  },
+    completed:         { label:'Completed',        msg:'Service completed successfully.',            color:'var(--green)'  },
+    cancelled:         { label:'Cancelled',        msg:'This request has been cancelled.',           color:'#ff6b6b'       },
+  };
+  const st = statusMap[b.status] || { label: capitalise(b.status), msg:'—', color:'var(--text-muted)' };
+  const pill = document.getElementById('bd-status-pill');
+  pill.textContent = st.label;
+  pill.style.background   = st.color + '22';
+  pill.style.color        = st.color;
+  pill.style.borderColor  = st.color + '55';
+  document.getElementById('bd-status-msg').textContent = st.msg;
+
+  // Timeline
+  const allSteps = [
+    { key:'booked',    label:'Booking Created'     },
+    { key:'assigned',  label:'Serviceman Assigned' },
+    { key:'ongoing',   label:'Work In Progress'    },
+    { key:'completed', label:'Service Completed'   },
+  ];
+  const doneKeys = {
+    pending:            ['booked'],
+    assigned:           ['booked','assigned'],
+    upcoming:           ['booked','assigned'],
+    ongoing:            ['booked','assigned','ongoing'],
+    completed:          ['booked','assigned','ongoing','completed'],
+    cancelled:          ['booked'],
+  }[b.status] || ['booked'];
+
+  document.getElementById('bd-timeline').innerHTML = allSteps.map((step, i) => {
+    const done   = doneKeys.includes(step.key);
+    const active = doneKeys[doneKeys.length - 1] === step.key;
+    return `
+      <div class="bd-tl-item ${done ? 'done' : ''} ${active ? 'active' : ''}">
+        <div class="bd-tl-dot">${done ? '&#10003;' : (i+1)}</div>
+        <div class="bd-tl-line"></div>
+        <div class="bd-tl-label">${step.label}</div>
+      </div>`;
+  }).join('');
+
+  const extraActions = document.getElementById('bd-extra-actions');
+  extraActions.style.display = 'none';
+  extraActions.innerHTML  = '';
+
+  if (b.status === 'upcoming' || b.status === 'ongoing') {
+    const num = parseInt(b.id) || 0;
+    const otp = String((num * 73 + 1234) % 10000).padStart(4, '0');
+    extraActions.style.display = 'block';
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(123,97,255,.08),rgba(0,245,255,.05));border:1px solid rgba(123,97,255,.3);text-align:center;width:100%;box-sizing:border-box;">
+        <div style="font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Verification PIN</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;letter-spacing:0.15em;color:var(--cyan)">${otp}</div>
+        <div style="font-size:.8rem;color:var(--text-primary);margin-top:6px">Share this PIN with your pro to mark the job as complete.</div>
+      </div>
+    `;
+  } else if (b.status === 'completed') {
+    extraActions.style.display = 'block';
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);text-align:center;">
+        <div style="color:var(--green);font-weight:600;font-size:.85rem;margin-bottom:8px;">✅ Service Completed</div>
+        <div style="font-size:.8rem;color:var(--text-muted);">Covered under your Hostel Subscription Plan.</div>
+      </div>
+    `;
+  }
+
+  // Cancel section
+  const cancellable = ['pending', 'assigned'].includes(b.status);
+  document.getElementById('bd-cancel-section').style.display = cancellable ? 'block' : 'none';
+
+  let selectedReason = null;
+  const confirmBtn = document.getElementById('bd-confirm-cancel');
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = 'Confirm Cancellation';
+  document.querySelectorAll('.bd-reason-btn').forEach(btn => {
+    btn.classList.remove('selected');
+    btn.onclick = () => {
+      document.querySelectorAll('.bd-reason-btn').forEach(b2 => b2.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedReason = btn.dataset.reason;
+      confirmBtn.disabled = false;
+    };
+  });
+
+  confirmBtn.onclick = async () => {
+    if (!selectedReason) return;
+    confirmBtn.textContent = 'Cancelling…';
+    confirmBtn.disabled = true;
+    try {
+      if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) {
+        await NSStore.updateHostelBookingStatus(b.id, 'cancelled');
+      }
+      b.status = 'cancelled';
+      closeBookingDetail();
+      loadRequests();
+      showToast('Request cancelled successfully.', 'success');
+    } catch(e) {
+      alert('Cancel failed: ' + e.message);
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Confirm Cancellation';
+    }
+  };
+
+  bdBackdrop.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeBookingDetail() {
+  if(bdBackdrop) bdBackdrop.hidden = true;
+  document.body.style.overflow = '';
+}
+
+document.getElementById('bd-close')?.addEventListener('click', closeBookingDetail);
+document.getElementById('bd-close-btn')?.addEventListener('click', closeBookingDetail);
+bdBackdrop?.addEventListener('click', e => { if (e.target === bdBackdrop) closeBookingDetail(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && bdBackdrop && !bdBackdrop.hidden) closeBookingDetail(); });
 
 /* ── 13. DASHBOARD STATS ── */
 async function refreshDashboard() {
