@@ -1422,6 +1422,4 @@ function renderB2BTable(data) {
       <td style="font-size:12px;color:var(--adm-text-muted);">${date}</td>
     </tr>`;
   }).join('');
-}
-
-}
+}
