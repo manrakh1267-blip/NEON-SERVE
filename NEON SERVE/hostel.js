@@ -51,7 +51,8 @@ function restrictStudentUI() {
 let PRICING = { monthly_per_room: 299, yearly_per_room: 249 };
 let BOOKINGS = [];
 let selectedPlan = 'monthly';
-let roomCount = Math.max(HOSTEL.rooms || 20, 20);
+let isPG = HOSTEL && HOSTEL.id && HOSTEL.id.startsWith('PG-');
+let roomCount = isPG ? 1 : Math.max(HOSTEL.rooms || 20, 20);
 let selectedSvc = null;
 
 /* ── 3. HELPERS ── */
@@ -96,7 +97,11 @@ const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Go
 document.getElementById('welcome-greeting').textContent = `${greeting}, ${HOSTEL.name}! 👋`;
 document.getElementById('welcome-sub').textContent = `Hostel ID: ${HOSTEL.id} · ${HOSTEL.city || 'NeonServe Partner'}`;
 
-/* ── 5. PLAN CHIP ── */
+/* ── 5. PLAN CHIP & PG UI MODS ── */
+if (isPG) {
+  const roomsRow = document.querySelector('.rooms-row');
+  if (roomsRow) roomsRow.style.display = 'none';
+}
 function updatePlanChip() {
   const chip = document.getElementById('topbar-plan-chip');
   if (!HOSTEL.plan || HOSTEL.plan === 'none') {
@@ -173,12 +178,14 @@ function updateTotal() {
 
 /* ── 8. ROOMS COUNTER ── */
 document.getElementById('rooms-inc').addEventListener('click', () => {
+  if (isPG) return;
   roomCount = Math.min(roomCount + 1, 500);
   document.getElementById('rooms-val').textContent = roomCount;
   renderPlanCards();
   updateTotal();
 });
 document.getElementById('rooms-dec').addEventListener('click', () => {
+  if (isPG) return;
   roomCount = Math.max(roomCount - 1, 20);
   document.getElementById('rooms-val').textContent = roomCount;
   renderPlanCards();
