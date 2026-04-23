@@ -2412,3 +2412,163 @@ document.addEventListener('click', (e) => {
   }
   syncHostelStatus();
 })();
+
+/* ============================================================
+   PG JOBS SECTION
+   ============================================================ */
+
+(function initPgJobs() {
+  const lockState     = document.getElementById('pg-lock-state');
+  const unlockedState = document.getElementById('pg-unlocked-state');
+  const unlockBtn     = document.getElementById('request-pg-unlock-btn');
+  const refreshBtn    = document.getElementById('refresh-pg-jobs-btn');
+  const statusMsg     = document.getElementById('pg-unlock-status-msg');
+  const jobsList      = document.getElementById('pg-jobs-list');
+  const matchInfo     = document.getElementById('pg-jobs-match-info');
+  const jobsBadge     = document.getElementById('pg-jobs-badge');
+
+  const SVC_ICONS = { Electrical:'⚡', Carpentry:'🪵', Plumbing:'🔧', 'AC Servicing':'❄️' };
+
+  function showPgSection() {
+    const unlocked = SM.pgUnlocked || false;
+    const unlockStatus = SM.pgUnlockStatus || 'none';
+
+    if (unlocked) {
+      if (lockState) lockState.style.display = 'none';
+      if (unlockedState) unlockedState.style.display = 'block';
+      loadPgJobs();
+    } else {
+      if (lockState) lockState.style.display = 'block';
+      if (unlockedState) unlockedState.style.display = 'none';
+      if (unlockStatus === 'pending') {
+        if (statusMsg) {
+          statusMsg.style.display = 'block';
+          statusMsg.style.background = 'rgba(255,179,0,0.1)';
+          statusMsg.style.border = '1px solid rgba(255,179,0,0.25)';
+          statusMsg.style.color = '#ffb300';
+          statusMsg.textContent = '⏳ Your unlock request is pending admin approval. We\'ll notify you when activated.';
+        }
+        if (unlockBtn) {
+          unlockBtn.disabled = true;
+          unlockBtn.textContent = 'Request Pending…';
+        }
+      }
+    }
+  }
+
+  async function loadPgJobs() {
+    if (!jobsList) return;
+    jobsList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:32px;">Loading PG jobs…</div>';
+    try {
+      const allBookings = await NSStore.getAllHostelBookings();
+      // Filter for PG jobs assigned specifically to this serviceman
+      const matched = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status !== 'completed' && b.status !== 'cancelled' && b.hostel_id && b.hostel_id.startsWith('PG-'));
+
+      if (jobsBadge) {
+        jobsBadge.textContent = matched.length;
+        jobsBadge.style.display = matched.length ? '' : 'none';
+      }
+      if (matchInfo) {
+        matchInfo.textContent = `You have ${matched.length} active PG job${matched.length!==1?'s':''} assigned to you.`;
+      }
+
+      if (!matched.length) {
+        jobsList.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);"><div style="font-size:36px;margin-bottom:12px;">✅</div><div>You have no active PG jobs assigned.<br>New requests matching your specialization, pincode, and time slots will appear here.</div></div>';
+        return;
+      }
+
+      jobsList.innerHTML = matched.map(b => `
+        <div class="glass-card" style="padding:20px 22px;border:1px solid rgba(0,245,255,0.2);transition:border-color 0.25s;">
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="font-size:32px;flex-shrink:0;">${SVC_ICONS[b.service_type]||'🔨'}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong style="font-size:15px;">${b.service_type}</strong>
+                <span style="font-size:11px;background:rgba(0,245,255,0.12);color:var(--cyan);border:1px solid rgba(0,245,255,0.25);padding:3px 10px;border-radius:20px;font-weight:600;">PG Job</span>
+              </div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${b.description||'No description'}</div>
+              <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);flex-wrap:wrap;">
+                <span>🏠 ${b.hostel_name||'PG'}</span>
+                <span>📍 ${b.hostel_pincode||'—'}</span>
+                <span>🕐 ${b.preferred_time||'Flexible'}</span>
+              </div>
+            </div>
+            <button class="sm-action-btn complete-pg-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
+              ✓ Complete
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.complete-pg-job-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const btnEl = e.target;
+          const id = btnEl.getAttribute('data-id');
+          btnEl.disabled = true;
+          btnEl.textContent = 'Completing...';
+          try {
+            await NSStore.updateHostelBookingStatus(id, 'completed');
+            showToast('✅ PG Job marked as complete!', 'success');
+            loadPgJobs();
+          } catch(err) {
+            showToast('Failed to complete job.', 'error');
+            btnEl.disabled = false;
+            btnEl.textContent = '✓ Complete';
+          }
+        });
+      });
+    } catch(e) {
+      jobsList.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:32px;">Failed to load PG jobs.</div>';
+    }
+  }
+
+  // Unlock request button
+  if (unlockBtn) {
+    unlockBtn.addEventListener('click', async () => {
+      if (!SM.id) return showToast('❌ Session error. Re-login.', 'error');
+      unlockBtn.disabled = true; unlockBtn.textContent = 'Sending request…';
+      try {
+        const ok = await NSStore.requestPgUnlock(SM.id);
+        if (ok) {
+          SM.pgUnlockStatus = 'pending';
+          const stored = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+          stored.pgUnlockStatus = 'pending';
+          localStorage.setItem('ns_sm_user', JSON.stringify(stored));
+          if (statusMsg) {
+            statusMsg.style.display = 'block';
+            statusMsg.style.background = 'rgba(255,179,0,0.1)';
+            statusMsg.style.border = '1px solid rgba(255,179,0,0.25)';
+            statusMsg.style.color = '#ffb300';
+            statusMsg.textContent = '⏳ Request sent! Admin will activate after payment confirmation.';
+          }
+          unlockBtn.textContent = 'Request Sent ✓';
+          showToast('PG unlock request sent to admin!');
+        } else { showToast('❌ Failed. Try again.', 'error'); unlockBtn.disabled = false; unlockBtn.textContent = 'Request Unlock — ₹3,000'; }
+      } catch(e) { showToast('❌ Error: ' + e.message, 'error'); unlockBtn.disabled = false; }
+    });
+  }
+
+  if (refreshBtn) refreshBtn.addEventListener('click', loadPgJobs);
+
+  // Show when nav is clicked
+  document.querySelectorAll('.sm-nav-item[data-panel="pg-jobs"]').forEach(btn => {
+    btn.addEventListener('click', showPgSection);
+  });
+
+  // Load SM pg unlock status from DB on boot
+  async function syncPgStatus() {
+    try {
+      if (!SM.id || typeof NSStore === 'undefined') return;
+      const smData = await NSStore.getServicemanById(SM.id);
+      if (smData) {
+        SM.pgUnlocked = smData.pg_unlocked || false;
+        SM.pgUnlockStatus = smData.pg_unlock_status || 'none';
+        const stored = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+        stored.pgUnlocked = SM.pgUnlocked;
+        stored.pgUnlockStatus = SM.pgUnlockStatus;
+        localStorage.setItem('ns_sm_user', JSON.stringify(stored));
+      }
+    } catch(e) {}
+  }
+  syncPgStatus();
+})();
