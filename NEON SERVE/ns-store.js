@@ -687,7 +687,7 @@ const NSStore = (() => {
   }
 
   async function getHostelRooms(parentHostelId) {
-    const { data, error } = await supabase.from('hostels').select('id, password, status').like('id', `${parentHostelId}-R%`);
+    const { data, error } = await supabase.from('hostels').select('id, name, password, status').like('id', `${parentHostelId}-R%`);
     if (error) return [];
     return data || [];
   }
