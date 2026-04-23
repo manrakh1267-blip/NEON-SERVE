@@ -163,17 +163,17 @@ async function renderOverview() {
     return;
   }
   tbody.innerHTML = activeOrders.map(o => `
-    <tr style="cursor:pointer;transition:background 0.15s;" 
+    <tr style="cursor:pointer;transition:background 0.15s;"
         onclick="openOrderModal('${o.id}')"
-        onmouseenter="this.style.background='rgba(0,245,255,0.04)'" 
+        onmouseenter="this.style.background='rgba(0,245,255,0.04)'"
         onmouseleave="this.style.background=''">
       <td style="font-family:monospace;font-size:0.82rem;color:var(--cyan)">${o.id}</td>
-      <td><span style="font-weight:600;color:var(--text-p)">${o.customer}</span></td>
-      <td>${o.icon} ${o.service}</td>
+      <td><span style="font-weight:600;color:var(--text-p)">${o.customerName || o.customer || '—'}</span></td>
+      <td>${o.icon || '🏠'} ${o.service || '—'}</td>
       <td><span style="font-size:0.8rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${o.type || 'Standard'}</span></td>
-      <td>${o.sm}</td>
-      <td>${o.date}</td>
-      <td style="font-weight:600;color:var(--text-p)">₹${o.amount}</td>
+      <td>${o.smName || o.sm || '<span style="color:var(--amber)">⏳ Pending</span>'}</td>
+      <td>${o.date || '—'}</td>
+      <td style="font-weight:600;color:var(--text-p)">₹${o.amount || 0}</td>
       <td><span class="adm-status adm-status-${o.status}">${cap(o.status)}</span></td>
     </tr>
   `).join('');
@@ -529,23 +529,6 @@ window.openOrderModal = async function(id) {
         <span style="padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.25);color:var(--green)">Verified</span>
       </div>
     </div>` : ''}
-
-    <!-- Admin Status Control -->
-    <div style="padding:14px 16px;border-radius:12px;background:rgba(0,245,255,.04);border:1px solid rgba(0,245,255,.1);display:flex;align-items:center;gap:12px;">
-      <div style="flex:1">
-        <div style="font-size:.78rem;font-weight:600;color:var(--text-s);margin-bottom:4px">Update Order Status</div>
-        <select id="adm-status-change" style="background:var(--bg-c);border:1px solid var(--border);color:var(--text-p);padding:6px 10px;border-radius:8px;font-size:.82rem;outline:none;width:100%">
-          <option value="">— Select new status —</option>
-          <option value="pending" ${o.status==='pending'?'selected':''}>Pending</option>
-          <option value="assigned" ${o.status==='assigned'?'selected':''}>Assigned</option>
-          <option value="accepted_by_sm" ${o.status==='accepted_by_sm'?'selected':''}>Accepted by SM</option>
-          <option value="ongoing" ${o.status==='ongoing'?'selected':''}>Ongoing</option>
-          <option value="completed" ${o.status==='completed'?'selected':''}>Completed</option>
-          <option value="cancelled" ${o.status==='cancelled'?'selected':''}>Cancelled</option>
-        </select>
-      </div>
-      <button class="adm-btn-primary" style="flex-shrink:0" onclick="adminUpdateOrderStatus('${o.id}')">Update</button>
-    </div>
 
     <!-- Assignment Audit Trail -->
     ${(() => {
