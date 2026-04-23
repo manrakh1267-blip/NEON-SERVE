@@ -1091,13 +1091,53 @@ window.openHostelModal = async function(id) {
       </div>
       <div id="hostel-pass-msg" style="margin-top:8px;font-size:12px;"></div>
     </div>
+    
+    <div id="sub-rooms-container" style="margin-bottom:16px;">
+      <div style="font-size:.8rem;color:var(--text-m);margin-bottom:8px;">Loading sub-rooms...</div>
+    </div>
 
     <!-- Delete -->
     <button onclick="deleteHostelAdmin('${h.id}');document.getElementById('hostel-modal').classList.add('hidden');" 
-      style="width:100%;padding:10px;border-radius:8px;background:rgba(255,79,79,0.08);border:1px solid rgba(255,79,79,0.2);color:#ff6b6b;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;">🗑 Delete Hostel Account</button>
+      style="width:100%;padding:10px;border-radius:8px;background:rgba(255,79,79,0.08);border:1px solid rgba(255,79,79,0.2);color:#ff6b6b;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;">🗑 Delete Hostel Account & Sub-Rooms</button>
   `;
 
   document.getElementById('hostel-modal').classList.remove('hidden');
+  
+  // Load sub-rooms
+  const subRoomsContainer = document.getElementById('sub-rooms-container');
+  try {
+    const subRooms = await NSStore.getHostelRooms(h.id);
+    if (!subRooms || subRooms.length === 0) {
+      subRoomsContainer.innerHTML = '<div style="padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.1);font-size:0.8rem;color:var(--text-muted);text-align:center;">No student rooms created yet.</div>';
+    } else {
+      let tblHtml = \`
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:8px;">🛏️ Student Rooms (\${subRooms.length})</div>
+        <div style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.75rem;">
+            <thead style="background:var(--bg-s);position:sticky;top:0;">
+              <tr>
+                <th style="padding:8px;text-align:left;border-bottom:1px solid var(--border);color:var(--text-m);">Login ID</th>
+                <th style="padding:8px;text-align:left;border-bottom:1px solid var(--border);color:var(--text-m);">Password</th>
+                <th style="padding:8px;text-align:left;border-bottom:1px solid var(--border);color:var(--text-m);">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+      \`;
+      subRooms.forEach(room => {
+        tblHtml += \`
+          <tr>
+            <td style="padding:8px;border-bottom:1px solid var(--border);color:var(--cyan);font-family:monospace;">\${room.id}</td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);font-family:monospace;">\${room.password}</td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);">\${room.status === 'active' ? '<span style="color:#00ff88">Active</span>' : 'Inactive'}</td>
+          </tr>
+        \`;
+      });
+      tblHtml += '</tbody></table></div>';
+      subRoomsContainer.innerHTML = tblHtml;
+    }
+  } catch(e) {
+    subRoomsContainer.innerHTML = '<div style="color:#ff6b6b;font-size:0.8rem;">Failed to load sub-rooms.</div>';
+  }
 };
 
 window.saveHostelPassword = async function(hostelId) {

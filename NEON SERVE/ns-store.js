@@ -679,6 +679,9 @@ const NSStore = (() => {
   }
 
   async function deleteHostel(id) {
+    // First delete all sub-rooms (IDs like HOSTELID-R1)
+    await supabase.from('hostels').delete().like('id', `${id}-R%`);
+    // Then delete the main hostel account
     const { error } = await supabase.from('hostels').delete().eq('id', id);
     return !error;
   }
