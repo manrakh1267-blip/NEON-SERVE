@@ -481,4 +481,17 @@ button, nav, .nav-item, .mobile-nav-tab,
   .sidebar-nav li:has([data-panel="profile"]) {
     display: none !important;
   }
+  
+  /* Hide top "New Booking" buttons since bottom nav has a Book button */
+  #new-booking-btn,
+  #bookings-new-btn {
+    display: none !important;
+  }
+  
+  /* Fix profile avatar card cutting off */
+  .profile-avatar-card {
+    flex-direction: column !important;
+    text-align: center !important;
+    align-items: center !important;
+  }
 }

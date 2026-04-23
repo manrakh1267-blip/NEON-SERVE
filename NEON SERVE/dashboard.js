@@ -263,11 +263,11 @@ function renderBookingsTable(filter) {
           </div>
         </div>
       </td>
-      <td><span style="font-size:0.78rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${b.type || 'Standard'}</span></td>
-      <td>${b.date}</td>
-      <td>${techCell}</td>
-      <td><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
-      <td style="font-weight:600">
+      <td data-label="Type"><span style="font-size:0.78rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${b.type || 'Standard'}</span></td>
+      <td data-label="Date">${b.date}</td>
+      <td data-label="Technician">${techCell}</td>
+      <td data-label="Status"><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
+      <td data-label="Amount" style="font-weight:600">
         ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
         ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
@@ -277,10 +277,10 @@ function renderBookingsTable(filter) {
         ${b.status === 'counter_bargaining' ? '<span style="color:var(--cyan)">Pro Counter: ₹' + b.counterBargain + '</span>' : ''}
         ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining') ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
       </td>
-      <td>
+      <td data-label="Payment">
         ${(b.status === 'ongoing' || b.status === 'completed' || b.status === 'upcoming') ? (b.payment?.includes('Paid (Online)') ? '<span style="color:var(--green);font-size:.82rem">💳 Online</span>' : (b.payment?.includes('Offline') ? '<span style="color:var(--text-primary);font-size:.82rem">💵 Offline</span>' : '<span style="color:var(--text-muted);font-size:.82rem">Pending</span>')) : '<span style="color:var(--text-muted);font-size:.82rem">—</span>'}
       </td>
-      <td>
+      <td data-label="Action">
         ${b.status === 'estimated' || b.status === 'counter_bargaining'
           ? `<button class="action-btn" style="color:var(--green);border-color:var(--green);padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();acceptBargainEst('${b.id}')">Accept</button>
              <button class="action-btn" style="color:var(--amber);border-color:var(--amber);margin-top:4px;padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();promptBargain('${b.id}')">Bargain</button>
