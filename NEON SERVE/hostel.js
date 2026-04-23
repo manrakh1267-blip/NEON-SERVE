@@ -669,7 +669,9 @@ async function loadRequests() {
     }
     tbody.innerHTML = BOOKINGS.map((b, i) => {
       const otp = String((parseInt(b.id) * 73 + 1234) % 10000).padStart(4, '0');
-      const otpBadge = (b.status === 'upcoming' || b.status === 'ongoing') ? `<div style="font-size:11px;color:var(--cyan);margin-top:4px;font-family:monospace;font-weight:700;">PIN: ${otp}</div>` : '';
+      const otpBadge = ['assigned','pending','upcoming','ongoing'].includes(b.status)
+        ? `<div style="font-size:11px;color:var(--cyan);margin-top:4px;font-family:monospace;font-weight:700;letter-spacing:0.1em;">🔐 PIN: ${otp}</div>`
+        : '';
       return `
       <tr style="cursor:pointer" onclick="openBookingDetail('${b.id}')">
         <td style="color:var(--text-muted);font-size:12px;">#${b.id}</td>
@@ -755,15 +757,15 @@ function openBookingDetail(id) {
   extraActions.style.display = 'none';
   extraActions.innerHTML  = '';
 
-  if (b.status === 'upcoming' || b.status === 'ongoing') {
+  if (['assigned', 'pending', 'upcoming', 'ongoing'].includes(b.status)) {
     const num = parseInt(b.id) || 0;
     const otp = String((num * 73 + 1234) % 10000).padStart(4, '0');
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
-      <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(123,97,255,.08),rgba(0,245,255,.05));border:1px solid rgba(123,97,255,.3);text-align:center;width:100%;box-sizing:border-box;">
-        <div style="font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Verification PIN</div>
-        <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;letter-spacing:0.15em;color:var(--cyan)">${otp}</div>
-        <div style="font-size:.8rem;color:var(--text-primary);margin-top:6px">Share this PIN with your pro to mark the job as complete.</div>
+      <div style="margin:12px 0;padding:18px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(0,245,255,.08),rgba(123,97,255,.05));border:1px solid rgba(0,245,255,.3);text-align:center;width:100%;box-sizing:border-box;">
+        <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">🔐 Service Completion PIN</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:2.6rem;font-weight:900;letter-spacing:0.25em;color:var(--cyan);text-shadow:0 0 24px rgba(0,245,255,0.5)">${otp}</div>
+        <div style="font-size:.8rem;color:var(--text-secondary);margin-top:8px;line-height:1.5">Give this PIN to the serviceman when they arrive.<br>They must enter it to mark the job as complete.</div>
       </div>
     `;
   } else if (b.status === 'completed') {
@@ -771,7 +773,7 @@ function openBookingDetail(id) {
     extraActions.innerHTML = `
       <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);text-align:center;">
         <div style="color:var(--green);font-weight:600;font-size:.85rem;margin-bottom:8px;">✅ Service Completed</div>
-        <div style="font-size:.8rem;color:var(--text-muted);">Covered under your Hostel Subscription Plan.</div>
+        <div style="font-size:.8rem;color:var(--text-muted);">Covered under your Hostel/PG Subscription Plan.</div>
       </div>
     `;
   }

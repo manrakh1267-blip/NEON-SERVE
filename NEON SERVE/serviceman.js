@@ -264,7 +264,62 @@ async function initServicemanDashboard() {
 }
 
 
+/* ── COMPLETION PIN MODAL ── */
+function calcJobPin(id) {
+  return String((parseInt(id) * 73 + 1234) % 10000).padStart(4, '0');
+}
+
+// PIN digit auto-advance
+['pin-d1','pin-d2','pin-d3','pin-d4'].forEach((id, idx, arr) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    el.value = el.value.replace(/\D/g, '');
+    if (el.value && idx < arr.length - 1) document.getElementById(arr[idx + 1]).focus();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !el.value && idx > 0) document.getElementById(arr[idx - 1]).focus();
+  });
+});
+
+function showCompletionPinModal(jobId, onConfirmed) {
+  const modal   = document.getElementById('completion-pin-modal');
+  const errMsg  = document.getElementById('pin-error-msg');
+  const confirm = document.getElementById('pin-confirm-btn');
+  const cancel  = document.getElementById('pin-cancel-btn');
+
+  ['pin-d1','pin-d2','pin-d3','pin-d4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.style.borderColor = 'rgba(0,245,255,0.25)'; }
+  });
+  if (errMsg) errMsg.style.display = 'none';
+  confirm.disabled = false;
+  confirm.textContent = 'Confirm Complete';
+  modal.style.display = 'flex';
+  document.getElementById('pin-d1').focus();
+
+  const close = () => { modal.style.display = 'none'; };
+  cancel.onclick = close;
+  modal.onclick = (e) => { if (e.target === modal) close(); };
+
+  confirm.onclick = () => {
+    const entered  = ['pin-d1','pin-d2','pin-d3','pin-d4'].map(i => document.getElementById(i).value).join('');
+    const expected = calcJobPin(jobId);
+    if (entered !== expected) {
+      if (errMsg) errMsg.style.display = 'block';
+      ['pin-d1','pin-d2','pin-d3','pin-d4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.borderColor = 'rgba(255,80,80,0.6)';
+      });
+      return;
+    }
+    close();
+    onConfirmed();
+  };
+}
+
 /* ── 4. SIDEBAR & PANEL NAVIGATION ── */
+
 const panels  = document.querySelectorAll('.sm-panel');
 const navItems = document.querySelectorAll('.sm-nav-item[data-panel]');
 const topbarTitle = document.getElementById('sm-topbar-title');
@@ -2346,19 +2401,21 @@ document.addEventListener('click', (e) => {
 
       document.querySelectorAll('.complete-hostel-job-btn').forEach(btn => {
         btn.addEventListener('click', async (e) => {
-          const btnEl = e.target;
+          const btnEl = e.currentTarget;
           const id = btnEl.getAttribute('data-id');
-          btnEl.disabled = true;
-          btnEl.textContent = 'Completing...';
-          try {
-            await NSStore.updateHostelBookingStatus(id, 'completed');
-            showToast('✅ Hostel Job marked as complete!', 'success');
-            loadHostelJobs();
-          } catch(err) {
-            showToast('Failed to complete job.', 'error');
-            btnEl.disabled = false;
-            btnEl.textContent = '✓ Complete';
-          }
+          showCompletionPinModal(id, async () => {
+            btnEl.disabled = true;
+            btnEl.textContent = 'Completing...';
+            try {
+              await NSStore.updateHostelBookingStatus(id, 'completed');
+              showToast('✅ Hostel Job marked as complete!', 'success');
+              loadHostelJobs();
+            } catch(err) {
+              showToast('Failed to complete job.', 'error');
+              btnEl.disabled = false;
+              btnEl.textContent = '✓ Complete';
+            }
+          });
         });
       });
     } catch(e) {
@@ -2507,19 +2564,21 @@ document.addEventListener('click', (e) => {
 
       document.querySelectorAll('.complete-pg-job-btn').forEach(btn => {
         btn.addEventListener('click', async (e) => {
-          const btnEl = e.target;
+          const btnEl = e.currentTarget;
           const id = btnEl.getAttribute('data-id');
-          btnEl.disabled = true;
-          btnEl.textContent = 'Completing...';
-          try {
-            await NSStore.updateHostelBookingStatus(id, 'completed');
-            showToast('✅ PG Job marked as complete!', 'success');
-            loadPgJobs();
-          } catch(err) {
-            showToast('Failed to complete job.', 'error');
-            btnEl.disabled = false;
-            btnEl.textContent = '✓ Complete';
-          }
+          showCompletionPinModal(id, async () => {
+            btnEl.disabled = true;
+            btnEl.textContent = 'Completing...';
+            try {
+              await NSStore.updateHostelBookingStatus(id, 'completed');
+              showToast('✅ PG Job marked as complete!', 'success');
+              loadPgJobs();
+            } catch(err) {
+              showToast('Failed to complete job.', 'error');
+              btnEl.disabled = false;
+              btnEl.textContent = '✓ Complete';
+            }
+          });
         });
       });
     } catch(e) {
