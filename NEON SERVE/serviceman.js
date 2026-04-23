@@ -281,6 +281,8 @@ function switchPanel(name) {
   document.getElementById('sm-sidebar').classList.remove('mobile-open');
   if (name === 'earnings' && !window.__chartBuilt) buildChart();
   if (name === 'schedule') renderCalendar();
+  if (name === 'pg-jobs' && typeof window.__showPgSection === 'function') window.__showPgSection();
+  if (name === 'hostel-jobs' && typeof window.__showHostelSection === 'function') window.__showHostelSection();
 }
 navItems.forEach(btn => btn.addEventListener('click', () => switchPanel(btn.dataset.panel)));
 
@@ -2390,7 +2392,10 @@ document.addEventListener('click', (e) => {
 
   if (refreshBtn) refreshBtn.addEventListener('click', loadHostelJobs);
 
-  // Show when nav is clicked
+  // Expose globally so switchPanel can call it
+  window.__showHostelSection = showHostelSection;
+
+  // Show when nav is clicked (backup listener)
   document.querySelectorAll('.sm-nav-item[data-panel="hostel-jobs"]').forEach(btn => {
     btn.addEventListener('click', showHostelSection);
   });
@@ -2550,12 +2555,15 @@ document.addEventListener('click', (e) => {
 
   if (refreshBtn) refreshBtn.addEventListener('click', loadPgJobs);
 
-  // Show when nav is clicked
+  // Expose globally so switchPanel can call it
+  window.__showPgSection = showPgSection;
+
+  // Show when nav is clicked (backup listener)
   document.querySelectorAll('.sm-nav-item[data-panel="pg-jobs"]').forEach(btn => {
     btn.addEventListener('click', showPgSection);
   });
 
-  // Load SM pg unlock status from DB on boot
+  // Load SM pg unlock status from DB on boot, then re-render if already on panel
   async function syncPgStatus() {
     try {
       if (!SM.id || typeof NSStore === 'undefined') return;
@@ -2567,6 +2575,11 @@ document.addEventListener('click', (e) => {
         stored.pgUnlocked = SM.pgUnlocked;
         stored.pgUnlockStatus = SM.pgUnlockStatus;
         localStorage.setItem('ns_sm_user', JSON.stringify(stored));
+        // If panel is already visible, re-render with fresh data
+        const pgPanel = document.getElementById('panel-pg-jobs');
+        if (pgPanel && pgPanel.classList.contains('active')) {
+          showPgSection();
+        }
       }
     } catch(e) {}
   }
