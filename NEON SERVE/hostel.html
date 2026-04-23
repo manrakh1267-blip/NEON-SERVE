@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Hostel Panel — NeonServe</title>
-  <meta name="description" content="NeonServe Hostel Partner Panel — manage services, plans, and bookings." />
+  <title>Hostel Panel  NeonServe</title>
+  <meta name="description" content="NeonServe Hostel Partner Panel  manage services, plans, and bookings." />
     <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17,7 +17,7 @@
   <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="hostel.css" />
-  <link rel="stylesheet" href="mobile.css" />
+  <link rel="stylesheet" href="mobile.css" />
 </head>
 <body>
 
@@ -105,7 +105,7 @@
         <div class="h-stat-card">
           <div class="h-stat-icon">???</div>
           <div>
-            <div class="h-stat-val" id="stat-rooms">—</div>
+            <div class="h-stat-val" id="stat-rooms"></div>
             <div class="h-stat-label">Total Rooms</div>
           </div>
         </div>
@@ -268,18 +268,18 @@
 
       <div class="booking-form-box" id="booking-form-box">
         <h3 style="font-size:15px;font-weight:600;margin-bottom:18px;">
-          Request: <span id="selected-svc-label" style="color:var(--amber);">—</span>
+          Request: <span id="selected-svc-label" style="color:var(--amber);"></span>
         </h3>
         <div class="h-form-group">
           <label>Select Common Issue</label>
           <div id="booking-issue-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
           <label>Or Describe the Problem</label>
-          <textarea class="h-textarea" id="booking-desc" placeholder="Describe the issue or work needed…"></textarea>
+          <textarea class="h-textarea" id="booking-desc" placeholder="Describe the issue or work needed"></textarea>
         </div>
         <div class="h-form-group">
           <label>Preferred Time Slot</label>
           <select class="h-select" id="booking-time">
-            <option value="">— Select time slot —</option>
+            <option value=""> Select time slot </option>
             <option>08:00 AM</option><option>09:00 AM</option><option>10:00 AM</option>
             <option>11:00 AM</option><option>12:00 PM</option><option>01:00 PM</option>
             <option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option>
@@ -316,7 +316,7 @@
             </tr>
           </thead>
           <tbody id="requests-tbody">
-            <tr><td colspan="7" class="h-table-empty">Loading requests…</td></tr>
+            <tr><td colspan="7" class="h-table-empty">Loading requests</td></tr>
           </tbody>
         </table>
       </div>
@@ -387,24 +387,24 @@
 
     <div class="bd-status-bar" id="bd-status-bar">
       <span class="bd-status-pill" id="bd-status-pill">Pending</span>
-      <span class="bd-status-msg" id="bd-status-msg">Looking for a professional near you…</span>
+      <span class="bd-status-msg" id="bd-status-msg">Looking for a professional near you</span>
     </div>
 
     <div class="bd-info-grid">
       <div class="bd-info-cell">
-        <div class="bd-info-label">?? Date & Time</div>
-        <div class="bd-info-val" id="bd-date">—</div>
+        <div class="bd-info-label">ðŸ“… Date & Time</div>
+        <div class="bd-info-val" id="bd-date"></div>
       </div>
       <div class="bd-info-cell">
-        <div class="bd-info-label">?? Technician</div>
-        <div class="bd-info-val" id="bd-tech">—</div>
+        <div class="bd-info-label">ðŸ‘· Technician</div>
+        <div class="bd-info-val" id="bd-tech"></div>
       </div>
       <div class="bd-info-cell">
-        <div class="bd-info-label">?? Amount</div>
-        <div class="bd-info-val" id="bd-amount">—</div>
+        <div class="bd-info-label">ðŸ’° Amount</div>
+        <div class="bd-info-val" id="bd-amount"></div>
       </div>
       <div class="bd-info-cell">
-        <div class="bd-info-label">?? Booking Type</div>
+        <div class="bd-info-label">ðŸ“‹ Booking Type</div>
         <div class="bd-info-val" id="bd-type">Hostel Request</div>
       </div>
     </div>

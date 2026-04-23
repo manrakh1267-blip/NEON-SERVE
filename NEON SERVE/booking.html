@@ -1,462 +1,462 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Book a Service — NeonServe</title>
-  <meta name="description" content="Book a professional home service. Select your service, location, and preferred time slot on NeonServe."/>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Book a Service  NeonServe</title>
+  <meta name="description" content="Book a professional home service. Select your service, location, and preferred time slot on NeonServe."/>
     <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="booking.css"/>
-  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('ns-theme')||'dark');</script>
-  <link rel="stylesheet" href="mobile.css" />
-</head>
-<body>
-
-  <!-- -- TOPBAR -- -->
-  <header class="bk-topbar">
-    <a href="index.html" class="bk-logo">
-      <img src="ns-logo.jpg" alt="NeonServe" style="width:32px;height:32px;object-fit:contain;">
-      <span>NeonServe</span>
-    </a>
-    <div class="bk-topbar-center">
-      <!-- Step Indicator -->
-      <div class="step-indicator" id="step-indicator">
-        <div class="step-item active" data-step="1">
-          <div class="step-circle">1</div>
-          <span class="step-label">Booking Type</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step-item" data-step="2">
-          <div class="step-circle">2</div>
-          <span class="step-label">Service</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step-item" data-step="3">
-          <div class="step-circle">3</div>
-          <span class="step-label">Location</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step-item" data-step="4">
-          <div class="step-circle">4</div>
-          <span class="step-label">Date & Time</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step-item" data-step="5">
-          <div class="step-circle">5</div>
-          <span class="step-label">Details</span>
-        </div>
-        <div class="step-line"></div>
-        <div class="step-item" data-step="6">
-          <div class="step-circle">6</div>
-          <span class="step-label">Confirm</span>
-        </div>
-      </div>
-    </div>
-    <a href="index.html" class="bk-back-link">? Back to Home</a>
-  </header>
-
-  <!-- -- MAIN CONTAINER -- -->
-  <main class="bk-main">
-
-    <!-- --- STEP 1: BOOKING TYPE --- -->
-    <section class="bk-step active" id="step-1">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">How do you want to book?</h1>
-        <p class="bk-step-sub">Choose your booking type — standard, preferred professional, or instant.</p>
-      </div>
-
-      <div class="btype-grid" id="btype-grid">
-
-        <!-- Standard -->
-        <div class="btype-card" id="btype-standard" data-type="standard">
-          <div class="btype-icon">??</div>
-          <div class="btype-badge btype-badge-cyan">Most Popular</div>
-          <h3 class="btype-title">Standard Service</h3>
-          <p class="btype-desc">Our smart engine auto-assigns the best-matched professional based on your service type, pincode, and time slot.</p>
-          <ul class="btype-perks">
-            <li>? Auto-assigned best match</li>
-            <li>? Verified, rated professionals</li>
-            <li>? No extra charges</li>
-          </ul>
-          <div class="btype-price">No Extra Charge</div>
-          <div class="btype-check">?</div>
-        </div>
-
-        <!-- Preferred Serviceman -->
-        <div class="btype-card" id="btype-preferred" data-type="preferred">
-          <div class="btype-icon">?</div>
-          <div class="btype-badge btype-badge-amber">Personalized</div>
-          <h3 class="btype-title">Preferred Serviceman</h3>
-          <p class="btype-desc">Liked a professional from a past booking? Enter their Serviceman ID and we'll assign them directly to you.</p>
-          <ul class="btype-perks">
-            <li>? Book your trusted pro</li>
-            <li>? Guaranteed assignment</li>
-            <li>? No extra charges</li>
-          </ul>
-          <div class="btype-price">No Extra Charge</div>
-          <div class="btype-check">?</div>
-        </div>
-
-        <!-- Instant Service -->
-        <div class="btype-card" id="btype-instant" data-type="instant">
-          <div class="btype-icon">?</div>
-          <div class="btype-badge btype-badge-green">Fastest</div>
-          <h3 class="btype-title">Instant Service</h3>
-          <p class="btype-desc">Need someone NOW? Pay just ?10 and your request is broadcast to ALL matching professionals simultaneously.</p>
-          <ul class="btype-perks">
-            <li>? Broadcast to all matching pros</li>
-            <li>? Fastest assignment possible</li>
-            <li>? First available wins</li>
-          </ul>
-          <div class="btype-price btype-price-special">+ ?10 Priority Fee</div>
-          <div class="btype-check">?</div>
-        </div>
-
-      </div>
-
-      <div class="bk-step-footer">
-        <div></div>
-        <button class="btn-next" id="s0-next" disabled>Next: Choose Service <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
-      </div>
-    </section>
-
-    <!-- --- STEP 2: SERVICE SELECTION --- -->
-    <section class="bk-step" id="step-2">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">What service do you need?</h1>
-        <p class="bk-step-sub">Choose the type of professional service you'd like to book.</p>
-      </div>
-      <div class="service-cards-grid" id="service-grid">
-        <!-- JS renders -->
-      </div>
-      <div class="bk-step-footer">
-        <button class="btn-back" data-target="1">? Back</button>
-        <button class="btn-next" id="s1-next" disabled>Next: Add Location <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
-      </div>
-    </section>
-
-    <!-- --- STEP 3: LOCATION --- -->
-    <section class="bk-step" id="step-3">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">Where do you need the service?</h1>
-        <p class="bk-step-sub">We'll match a professional available in your area.</p>
-      </div>
-      <div class="bk-form-card">
-        <div class="form-group-bk">
-          <label for="bk-pincode">PIN Code <span class="req">*</span></label>
-          <div class="pincode-wrap">
-            <input type="text" id="bk-pincode" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"/>
-            <div class="pincode-area" id="pincode-area">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="14"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
-              <span id="pincode-label">Enter pincode to detect area</span>
-            </div>
-          </div>
-          <div class="pincode-chips" id="pincode-chips">
-            <span class="pincode-hint">Works for all India:</span>
-            <button class="pchip" data-pin="110001">Delhi</button>
-            <button class="pchip" data-pin="400058">Mumbai</button>
-            <button class="pchip" data-pin="560001">Bengaluru</button>
-            <button class="pchip" data-pin="600001">Chennai</button>
-            <button class="pchip" data-pin="700001">Kolkata</button>
-          </div>
-          <button class="btn-detect-loc" id="btn-detect-loc" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-              <circle cx="12" cy="9" r="2.5"/>
-            </svg>
-            Detect Location Automatically
-          </button>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group-bk">
-            <label for="bk-state">State</label>
-            <input type="text" id="bk-state" placeholder="Auto-detected" readonly/>
-          </div>
-          <div class="form-group-bk">
-            <label for="bk-city">City</label>
-            <input type="text" id="bk-city" placeholder="Auto-detected" readonly/>
-          </div>
-        </div>
-        <div class="form-group-bk">
-          <label for="bk-area">Area / Locality <span class="req">*</span></label>
-          <select id="bk-area" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text-p);font-size:.95rem;cursor:pointer" disabled>
-            <option value="">-- Enter PIN code first --</option>
-          </select>
-        </div>
-        <div class="form-group-bk">
-          <label for="bk-address">Full Address <span class="req">*</span></label>
-          <textarea id="bk-address" rows="2" placeholder="Flat no., Building name, Street…"></textarea>
-        </div>
-      </div>
-      <div class="bk-step-footer">
-        <button class="btn-back" data-target="2">? Back</button>
-        <button class="btn-next" id="s2-next" disabled>Next: Pick Date & Time <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
-      </div>
-    </section>
-
-    <!-- --- STEP 4: DATE & TIME --- -->
-    <section class="bk-step" id="step-4">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">When do you need it?</h1>
-        <p class="bk-step-sub">Select a preferred date and one of the available time slots.</p>
-      </div>
-      <div class="dt-grid">
-        <!-- Date picker -->
-        <div class="bk-form-card">
-          <p class="dt-section-label">?? Choose Date</p>
-          <div class="mini-cal-header">
-            <button class="cal-nav-btn" id="bk-cal-prev">‹</button>
-            <span id="bk-cal-month">April 2026</span>
-            <button class="cal-nav-btn" id="bk-cal-next">›</button>
-          </div>
-          <div class="mini-cal-weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-          <div class="mini-cal-days" id="bk-cal-days"></div>
-        </div>
-        <!-- Time slots -->
-        <div class="bk-form-card">
-          <p class="dt-section-label">?? Available Time Slots</p>
-          <div class="slot-availability" id="slot-avail-msg">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
-            Pick a date to see available slots
-          </div>
-          <div class="slots-grid" id="slots-grid"></div>
-          <div class="slot-legend">
-            <span class="sleg available"></span> Available
-            <span class="sleg" style="background:rgba(255,179,71,.3);border-color:rgba(255,179,71,.5);"></span> May take longer ??
-            <span class="sleg booked"></span> Past
-            <span class="sleg selected"></span> Selected
-          </div>
-        </div>
-      </div>
-      <div class="bk-step-footer">
-        <button class="btn-back" data-target="3">? Back</button>
-        <button class="btn-next" id="s3-next" disabled>Next: Your Details <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
-      </div>
-    </section>
-
-    <!-- --- STEP 5: YOUR DETAILS --- -->
-    <section class="bk-step" id="step-5">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">Your details</h1>
-        <p class="bk-step-sub">We'll use this to contact you and confirm your booking.</p>
-      </div>
-      <div class="bk-form-card wide">
-        <div class="form-row-2">
-          <div class="form-group-bk">
-            <label for="bk-fname">First Name <span class="req">*</span></label>
-            <input type="text" id="bk-fname" placeholder="Rahul"/>
-          </div>
-          <div class="form-group-bk">
-            <label for="bk-lname">Last Name <span class="req">*</span></label>
-            <input type="text" id="bk-lname" placeholder="Kumar"/>
-          </div>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group-bk phone-group-bk">
-            <label for="bk-phone">Phone Number <span class="req">*</span></label>
-            <div class="phone-input-wrap">
-              <div class="country-select" style="pointer-events:none;background:rgba(255,255,255,0.05)">
-                <span id="cs-flag">????</span>
-                <span id="cs-code">+91</span>
-              </div>
-              <input type="tel" id="bk-phone" placeholder="98765 43210" maxlength="15"/>
-            </div>
-          </div>
-          <div class="form-group-bk">
-            <label for="bk-email">Email (optional)</label>
-            <input type="email" id="bk-email" placeholder="you@example.com"/>
-          </div>
-        </div>
-        <!-- Preferred Serviceman ID field (only shown when booking type = preferred) -->
-        <div class="form-group-bk" id="pref-sm-group" style="display:none">
-          <label for="bk-pref-sm-id">Preferred Serviceman ID <span class="req">*</span></label>
-          <div class="pref-sm-input-wrap">
-            <input type="text" id="bk-pref-sm-id" placeholder="e.g. SM1, SM3, NS-EL-823" autocomplete="off" />
-            <div class="pref-sm-result" id="pref-sm-result"></div>
-          </div>
-          <p style="font-size:.75rem;color:var(--text-m);margin-top:4px">?? You can find this ID on your previous booking confirmation or on the serviceman's card.</p>
-        </div>
-        <div class="form-group-bk">
-          <label for="bk-note">Special Instructions (optional)</label>
-          <textarea id="bk-note" rows="3" placeholder="e.g. Ring the bell twice, Park on left side, bring ladder…"></textarea>
-        </div>
-        <div class="form-group-bk">
-          <label>How did you hear about us?</label>
-          <div class="hear-chips" id="hear-chips">
-            <button class="hchip" data-val="friend">?? Friend</button>
-            <button class="hchip" data-val="google">?? Google</button>
-            <button class="hchip" data-val="social">?? Social Media</button>
-            <button class="hchip" data-val="ad">?? Advertisement</button>
-            <button class="hchip" data-val="other">? Other</button>
-          </div>
-        </div>
-      </div>
-      <div class="bk-step-footer">
-        <button class="btn-back" data-target="4">? Back</button>
-        <button class="btn-next" id="s4-next" disabled>Review & Confirm <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
-      </div>
-    </section>
-
-    <!-- --- STEP 6: CONFIRM --- -->
-    <section class="bk-step" id="step-6">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">Review your booking</h1>
-        <p class="bk-step-sub">Everything looks good? Confirm to find your serviceman.</p>
-      </div>
-
-      <div class="confirm-grid">
-        <!-- Summary -->
-        <div class="bk-form-card">
-          <h3 class="confirm-section-title">Booking Summary</h3>
-          <div class="summary-rows" id="summary-rows"></div>
-        </div>
-
-        <!-- Auth gate -->
-        <div class="bk-form-card auth-gate-card">
-          <div class="auth-gate-tabs" id="auth-gate-tabs">
-            <button class="agt-tab active" id="agt-login-tab">Login</button>
-            <button class="agt-tab" id="agt-signup-tab">Create Account</button>
-            <div class="agt-indicator" id="agt-indicator"></div>
-          </div>
-
-          <!-- Login panel -->
-          <div class="auth-gate-panel active" id="agp-login">
-            <p class="auth-gate-intro">Sign in to confirm your booking</p>
-            <div class="form-group-bk">
-              <label for="ag-l-email">Email</label>
-              <input type="email" id="ag-l-email" placeholder="you@example.com"/>
-            </div>
-            <div class="form-group-bk pass-wrap-bk">
-              <label for="ag-l-pass">Password</label>
-              <input type="password" id="ag-l-pass" placeholder="••••••••"/>
-              <button type="button" class="pass-eye-bk" data-target="ag-l-pass">
-                <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
-              </button>
-            </div>
-            <div class="auth-gate-error" id="ag-l-error"></div>
-            <button class="btn-confirm" id="ag-login-btn">Login & Confirm Booking</button>
-            <p class="auth-gate-switch">Don't have an account? <button class="agl-switch" id="switch-to-signup">Create one ?</button></p>
-          </div>
-
-          <!-- Signup panel -->
-          <div class="auth-gate-panel" id="agp-signup">
-            <p class="auth-gate-intro">Create account to confirm booking</p>
-            <div class="form-row-2">
-              <div class="form-group-bk"><label for="ag-s-fn">First Name</label><input type="text" id="ag-s-fn" placeholder="Rahul"/></div>
-              <div class="form-group-bk"><label for="ag-s-ln">Last Name</label><input type="text" id="ag-s-ln" placeholder="Kumar"/></div>
-            </div>
-            <div class="form-group-bk"><label for="ag-s-email">Email</label><input type="email" id="ag-s-email" placeholder="you@example.com"/></div>
-            <div class="form-group-bk"><label for="ag-s-phone">Phone</label><input type="tel" id="ag-s-phone" placeholder="+91 98765 43210"/></div>
-            <div class="form-group-bk pass-wrap-bk">
-              <label for="ag-s-pass">Password</label>
-              <input type="password" id="ag-s-pass" placeholder="Min. 8 characters"/>
-              <button type="button" class="pass-eye-bk" data-target="ag-s-pass">
-                <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
-              </button>
-            </div>
-            <label class="bk-terms-row">
-              <input type="checkbox" id="ag-s-terms"/>
-              <span>I agree to the <a href="#" class="cyan-link">Terms of Service</a> & <a href="#" class="cyan-link">Privacy Policy</a></span>
-            </label>
-            <div class="auth-gate-error" id="ag-s-error"></div>
-            <button class="btn-confirm" id="ag-signup-btn">Create Account & Book</button>
-            <p class="auth-gate-switch">Already have an account? <button class="agl-switch" id="switch-to-login">Login ?</button></p>
-          </div>
-        </div>
-      </div>
-
-      <div class="bk-step-footer">
-        <button class="btn-back" data-target="4">? Edit Details</button>
-        <div></div>
-      </div>
-    </section>
-
-    <!-- --- ASSIGNMENT ANIMATION --- -->
-    <section class="bk-step" id="step-assign">
-      <div class="assign-scene">
-        <div class="assign-rings">
-          <div class="assign-ring r1"></div>
-          <div class="assign-ring r2"></div>
-          <div class="assign-ring r3"></div>
-        </div>
-        <div class="assign-icon" id="assign-service-icon">?</div>
-        <h2 class="assign-title">Finding your serviceman…</h2>
-        <div class="assign-criteria" id="assign-criteria">
-          <div class="acrit" id="acrit-1"><span class="acrit-icon">??</span><span class="acrit-label">Matching Specialization</span><span class="acrit-status" id="astat-1"></span></div>
-          <div class="acrit" id="acrit-2"><span class="acrit-icon">??</span><span class="acrit-label">Checking Pincode Coverage</span><span class="acrit-status" id="astat-2"></span></div>
-          <div class="acrit" id="acrit-3"><span class="acrit-icon">??</span><span class="acrit-label">Verifying Time Slot</span><span class="acrit-status" id="astat-3"></span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- --- BOOKING CONFIRMED --- -->
-    <section class="bk-step" id="step-done">
-      <div class="done-wrap">
-        <div class="done-checkmark" id="done-checkmark">
-          <svg viewBox="0 0 52 52" fill="none" width="52" height="52">
-            <circle cx="26" cy="26" r="25" stroke="url(#ck)" stroke-width="2" stroke-dasharray="157" stroke-dashoffset="157" id="ck-circle" stroke-linecap="round"/>
-            <path d="M14 26l8 8 16-16" stroke="url(#ck)" stroke-width="2.5" stroke-dasharray="40" stroke-dashoffset="40" id="ck-tick" stroke-linecap="round" stroke-linejoin="round"/>
-            <defs><linearGradient id="ck" x1="0" y1="0" x2="52" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#00f5ff"/><stop offset="1" stop-color="#00ff88"/></linearGradient></defs>
-          </svg>
-        </div>
-        <h1 class="done-title" id="done-title">Request Sent! ??</h1>
-        <p class="done-sub" id="done-sub">Your request is being sent to professionals in your area.</p>
-
-        <!-- Waiting card — shown until serviceman accepts -->
-        <div class="assigned-sm-card" id="assigned-sm-card" style="text-align:center;padding:28px 20px;">
-          <div style="font-size:2.5rem;margin-bottom:12px;animation:pulse 1.5s ease-in-out infinite">??</div>
-          <div style="font-size:1rem;font-weight:700;color:var(--text-p);margin-bottom:8px" id="waiting-title">Waiting for Accept Service Request by Service Man</div>
-          <div style="font-size:0.85rem;color:var(--text-m);line-height:1.6" id="waiting-sub">
-            Once a serviceman accepts your request, their details will appear in your <strong>Dashboard</strong>.<br/>
-            You'll receive a notification automatically.
-          </div>
-          <div style="margin-top:18px;padding:10px 18px;border-radius:99px;background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.2);display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--cyan)">
-            <span style="width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:pulse 1s infinite;display:inline-block"></span>
-            <span id="done-status-text">Request pending — awaiting serviceman response…</span>
-          </div>
-        </div>
-
-        <!-- Booking ID -->
-        <div class="booking-id-pill" id="booking-id-pill">
-          Booking ID: <strong id="booking-id-text">—</strong>
-        </div>
-
-        <!-- Actions -->
-        <div class="done-actions">
-          <a href="dashboard.html" class="btn-done-primary">Go to My Dashboard ?</a>
-          <a href="booking.html" class="btn-done-secondary">Book Another Service</a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Floating summary pill (shows after step 1 is done) -->
-  <div class="summary-pill" id="summary-pill" style="display:none">
-    <span class="sp-service" id="sp-service">? Electrical</span>
-    <span class="sp-sep">·</span>
-    <span class="sp-pin" id="sp-pin">400058</span>
-    <span class="sp-sep">·</span>
-    <span class="sp-time" id="sp-time">2:00 PM</span>
-  </div>
-
-  <!-- Toast -->
-  <div class="bk-toast" id="bk-toast"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="ns-store.js"></script>
-  <script src="booking.js"></script>
-</body>
-</html>
-
-
+  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="booking.css"/>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('ns-theme')||'dark');</script>
+  <link rel="stylesheet" href="mobile.css" />
+</head>
+<body>
+
+  <!-- -- TOPBAR -- -->
+  <header class="bk-topbar">
+    <a href="index.html" class="bk-logo">
+      <img src="ns-logo.jpg" alt="NeonServe" style="width:32px;height:32px;object-fit:contain;">
+      <span>NeonServe</span>
+    </a>
+    <div class="bk-topbar-center">
+      <!-- Step Indicator -->
+      <div class="step-indicator" id="step-indicator">
+        <div class="step-item active" data-step="1">
+          <div class="step-circle">1</div>
+          <span class="step-label">Booking Type</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="2">
+          <div class="step-circle">2</div>
+          <span class="step-label">Service</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Location</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="4">
+          <div class="step-circle">4</div>
+          <span class="step-label">Date & Time</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="5">
+          <div class="step-circle">5</div>
+          <span class="step-label">Details</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" data-step="6">
+          <div class="step-circle">6</div>
+          <span class="step-label">Confirm</span>
+        </div>
+      </div>
+    </div>
+    <a href="index.html" class="bk-back-link">? Back to Home</a>
+  </header>
+
+  <!-- -- MAIN CONTAINER -- -->
+  <main class="bk-main">
+
+    <!-- --- STEP 1: BOOKING TYPE --- -->
+    <section class="bk-step active" id="step-1">
+      <div class="bk-step-header">
+        <h1 class="bk-step-title">How do you want to book?</h1>
+        <p class="bk-step-sub">Choose your booking type  standard, preferred professional, or instant.</p>
+      </div>
+
+      <div class="btype-grid" id="btype-grid">
+
+        <!-- Standard -->
+        <div class="btype-card" id="btype-standard" data-type="standard">
+          <div class="btype-icon">??</div>
+          <div class="btype-badge btype-badge-cyan">Most Popular</div>
+          <h3 class="btype-title">Standard Service</h3>
+          <p class="btype-desc">Our smart engine auto-assigns the best-matched professional based on your service type, pincode, and time slot.</p>
+          <ul class="btype-perks">
+            <li>? Auto-assigned best match</li>
+            <li>? Verified, rated professionals</li>
+            <li>? No extra charges</li>
+          </ul>
+          <div class="btype-price">No Extra Charge</div>
+          <div class="btype-check">?</div>
+        </div>
+
+        <!-- Preferred Serviceman -->
+        <div class="btype-card" id="btype-preferred" data-type="preferred">
+          <div class="btype-icon">?</div>
+          <div class="btype-badge btype-badge-amber">Personalized</div>
+          <h3 class="btype-title">Preferred Serviceman</h3>
+          <p class="btype-desc">Liked a professional from a past booking? Enter their Serviceman ID and we'll assign them directly to you.</p>
+          <ul class="btype-perks">
+            <li>? Book your trusted pro</li>
+            <li>? Guaranteed assignment</li>
+            <li>? No extra charges</li>
+          </ul>
+          <div class="btype-price">No Extra Charge</div>
+          <div class="btype-check">?</div>
+        </div>
+
+        <!-- Instant Service -->
+        <div class="btype-card" id="btype-instant" data-type="instant">
+          <div class="btype-icon">?</div>
+          <div class="btype-badge btype-badge-green">Fastest</div>
+          <h3 class="btype-title">Instant Service</h3>
+          <p class="btype-desc">Need someone NOW? Pay just ?10 and your request is broadcast to ALL matching professionals simultaneously.</p>
+          <ul class="btype-perks">
+            <li>? Broadcast to all matching pros</li>
+            <li>? Fastest assignment possible</li>
+            <li>? First available wins</li>
+          </ul>
+          <div class="btype-price btype-price-special">+ ?10 Priority Fee</div>
+          <div class="btype-check">?</div>
+        </div>
+
+      </div>
+
+      <div class="bk-step-footer">
+        <div></div>
+        <button class="btn-next" id="s0-next" disabled>Next: Choose Service <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+      </div>
+    </section>
+
+    <!-- --- STEP 2: SERVICE SELECTION --- -->
+    <section class="bk-step" id="step-2">
+      <div class="bk-step-header">
+        <h1 class="bk-step-title">What service do you need?</h1>
+        <p class="bk-step-sub">Choose the type of professional service you'd like to book.</p>
+      </div>
+      <div class="service-cards-grid" id="service-grid">
+        <!-- JS renders -->
+      </div>
+      <div class="bk-step-footer">
+        <button class="btn-back" data-target="1">? Back</button>
+        <button class="btn-next" id="s1-next" disabled>Next: Add Location <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+      </div>
+    </section>
+
+    <!-- --- STEP 3: LOCATION --- -->
+    <section class="bk-step" id="step-3">
+      <div class="bk-step-header">
+        <h1 class="bk-step-title">Where do you need the service?</h1>
+        <p class="bk-step-sub">We'll match a professional available in your area.</p>
+      </div>
+      <div class="bk-form-card">
+        <div class="form-group-bk">
+          <label for="bk-pincode">PIN Code <span class="req">*</span></label>
+          <div class="pincode-wrap">
+            <input type="text" id="bk-pincode" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"/>
+            <div class="pincode-area" id="pincode-area">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="14"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+              <span id="pincode-label">Enter pincode to detect area</span>
+            </div>
+          </div>
+          <div class="pincode-chips" id="pincode-chips">
+            <span class="pincode-hint">Works for all India:</span>
+            <button class="pchip" data-pin="110001">Delhi</button>
+            <button class="pchip" data-pin="400058">Mumbai</button>
+            <button class="pchip" data-pin="560001">Bengaluru</button>
+            <button class="pchip" data-pin="600001">Chennai</button>
+            <button class="pchip" data-pin="700001">Kolkata</button>
+          </div>
+          <button class="btn-detect-loc" id="btn-detect-loc" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+              <circle cx="12" cy="9" r="2.5"/>
+            </svg>
+            Detect Location Automatically
+          </button>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group-bk">
+            <label for="bk-state">State</label>
+            <input type="text" id="bk-state" placeholder="Auto-detected" readonly/>
+          </div>
+          <div class="form-group-bk">
+            <label for="bk-city">City</label>
+            <input type="text" id="bk-city" placeholder="Auto-detected" readonly/>
+          </div>
+        </div>
+        <div class="form-group-bk">
+          <label for="bk-area">Area / Locality <span class="req">*</span></label>
+          <select id="bk-area" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text-p);font-size:.95rem;cursor:pointer" disabled>
+            <option value="">-- Enter PIN code first --</option>
+          </select>
+        </div>
+        <div class="form-group-bk">
+          <label for="bk-address">Full Address <span class="req">*</span></label>
+          <textarea id="bk-address" rows="2" placeholder="Flat no., Building name, Street"></textarea>
+        </div>
+      </div>
+      <div class="bk-step-footer">
+        <button class="btn-back" data-target="2">? Back</button>
+        <button class="btn-next" id="s2-next" disabled>Next: Pick Date & Time <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+      </div>
+    </section>
+
+    <!-- --- STEP 4: DATE & TIME --- -->
+    <section class="bk-step" id="step-4">
+      <div class="bk-step-header">
+        <h1 class="bk-step-title">When do you need it?</h1>
+        <p class="bk-step-sub">Select a preferred date and one of the available time slots.</p>
+      </div>
+      <div class="dt-grid">
+        <!-- Date picker -->
+        <div class="bk-form-card">
+          <p class="dt-section-label">?? Choose Date</p>
+          <div class="mini-cal-header">
+            <button class="cal-nav-btn" id="bk-cal-prev"></button>
+            <span id="bk-cal-month">April 2026</span>
+            <button class="cal-nav-btn" id="bk-cal-next"></button>
+          </div>
+          <div class="mini-cal-weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+          <div class="mini-cal-days" id="bk-cal-days"></div>
+        </div>
+        <!-- Time slots -->
+        <div class="bk-form-card">
+          <p class="dt-section-label">?? Available Time Slots</p>
+          <div class="slot-availability" id="slot-avail-msg">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+            Pick a date to see available slots
+          </div>
+          <div class="slots-grid" id="slots-grid"></div>
+          <div class="slot-legend">
+            <span class="sleg available"></span> Available
+            <span class="sleg" style="background:rgba(255,179,71,.3);border-color:rgba(255,179,71,.5);"></span> May take longer ??
+            <span class="sleg booked"></span> Past
+            <span class="sleg selected"></span> Selected
+          </div>
+        </div>
+      </div>
+      <div class="bk-step-footer">
+        <button class="btn-back" data-target="3">? Back</button>
+        <button class="btn-next" id="s3-next" disabled>Next: Your Details <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+      </div>
+    </section>
+
+    <!-- --- STEP 5: YOUR DETAILS --- -->
+    <section class="bk-step" id="step-5">
+      <div class="bk-step-header">
+        <h1 class="bk-step-title">Your details</h1>
+        <p class="bk-step-sub">We'll use this to contact you and confirm your booking.</p>
+      </div>
+      <div class="bk-form-card wide">
+        <div class="form-row-2">
+          <div class="form-group-bk">
+            <label for="bk-fname">First Name <span class="req">*</span></label>
+            <input type="text" id="bk-fname" placeholder="Rahul"/>
+          </div>
+          <div class="form-group-bk">
+            <label for="bk-lname">Last Name <span class="req">*</span></label>
+            <input type="text" id="bk-lname" placeholder="Kumar"/>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group-bk phone-group-bk">
+            <label for="bk-phone">Phone Number <span class="req">*</span></label>
+            <div class="phone-input-wrap">
+              <div class="country-select" style="pointer-events:none;background:rgba(255,255,255,0.05)">
+                <span id="cs-flag">????</span>
+                <span id="cs-code">+91</span>
+              </div>
+              <input type="tel" id="bk-phone" placeholder="98765 43210" maxlength="15"/>
+            </div>
+          </div>
+          <div class="form-group-bk">
+            <label for="bk-email">Email (optional)</label>
+            <input type="email" id="bk-email" placeholder="you@example.com"/>
+          </div>
+        </div>
+        <!-- Preferred Serviceman ID field (only shown when booking type = preferred) -->
+        <div class="form-group-bk" id="pref-sm-group" style="display:none">
+          <label for="bk-pref-sm-id">Preferred Serviceman ID <span class="req">*</span></label>
+          <div class="pref-sm-input-wrap">
+            <input type="text" id="bk-pref-sm-id" placeholder="e.g. SM1, SM3, NS-EL-823" autocomplete="off" />
+            <div class="pref-sm-result" id="pref-sm-result"></div>
+          </div>
+          <p style="font-size:.75rem;color:var(--text-m);margin-top:4px">?? You can find this ID on your previous booking confirmation or on the serviceman's card.</p>
+        </div>
+        <div class="form-group-bk">
+          <label for="bk-note">Special Instructions (optional)</label>
+          <textarea id="bk-note" rows="3" placeholder="e.g. Ring the bell twice, Park on left side, bring ladder"></textarea>
+        </div>
+        <div class="form-group-bk">
+          <label>How did you hear about us?</label>
+          <div class="hear-chips" id="hear-chips">
+            <button class="hchip" data-val="friend">?? Friend</button>
+            <button class="hchip" data-val="google">?? Google</button>
+            <button class="hchip" data-val="social">?? Social Media</button>
+            <button class="hchip" data-val="ad">?? Advertisement</button>
+            <button class="hchip" data-val="other">? Other</button>
+          </div>
+        </div>
+      </div>
+      <div class="bk-step-footer">
+        <button class="btn-back" data-target="4">? Back</button>
+        <button class="btn-next" id="s4-next" disabled>Review & Confirm <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
+      </div>
+    </section>
+
+    <!-- --- STEP 6: CONFIRM --- -->
+    <section class="bk-step" id="step-6">
+      <div class="bk-step-header">
+        <h1 class="bk-step-title">Review your booking</h1>
+        <p class="bk-step-sub">Everything looks good? Confirm to find your serviceman.</p>
+      </div>
+
+      <div class="confirm-grid">
+        <!-- Summary -->
+        <div class="bk-form-card">
+          <h3 class="confirm-section-title">Booking Summary</h3>
+          <div class="summary-rows" id="summary-rows"></div>
+        </div>
+
+        <!-- Auth gate -->
+        <div class="bk-form-card auth-gate-card">
+          <div class="auth-gate-tabs" id="auth-gate-tabs">
+            <button class="agt-tab active" id="agt-login-tab">Login</button>
+            <button class="agt-tab" id="agt-signup-tab">Create Account</button>
+            <div class="agt-indicator" id="agt-indicator"></div>
+          </div>
+
+          <!-- Login panel -->
+          <div class="auth-gate-panel active" id="agp-login">
+            <p class="auth-gate-intro">Sign in to confirm your booking</p>
+            <div class="form-group-bk">
+              <label for="ag-l-email">Email</label>
+              <input type="email" id="ag-l-email" placeholder="you@example.com"/>
+            </div>
+            <div class="form-group-bk pass-wrap-bk">
+              <label for="ag-l-pass">Password</label>
+              <input type="password" id="ag-l-pass" placeholder=""/>
+              <button type="button" class="pass-eye-bk" data-target="ag-l-pass">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+              </button>
+            </div>
+            <div class="auth-gate-error" id="ag-l-error"></div>
+            <button class="btn-confirm" id="ag-login-btn">Login & Confirm Booking</button>
+            <p class="auth-gate-switch">Don't have an account? <button class="agl-switch" id="switch-to-signup">Create one ?</button></p>
+          </div>
+
+          <!-- Signup panel -->
+          <div class="auth-gate-panel" id="agp-signup">
+            <p class="auth-gate-intro">Create account to confirm booking</p>
+            <div class="form-row-2">
+              <div class="form-group-bk"><label for="ag-s-fn">First Name</label><input type="text" id="ag-s-fn" placeholder="Rahul"/></div>
+              <div class="form-group-bk"><label for="ag-s-ln">Last Name</label><input type="text" id="ag-s-ln" placeholder="Kumar"/></div>
+            </div>
+            <div class="form-group-bk"><label for="ag-s-email">Email</label><input type="email" id="ag-s-email" placeholder="you@example.com"/></div>
+            <div class="form-group-bk"><label for="ag-s-phone">Phone</label><input type="tel" id="ag-s-phone" placeholder="+91 98765 43210"/></div>
+            <div class="form-group-bk pass-wrap-bk">
+              <label for="ag-s-pass">Password</label>
+              <input type="password" id="ag-s-pass" placeholder="Min. 8 characters"/>
+              <button type="button" class="pass-eye-bk" data-target="ag-s-pass">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+              </button>
+            </div>
+            <label class="bk-terms-row">
+              <input type="checkbox" id="ag-s-terms"/>
+              <span>I agree to the <a href="#" class="cyan-link">Terms of Service</a> & <a href="#" class="cyan-link">Privacy Policy</a></span>
+            </label>
+            <div class="auth-gate-error" id="ag-s-error"></div>
+            <button class="btn-confirm" id="ag-signup-btn">Create Account & Book</button>
+            <p class="auth-gate-switch">Already have an account? <button class="agl-switch" id="switch-to-login">Login ?</button></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bk-step-footer">
+        <button class="btn-back" data-target="4">? Edit Details</button>
+        <div></div>
+      </div>
+    </section>
+
+    <!-- --- ASSIGNMENT ANIMATION --- -->
+    <section class="bk-step" id="step-assign">
+      <div class="assign-scene">
+        <div class="assign-rings">
+          <div class="assign-ring r1"></div>
+          <div class="assign-ring r2"></div>
+          <div class="assign-ring r3"></div>
+        </div>
+        <div class="assign-icon" id="assign-service-icon">?</div>
+        <h2 class="assign-title">Finding your serviceman</h2>
+        <div class="assign-criteria" id="assign-criteria">
+          <div class="acrit" id="acrit-1"><span class="acrit-icon">??</span><span class="acrit-label">Matching Specialization</span><span class="acrit-status" id="astat-1"></span></div>
+          <div class="acrit" id="acrit-2"><span class="acrit-icon">??</span><span class="acrit-label">Checking Pincode Coverage</span><span class="acrit-status" id="astat-2"></span></div>
+          <div class="acrit" id="acrit-3"><span class="acrit-icon">??</span><span class="acrit-label">Verifying Time Slot</span><span class="acrit-status" id="astat-3"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --- BOOKING CONFIRMED --- -->
+    <section class="bk-step" id="step-done">
+      <div class="done-wrap">
+        <div class="done-checkmark" id="done-checkmark">
+          <svg viewBox="0 0 52 52" fill="none" width="52" height="52">
+            <circle cx="26" cy="26" r="25" stroke="url(#ck)" stroke-width="2" stroke-dasharray="157" stroke-dashoffset="157" id="ck-circle" stroke-linecap="round"/>
+            <path d="M14 26l8 8 16-16" stroke="url(#ck)" stroke-width="2.5" stroke-dasharray="40" stroke-dashoffset="40" id="ck-tick" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs><linearGradient id="ck" x1="0" y1="0" x2="52" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#00f5ff"/><stop offset="1" stop-color="#00ff88"/></linearGradient></defs>
+          </svg>
+        </div>
+        <h1 class="done-title" id="done-title">Request Sent! ??</h1>
+        <p class="done-sub" id="done-sub">Your request is being sent to professionals in your area.</p>
+
+        <!-- Waiting card  shown until serviceman accepts -->
+        <div class="assigned-sm-card" id="assigned-sm-card" style="text-align:center;padding:28px 20px;">
+          <div style="font-size:2.5rem;margin-bottom:12px;animation:pulse 1.5s ease-in-out infinite">??</div>
+          <div style="font-size:1rem;font-weight:700;color:var(--text-p);margin-bottom:8px" id="waiting-title">Waiting for Accept Service Request by Service Man</div>
+          <div style="font-size:0.85rem;color:var(--text-m);line-height:1.6" id="waiting-sub">
+            Once a serviceman accepts your request, their details will appear in your <strong>Dashboard</strong>.<br/>
+            You'll receive a notification automatically.
+          </div>
+          <div style="margin-top:18px;padding:10px 18px;border-radius:99px;background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.2);display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--cyan)">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:pulse 1s infinite;display:inline-block"></span>
+            <span id="done-status-text">Request pending  awaiting serviceman response</span>
+          </div>
+        </div>
+
+        <!-- Booking ID -->
+        <div class="booking-id-pill" id="booking-id-pill">
+          Booking ID: <strong id="booking-id-text"></strong>
+        </div>
+
+        <!-- Actions -->
+        <div class="done-actions">
+          <a href="dashboard.html" class="btn-done-primary">Go to My Dashboard ?</a>
+          <a href="booking.html" class="btn-done-secondary">Book Another Service</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating summary pill (shows after step 1 is done) -->
+  <div class="summary-pill" id="summary-pill" style="display:none">
+    <span class="sp-service" id="sp-service">? Electrical</span>
+    <span class="sp-sep"></span>
+    <span class="sp-pin" id="sp-pin">400058</span>
+    <span class="sp-sep"></span>
+    <span class="sp-time" id="sp-time">2:00 PM</span>
+  </div>
+
+  <!-- Toast -->
+  <div class="bk-toast" id="bk-toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="ns-store.js"></script>
+  <script src="booking.js"></script>
+</body>
+</html>
+
+
