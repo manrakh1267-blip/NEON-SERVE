@@ -268,7 +268,7 @@ async function initServicemanDashboard() {
 const panels  = document.querySelectorAll('.sm-panel');
 const navItems = document.querySelectorAll('.sm-nav-item[data-panel]');
 const topbarTitle = document.getElementById('sm-topbar-title');
-const PANEL_TITLES = { overview:'Dashboard', jobs:'My Jobs', schedule:'Schedule', earnings:'Earnings', messages:'Messages', profile:'Profile Settings' };
+const PANEL_TITLES = { overview:'Dashboard', jobs:'My Jobs', schedule:'Schedule', earnings:'Earnings', messages:'Messages', profile:'Profile Settings', 'pg-jobs':'PG Jobs', 'hostel-jobs':'Hostel Jobs' };
 
 function switchPanel(name) {
   panels.forEach(p => p.classList.remove('active'));

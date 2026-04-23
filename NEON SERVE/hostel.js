@@ -235,9 +235,60 @@ window.selectPaymentMode = async function(mode) {
       showToast('Offline payment selected. Waiting for Admin approval.');
     }
   } else {
-    showToast('Online payment gateway integration pending.');
+    // Razorpay Online Integration
+    if (typeof Razorpay === 'undefined') {
+      // Dynamically load script if not present
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => launchRazorpay();
+      document.body.appendChild(script);
+    } else {
+      launchRazorpay();
+    }
   }
 };
+
+function launchRazorpay() {
+  const rate = HOSTEL.plan === 'monthly' ? (PRICING.monthly_per_room || 299) : (PRICING.yearly_per_room || 249);
+  const totalAmount = HOSTEL.rooms * rate;
+  
+  const options = {
+    key: "rzp_test_neon_serve_dummy", // Use your actual Razorpay Key ID
+    amount: totalAmount * 100, // amount in paisa
+    currency: "INR",
+    name: "NeonServe B2B",
+    description: `Subscription for ${HOSTEL.plan} plan (${HOSTEL.rooms} rooms)`,
+    image: "https://your-logo-url.com/logo.png",
+    handler: async function (response) {
+      // On Success
+      showToast('Payment successful! Activating your plan...');
+      // Mark as active directly upon online payment
+      const ok = await NSStore.updateHostel(HOSTEL.id, { status: 'active' });
+      if (ok) {
+        HOSTEL.status = 'active';
+        localStorage.setItem('ns_hostel_user', JSON.stringify(HOSTEL));
+        updatePlanBanners();
+        showToast('✅ Plan activated successfully!', 'success');
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        showToast('Payment received but failed to update status. Contact support.', 'error');
+      }
+    },
+    prefill: {
+      name: HOSTEL.name || "Hostel Partner",
+      email: HOSTEL.owner_name + "@example.com",
+      contact: HOSTEL.id.replace(/\D/g, '') || "9999999999"
+    },
+    theme: {
+      color: "#00f5ff"
+    }
+  };
+  const rzp1 = new Razorpay(options);
+  rzp1.on('payment.failed', function (response){
+    showToast('Payment Failed: ' + response.error.description, 'error');
+  });
+  rzp1.open();
+}
 
 /* ── 10. PLAN BANNERS ── */
 function updatePlanBanners() {
