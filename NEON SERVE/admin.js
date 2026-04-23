@@ -546,6 +546,55 @@ window.openOrderModal = async function(id) {
       </div>
       <button class="adm-btn-primary" style="flex-shrink:0" onclick="adminUpdateOrderStatus('${o.id}')">Update</button>
     </div>
+
+    <!-- Assignment Audit Trail -->
+    ${(() => {
+      const audit = o.assignmentAudit;
+      if (!audit || !Array.isArray(audit) || !audit.length) return '';
+      const RESULT_STYLE = {
+        SELECTED:   { bg: 'rgba(0,255,136,.08)',  border: 'rgba(0,255,136,.25)',  color: '#00ff88', icon: '✅' },
+        PANEL_FULL: { bg: 'rgba(255,179,71,.08)', border: 'rgba(255,179,71,.25)', color: '#ffb300', icon: '⚠️' },
+        NO_MATCH:   { bg: 'rgba(255,77,77,.08)',  border: 'rgba(255,77,77,.25)',  color: '#ff6b6b', icon: '❌' },
+        SKIPPED:    { bg: 'rgba(255,255,255,.03)', border: 'rgba(255,255,255,.08)', color: 'var(--adm-text-secondary)', icon: '⏭' },
+      };
+      const rows = audit.map(a => {
+        const s = RESULT_STYLE[a.result] || RESULT_STYLE.SKIPPED;
+        return `<div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:10px;background:${s.bg};border:1px solid ${s.border};margin-bottom:8px;">
+          <span style="font-size:1rem;flex-shrink:0;">${s.icon}</span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:.85rem;color:${s.color};">${a.sm || '—'} <span style="font-size:.7rem;color:var(--adm-text-muted);font-weight:400;">${a.smId ? '· ' + a.smId : ''}</span></div>
+            <div style="font-size:.78rem;color:var(--adm-text-secondary);margin-top:2px;">${a.reason}</div>
+            ${(a.completed !== undefined) ? `<div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:3px;">Completed: ${a.completed} &nbsp;·&nbsp; Instant+Priority Load: ${a.instantPrio} &nbsp;·&nbsp; Rating: ⭐${a.rating}</div>` : ''}
+          </div>
+          <span style="font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:99px;background:${s.bg};border:1px solid ${s.border};color:${s.color};flex-shrink:0;">${a.result}</span>
+        </div>`;
+      }).join('');
+      return `
+    <div style="margin-top:20px;margin-bottom:20px;">
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--adm-text-muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+        <span>🧠</span> Assignment Audit Trail
+        <span style="font-size:.7rem;font-weight:500;color:var(--adm-text-muted);text-transform:none;letter-spacing:0;margin-left:4px;">— Why this serviceman was selected</span>
+      </div>
+      ${rows}
+    </div>`;
+    })()}
+
+    <!-- Admin Status Control -->
+    <div style="padding:14px 16px;border-radius:12px;background:rgba(0,245,255,.04);border:1px solid rgba(0,245,255,.1);display:flex;align-items:center;gap:12px;">
+      <div style="flex:1">
+        <div style="font-size:.78rem;font-weight:600;color:var(--text-s);margin-bottom:4px">Update Order Status</div>
+        <select id="adm-status-change" style="background:var(--bg-c);border:1px solid var(--border);color:var(--text-p);padding:6px 10px;border-radius:8px;font-size:.82rem;outline:none;width:100%">
+          <option value="">— Select new status —</option>
+          <option value="pending" ${o.status==='pending'?'selected':''}>Pending</option>
+          <option value="assigned" ${o.status==='assigned'?'selected':''}>Assigned</option>
+          <option value="accepted_by_sm" ${o.status==='accepted_by_sm'?'selected':''}>Accepted by SM</option>
+          <option value="ongoing" ${o.status==='ongoing'?'selected':''}>Ongoing</option>
+          <option value="completed" ${o.status==='completed'?'selected':''}>Completed</option>
+          <option value="cancelled" ${o.status==='cancelled'?'selected':''}>Cancelled</option>
+        </select>
+      </div>
+      <button class="adm-btn-primary" style="flex-shrink:0" onclick="adminUpdateOrderStatus('${o.id}')">Update</button>
+    </div>
   `;
   document.getElementById('order-modal').classList.remove('hidden');
 };

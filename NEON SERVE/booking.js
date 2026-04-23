@@ -851,28 +851,127 @@ async function showConfirmation() {
     }
 
   } else if (CS.bookingType === 'instant') {
+    // Instant: spec + pincode match, sorted by rating (highest first)
     const candidates = SERVICEMEN.filter(sm =>
       sm.spec === svc.spec && sm.pincs.includes(CS.pincode)
-    ).sort((a, b) => b.rating - a.rating);
+    ).sort((a, b) => (b.rating || 0) - (a.rating || 0));
     match = candidates[0] || null;
     if (match) {
       document.getElementById('done-sub').textContent =
         `⚡ Your service has been broadcast to ${match.name} and nearby professionals.`;
     }
+    CS._auditLog = match
+      ? [{ sm: match.name, smId: match.id, result: 'SELECTED', reason: 'Highest rated match for Instant broadcast' }]
+      : [{ sm: '—', smId: null, result: 'NO_MATCH', reason: 'No serviceman with matching spec and pincode found' }];
 
   } else {
-    // Standard: strict 3-way match (spec + pincode + timeslot)
-    match = SERVICEMEN.find(sm =>
+    // ── SMART STANDARD ASSIGNMENT ENGINE (5-tier) ──
+
+    // STEP 1: Base pool — spec + pincode + timeslot match
+    let pool = SERVICEMEN.filter(sm =>
+      sm.status === 'active' &&
       sm.spec === svc.spec &&
       sm.pincs.includes(CS.pincode) &&
       sm.slots.includes(CS.timeSlot)
-    ) || null;
-    
-    // We NO LONGER fall back to any other serviceman. All 3 criteria must match perfectly.
-    if (match) {
-      document.getElementById('done-sub').textContent = 'Your request has been sent to an available professional in your area.';
+    );
+
+    const auditLog = []; // Full reasoning log per candidate
+
+    if (!pool.length) {
+      match = null;
+      CS._auditLog = [{ sm: '—', smId: null, result: 'NO_MATCH', reason: 'No serviceman matched Specialization + Pincode + Time Slot' }];
+    } else {
+      // STEP 2: Fetch live pending jobs per SM to count standard jobs in panel
+      let ordersData = [];
+      try {
+        if (typeof NSStore !== 'undefined') {
+          ordersData = await NSStore.getOrders(); // returns array directly
+        }
+      } catch { ordersData = []; }
+
+      // Build per-SM stats from live orders
+      const smStats = {};
+      for (const sm of pool) {
+        const smOrders = ordersData.filter(o => o.smId === sm.id);
+        const stdActive = smOrders.filter(o =>
+          (o.type || '').includes('Standard') &&
+          ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)
+        ).length;
+        const completedCount = smOrders.filter(o => o.status === 'completed').length;
+        const instantPrioActive = smOrders.filter(o =>
+          (o.type || '').includes('Instant') || (o.type || '').includes('Priority') ||
+          (o.type || '').includes('⚡') || (o.type || '').includes('⭐')
+        ).filter(o => ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)).length;
+
+        smStats[sm.id] = { stdActive, completedCount, instantPrioActive };
+      }
+
+      // STEP 2 filter: exclude SMs with ≥2 Standard jobs in panel (for Standard bookings)
+      const eligible = pool.filter(sm => (smStats[sm.id]?.stdActive || 0) < 2);
+
+      if (!eligible.length) {
+        match = null;
+        auditLog.push({ sm: '(all)', smId: null, result: 'PANEL_FULL', reason: 'All matching servicemen already have 2 Standard jobs in panel — cannot assign' });
+        CS._auditLog = auditLog;
+      } else {
+        // STEP 3: Sort by fewest completed jobs
+        const sorted = [...eligible].sort((a, b) => {
+          const cA = smStats[a.id]?.completedCount || 0;
+          const cB = smStats[b.id]?.completedCount || 0;
+          if (cA !== cB) return cA - cB; // fewer completed = higher priority
+
+          // STEP 4: Tiebreak by fewest instant+priority active jobs
+          const ipA = smStats[a.id]?.instantPrioActive || 0;
+          const ipB = smStats[b.id]?.instantPrioActive || 0;
+          if (ipA !== ipB) return ipA - ipB; // fewer = higher priority
+
+          // STEP 5: Tiebreak by highest rating
+          return (b.rating || 0) - (a.rating || 0);
+        });
+
+        // Build audit trail for each candidate
+        pool.forEach(sm => {
+          const stats = smStats[sm.id] || {};
+          let result = 'SKIPPED';
+          let reason = '';
+
+          if (stats.stdActive >= 2) {
+            result = 'PANEL_FULL';
+            reason = `Panel full — already has ${stats.stdActive} Standard jobs`;
+          } else if (sm.id === sorted[0].id) {
+            result = 'SELECTED';
+            reason = `Fewest completed jobs (${stats.completedCount}), Instant+Priority load: ${stats.instantPrioActive}, Rating: ${sm.rating || 0}`;
+          } else {
+            const winner = smStats[sorted[0].id];
+            const wc = winner?.completedCount || 0;
+            const sc = stats.completedCount || 0;
+            if (sc > wc) {
+              reason = `More completed jobs (${sc}) than winner (${wc})`;
+            } else {
+              const wip = winner?.instantPrioActive || 0;
+              const sip = stats.instantPrioActive || 0;
+              if (sip > wip) {
+                reason = `Higher Instant+Priority load (${sip}) than winner (${wip})`;
+              } else {
+                reason = `Lower rating (${sm.rating || 0}) than winner (${sorted[0].rating || 0})`;
+                // Notify lower-rated serviceman
+                if (typeof NSStore !== 'undefined' && NSStore.pushSmNotification) {
+                  NSStore.pushSmNotification(sm.id,
+                    `⚠️ A new ${svc?.name} request in pincode ${CS.pincode} was assigned to another serviceman because their rating is higher than yours (${sm.rating || 0}). Deliver better service to improve your rating!`
+                  );
+                }
+              }
+            }
+          }
+          auditLog.push({ sm: sm.name, smId: sm.id, result, reason, completed: stats.completedCount || 0, instantPrio: stats.instantPrioActive || 0, rating: sm.rating || 0 });
+        });
+
+        match = sorted[0];
+        CS._auditLog = auditLog;
+        document.getElementById('done-sub').textContent = 'Your request has been sent to an available professional in your area.';
+      }
     }
-  }
+
 
   /* Populate confirmation card — hide SM identity until they accept */
   if (match) {
@@ -928,6 +1027,7 @@ async function showConfirmation() {
         area:          CS.area,
         address:       CS.address,
         amount:        finalPrice,
+        assignmentAudit: CS._auditLog || [],
       });
     }
   } catch(e) { 
