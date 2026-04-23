@@ -136,21 +136,24 @@ async function initServicemanDashboard() {
       let hostelBookings = [];
       if (typeof NSStore.getAllHostelBookings === 'function') {
          const allH = await NSStore.getAllHostelBookings();
-         hostelBookings = allH.filter(b => b.assigned_sm_id === SM_USER.id).map(b => ({
-           id: b.id.toString(),
-           service: b.service_type,
-           icon: '🏨',
-           customerName: b.hostel_name,
-           customerPhone: 'Hostel',
-           address: b.hostel_pincode,
-           date: new Date(b.created_at || Date.now()).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
-           time: b.preferred_time || 'Flexible',
-           status: b.status,
-           amount: 0,
-           issue: b.description,
-           type: 'Hostel Job',
-           assignedAt: b.created_at
-         }));
+         hostelBookings = allH.filter(b => b.assigned_sm_id === SM_USER.id).map(b => {
+           const isPg = b.hostel_id && b.hostel_id.startsWith('PG-');
+           return {
+             id: b.id.toString(),
+             service: b.service_type,
+             icon: isPg ? '🏠' : '🏨',
+             customerName: isPg ? (b.hostel_name || 'PG') : (b.hostel_name || 'Hostel'),
+             customerPhone: isPg ? 'PG' : 'Hostel',
+             address: b.hostel_pincode,
+             date: new Date(b.created_at || Date.now()).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
+             time: b.preferred_time || 'Flexible',
+             status: b.status,
+             amount: 0,
+             issue: b.description,
+             type: isPg ? 'PG Job' : 'Hostel Job',
+             assignedAt: b.created_at
+           };
+         });
       }
 
       const storeBookings = [...normalBookings, ...hostelBookings];
@@ -371,6 +374,9 @@ let jobFilter = 'all';
 function renderJobs() {
   const grid = document.getElementById('jobs-grid');
   let filtered = jobFilter === 'all' ? JOBS : JOBS.filter(j => j.status === jobFilter);
+  
+  // Exclude B2B jobs from the main My Jobs tab
+  filtered = filtered.filter(j => j.type !== 'Hostel Job' && j.type !== 'PG Job');
   
   if (SM_HAS_DUES) {
     filtered = filtered.filter(j => !(j.type?.toLowerCase().includes('priority') && (j.status === 'pending' || j.status === 'assigned')));
@@ -943,6 +949,12 @@ function renderTransactions() {
   setEl('earn-total', '₹' + offlineTotal.toLocaleString('en-IN'));
   setEl('earn-month', '₹' + thisMonth.toLocaleString('en-IN'));
   setEl('earn-pending', '₹' + pendingPayoutAmount.toLocaleString('en-IN'));
+
+  // B2B Jobs Earnings (currently displayed as counts)
+  const hostelCount = completed.filter(j => j.type === 'Hostel Job').length;
+  const pgCount = completed.filter(j => j.type === 'PG Job').length;
+  setEl('earn-hostel', hostelCount + ' Jobs');
+  setEl('earn-pg', pgCount + ' Jobs');
   
   // Compute chart total
   const chartTotalEl = document.getElementById('chart-total-label');
@@ -2295,8 +2307,8 @@ document.addEventListener('click', (e) => {
     jobsList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:32px;">Loading hostel jobs…</div>';
     try {
       const allBookings = await NSStore.getAllHostelBookings();
-      // Filter for jobs assigned specifically to this serviceman
-      const matched = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status !== 'completed' && b.status !== 'cancelled');
+      // Filter for hostel jobs assigned specifically to this serviceman
+      const matched = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status !== 'completed' && b.status !== 'cancelled' && (!b.hostel_id || !b.hostel_id.startsWith('PG-')));
 
       jobsBadge.textContent = matched.length;
       jobsBadge.style.display = matched.length ? '' : 'none';
@@ -2323,16 +2335,28 @@ document.addEventListener('click', (e) => {
                 <span>🕐 ${b.preferred_time||'Flexible'}</span>
               </div>
             </div>
-            <button class="sm-action-btn view-hostel-job-btn" data-panel="jobs" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:rgba(255,255,255,0.05);border:1px solid var(--border);">
-              View in My Jobs
+            <button class="sm-action-btn complete-hostel-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
+              ✓ Complete
             </button>
           </div>
         </div>
       `).join('');
 
-      document.querySelectorAll('.view-hostel-job-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchPanel('jobs');
+      document.querySelectorAll('.complete-hostel-job-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const btnEl = e.target;
+          const id = btnEl.getAttribute('data-id');
+          btnEl.disabled = true;
+          btnEl.textContent = 'Completing...';
+          try {
+            await NSStore.updateHostelBookingStatus(id, 'completed');
+            showToast('✅ Hostel Job marked as complete!', 'success');
+            loadHostelJobs();
+          } catch(err) {
+            showToast('Failed to complete job.', 'error');
+            btnEl.disabled = false;
+            btnEl.textContent = '✓ Complete';
+          }
         });
       });
     } catch(e) {

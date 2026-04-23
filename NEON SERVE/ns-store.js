@@ -599,6 +599,9 @@ const NSStore = (() => {
     requestHostelUnlock,
     approveHostelUnlock,
     getHostelUnlockRequests,
+    requestPgUnlock,
+    approvePgUnlock,
+    getPgUnlockRequests,
     getHostelRooms,
     // Notifications
     pushSmNotification,
@@ -698,8 +701,11 @@ const NSStore = (() => {
     let assigned_sm_id = null;
     let assigned_sm_name = null;
 
-    // Search for matching premium serviceman (hostel_unlocked = true)
-    const { data: smList } = await supabase.from('servicemen').select('*').eq('hostel_unlocked', true);
+    const isPgJob = bookingData.hostel_id.startsWith('PG-');
+
+    // Search for matching premium serviceman (hostel_unlocked or pg_unlocked = true)
+    const unlockField = isPgJob ? 'pg_unlocked' : 'hostel_unlocked';
+    const { data: smList } = await supabase.from('servicemen').select('*').eq(unlockField, true);
     
     if (smList && smList.length > 0) {
       const match = smList.find(sm => {
@@ -790,6 +796,23 @@ const NSStore = (() => {
 
   async function getHostelUnlockRequests() {
     const { data, error } = await supabase.from('servicemen').select('id,name,phone,spec,hostel_unlock_status,hostel_unlocked').eq('hostel_unlock_status', 'pending');
+    if (error) return [];
+    return data || [];
+  }
+
+  /* Serviceman PG Unlock */
+  async function requestPgUnlock(smId) {
+    const { error } = await supabase.from('servicemen').update({ pg_unlock_status: 'pending' }).eq('id', smId);
+    return !error;
+  }
+
+  async function approvePgUnlock(smId) {
+    const { error } = await supabase.from('servicemen').update({ pg_unlock_status: 'approved', pg_unlocked: true }).eq('id', smId);
+    return !error;
+  }
+
+  async function getPgUnlockRequests() {
+    const { data, error } = await supabase.from('servicemen').select('id,name,phone,spec,pg_unlock_status,pg_unlocked').eq('pg_unlock_status', 'pending');
     if (error) return [];
     return data || [];
   }

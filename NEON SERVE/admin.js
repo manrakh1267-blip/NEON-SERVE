@@ -1255,24 +1255,34 @@ async function loadAdminHostelBookings() {
   } catch(e) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#ff6b6b;">Failed to load.</td></tr>'; }
 }
 
-// Hostel unlock requests
+// Hostel and PG unlock requests
 async function loadHostelUnlockRequests() {
   const tbody = document.getElementById('unlock-requests-tbody');
   if (!tbody) return;
   tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Loading…</td></tr>';
   try {
-    const reqs = await NSStore.getHostelUnlockRequests();
-    if (!reqs.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">No pending unlock requests.</td></tr>'; return; }
-    tbody.innerHTML = reqs.map(sm => `
+    const hostelReqs = await NSStore.getHostelUnlockRequests();
+    const pgReqs = await NSStore.getPgUnlockRequests();
+    
+    const allReqs = [
+      ...hostelReqs.map(r => ({ ...r, reqType: 'Hostel' })),
+      ...pgReqs.map(r => ({ ...r, reqType: 'PG' }))
+    ];
+    
+    if (!allReqs.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">No pending unlock requests.</td></tr>'; return; }
+    
+    tbody.innerHTML = allReqs.map(sm => `
       <tr>
         <td style="font-family:monospace;font-size:12px;">${sm.id}</td>
         <td style="font-weight:600;">${sm.name}</td>
         <td>${sm.phone||'—'}</td>
         <td>${sm.spec||'—'}</td>
-        <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(255,179,0,0.1);color:#ffb300;">Pending</span></td>
         <td>
-          <button onclick="approveHostelUnlockAdmin('${sm.id}')" style="background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.25);color:#00ff88;padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;">
-            ✓ Approve Unlock
+          <span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(255,179,0,0.1);color:#ffb300;">Pending ${sm.reqType}</span>
+        </td>
+        <td>
+          <button onclick="${sm.reqType === 'Hostel' ? `approveHostelUnlockAdmin('${sm.id}')` : `approvePgUnlockAdmin('${sm.id}')`}" style="background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.25);color:#00ff88;padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;">
+            ✓ Approve ${sm.reqType}
           </button>
         </td>
       </tr>
@@ -1283,6 +1293,12 @@ async function loadHostelUnlockRequests() {
 async function approveHostelUnlockAdmin(smId) {
   const ok = await NSStore.approveHostelUnlock(smId);
   if (ok) { showAdminToast('✅ Hostel unlock approved for ' + smId); loadHostelUnlockRequests(); }
+  else showAdminToast('❌ Failed to approve.', 'error');
+}
+
+async function approvePgUnlockAdmin(smId) {
+  const ok = await NSStore.approvePgUnlock(smId);
+  if (ok) { showAdminToast('✅ PG unlock approved for ' + smId); loadHostelUnlockRequests(); }
   else showAdminToast('❌ Failed to approve.', 'error');
 }
 

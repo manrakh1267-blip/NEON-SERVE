@@ -297,9 +297,9 @@ function updatePlanBanners() {
       <div style="flex:1;">
         <div style="font-weight:700;font-size:1rem;color:var(--text-p);">Select Payment Mode</div>
       </div>
-      <div style="display:flex;gap:10px;">
-        <button class="h-btn" style="background:#1a1a2e;color:#fff;" onclick="selectPaymentMode('online')">Pay Online</button>
-        <button class="h-btn" style="background:var(--border);color:#fff;" onclick="selectPaymentMode('offline')">Pay Offline</button>
+      <div style="display:flex;gap:12px;">
+        <button onclick="selectPaymentMode('online')" style="padding:10px 20px;border-radius:10px;background:linear-gradient(135deg,rgba(0,245,255,0.1),rgba(0,255,136,0.1));border:1px solid rgba(0,245,255,0.3);color:var(--cyan);font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.2s;">💳 Pay Online</button>
+        <button onclick="selectPaymentMode('offline')" style="padding:10px 20px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text-pri);font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.2s;">💵 Pay Offline</button>
       </div>
     `;
   }
