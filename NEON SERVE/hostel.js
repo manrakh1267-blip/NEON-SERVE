@@ -380,11 +380,21 @@ async function loadRooms() {
           </tr>
         `;
       } else {
+        const hasActivePlan = HOSTEL.plan && HOSTEL.plan !== 'none' && HOSTEL.status === 'active';
+        
         if (HOSTEL.id.startsWith('PG-')) {
           html += `
             <tr id="row-${roomId}" style="background:rgba(255,179,71,0.05);">
               <td colspan="5" style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:16px;">
                 ⏳ Your PG student login will be automatically generated here once your subscription plan is activated.
+              </td>
+            </tr>
+          `;
+        } else if (!hasActivePlan) {
+          html += `
+            <tr id="row-${roomId}" style="background:rgba(255,179,71,0.05);">
+              <td colspan="5" style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:16px;">
+                ⏳ Please select and activate a subscription plan to start creating student logins.
               </td>
             </tr>
           `;
@@ -413,10 +423,15 @@ async function loadRooms() {
     tbody.innerHTML = '<tr><td colspan="5" class="h-table-empty" style="color:red;">Error loading rooms.</td></tr>';
   }
   
-  // Hide generate button for PGs since they auto-generate upon approval
-  if (HOSTEL.id.startsWith('PG-')) {
-    const genBtn = document.getElementById('generate-rooms-btn');
-    if (genBtn) genBtn.style.display = 'none';
+  // Hide generate button for PGs or inactive plans
+  const genBtn = document.getElementById('generate-rooms-btn');
+  if (genBtn) {
+    const hasActivePlan = HOSTEL.plan && HOSTEL.plan !== 'none' && HOSTEL.status === 'active';
+    if (HOSTEL.id.startsWith('PG-') || !hasActivePlan) {
+      genBtn.style.display = 'none';
+    } else {
+      genBtn.style.display = 'inline-block';
+    }
   }
 }
 
