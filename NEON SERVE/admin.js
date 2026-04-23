@@ -97,13 +97,14 @@ function startClock() {
 
 /* ── NAVIGATION ──────────────────────────────────────────── */
 const PAGE_TITLES = {
-  overview:   ['Overview', 'Welcome back, Admin'],
-  customers:  ['Customer Accounts', 'Manage and view all customer profiles'],
-  servicemen: ['Serviceman Accounts', 'View all active and inactive servicemen'],
-  orders:     ['Order History', 'All bookings across the platform'],
-  'create-sm':['Create Serviceman', 'Add a new serviceman account with credentials'],
-  revenue:    ['Commission Revenue', 'NeonServe platform fee earnings from servicemen'],
-  hostels:    ['Hostel Management', 'Create hostel accounts and manage service requests'],
+  overview:      ['Overview', 'Welcome back, Admin'],
+  customers:     ['Customer Accounts', 'Manage and view all customer profiles'],
+  servicemen:    ['Serviceman Accounts', 'View all active and inactive servicemen'],
+  orders:        ['Order History', 'All bookings across the platform'],
+  'create-sm':   ['Create Serviceman', 'Add a new serviceman account with credentials'],
+  revenue:       ['Commission Revenue', 'NeonServe platform fee earnings from servicemen'],
+  hostels:       ['Hostel Management', 'Create hostel accounts and manage service requests'],
+  'b2b-history': ['B2B Service History', 'All PG and Hostel job requests and completions'],
 };
 
 function setupNavigation() {
@@ -135,6 +136,8 @@ function switchPanel(name) {
   document.getElementById('adm-page-sub').textContent   = sub;
   // Close mobile sidebar
   document.getElementById('adm-sidebar').classList.remove('mobile-open');
+  // Load B2B history when panel is opened
+  if (name === 'b2b-history') loadB2BHistory();
 }
 
 /* ── OVERVIEW ────────────────────────────────────────────── */
@@ -1337,4 +1340,88 @@ function genHostelPass() {
   document.getElementById('ch-password').value = pass;
   document.getElementById('ch-password').style.borderColor = '#00ff88';
   setTimeout(() => document.getElementById('ch-password').style.borderColor = '', 1500);
+}
+
+/* ── B2B SERVICE HISTORY ────────────────────────────────────── */
+let _b2bAllData = [];
+let _b2bFilter  = 'all';
+
+const STATUS_BADGE = {
+  completed: 'background:rgba(0,255,136,.12);color:#00ff88;border:1px solid rgba(0,255,136,.25);',
+  pending:   'background:rgba(255,179,0,.12);color:#ffb300;border:1px solid rgba(255,179,0,.25);',
+  assigned:  'background:rgba(0,245,255,.12);color:#00f5ff;border:1px solid rgba(0,245,255,.25);',
+  cancelled: 'background:rgba(255,80,80,.12);color:#ff6b6b;border:1px solid rgba(255,80,80,.25);',
+};
+
+async function loadB2BHistory() {
+  const tbody = document.getElementById('b2b-history-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--adm-text-muted);">Loading…</td></tr>';
+  try {
+    _b2bAllData = await NSStore.getAllHostelBookings();
+    renderB2BTable(_b2bAllData);
+    // Update stats
+    const total     = _b2bAllData.length;
+    const completed = _b2bAllData.filter(b => b.status === 'completed').length;
+    const pending   = _b2bAllData.filter(b => b.status === 'pending').length;
+    const assigned  = _b2bAllData.filter(b => b.status === 'assigned').length;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('b2b-stat-total',     total);
+    set('b2b-stat-completed', completed);
+    set('b2b-stat-pending',   pending);
+    set('b2b-stat-assigned',  assigned);
+    // Badge in sidebar
+    const badge = document.getElementById('badge-b2b-history');
+    if (badge) { badge.textContent = pending; badge.style.display = pending ? '' : 'none'; }
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#ff6b6b;">Failed to load.</td></tr>';
+  }
+}
+
+function filterB2BHistory(filter) {
+  _b2bFilter = filter;
+  // Update tab styles
+  ['all','hostel','pg','completed','pending'].forEach(f => {
+    const btn = document.getElementById('b2b-f-' + f);
+    if (btn) {
+      btn.classList.toggle('b2b-ftab-active', f === filter);
+    }
+  });
+  let data = _b2bAllData;
+  if (filter === 'hostel')    data = data.filter(b => !b.hostel_id || !b.hostel_id.startsWith('PG-'));
+  if (filter === 'pg')        data = data.filter(b => b.hostel_id && b.hostel_id.startsWith('PG-'));
+  if (filter === 'completed') data = data.filter(b => b.status === 'completed');
+  if (filter === 'pending')   data = data.filter(b => b.status === 'pending');
+  renderB2BTable(data);
+}
+
+function renderB2BTable(data) {
+  const tbody = document.getElementById('b2b-history-tbody');
+  if (!tbody) return;
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--adm-text-muted);">No records found.</td></tr>';
+    return;
+  }
+  const SVC_ICONS = { Electrical:'⚡', Carpentry:'🪵', Plumbing:'🔧', 'AC Servicing':'❄️' };
+  tbody.innerHTML = data.map(b => {
+    const isPg   = b.hostel_id && b.hostel_id.startsWith('PG-');
+    const type   = isPg
+      ? '<span style="padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(0,245,255,.12);color:#00f5ff;border:1px solid rgba(0,245,255,.25);">🏠 PG</span>'
+      : '<span style="padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(123,97,255,.12);color:#a78bfa;border:1px solid rgba(123,97,255,.25);">🏨 Hostel</span>';
+    const sIcon  = SVC_ICONS[b.service_type] || '🔨';
+    const stBadge = STATUS_BADGE[b.status] || 'background:rgba(255,255,255,.06);color:var(--adm-text-secondary);border:1px solid rgba(255,255,255,.1);';
+    const date   = b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—';
+    return `<tr>
+      <td>${type}</td>
+      <td style="font-weight:600;">${b.hostel_name || '—'}<br><span style="font-size:11px;color:var(--adm-text-muted);">📍 ${b.hostel_pincode || '—'}</span></td>
+      <td>${sIcon} ${b.service_type || '—'}</td>
+      <td style="max-width:180px;color:var(--adm-text-secondary);font-size:12px;">${b.description || '—'}</td>
+      <td style="font-size:12px;color:var(--adm-text-secondary);">${b.preferred_time || 'Any'}</td>
+      <td style="font-size:12px;">${b.assigned_sm_name || '<span style="color:var(--adm-text-muted);">Unassigned</span>'}</td>
+      <td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;${stBadge}">${b.status}</span></td>
+      <td style="font-size:12px;color:var(--adm-text-muted);">${date}</td>
+    </tr>`;
+  }).join('');
+}
+
 }
