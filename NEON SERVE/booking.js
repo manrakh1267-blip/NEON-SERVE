@@ -528,15 +528,19 @@ function renderSlots() {
     const isSel     = CS.timeSlot === s;
     const isCovered = coveredSlots.has(s);
 
-    if (!isCovered) {
-      // No matching serviceman covers this slot — show as booked/unavailable
-      return `<button class="slot-btn booked" disabled
-        style="opacity:0.45;cursor:not-allowed;background:rgba(255,77,77,.08);border-color:rgba(255,77,77,.2);color:rgba(255,107,107,.6);"
-        title="No serviceman available at this time in your area">${s}</button>`;
+    if (isSel) {
+      return `<button class="slot-btn selected">${s}</button>`;
     }
 
-    const cls = `slot-btn ${isSel ? 'selected' : 'available'}`;
-    return `<button class="${cls}">${s}</button>`;
+    if (!isCovered) {
+      // No matching serviceman right now — still bookable, but warn customer
+      // A new serviceman may be added by admin to fulfil this slot
+      return `<button class="slot-btn available slot-no-sm"
+        style="border-color:rgba(255,179,71,.35);color:rgba(255,179,71,.85);background:rgba(255,179,71,.06);"
+        title="No serviceman currently available for this slot — booking will be pending until one is assigned">${s} ⚠️</button>`;
+    }
+
+    return `<button class="slot-btn available">${s}</button>`;
   }).join('');
 
   // Show info message if no slots are covered at all
