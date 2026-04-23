@@ -974,6 +974,9 @@ if (createHostelForm) {
     const msg = document.getElementById('ch-msg');
     const btn = e.submitter; btn.disabled = true; btn.textContent = 'Creating…';
     try {
+      const type = document.getElementById('ch-type') ? document.getElementById('ch-type').value : 'HST';
+      const roomsVal = type === 'PG' ? 1 : document.getElementById('ch-rooms').value;
+      
       await NSStore.createHostel({
         id:         document.getElementById('ch-id').value.trim(),
         name:       document.getElementById('ch-name').value.trim(),
@@ -982,11 +985,11 @@ if (createHostelForm) {
         email:      document.getElementById('ch-email').value.trim(),
         city:       document.getElementById('ch-city').value.trim(),
         pincode:    document.getElementById('ch-pincode').value.trim(),
-        rooms:      document.getElementById('ch-rooms').value,
+        rooms:      roomsVal,
         password:   document.getElementById('ch-password').value,
       });
       msg.style.color = '#00ff88';
-      msg.textContent = '✅ Hostel account created successfully!';
+      msg.textContent = '✅ Account created successfully!';
       createHostelForm.reset();
     } catch(err) { msg.style.color='#ff6b6b'; msg.textContent='❌ '+err.message; }
     btn.disabled = false; btn.textContent = 'Create Hostel Account';
@@ -1198,7 +1201,29 @@ window.approveHostelPlan = async function(hostelId) {
   );
   if(ok) {
     await NSStore.updateHostel(hostelId, { status: 'active' });
-    showAdminToast('Payment approved and plan activated!');
+    
+    // Auto-generate the single room for PG accounts immediately upon plan activation
+    if (hostelId.startsWith('PG-')) {
+      const roomId = `${hostelId}-R1`;
+      const existingRooms = await NSStore.getHostelRooms(hostelId);
+      if (!existingRooms.find(r => r.id === roomId)) {
+        const pass = Math.floor(1000 + Math.random() * 9000).toString();
+        await NSStore.createHostel({
+          id: roomId,
+          name: `${h.name} - PG Student`,
+          password: pass,
+          owner_name: 'STUDENT',
+          phone: h.phone,
+          email: h.email,
+          city: h.city,
+          address: h.address,
+          pincode: h.pincode,
+          rooms: 1
+        });
+      }
+    }
+    
+    showAdminToast('Payment approved. Plan activated!');
     openHostelModal(hostelId);
     loadAdminHostels();
   }
@@ -1279,10 +1304,12 @@ document.addEventListener('click', e => {
 
 /* ── Hostel ID & Password Auto-Generators ── */
 function genHostelId() {
+  const typeEl = document.getElementById('ch-type');
+  const prefix = (typeEl && typeEl.value === 'PG') ? 'PG' : 'HST';
   const cityEl = document.getElementById('ch-city');
   const city = (cityEl && cityEl.value.trim()) ? cityEl.value.trim().toUpperCase().replace(/\s+/g,'-').slice(0,10) : 'CITY';
   const num = Math.floor(1000 + Math.random() * 9000);
-  document.getElementById('ch-id').value = `HST-${city}-${num}`;
+  document.getElementById('ch-id').value = `${prefix}-${city}-${num}`;
   document.getElementById('ch-id').style.borderColor = '#00f5ff';
   setTimeout(() => document.getElementById('ch-id').style.borderColor = '', 1500);
 }

@@ -349,7 +349,7 @@ async function loadRooms() {
       const existing = existingRooms.find(r => r.id === roomId);
       
       if (existing) {
-        let displayName = existing.name;
+        let displayName = existing.name || `Room ${i}`;
         if (displayName.startsWith(HOSTEL.name + ' - ')) {
           displayName = displayName.replace(HOSTEL.name + ' - ', '');
         }
@@ -394,6 +394,12 @@ async function loadRooms() {
     tbody.innerHTML = html;
   } catch(e) {
     tbody.innerHTML = '<tr><td colspan="5" class="h-table-empty" style="color:red;">Error loading rooms.</td></tr>';
+  }
+  
+  // Hide generate button for PGs since they auto-generate upon approval
+  if (HOSTEL.id.startsWith('PG-')) {
+    const genBtn = document.getElementById('generate-rooms-btn');
+    if (genBtn) genBtn.style.display = 'none';
   }
 }
 
