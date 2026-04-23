@@ -628,7 +628,7 @@ const NSStore = (() => {
   }
 
   async function getHostels() {
-    const { data, error } = await supabase.from('hostels').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('hostels').select('*').neq('owner_name', 'STUDENT').order('created_at', { ascending: false });
     if (error) return [];
     return data || [];
   }
