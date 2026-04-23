@@ -16,14 +16,11 @@
 html {
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
-  height: 100%;
 }
 body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: contain;
-  min-height: 100%;
   overflow-x: hidden !important; /* No sideways scroll ever */
-  overflow-y: auto !important;   /* Always allow vertical scroll */
 }
 
 /* ============================================================
@@ -38,6 +35,8 @@ body {
     width: 100%;
     box-sizing: border-box;
     overflow: visible;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   /* Prevent nav-actions from spilling off screen */
@@ -99,7 +98,6 @@ body {
   }
   /* Make sure the page body can scroll freely */
   body:not(:has(.sidebar)) {
-    overflow-y: auto !important;
     height: auto !important;
   }
   .hero-content { padding: 0 20px; }
@@ -358,6 +356,8 @@ body {
   .stats-grid { grid-template-columns: 1fr !important; }
   .quick-book-grid { grid-template-columns: repeat(2,1fr) !important; }
   .panel { padding: 12px 10px 80px !important; }
+  .nav-logo span { display: none; }
+  .theme-toggle { display: none; }
 }
 
 /* ============================================================
