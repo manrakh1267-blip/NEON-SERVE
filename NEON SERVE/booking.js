@@ -971,7 +971,7 @@ async function showConfirmation() {
         document.getElementById('done-sub').textContent = 'Your request has been sent to an available professional in your area.';
       }
     }
-
+  } // end Standard block
 
   /* Populate confirmation card — hide SM identity until they accept */
   if (match) {
