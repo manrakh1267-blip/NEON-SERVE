@@ -380,21 +380,31 @@ async function loadRooms() {
           </tr>
         `;
       } else {
-        html += `
-          <tr id="row-${roomId}" style="background:rgba(255,179,71,0.05);">
-            <td style="font-weight:600;">
-              <input type="text" id="name-input-${roomId}" class="h-input" placeholder="e.g. Room ${i}" style="width:120px;padding:4px 8px;font-size:12px;">
-            </td>
-            <td style="font-family:monospace;color:var(--text-muted);">${roomId}</td>
-            <td>
-              <input type="text" id="pass-input-${roomId}" class="h-input" placeholder="Password" style="width:100px;padding:4px 8px;font-size:12px;">
-            </td>
-            <td><span class="badge badge-none" style="background:transparent;border:1px dashed var(--border);color:var(--text-muted);">Unassigned</span></td>
-            <td>
-              <button onclick="saveRoom('${roomId}', false)" id="save-btn-${roomId}" class="h-btn-primary" style="padding:4px 10px;font-size:12px;background:rgba(255,179,71,0.1);color:var(--amber);border-color:rgba(255,179,71,0.3);">Create</button>
-            </td>
-          </tr>
-        `;
+        if (HOSTEL.id.startsWith('PG-')) {
+          html += `
+            <tr id="row-${roomId}" style="background:rgba(255,179,71,0.05);">
+              <td colspan="5" style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:16px;">
+                ⏳ Your PG student login will be automatically generated here once your subscription plan is activated.
+              </td>
+            </tr>
+          `;
+        } else {
+          html += `
+            <tr id="row-${roomId}" style="background:rgba(255,179,71,0.05);">
+              <td style="font-weight:600;">
+                <input type="text" id="name-input-${roomId}" class="h-input" placeholder="e.g. Room ${i}" style="width:120px;padding:4px 8px;font-size:12px;">
+              </td>
+              <td style="font-family:monospace;color:var(--text-muted);">${roomId}</td>
+              <td>
+                <input type="text" id="pass-input-${roomId}" class="h-input" placeholder="Password" style="width:100px;padding:4px 8px;font-size:12px;">
+              </td>
+              <td><span class="badge badge-none" style="background:transparent;border:1px dashed var(--border);color:var(--text-muted);">Unassigned</span></td>
+              <td>
+                <button onclick="saveRoom('${roomId}', false)" id="save-btn-${roomId}" class="h-btn-primary" style="padding:4px 10px;font-size:12px;background:rgba(255,179,71,0.1);color:var(--amber);border-color:rgba(255,179,71,0.3);">Create</button>
+              </td>
+            </tr>
+          `;
+        }
       }
     }
     
