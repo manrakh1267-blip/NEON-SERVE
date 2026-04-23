@@ -623,74 +623,90 @@ window.openOrderModal = async function(id) {
     });
     const winner = sorted[0];
 
-    const STYLE = {
-      SELECTED:   { bg:'rgba(0,255,136,.08)',   brd:'rgba(0,255,136,.3)',   col:'#00ff88', icon:'✅' },
-      PANEL_FULL: { bg:'rgba(255,179,71,.08)',  brd:'rgba(255,179,71,.3)',  col:'#ffb300', icon:'⚠️' },
-      SKIPPED:    { bg:'rgba(255,255,255,.03)', brd:'rgba(255,255,255,.1)', col:'var(--adm-text-secondary)', icon:'⏭️' },
-      ASSIGNED:   { bg:'rgba(0,245,255,.08)',   brd:'rgba(0,245,255,.3)',   col:'var(--cyan)', icon:'🎯' },
+    const RESULT_META = {
+      ASSIGNED:   { col:'var(--cyan)',  bg:'rgba(0,245,255,.08)',  brd:'rgba(0,245,255,.25)',  badge:'🎯 Assigned'   },
+      SELECTED:   { col:'#00ff88',     bg:'rgba(0,255,136,.08)',  brd:'rgba(0,255,136,.25)',  badge:'✅ Would Assign' },
+      PANEL_FULL: { col:'#ffb300',     bg:'rgba(255,179,71,.08)', brd:'rgba(255,179,71,.25)', badge:'⚠️ Panel Full'  },
+      SKIPPED:    { col:'var(--adm-text-secondary)', bg:'rgba(255,255,255,.02)', brd:'rgba(255,255,255,.08)', badge:'⏭ Skipped' },
     };
 
-    const rows = pool.map(s => {
+    const tableRows = pool.map(s => {
       const stat = smStats[s.id] || {};
-      const isWinner = winner && s.id === winner.id;
-      const isPanelFull = isStandard && (stat.stdActive || 0) >= 2;
+      const isPanelFull        = isStandard && (stat.stdActive || 0) >= 2;
       const isActuallyAssigned = s.id === o.smId;
+      const isWinner           = winner && s.id === winner.id;
 
-      let result, reason, st;
+      let result, reason;
       if (isPanelFull) {
-        result = 'PANEL_FULL'; st = STYLE.PANEL_FULL;
-        reason = `Panel full — has ${stat.stdActive} Standard jobs active (max 2)`;
+        result = 'PANEL_FULL';
+        reason = `Panel full — already has ${stat.stdActive} active Standard jobs (max 2 allowed)`;
       } else if (isActuallyAssigned) {
-        result = 'ASSIGNED'; st = STYLE.ASSIGNED;
-        if (isWinner) {
-          reason = isInstant
-            ? `Highest rated match for Instant broadcast (⭐${s.rating || 0})`
-            : `Fewest completed jobs (${stat.completed}), load: ${stat.ipActive} Instant/Priority, rating ⭐${s.rating || 0}`;
-        } else {
-          reason = `Manually assigned by admin`;
-        }
+        result = 'ASSIGNED';
+        reason = isWinner
+          ? (isInstant ? `Highest rated for Instant broadcast` : `Fewest completed jobs · lowest active load · best fit`)
+          : `Manually assigned by admin`;
       } else if (isWinner && !isActuallyAssigned) {
-        result = 'SELECTED'; st = STYLE.SELECTED;
-        reason = `Would be auto-selected — fewest completed (${stat.completed}), load ${stat.ipActive}, ⭐${s.rating || 0}`;
+        result = 'SELECTED';
+        reason = `Would have been auto-assigned (least completed jobs & load)`;
       } else {
-        result = 'SKIPPED'; st = STYLE.SKIPPED;
+        result = 'SKIPPED';
         const wStat = winner ? smStats[winner.id] : {};
         if ((stat.completed || 0) > (wStat?.completed || 0))
-          reason = `More completed jobs (${stat.completed}) than selected (${wStat?.completed || 0})`;
+          reason = `More completed jobs (${stat.completed}) vs winner's (${wStat?.completed || 0})`;
         else if ((stat.ipActive || 0) > (wStat?.ipActive || 0))
-          reason = `Higher Instant/Priority load (${stat.ipActive}) than selected (${wStat?.ipActive || 0})`;
+          reason = `Higher Instant/Priority load (${stat.ipActive}) vs winner's (${wStat?.ipActive || 0})`;
         else
-          reason = `Lower rating (⭐${s.rating || 0}) than selected (⭐${winner?.rating || 0})`;
+          reason = `Lower rating ⭐${s.rating || 0} vs winner's ⭐${winner?.rating || 0}`;
       }
 
-      return `<div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:10px;background:${st.bg};border:1px solid ${st.brd};margin-bottom:8px;">
-        <span style="font-size:1rem;flex-shrink:0">${st.icon}</span>
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:.85rem;color:${st.col}">${s.name}
-            <span style="font-size:.7rem;font-weight:400;color:var(--adm-text-muted)">· ${s.id}</span>
-          </div>
-          <div style="font-size:.78rem;color:var(--adm-text-secondary);margin-top:2px">${reason}</div>
-          <div style="font-size:.7rem;color:var(--adm-text-muted);margin-top:3px">
-            Completed: ${stat.completed || 0} &nbsp;·&nbsp;
-            Active Std: ${stat.stdActive || 0} &nbsp;·&nbsp;
-            Instant+Priority: ${stat.ipActive || 0} &nbsp;·&nbsp;
-            Rating: ⭐${s.rating || 0}
-          </div>
-        </div>
-        <span style="font-size:.68rem;font-weight:700;padding:2px 9px;border-radius:99px;background:${st.bg};border:1px solid ${st.brd};color:${st.col};flex-shrink:0">${result}</span>
-      </div>`;
+      const m  = RESULT_META[result];
+      const hl = (isActuallyAssigned || (isWinner && !isActuallyAssigned))
+        ? `background:${m.bg};`
+        : '';
+
+      return `<tr style="${hl}border-bottom:1px solid rgba(255,255,255,.05);">
+        <td style="padding:10px 12px;white-space:nowrap;">
+          <span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:.68rem;font-weight:700;background:${m.bg};border:1px solid ${m.brd};color:${m.col}">${m.badge}</span>
+        </td>
+        <td style="padding:10px 12px;">
+          <div style="font-weight:700;font-size:.85rem;color:${m.col}">${s.name}</div>
+          <div style="font-size:.7rem;color:var(--adm-text-muted);margin-top:1px;font-family:monospace">${s.id}</div>
+        </td>
+        <td style="padding:10px 12px;text-align:center;font-size:.82rem;font-weight:600;">${stat.completed || 0}</td>
+        <td style="padding:10px 12px;text-align:center;font-size:.82rem;font-weight:600;${(stat.stdActive||0)>=2?'color:#ffb300;':''}">${stat.stdActive || 0} / 2</td>
+        <td style="padding:10px 12px;text-align:center;font-size:.82rem;font-weight:600;">${stat.ipActive || 0}</td>
+        <td style="padding:10px 12px;text-align:center;font-size:.82rem;font-weight:600;">⭐ ${s.rating || 0}</td>
+        <td style="padding:10px 12px;font-size:.76rem;color:var(--adm-text-secondary);max-width:200px;">${reason}</td>
+      </tr>`;
     }).join('');
 
     auditEl.innerHTML = `
-      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--adm-text-muted);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--adm-text-muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
         🧠 Assignment Audit Trail
-        <span style="text-transform:none;letter-spacing:0;font-weight:500;margin-left:4px;">— Why this serviceman was selected</span>
+        <span style="text-transform:none;letter-spacing:0;font-weight:500;margin-left:4px;">— All candidates evaluated for this booking</span>
       </div>
       <div style="font-size:.75rem;color:var(--adm-text-muted);margin-bottom:12px;padding:8px 12px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid rgba(255,255,255,.07);">
-        Matched on: <strong>${svcName}</strong> · Pincode <strong>${o.pincode || '—'}</strong>${isStandard ? ' · Slot <strong>' + (o.time || '—') + '</strong>' : ' · <span style="color:var(--cyan)">⚡ Instant (all matching pincodes)</span>'}
+        Matched on: <strong>${svcName}</strong>
+        &nbsp;·&nbsp; Pincode <strong>${o.pincode || '—'}</strong>
+        ${isStandard ? `&nbsp;·&nbsp; Slot <strong>${o.time || '—'}</strong>` : `&nbsp;·&nbsp; <span style="color:var(--cyan)">⚡ Instant (pincode match only)</span>`}
         &nbsp;·&nbsp; <strong>${pool.length}</strong> candidate${pool.length !== 1 ? 's' : ''} found
       </div>
-      ${rows}`;
+      <div style="overflow-x:auto;border-radius:10px;border:1px solid rgba(255,255,255,.08);">
+        <table style="width:100%;border-collapse:collapse;font-family:'Space Grotesk',sans-serif;">
+          <thead>
+            <tr style="background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.1);">
+              <th style="padding:9px 12px;text-align:left;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--adm-text-muted);white-space:nowrap;">Status</th>
+              <th style="padding:9px 12px;text-align:left;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--adm-text-muted);">Serviceman</th>
+              <th style="padding:9px 12px;text-align:center;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--adm-text-muted);white-space:nowrap;">Completed</th>
+              <th style="padding:9px 12px;text-align:center;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--adm-text-muted);white-space:nowrap;">Std Panel</th>
+              <th style="padding:9px 12px;text-align:center;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--adm-text-muted);white-space:nowrap;">Inst+Pri</th>
+              <th style="padding:9px 12px;text-align:center;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--adm-text-muted);">Rating</th>
+              <th style="padding:9px 12px;text-align:left;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--adm-text-muted);">Why</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>`;
   }, 100);
 };
 
