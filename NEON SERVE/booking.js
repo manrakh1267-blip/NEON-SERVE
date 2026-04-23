@@ -473,48 +473,89 @@ renderSlots();
 
 
 function renderSlots() {
-  document.getElementById('slot-avail-msg').style.display = 'none';
+  const msgEl = document.getElementById('slot-avail-msg');
+  if (msgEl) msgEl.style.display = 'none';
   if (!CS.date) return;
-  
-  const now = new Date();
-  const currentDay = now.getDate();
-  const currentHour = now.getHours();
-  const currentMinute = now.getMinutes();
 
-  DOM.slotsGrid.innerHTML = ALL_SLOTS.map((s) => {
+  const now         = new Date();
+  const currentDay  = now.getDate();
+  const currentHour = now.getHours();
+  const currentMin  = now.getMinutes();
+
+  // ── Build set of slots covered by matching servicemen ──
+  const svc = SERVICES.find(s => s.id === CS.serviceId);
+  let coveredSlots = new Set();
+
+  if (svc && CS.pincode && SERVICEMEN.length > 0) {
+    const matching = SERVICEMEN.filter(sm =>
+      sm.status === 'active' &&
+      sm.spec === svc.spec &&
+      sm.pincs && sm.pincs.includes(CS.pincode)
+    );
+    matching.forEach(sm => {
+      if (Array.isArray(sm.slots)) {
+        sm.slots.forEach(slot => coveredSlots.add(slot));
+      }
+    });
+  } else {
+    // No service/pincode selected yet — show all as available
+    ALL_SLOTS.forEach(s => coveredSlots.add(s));
+  }
+
+  const noSlotsAtAll = coveredSlots.size === 0;
+
+  DOM.slotsGrid.innerHTML = ALL_SLOTS.map(s => {
+    // Check if past
     let isPast = false;
     if (CS.date === currentDay) {
       const parts = s.match(/(\d+):(\d+)\s(AM|PM)/);
-      let hour = parseInt(parts[1], 10);
-      const min = parseInt(parts[2], 10);
-      const ampm = parts[3];
-      if (ampm === 'PM' && hour !== 12) hour += 12;
-      if (ampm === 'AM' && hour === 12) hour = 0;
-      
-      if (hour < currentHour || (hour === currentHour && min <= currentMinute)) {
-        isPast = true;
+      if (parts) {
+        let hour = parseInt(parts[1], 10);
+        const min  = parseInt(parts[2], 10);
+        const ampm = parts[3];
+        if (ampm === 'PM' && hour !== 12) hour += 12;
+        if (ampm === 'AM' && hour === 12)  hour = 0;
+        if (hour < currentHour || (hour === currentHour && min <= currentMin)) {
+          isPast = true;
+        }
       }
     }
 
     if (isPast) {
-      return `<button class="slot-btn past" disabled style="opacity:0.3;cursor:not-allowed">${s}</button>`;
+      return `<button class="slot-btn past" disabled style="opacity:0.3;cursor:not-allowed;" title="Time passed">${s}</button>`;
     }
 
-    const isSel = CS.timeSlot === s;
+    const isSel     = CS.timeSlot === s;
+    const isCovered = coveredSlots.has(s);
+
+    if (!isCovered) {
+      // No matching serviceman covers this slot — show as booked/unavailable
+      return `<button class="slot-btn booked" disabled
+        style="opacity:0.45;cursor:not-allowed;background:rgba(255,77,77,.08);border-color:rgba(255,77,77,.2);color:rgba(255,107,107,.6);"
+        title="No serviceman available at this time in your area">${s}</button>`;
+    }
+
     const cls = `slot-btn ${isSel ? 'selected' : 'available'}`;
     return `<button class="${cls}">${s}</button>`;
   }).join('');
+
+  // Show info message if no slots are covered at all
+  if (noSlotsAtAll && msgEl) {
+    msgEl.textContent = '⚠️ No serviceman is available in pincode ' + (CS.pincode || '—') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later.';
+    msgEl.style.display = 'block';
+  }
 
   document.querySelectorAll('.slot-btn.available').forEach(b => {
     b.addEventListener('click', () => {
       document.querySelectorAll('.slot-btn').forEach(x => x.classList.remove('selected'));
       b.classList.add('selected');
-      CS.timeSlot = b.textContent;
+      CS.timeSlot = b.textContent.trim();
       s3Next.disabled = false;
       updatePill();
     });
   });
 }
+
 
 s3Next.addEventListener('click', () => goToStep(5));
 
