@@ -407,7 +407,8 @@ input, select, textarea { font-family: inherit; }
 .hero {
   position: relative; width: 100%; height: 100vh; min-height: 680px;
   display: flex; align-items: center; justify-content: center;
-  overflow: hidden; padding-top: var(--nav-h);
+  overflow: clip; padding-top: var(--nav-h);
+  /* overflow:clip instead of hidden — clips visuals but does NOT block scroll */
 }
 
 .hero-video-wrap {
