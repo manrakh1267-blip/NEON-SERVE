@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Admin Panel — NeonServe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin Panel � NeonServe</title>
   <meta name="description" content="NeonServe administrator control panel." />
     <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -22,7 +22,7 @@
 </head>
 <body>
 
-  <!-- ══ ADMIN LOGIN GATE ══ -->
+  <!-- -- ADMIN LOGIN GATE -- -->
   <div id="admin-gate" class="admin-gate">
     <div class="gate-bg">
       <div class="gate-orb gate-orb1"></div>
@@ -38,7 +38,7 @@
         </svg>
         <span>NeonServe</span>
       </div>
-      <div class="gate-badge">🔐 Admin Access Only</div>
+      <div class="gate-badge">?? Admin Access Only</div>
       <h1 class="gate-title">Admin Panel</h1>
       <p class="gate-sub">Enter your admin credentials to continue.</p>
       <form id="admin-login-form" class="gate-form" novalidate>
@@ -53,10 +53,10 @@
           <label>Password</label>
           <div class="gate-input-wrap">
             <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
-            <input type="password" id="gate-pass" placeholder="••••••••" autocomplete="current-password" />
+            <input type="password" id="gate-pass" placeholder="��������" autocomplete="current-password" />
           </div>
         </div>
-        <div class="gate-err" id="gate-err">❌ Invalid credentials. Try admin / admin123</div>
+        <div class="gate-err" id="gate-err">? Invalid credentials. Try admin / admin123</div>
         <button type="submit" class="gate-btn" id="gate-submit">
           <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
           Sign In to Admin Panel
@@ -66,7 +66,7 @@
     </div>
   </div>
 
-  <!-- ══ MAIN ADMIN APP ══ -->
+  <!-- -- MAIN ADMIN APP -- -->
   <div id="admin-app" class="admin-app hidden">
 
     <!-- SIDEBAR -->
@@ -166,43 +166,43 @@
         </div>
       </header>
 
-      <!-- ══ PANELS ══ -->
+      <!-- -- PANELS -- -->
       <div class="adm-content" id="adm-content">
 
-        <!-- ── OVERVIEW PANEL ── -->
+        <!-- -- OVERVIEW PANEL -- -->
         <section class="adm-panel active" id="panel-overview">
           <div class="adm-stat-grid">
             <div class="adm-stat-card adm-stat-cyan">
-              <div class="adm-stat-icon">👥</div>
+              <div class="adm-stat-icon">??</div>
               <div class="adm-stat-info">
                 <div class="adm-stat-num" id="st-customers">5</div>
                 <div class="adm-stat-label">Total Customers</div>
               </div>
-              <div class="adm-stat-trend up">↑ 12%</div>
+              <div class="adm-stat-trend up">? 12%</div>
             </div>
             <div class="adm-stat-card adm-stat-green">
-              <div class="adm-stat-icon">👷</div>
+              <div class="adm-stat-icon">??</div>
               <div class="adm-stat-info">
                 <div class="adm-stat-num" id="st-servicemen">6</div>
                 <div class="adm-stat-label">Active Servicemen</div>
               </div>
-              <div class="adm-stat-trend up">↑ 2%</div>
+              <div class="adm-stat-trend up">? 2%</div>
             </div>
             <div class="adm-stat-card adm-stat-purple">
-              <div class="adm-stat-icon">📋</div>
+              <div class="adm-stat-icon">??</div>
               <div class="adm-stat-info">
                 <div class="adm-stat-num" id="st-orders">12</div>
                 <div class="adm-stat-label">Total Orders</div>
               </div>
-              <div class="adm-stat-trend up">↑ 8%</div>
+              <div class="adm-stat-trend up">? 8%</div>
             </div>
             <div class="adm-stat-card adm-stat-amber">
-              <div class="adm-stat-icon">💰</div>
+              <div class="adm-stat-icon">??</div>
               <div class="adm-stat-info">
-                <div class="adm-stat-num" id="st-revenue">₹62.4K</div>
+                <div class="adm-stat-num" id="st-revenue">?62.4K</div>
                 <div class="adm-stat-label">Total Revenue</div>
               </div>
-              <div class="adm-stat-trend up">↑ 18%</div>
+              <div class="adm-stat-trend up">? 18%</div>
             </div>
           </div>
 
@@ -210,7 +210,7 @@
           <div class="adm-card">
             <div class="adm-card-header">
               <h2 class="adm-card-title">Recent Orders</h2>
-              <button class="adm-link-btn" data-panel="orders">View All →</button>
+              <button class="adm-link-btn" data-panel="orders">View All ?</button>
             </div>
             <div class="adm-table-wrap">
               <table class="adm-table" id="ov-orders-table">
@@ -232,12 +232,12 @@
           </div>
         </section>
 
-        <!-- ── CUSTOMERS PANEL ── -->
+        <!-- -- CUSTOMERS PANEL -- -->
         <section class="adm-panel" id="panel-customers">
           <div class="adm-panel-toolbar">
             <div class="adm-search-wrap">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-              <input type="text" id="customer-search" class="adm-search" placeholder="Search customers…" />
+              <input type="text" id="customer-search" class="adm-search" placeholder="Search customers�" />
             </div>
             <div class="adm-toolbar-right">
               <select class="adm-select" id="customer-filter">
@@ -267,19 +267,19 @@
             <div class="adm-modal">
               <div class="adm-modal-header">
                 <h3 class="adm-modal-title" id="cust-modal-title">Customer Details</h3>
-                <button class="adm-modal-close" id="cust-modal-close">✕</button>
+                <button class="adm-modal-close" id="cust-modal-close">?</button>
               </div>
               <div class="adm-modal-body" id="cust-modal-body"></div>
             </div>
           </div>
         </section>
 
-        <!-- ── SERVICEMEN PANEL ── -->
+        <!-- -- SERVICEMEN PANEL -- -->
         <section class="adm-panel" id="panel-servicemen">
           <div class="adm-panel-toolbar">
             <div class="adm-search-wrap">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-              <input type="text" id="sm-search" class="adm-search" placeholder="Search servicemen…" />
+              <input type="text" id="sm-search" class="adm-search" placeholder="Search servicemen�" />
             </div>
             <div class="adm-toolbar-right">
               <select class="adm-select" id="sm-filter">
@@ -301,19 +301,19 @@
             <div class="adm-modal">
               <div class="adm-modal-header">
                 <h3 class="adm-modal-title" id="sm-modal-title">Serviceman Details</h3>
-                <button class="adm-modal-close" id="sm-modal-close">✕</button>
+                <button class="adm-modal-close" id="sm-modal-close">?</button>
               </div>
               <div class="adm-modal-body" id="sm-modal-body"></div>
             </div>
           </div>
         </section>
 
-        <!-- ── ORDER HISTORY PANEL ── -->
+        <!-- -- ORDER HISTORY PANEL -- -->
         <section class="adm-panel" id="panel-orders">
           <div class="adm-panel-toolbar">
             <div class="adm-search-wrap">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-              <input type="text" id="order-search" class="adm-search" placeholder="Search orders…" />
+              <input type="text" id="order-search" class="adm-search" placeholder="Search orders�" />
             </div>
             <div class="adm-toolbar-right">
               <select class="adm-select" id="order-status-filter">
@@ -355,7 +355,7 @@
               <span class="adm-order-stat-label">Pending</span>
             </div>
             <div class="adm-order-stat">
-              <span class="adm-order-stat-num color-purple" id="os-revenue">₹62,440</span>
+              <span class="adm-order-stat-num color-purple" id="os-revenue">?62,440</span>
               <span class="adm-order-stat-label">Revenue</span>
             </div>
           </div>
@@ -381,7 +381,7 @@
           </div>
         </section>
 
-        <!-- ── CREATE SERVICEMAN PANEL ── -->
+        <!-- -- CREATE SERVICEMAN PANEL -- -->
         <section class="adm-panel" id="panel-create-sm">
           <div class="adm-create-grid">
             <!-- Left: Form -->
@@ -406,7 +406,7 @@
                   <div class="adm-form-group">
                     <label class="adm-label">Specialization <span class="req">*</span></label>
                     <select id="csm-spec" class="adm-input" required>
-                      <option value="">— Select specialization —</option>
+                      <option value="">� Select specialization �</option>
                       <option>Electrical</option>
                       <option>Plumbing</option>
                       <option>AC Servicing</option>
@@ -458,14 +458,14 @@
                     <label class="adm-label">Service ID <span class="req">*</span></label>
                     <div class="adm-input-action-wrap">
                       <input type="text" id="csm-id" class="adm-input" placeholder="Auto-generated" readonly />
-                      <button type="button" class="adm-gen-btn" id="gen-id-btn">↻ Generate</button>
+                      <button type="button" class="adm-gen-btn" id="gen-id-btn">? Generate</button>
                     </div>
                   </div>
                   <div class="adm-form-group">
                     <label class="adm-label">Password <span class="req">*</span></label>
                     <div class="adm-input-action-wrap">
                       <input type="text" id="csm-password" class="adm-input" placeholder="Auto-generated" />
-                      <button type="button" class="adm-gen-btn" id="gen-pass-btn">↻ Generate</button>
+                      <button type="button" class="adm-gen-btn" id="gen-pass-btn">? Generate</button>
                     </div>
                   </div>
                 </div>
@@ -491,15 +491,15 @@
                   <div class="adm-preview-avatar" id="pv-avatar">?</div>
                   <div class="adm-preview-info">
                     <div class="adm-preview-name" id="pv-name">Full Name</div>
-                    <div class="adm-preview-role" id="pv-role">Role · Specialization</div>
-                    <div class="adm-preview-id" id="pv-id">ID: —</div>
+                    <div class="adm-preview-role" id="pv-role">Role � Specialization</div>
+                    <div class="adm-preview-id" id="pv-id">ID: �</div>
                   </div>
                   <div class="adm-preview-badge" id="pv-badge">Active</div>
                 </div>
                 <div class="adm-cred-box" id="csm-cred-box" style="display:none">
-                  <div class="adm-cred-row"><span>Service ID</span><strong id="cred-id">—</strong></div>
-                  <div class="adm-cred-row"><span>Password</span><strong id="cred-pass">—</strong></div>
-                  <div class="adm-cred-note">⚠ Share these credentials privately. Store them securely.</div>
+                  <div class="adm-cred-row"><span>Service ID</span><strong id="cred-id">�</strong></div>
+                  <div class="adm-cred-row"><span>Password</span><strong id="cred-pass">�</strong></div>
+                  <div class="adm-cred-note">? Share these credentials privately. Store them securely.</div>
                 </div>
               </div>
 
@@ -534,7 +534,7 @@
                 <thead><tr>
                   <th>Serviceman</th><th>Total Services</th><th>Total Service Value</th><th>Total Commission</th><th>Paid</th><th>Pending</th><th>Status</th>
                 </tr></thead>
-                <tbody id="rev-sm-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading…</td></tr></tbody>
+                <tbody id="rev-sm-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading�</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -547,23 +547,23 @@
                 <thead><tr>
                   <th>Batch</th><th>Serviceman</th><th>Service Value</th><th>Commission (5%)</th><th>Status</th><th>Generated</th><th>Paid On</th>
                 </tr></thead>
-                <tbody id="rev-all-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading…</td></tr></tbody>
+                <tbody id="rev-all-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading�</td></tr></tbody>
               </table>
             </div>
           </div>
         </section>
 
       
-      <!-- ══ HOSTEL MANAGEMENT PANEL ══ -->
+      <!-- -- HOSTEL MANAGEMENT PANEL -- -->
   <div class="adm-panel" id="panel-hostels">
 
     <!-- Sub tabs -->
     <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;">
-      <button class="adm-sub-tab active" data-htab="pricing" id="htab-pricing" onclick="switchHTab('pricing')">💰 Pricing Settings</button>
-      <button class="adm-sub-tab" data-htab="create" id="htab-create" onclick="switchHTab('create')">➕ Create Hostel</button>
-      <button class="adm-sub-tab" data-htab="list" id="htab-list" onclick="switchHTab('list')">🏨 All Hostels</button>
-      <button class="adm-sub-tab" data-htab="bookings" id="htab-bookings" onclick="switchHTab('bookings')">📋 Hostel Requests</button>
-      <button class="adm-sub-tab" data-htab="unlock" id="htab-unlock" onclick="switchHTab('unlock')">🔓 Unlock Requests</button>
+      <button class="adm-sub-tab active" data-htab="pricing" id="htab-pricing" onclick="switchHTab('pricing')">?? Pricing Settings</button>
+      <button class="adm-sub-tab" data-htab="create" id="htab-create" onclick="switchHTab('create')">? Create Hostel</button>
+      <button class="adm-sub-tab" data-htab="list" id="htab-list" onclick="switchHTab('list')">?? All Hostels</button>
+      <button class="adm-sub-tab" data-htab="bookings" id="htab-bookings" onclick="switchHTab('bookings')">?? Hostel Requests</button>
+      <button class="adm-sub-tab" data-htab="unlock" id="htab-unlock" onclick="switchHTab('unlock')">?? Unlock Requests</button>
     </div>
 
     <!-- PRICING SETTINGS -->
@@ -573,16 +573,16 @@
         <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Set the monthly and yearly subscription rate per room. Changes apply immediately to the hostel panel.</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
           <div class="adm-form-group">
-            <label class="adm-label">Monthly Rate (₹ per room)</label>
+            <label class="adm-label">Monthly Rate (? per room)</label>
             <input type="number" class="adm-input" id="pricing-monthly" placeholder="299" min="1" />
           </div>
           <div class="adm-form-group">
-            <label class="adm-label">Yearly Rate (₹ per room/month)</label>
+            <label class="adm-label">Yearly Rate (? per room/month)</label>
             <input type="number" class="adm-input" id="pricing-yearly" placeholder="249" min="1" />
           </div>
         </div>
         <div class="adm-form-group" style="margin-bottom:20px;">
-          <label class="adm-label">Serviceman Unlock Fee (₹)</label>
+          <label class="adm-label">Serviceman Unlock Fee (?)</label>
           <input type="number" class="adm-input" id="pricing-unlock-fee" placeholder="6000" min="1" />
         </div>
         <div id="pricing-preview" style="background:rgba(255,179,0,0.06);border:1px solid rgba(255,179,0,0.2);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;"></div>
@@ -605,7 +605,7 @@
               </select>
             </div>
             <div class="adm-form-group">
-              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Partner ID * <button type="button" onclick="genHostelId()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-family:inherit;font-weight:600;">⚡ Auto Generate</button></label>
+              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Partner ID * <button type="button" onclick="genHostelId()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-family:inherit;font-weight:600;">? Auto Generate</button></label>
               <input type="text" class="adm-input" id="ch-id" placeholder="HST-CITY-01" required />
             </div>
             <div class="adm-form-group">
@@ -637,7 +637,7 @@
               <input type="number" class="adm-input" id="ch-rooms" placeholder="20" min="1" value="1" />
             </div>
             <div class="adm-form-group" style="grid-column:span 2;">
-              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Password * <button type="button" onclick="genHostelPass()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88;cursor:pointer;font-family:inherit;font-weight:600;">🔑 Auto Generate</button></label>
+              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Password * <button type="button" onclick="genHostelPass()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88;cursor:pointer;font-family:inherit;font-weight:600;">?? Auto Generate</button></label>
               <input type="text" class="adm-input" id="ch-password" placeholder="Set a strong password" required />
             </div>
           </div>
@@ -651,12 +651,12 @@
     <div id="htab-content-list" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
         <h3 class="adm-section-title" style="margin:0;">All Hostels</h3>
-        <button class="adm-btn" onclick="loadAdminHostels()" style="font-size:12px;padding:7px 14px;">↻ Refresh</button>
+        <button class="adm-btn" onclick="loadAdminHostels()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
       </div>
       <div class="adm-table-wrap" id="hostels-table-wrap">
         <table class="adm-table" id="hostels-table">
           <thead><tr><th>Hostel ID</th><th>Name</th><th>City</th><th>Rooms</th><th>Plan</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody id="hostels-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</td></tr></tbody>
+          <tbody id="hostels-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Loading�</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -665,12 +665,12 @@
     <div id="htab-content-bookings" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
         <h3 class="adm-section-title" style="margin:0;">All Hostel Service Requests</h3>
-        <button class="adm-btn" onclick="loadAdminHostelBookings()" style="font-size:12px;padding:7px 14px;">↻ Refresh</button>
+        <button class="adm-btn" onclick="loadAdminHostelBookings()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
       </div>
       <div class="adm-table-wrap">
         <table class="adm-table">
           <thead><tr><th>Hostel</th><th>Service</th><th>Description</th><th>Time</th><th>Status</th><th>Assigned SM</th><th>Date</th></tr></thead>
-          <tbody id="hostel-bookings-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</td></tr></tbody>
+          <tbody id="hostel-bookings-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Loading�</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -679,12 +679,12 @@
     <div id="htab-content-unlock" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
         <h3 class="adm-section-title" style="margin:0;">Serviceman Hostel Unlock Requests</h3>
-        <button class="adm-btn" onclick="loadHostelUnlockRequests()" style="font-size:12px;padding:7px 14px;">↻ Refresh</button>
+        <button class="adm-btn" onclick="loadHostelUnlockRequests()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
       </div>
       <div class="adm-table-wrap">
         <table class="adm-table">
           <thead><tr><th>SM ID</th><th>Name</th><th>Phone</th><th>Specialization</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="unlock-requests-tbody"><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</td></tr></tbody>
+          <tbody id="unlock-requests-tbody"><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">Loading�</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -804,7 +804,7 @@
     <div class="adm-modal" style="max-width:500px;">
       <div class="adm-modal-header">
         <h3 class="adm-modal-title" id="hostel-modal-title">Hostel Details</h3>
-        <button class="adm-modal-close" id="hostel-modal-close">✕</button>
+        <button class="adm-modal-close" id="hostel-modal-close">?</button>
       </div>
       <div class="adm-modal-body" id="hostel-modal-body"></div>
     </div>
@@ -817,7 +817,7 @@
     <div class="adm-modal adm-modal-wide">
       <div class="adm-modal-header">
         <h3 class="adm-modal-title" id="order-modal-title">Order Details</h3>
-        <button class="adm-modal-close" id="order-modal-close">✕</button>
+        <button class="adm-modal-close" id="order-modal-close">?</button>
       </div>
       <div class="adm-modal-body" id="order-modal-body"></div>
     </div>

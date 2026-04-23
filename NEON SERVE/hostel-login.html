@@ -1,9 +1,9 @@
-ï»¿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Partner Login â€” NeonServe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Partner Login — NeonServe</title>
   <meta name="description" content="Log in to your NeonServe Hostel or PG account to manage services and plans." />
     <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -182,10 +182,10 @@
   <div class="page">
     <div class="login-card">
       <div class="card-logo">
-        <div class="logo-hex">ğŸ¨</div>
+        <div class="logo-hex">??</div>
         <span>NeonServe</span>
       </div>
-      <div class="card-badge">ğŸ¤ Partner Portal</div>
+      <div class="card-badge">?? Partner Portal</div>
       <h1 class="card-title">Welcome Back</h1>
       <p class="card-sub">Enter your Hostel or PG credentials to manage your property and services.</p>
 
@@ -201,7 +201,7 @@
           <label>Password</label>
           <div class="input-wrap">
             <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
-            <input type="password" id="hostel-pass-input" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" autocomplete="current-password" />
+            <input type="password" id="hostel-pass-input" placeholder="••••••••" autocomplete="current-password" />
             <button type="button" class="eye-btn" id="toggle-pass" title="Show/Hide password">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
             </button>
@@ -218,10 +218,10 @@
       </form>
 
       <div class="features-row">
-        <div class="feature-pill"><span>âš¡</span>Electrical</div>
-        <div class="feature-pill"><span>ğŸªµ</span>Carpentry</div>
-        <div class="feature-pill"><span>ğŸ”§</span>Plumbing</div>
-        <div class="feature-pill"><span>â„ï¸</span>AC Repair</div>
+        <div class="feature-pill"><span>?</span>Electrical</div>
+        <div class="feature-pill"><span>??</span>Carpentry</div>
+        <div class="feature-pill"><span>??</span>Plumbing</div>
+        <div class="feature-pill"><span>??</span>AC Repair</div>
       </div>
 
       <div class="card-footer">
@@ -250,7 +250,7 @@
       const id = document.getElementById('hostel-id-input').value.trim();
       const pass = document.getElementById('hostel-pass-input').value;
       if (!id || !pass) { errMsg.textContent = 'Please fill in all fields.'; errBox.classList.add('show'); return; }
-      btn.disabled = true; btn.textContent = 'Signing inâ€¦';
+      btn.disabled = true; btn.textContent = 'Signing in…';
       try {
         const hostel = await NSStore.authenticateHostel(id, pass);
         if (!hostel) { errMsg.textContent = 'Invalid Hostel ID or password.'; errBox.classList.add('show'); }

@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Serviceman Panel — NeonServe</title>
-  <meta name="description" content="NeonServe serviceman dashboard — manage jobs, earnings, schedule and messages."/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Serviceman Panel � NeonServe</title>
+  <meta name="description" content="NeonServe serviceman dashboard � manage jobs, earnings, schedule and messages."/>
     <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20,7 +20,7 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <link rel="stylesheet" href="serviceman.css"/>
   <style>
-    /* ── Splash ── */
+    /* -- Splash -- */
     #sm-splash{position:fixed;inset:0;z-index:99999;background:#050810;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s ease,visibility .5s ease;}
     #sm-splash.fade-out{opacity:0;visibility:hidden;}
     .sp-logo{display:flex;align-items:center;gap:12px;font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;background:linear-gradient(135deg,#00f5ff,#00ff88);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:spPop .5s cubic-bezier(.34,1.4,.64,1) both;}
@@ -42,11 +42,11 @@
     <img src="ns-logo.jpg" alt="NeonServe" style="width:32px;height:32px;object-fit:contain;">
     NeonServe Pro
   </div>
-  <p class="sp-sub">Welcome back, <span id="sp-name">Serviceman</span> 🔧</p>
+  <p class="sp-sub">Welcome back, <span id="sp-name">Serviceman</span> ??</p>
   <div class="sp-bar-wrap"><div class="sp-bar"></div></div>
 </div>
 
-<!-- ══════════ SIDEBAR ══════════ -->
+<!-- ---------- SIDEBAR ---------- -->
 <aside class="sm-sidebar" id="sm-sidebar">
   <div class="sm-sidebar-header">
     <a href="index.html" class="sm-logo">
@@ -62,11 +62,11 @@
   <div class="sm-user-card" id="sm-user-card">
     <div class="sm-user-avatar" id="sm-avatar-sidebar">A</div>
     <div class="sm-user-info">
-      <span class="sm-user-name" id="sm-name-sidebar">Loading…</span>
-      <span class="sm-user-role" id="sm-role-sidebar">Electrician · Elite</span>
+      <span class="sm-user-name" id="sm-name-sidebar">Loading�</span>
+      <span class="sm-user-role" id="sm-role-sidebar">Electrician � Elite</span>
       <div style="margin-top:5px;display:flex;align-items:center;gap:5px;">
          <span style="font-size:0.65rem;color:var(--text-m);text-transform:uppercase;letter-spacing:0.04em;">Your ID:</span>
-         <span style="font-size:0.75rem;font-family:monospace;font-weight:700;color:var(--cyan);background:rgba(0,245,255,0.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(0,245,255,0.2);cursor:help;" id="sm-code-sidebar" title="Share this 9-digit code with customers for direct Priority/Standard bookings.">—</span>
+         <span style="font-size:0.75rem;font-family:monospace;font-weight:700;color:var(--cyan);background:rgba(0,245,255,0.1);padding:2px 6px;border-radius:4px;border:1px solid rgba(0,245,255,0.2);cursor:help;" id="sm-code-sidebar" title="Share this 9-digit code with customers for direct Priority/Standard bookings.">�</span>
       </div>
     </div>
   </div>
@@ -96,7 +96,7 @@
   </div>
 </aside>
 
-<!-- ══════════ MAIN ══════════ -->
+<!-- ---------- MAIN ---------- -->
 <div class="sm-main" id="sm-main">
 
   <!-- TOP BAR -->
@@ -137,7 +137,7 @@
     </div>
   </header>
 
-  <!-- ─── PANEL: OVERVIEW ─── -->
+  <!-- --- PANEL: OVERVIEW --- -->
   <main class="sm-panel active" id="panel-overview">
 
     <!-- Skeleton loader (hidden after load) -->
@@ -150,7 +150,7 @@
     <div class="panel-body" id="overview-body" style="display:none">
       <div class="panel-header">
         <div>
-          <h1 class="panel-title">Welcome back, <span class="grad-text" id="ov-name">Arjun</span> 👋</h1>
+          <h1 class="panel-title">Welcome back, <span class="grad-text" id="ov-name">Arjun</span> ??</h1>
           <p class="panel-sub" id="ov-sub">You have <strong id="ov-pending-count">2</strong> pending jobs today.</p>
         </div>
         <div class="header-actions">
@@ -183,15 +183,15 @@
           <div class="stat-icon-wrap green"><svg viewBox="0 0 20 20" fill="currentColor" width="20"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg></div>
           <div class="stat-body">
             <p class="stat-label">Today's Earnings</p>
-            <p class="stat-value">₹<span id="stat-today">1,240</span></p>
-            <span class="stat-trend up">+₹340 vs yesterday</span>
+            <p class="stat-value">?<span id="stat-today">1,240</span></p>
+            <span class="stat-trend up">+?340 vs yesterday</span>
           </div>
         </div>
         <div class="sm-stat-card tilt-card">
           <div class="stat-icon-wrap amber"><svg viewBox="0 0 20 20" fill="currentColor" width="20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg></div>
           <div class="stat-body">
             <p class="stat-label">Avg. Rating</p>
-            <p class="stat-value">4.9<span style="font-size:1rem">★</span></p>
+            <p class="stat-value">4.9<span style="font-size:1rem">?</span></p>
             <span class="stat-trend up">Top 5%</span>
           </div>
         </div>
@@ -203,7 +203,7 @@
         <div class="glass-card">
           <div class="card-head">
             <h2 class="card-title">Today's Jobs</h2>
-            <button class="link-btn" data-panel="jobs">View all →</button>
+            <button class="link-btn" data-panel="jobs">View all ?</button>
           </div>
           <div class="today-jobs-list" id="today-jobs-list"></div>
         </div>
@@ -217,15 +217,15 @@
             <div class="ms-row"><span>Avg. Response Time</span><strong>4 min</strong></div>
             <div class="ms-row"><span>Customer Satisfaction</span><strong style="color:var(--cyan)">97%</strong></div>
             <div class="ms-divider"></div>
-            <div class="ms-row ms-total"><span>Monthly Earnings</span><strong class="grad-text">₹18,640</strong></div>
+            <div class="ms-row ms-total"><span>Monthly Earnings</span><strong class="grad-text">?18,640</strong></div>
           </div>
-          <button class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center" data-panel="earnings">View Full Report →</button>
+          <button class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center" data-panel="earnings">View Full Report ?</button>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- ─── PANEL: MY JOBS ─── -->
+  <!-- --- PANEL: MY JOBS --- -->
   <main class="sm-panel" id="panel-jobs">
     <div class="panel-header">
       <div>
@@ -244,7 +244,7 @@
     <div class="jobs-grid" id="jobs-grid"></div>
   </main>
 
-  <!-- ─── PANEL: SCHEDULE ─── -->
+  <!-- --- PANEL: SCHEDULE --- -->
   <main class="sm-panel" id="panel-schedule">
     <div class="panel-header">
       <div>
@@ -252,9 +252,9 @@
         <p class="panel-sub">Your upcoming appointments at a glance.</p>
       </div>
       <div class="header-actions">
-        <button class="btn btn-ghost" id="cal-prev">‹ Prev</button>
+        <button class="btn btn-ghost" id="cal-prev">� Prev</button>
         <span class="cal-month-label" id="cal-month-label">April 2026</span>
-        <button class="btn btn-ghost" id="cal-next">Next ›</button>
+        <button class="btn btn-ghost" id="cal-next">Next �</button>
       </div>
     </div>
     <div class="schedule-grid">
@@ -271,7 +271,7 @@
     </div>
   </main>
 
-  <!-- ─── PANEL: EARNINGS ─── -->
+  <!-- --- PANEL: EARNINGS --- -->
   <main class="sm-panel" id="panel-earnings">
     <div class="panel-header">
       <div>
@@ -291,47 +291,47 @@
     <div class="earn-cards">
       <div class="earn-card earn-card--primary glass-card">
         <p class="earn-card-label">Offline Collected (Cash)</p>
-        <p class="earn-card-amount">₹<span id="earn-balance">0</span></p>
+        <p class="earn-card-amount">?<span id="earn-balance">0</span></p>
         <button class="btn btn-primary withdraw-btn" id="withdraw-btn">
           <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
           Withdraw
         </button>
         <button class="btn btn-ghost" id="download-invoice-btn" style="width:100%;margin-top:10px;font-weight:600;border-color:rgba(0,245,255,0.3);color:var(--cyan);">
           <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd"/></svg>
-          📄 Download Invoice
+          ?? Download Invoice
         </button>
       </div>
       <div class="earn-card glass-card">
         <p class="earn-card-label">This Month</p>
-        <p class="earn-card-amount earn-card-amount--sm" id="earn-month">₹0</p>
-        <p class="earn-card-sub" id="earn-month-sub"><span style="color:var(--text-m)">—</span></p>
+        <p class="earn-card-amount earn-card-amount--sm" id="earn-month">?0</p>
+        <p class="earn-card-sub" id="earn-month-sub"><span style="color:var(--text-m)">�</span></p>
       </div>
       <div class="earn-card glass-card">
         <p class="earn-card-label">Total Offline (All Time)</p>
-        <p class="earn-card-amount earn-card-amount--sm" id="earn-total">₹0</p>
+        <p class="earn-card-amount earn-card-amount--sm" id="earn-total">?0</p>
         <p class="earn-card-sub">Cash collected directly</p>
       </div>
       <div class="earn-card glass-card" style="border-top: 3px solid var(--purple, #7b61ff);">
         <p class="earn-card-label">Hostel Earnings</p>
-        <p class="earn-card-amount earn-card-amount--sm" id="earn-hostel">₹0</p>
+        <p class="earn-card-amount earn-card-amount--sm" id="earn-hostel">?0</p>
         <p class="earn-card-sub">Completed Hostel Jobs</p>
       </div>
       <div class="earn-card glass-card" style="border-top: 3px solid var(--cyan, #00f5ff);">
         <p class="earn-card-label">PG Earnings</p>
-        <p class="earn-card-amount earn-card-amount--sm" id="earn-pg">₹0</p>
+        <p class="earn-card-amount earn-card-amount--sm" id="earn-pg">?0</p>
         <p class="earn-card-sub">Completed PG Jobs</p>
         <p class="earn-card-sub">Cash collected directly</p>
       </div>
       <div class="earn-card glass-card">
         <p class="earn-card-label">Pending Payout (Online)</p>
-        <p class="earn-card-amount earn-card-amount--sm" id="earn-pending" style="-webkit-text-fill-color:var(--amber);background:none">₹0</p>
+        <p class="earn-card-amount earn-card-amount--sm" id="earn-pending" style="-webkit-text-fill-color:var(--amber);background:none">?0</p>
         <p class="earn-card-sub">From NeonServe (95%)</p>
       </div>
     </div>
 
     <!-- Chart -->
     <div class="glass-card chart-card">
-      <div class="card-head"><h2 class="card-title">Earnings Overview</h2><span class="chart-total-label" id="chart-total-label">₹18,640 this period</span></div>
+      <div class="card-head"><h2 class="card-title">Earnings Overview</h2><span class="chart-total-label" id="chart-total-label">?18,640 this period</span></div>
       <div class="chart-wrap"><canvas id="earningsChart"></canvas></div>
     </div>
 
@@ -342,7 +342,7 @@
     </div>
   </main>
 
-  <!-- ─── PANEL: MESSAGES ─── -->
+  <!-- --- PANEL: MESSAGES --- -->
   <main class="sm-panel" id="panel-messages">
     <div class="panel-header">
       <div>
@@ -355,7 +355,7 @@
       <div class="chat-contacts glass-card">
         <div class="chat-search-wrap">
           <svg viewBox="0 0 20 20" fill="currentColor" width="15" class="chat-search-icon"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-          <input type="text" class="chat-search" placeholder="Search customers…" id="chat-search"/>
+          <input type="text" class="chat-search" placeholder="Search customers�" id="chat-search"/>
         </div>
         <div class="contact-list" id="contact-list"></div>
       </div>
@@ -366,7 +366,7 @@
             <div class="chat-avatar" id="chat-win-avatar">R</div>
             <div>
               <div class="chat-win-name" id="chat-win-name">Select a chat</div>
-              <div class="chat-win-status" id="chat-win-status">—</div>
+              <div class="chat-win-status" id="chat-win-status">�</div>
             </div>
           </div>
           <div class="chat-win-actions">
@@ -380,7 +380,7 @@
           </div>
         </div>
         <div class="chat-input-row" id="chat-input-row">
-          <input type="text" class="chat-input" id="chat-input" placeholder="Type a message…"/>
+          <input type="text" class="chat-input" id="chat-input" placeholder="Type a message�"/>
           <button class="chat-send-btn" id="chat-send-btn">
             <svg viewBox="0 0 20 20" fill="currentColor" width="17"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
           </button>
@@ -389,7 +389,7 @@
     </div>
   </main>
 
-  <!-- ─── PANEL: PROFILE ─── -->
+  <!-- --- PANEL: PROFILE --- -->
   <main class="sm-panel" id="panel-profile">
     <div class="panel-header">
       <div>
@@ -407,7 +407,7 @@
           </button>
         </div>
         <h3 class="prof-name" id="prof-name-disp">Arjun Mehta</h3>
-        <p class="prof-role">Electrician · Elite Member</p>
+        <p class="prof-role">Electrician � Elite Member</p>
         <div class="prof-badges">
           <span class="badge-pill badge-cyan">Verified</span>
           <span class="badge-pill badge-green">Active</span>
@@ -416,7 +416,7 @@
         <div class="prof-stats-mini">
           <div class="psm-item"><span>148</span><small>Jobs</small></div>
           <div class="psm-div"></div>
-          <div class="psm-item"><span>4.9★</span><small>Rating</small></div>
+          <div class="psm-item"><span>4.9?</span><small>Rating</small></div>
           <div class="psm-div"></div>
           <div class="psm-item"><span>2yr</span><small>Experience</small></div>
         </div>
@@ -471,7 +471,7 @@
               <input type="number" id="pf-exp" value="" min="0" max="50"/>
             </div>
             <div class="form-group">
-              <label for="pf-rate">Per-Hour Rate (₹)</label>
+              <label for="pf-rate">Per-Hour Rate (?)</label>
               <input type="number" id="pf-rate" value=""/>
             </div>
             <div class="form-group" style="margin-top:12px;">
@@ -523,12 +523,12 @@
     </div>
   </main>
 
-  <!-- ─── PANEL: DUES & COMMISSION ─── -->
+  <!-- --- PANEL: DUES & COMMISSION --- -->
   <main class="sm-panel" id="panel-dues">
     <div class="panel-header">
       <div>
         <h1 class="panel-title">Dues &amp; Commission</h1>
-        <p class="panel-sub">NeonServe platform fee — 5% commission per batch of 5 completed services.</p>
+        <p class="panel-sub">NeonServe platform fee � 5% commission per batch of 5 completed services.</p>
       </div>
       <div class="header-actions">
         <button class="btn btn-primary" id="pay-all-dues-btn" style="display:none">
@@ -562,7 +562,7 @@
       </div>
       <div class="glass-card" style="text-align:center; padding:20px;">
         <div style="font-size:.75rem; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.06em;">Next Due After</div>
-        <div style="font-size:1.8rem; font-weight:800; color:var(--cyan);" id="dues-next-in">— jobs</div>
+        <div style="font-size:1.8rem; font-weight:800; color:var(--cyan);" id="dues-next-in">� jobs</div>
         <div style="font-size:.72rem; color:var(--text-muted); margin-top:4px;">Commission generated every 5 completions</div>
       </div>
     </div>
@@ -592,12 +592,12 @@
         <h2 class="card-title">Commission History</h2>
       </div>
       <div id="dues-history-list">
-        <div style="text-align:center; padding:32px; color:var(--text-muted); font-size:.85rem;">Loading commission records…</div>
+        <div style="text-align:center; padding:32px; color:var(--text-muted); font-size:.85rem;">Loading commission records�</div>
       </div>
     </div>
   </main>
 
-  <!-- ─── PANEL: NOTIFICATIONS ─── -->
+  <!-- --- PANEL: NOTIFICATIONS --- -->
   <main class="sm-panel" id="panel-notifications">
     <div class="panel-header">
       <div>
@@ -606,10 +606,10 @@
       </div>
       <div class="header-actions">
         <button class="btn btn-ghost" id="notif-mark-all-read-btn" style="font-size:0.82rem;padding:8px 14px;">
-          ✓ Mark All Read
+          ? Mark All Read
         </button>
         <button class="btn btn-ghost" id="notif-clear-all-btn" style="font-size:0.82rem;padding:8px 14px;color:#ff6b6b;border-color:rgba(255,107,107,0.3);">
-          🗑 Clear All
+          ?? Clear All
         </button>
       </div>
     </div>
@@ -628,7 +628,7 @@
       </div>
       <div class="glass-card" style="text-align:center;padding:18px;">
         <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Latest</div>
-        <div style="font-size:.85rem;font-weight:600;color:var(--green);" id="notif-stat-latest">—</div>
+        <div style="font-size:.85rem;font-weight:600;color:var(--green);" id="notif-stat-latest">�</div>
         <div style="font-size:.72rem;color:var(--text-muted);margin-top:4px;">Most recent alert</div>
       </div>
     </div>
@@ -646,31 +646,31 @@
 <!-- HOSTEL JOBS PANEL -->
 <main class="sm-panel" id="panel-hostel-jobs">
   <div class="panel-header">
-    <h2>🏨 Hostel Jobs</h2>
+    <h2>?? Hostel Jobs</h2>
     <p class="panel-sub">Premium contract jobs from hostels in your service area.</p>
   </div>
 
   <!-- LOCKED STATE -->
   <div id="hostel-lock-state" style="display:none;">
     <div style="text-align:center;padding:48px 24px;max-width:520px;margin:0 auto;">
-      <div style="font-size:64px;margin-bottom:20px;">🔒</div>
+      <div style="font-size:64px;margin-bottom:20px;">??</div>
       <h3 style="font-size:20px;font-weight:700;margin-bottom:10px;">Unlock Hostel Jobs</h3>
       <p style="color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:28px;">
-        Pay a one-time fee of <strong style="color:var(--purple,#7b61ff);">₹6,000</strong> to access premium hostel contract jobs in your area.<br>
+        Pay a one-time fee of <strong style="color:var(--purple,#7b61ff);">?6,000</strong> to access premium hostel contract jobs in your area.<br>
         Get stable, recurring work from hostels matched to your specialization and pincode.
       </p>
       <div style="background:rgba(123,97,255,0.08);border:1px solid rgba(123,97,255,0.25);border-radius:14px;padding:20px 24px;margin-bottom:24px;text-align:left;">
         <div style="font-size:13px;font-weight:600;color:var(--purple,#7b61ff);margin-bottom:12px;">What you get:</div>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary);">
-          <span>✅ Access to all hostel service requests in your pincode</span>
-          <span>✅ Matched by specialization, pincode &amp; time slot</span>
-          <span>✅ Accept jobs directly — no bidding</span>
-          <span>✅ Steady income from hostel contracts</span>
+          <span>? Access to all hostel service requests in your pincode</span>
+          <span>? Matched by specialization, pincode &amp; time slot</span>
+          <span>? Accept jobs directly � no bidding</span>
+          <span>? Steady income from hostel contracts</span>
         </div>
       </div>
       <div id="hostel-unlock-status-msg" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;"></div>
       <button class="sm-action-btn" id="request-hostel-unlock-btn" style="background:linear-gradient(135deg,#7b61ff,#a78bfa);box-shadow:0 4px 20px rgba(123,97,255,0.4);">
-        Request Unlock — ₹6,000
+        Request Unlock � ?6,000
       </button>
       <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">Admin will activate after payment confirmation.</p>
     </div>
@@ -679,8 +679,8 @@
   <!-- UNLOCKED STATE -->
   <div id="hostel-unlocked-state" style="display:none;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-      <div style="font-size:13px;color:var(--text-secondary);" id="hostel-jobs-match-info">Showing matching hostel jobs…</div>
-      <button class="sm-action-btn" id="refresh-hostel-jobs-btn" style="padding:8px 16px;font-size:13px;">↻ Refresh</button>
+      <div style="font-size:13px;color:var(--text-secondary);" id="hostel-jobs-match-info">Showing matching hostel jobs�</div>
+      <button class="sm-action-btn" id="refresh-hostel-jobs-btn" style="padding:8px 16px;font-size:13px;">? Refresh</button>
     </div>
     <div id="hostel-jobs-list" style="display:flex;flex-direction:column;gap:14px;min-height:80px;"></div>
     <!-- Completed History -->
@@ -698,31 +698,31 @@
 <!-- PG JOBS PANEL -->
 <main class="sm-panel" id="panel-pg-jobs">
   <div class="panel-header">
-    <h2>🏠 PG Jobs</h2>
+    <h2>?? PG Jobs</h2>
     <p class="panel-sub">Premium contract jobs from PGs in your service area.</p>
   </div>
 
   <!-- LOCKED STATE -->
   <div id="pg-lock-state" style="display:none;">
     <div style="text-align:center;padding:48px 24px;max-width:520px;margin:0 auto;">
-      <div style="font-size:64px;margin-bottom:20px;">🔒</div>
+      <div style="font-size:64px;margin-bottom:20px;">??</div>
       <h3 style="font-size:20px;font-weight:700;margin-bottom:10px;">Unlock PG Jobs</h3>
       <p style="color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:28px;">
-        Pay a one-time fee of <strong style="color:var(--cyan,#00f5ff);">₹3,000</strong> to access premium PG contract jobs in your area.<br>
+        Pay a one-time fee of <strong style="color:var(--cyan,#00f5ff);">?3,000</strong> to access premium PG contract jobs in your area.<br>
         Get stable, recurring work from PGs matched to your specialization and pincode.
       </p>
       <div style="background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.25);border-radius:14px;padding:20px 24px;margin-bottom:24px;text-align:left;">
         <div style="font-size:13px;font-weight:600;color:var(--cyan,#00f5ff);margin-bottom:12px;">What you get:</div>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary);">
-          <span>✅ Access to all PG service requests in your pincode</span>
-          <span>✅ Matched by specialization, pincode &amp; time slot</span>
-          <span>✅ Accept jobs directly — no bidding</span>
-          <span>✅ Steady income from PG contracts</span>
+          <span>? Access to all PG service requests in your pincode</span>
+          <span>? Matched by specialization, pincode &amp; time slot</span>
+          <span>? Accept jobs directly � no bidding</span>
+          <span>? Steady income from PG contracts</span>
         </div>
       </div>
       <div id="pg-unlock-status-msg" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;"></div>
       <button class="sm-action-btn" id="request-pg-unlock-btn" style="background:linear-gradient(135deg,#00f5ff,#00b8ff);color:#050810;font-weight:700;border:none;box-shadow:0 4px 20px rgba(0,245,255,0.4);">
-        Request Unlock — ₹3,000
+        Request Unlock � ?3,000
       </button>
       <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">Admin will activate after payment confirmation.</p>
     </div>
@@ -731,8 +731,8 @@
   <!-- UNLOCKED STATE -->
   <div id="pg-unlocked-state" style="display:none;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-      <div style="font-size:13px;color:var(--text-secondary);" id="pg-jobs-match-info">Showing matching PG jobs…</div>
-      <button class="sm-action-btn" id="refresh-pg-jobs-btn" style="padding:8px 16px;font-size:13px;">↻ Refresh</button>
+      <div style="font-size:13px;color:var(--text-secondary);" id="pg-jobs-match-info">Showing matching PG jobs�</div>
+      <button class="sm-action-btn" id="refresh-pg-jobs-btn" style="padding:8px 16px;font-size:13px;">? Refresh</button>
     </div>
     <div id="pg-jobs-list" style="display:flex;flex-direction:column;gap:14px;min-height:80px;"></div>
     <!-- Completed History -->
@@ -756,7 +756,7 @@
   <div class="sm-modal glass-card">
     <div class="sm-modal-header">
       <h3 id="modal-title">Job Details</h3>
-      <button class="modal-close-btn" id="modal-close-btn">✕</button>
+      <button class="modal-close-btn" id="modal-close-btn">?</button>
     </div>
     <div class="modal-body" id="modal-body"></div>
     <div class="modal-actions" id="modal-actions"></div>

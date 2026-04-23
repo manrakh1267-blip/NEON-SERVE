@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Serviceman Login — NeonServe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Serviceman Login � NeonServe</title>
   <meta name="description" content="Log in to your NeonServe serviceman account to manage jobs and schedule." />
     <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -17,7 +17,7 @@
   <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* ── Reset & Base ── */
+    /* -- Reset & Base -- */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --cyan: #00f5ff;
@@ -47,7 +47,7 @@
     }
     a { color: inherit; text-decoration: none; }
 
-    /* ── Background Orbs ── */
+    /* -- Background Orbs -- */
     .bg-orbs {
       position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
     }
@@ -59,7 +59,7 @@
     .orb-2 { width: 500px; height: 500px; bottom: -150px; left: -150px; background: var(--cyan); }
     .orb-3 { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); background: var(--purple); opacity: 0.07; }
 
-    /* ── Grid pattern overlay ── */
+    /* -- Grid pattern overlay -- */
     .bg-grid {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background-image:
@@ -68,7 +68,7 @@
       background-size: 48px 48px;
     }
 
-    /* ── Navbar ── */
+    /* -- Navbar -- */
     .navbar {
       position: relative; z-index: 10;
       padding: 20px 40px;
@@ -90,14 +90,14 @@
     }
     .nav-back:hover { color: var(--green); border-color: var(--border-accent); background: rgba(0,255,136,0.05); }
 
-    /* ── Main ── */
+    /* -- Main -- */
     main {
       flex: 1; display: flex; align-items: center; justify-content: center;
       padding: 40px 20px;
       position: relative; z-index: 1;
     }
 
-    /* ── Login Card ── */
+    /* -- Login Card -- */
     .login-card {
       width: 100%; max-width: 440px;
       background: rgba(13,17,23,0.85);
@@ -140,7 +140,7 @@
       margin-bottom: 32px; line-height: 1.6;
     }
 
-    /* ── Perks row ── */
+    /* -- Perks row -- */
     .perk-row {
       display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;
     }
@@ -152,7 +152,7 @@
       font-size: 0.72rem; font-weight: 500; color: var(--green);
     }
 
-    /* ── Form ── */
+    /* -- Form -- */
     .login-form { display: flex; flex-direction: column; gap: 18px; }
 
     .form-group { display: flex; flex-direction: column; gap: 6px; }
@@ -318,9 +318,9 @@
       <p class="card-sub">Sign in to your professional account and manage your jobs.</p>
 
       <div class="perk-row">
-        <span class="perk">✓ Live Job Alerts</span>
-        <span class="perk">✓ Schedule Manager</span>
-        <span class="perk">✓ Earnings Tracker</span>
+        <span class="perk">? Live Job Alerts</span>
+        <span class="perk">? Schedule Manager</span>
+        <span class="perk">? Earnings Tracker</span>
       </div>
 
             <!-- OTP Login UI -->
@@ -377,7 +377,7 @@
         <p class="switch-label">Looking to book a service instead?</p>
         <a href="customer-login.html" class="switch-btn">
           <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          Customer Login →
+          Customer Login ?
         </a>
       </div>
 

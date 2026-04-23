@@ -16,10 +16,14 @@
 html {
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
+  height: 100%;
 }
 body {
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none;
+  overscroll-behavior-y: contain;
+  min-height: 100%;
+  overflow-x: hidden !important; /* No sideways scroll ever */
+  overflow-y: auto !important;   /* Always allow vertical scroll */
 }
 
 /* ============================================================
@@ -29,7 +33,41 @@ body {
   /* Nav */
   .nav-links { display: none !important; }
   .hamburger { display: flex !important; }
-  .nav-container { padding: 0 16px; }
+  .nav-container {
+    padding: 0 12px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  /* Prevent nav-actions from spilling off screen */
+  .nav-actions {
+    display: flex !important;
+    align-items: center;
+    gap: 8px !important;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  /* Login button — compact on mobile */
+  .login-toggle {
+    padding: 6px 10px !important;
+    font-size: 0.8rem !important;
+    white-space: nowrap;
+  }
+
+  /* "Book Now" nav button — hide on very small screens to save space */
+  #nav-book-btn {
+    display: none !important;
+  }
+
+  /* Login dropdown — open inward so it never goes off-screen */
+  .login-menu {
+    right: 0 !important;
+    left: auto !important;
+    min-width: 240px !important;
+    max-width: calc(100vw - 24px) !important;
+  }
 
   /* Mobile nav drawer */
   .mobile-nav-drawer {
@@ -53,8 +91,17 @@ body {
   }
   .mobile-nav-drawer a:hover { background: rgba(0,245,255,0.12); color: #00f5ff; }
 
-  /* Hero */
-  .hero { min-height: 100dvh; padding-top: 72px; }
+  /* Hero — scrollable, not locked */
+  .hero {
+    min-height: 100svh;
+    padding-top: 72px;
+    overflow: visible;
+  }
+  /* Make sure the page body can scroll freely */
+  body:not(:has(.sidebar)) {
+    overflow-y: auto !important;
+    height: auto !important;
+  }
   .hero-content { padding: 0 20px; }
   .hero-headline { font-size: clamp(2rem,10vw,3.5rem) !important; }
   .hero-sub { font-size: 0.95rem; }
@@ -111,10 +158,11 @@ body {
    ============================================================ */
 @media (max-width: 768px) {
 
-  /* ── Remove desktop layout, go full mobile ── */
+  /* ── Dashboard/panel pages: lock scroll to the panel itself ── */
   body:has(.sidebar) {
-    overflow: hidden;
-    height: 100dvh;
+    overflow: hidden !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
   }
 
   /* Sidebar becomes a slide-in drawer */
