@@ -762,13 +762,15 @@ const NSStore = (() => {
     // Push notification to the assigned serviceman
     if (assigned_sm_id) {
       const jobLabel = isPgJob ? 'PG Job' : 'Hostel Job';
-      await supabase.from('notifications').insert([{
-        user_id:  assigned_sm_id,
-        user_type: 'serviceman',
-        title:   `New ${jobLabel} Assigned! 🔔`,
-        message: `You have been assigned a ${bookingData.service_type} job at ${bookingData.hostel_name} (${bookingData.hostel_pincode}). Check your ${jobLabel}s tab.`,
-        read:    false,
-      }]).catch(() => {}); // non-fatal
+      try {
+        await supabase.from('notifications').insert([{
+          user_id:   assigned_sm_id,
+          user_type: 'serviceman',
+          title:     `New ${jobLabel} Assigned! 🔔`,
+          message:   `You have been assigned a ${bookingData.service_type} job at ${bookingData.hostel_name} (${bookingData.hostel_pincode}). Check your ${jobLabel}s tab.`,
+          read:      false,
+        }]);
+      } catch(notifErr) { /* non-fatal, ignore */ }
     }
 
     return data[0];
