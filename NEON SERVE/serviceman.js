@@ -2364,64 +2364,90 @@ document.addEventListener('click', (e) => {
     jobsList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:32px;">Loading hostel jobs…</div>';
     try {
       const allBookings = await NSStore.getAllHostelBookings();
-      // Filter for hostel jobs assigned specifically to this serviceman
+      // Active hostel jobs for this SM
       const matched = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status !== 'completed' && b.status !== 'cancelled' && (!b.hostel_id || !b.hostel_id.startsWith('PG-')));
+      // Completed hostel history for this SM
+      const completed = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status === 'completed' && (!b.hostel_id || !b.hostel_id.startsWith('PG-')));
 
       jobsBadge.textContent = matched.length;
       jobsBadge.style.display = matched.length ? '' : 'none';
       matchInfo.textContent = `You have ${matched.length} active hostel job${matched.length!==1?'s':''} assigned to you.`;
 
       if (!matched.length) {
-        jobsList.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);"><div style="font-size:36px;margin-bottom:12px;">✅</div><div>You have no active hostel jobs assigned.<br>New requests matching your specialization, pincode, and time slots will appear here and in My Jobs.</div></div>';
-        return;
-      }
-
-      jobsList.innerHTML = matched.map(b => `
-        <div class="glass-card" style="padding:20px 22px;border:1px solid rgba(123,97,255,0.2);transition:border-color 0.25s;">
-          <div style="display:flex;align-items:flex-start;gap:14px;">
-            <div style="font-size:32px;flex-shrink:0;">${SVC_ICONS[b.service_type]||'🔨'}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-                <strong style="font-size:15px;">${b.service_type}</strong>
-                <span style="font-size:11px;background:rgba(123,97,255,0.12);color:#a78bfa;border:1px solid rgba(123,97,255,0.25);padding:3px 10px;border-radius:20px;font-weight:600;">Hostel Job</span>
+        jobsList.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);"><div style="font-size:36px;margin-bottom:12px;">✅</div><div>You have no active hostel jobs assigned.<br>New requests matching your specialization, pincode, and time slots will appear here.</div></div>';
+      } else {
+        jobsList.innerHTML = matched.map(b => `
+          <div class="glass-card" style="padding:20px 22px;border:1px solid rgba(123,97,255,0.2);transition:border-color 0.25s;">
+            <div style="display:flex;align-items:flex-start;gap:14px;">
+              <div style="font-size:32px;flex-shrink:0;">${SVC_ICONS[b.service_type]||'🔨'}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                  <strong style="font-size:15px;">${b.service_type}</strong>
+                  <span style="font-size:11px;background:rgba(123,97,255,0.12);color:#a78bfa;border:1px solid rgba(123,97,255,0.25);padding:3px 10px;border-radius:20px;font-weight:600;">Hostel Job</span>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${b.description||'No description'}</div>
+                <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);flex-wrap:wrap;">
+                  <span>🏨 ${b.hostel_name||'Hostel'}</span>
+                  <span>📍 ${b.hostel_pincode||'—'}</span>
+                  <span>🕐 ${b.preferred_time||'Flexible'}</span>
+                </div>
               </div>
-              <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${b.description||'No description'}</div>
-              <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);flex-wrap:wrap;">
-                <span>🏨 ${b.hostel_name||'Hostel'}</span>
-                <span>📍 ${b.hostel_pincode||'—'}</span>
-                <span>🕐 ${b.preferred_time||'Flexible'}</span>
-              </div>
+              <button class="sm-action-btn complete-hostel-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
+                ✓ Complete
+              </button>
             </div>
-            <button class="sm-action-btn complete-hostel-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
-              ✓ Complete
-            </button>
           </div>
-        </div>
-      `).join('');
+        `).join('');
 
-      document.querySelectorAll('.complete-hostel-job-btn').forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          const btnEl = e.currentTarget;
-          const id = btnEl.getAttribute('data-id');
-          showCompletionPinModal(id, async () => {
-            btnEl.disabled = true;
-            btnEl.textContent = 'Completing...';
-            try {
-              await NSStore.updateHostelBookingStatus(id, 'completed');
-              showToast('✅ Hostel Job marked as complete!', 'success');
-              loadHostelJobs();
-            } catch(err) {
-              showToast('Failed to complete job.', 'error');
-              btnEl.disabled = false;
-              btnEl.textContent = '✓ Complete';
-            }
+        document.querySelectorAll('.complete-hostel-job-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const btnEl = e.currentTarget;
+            const id = btnEl.getAttribute('data-id');
+            showCompletionPinModal(id, async () => {
+              btnEl.disabled = true;
+              btnEl.textContent = 'Completing...';
+              try {
+                await NSStore.updateHostelBookingStatus(id, 'completed');
+                showToast('✅ Hostel Job marked as complete!', 'success');
+                loadHostelJobs();
+              } catch(err) {
+                showToast('Failed to complete job.', 'error');
+                btnEl.disabled = false;
+                btnEl.textContent = '✓ Complete';
+              }
+            });
           });
         });
-      });
+      }
+
+      // Render history
+      const histSection = document.getElementById('hostel-history-section');
+      const histList    = document.getElementById('hostel-history-list');
+      if (histSection && histList) {
+        if (completed.length) {
+          histSection.style.display = 'block';
+          histList.innerHTML = completed.map(b => `
+            <div style="padding:14px 18px;border-radius:12px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.12);display:flex;align-items:center;gap:14px;">
+              <div style="font-size:22px;">${SVC_ICONS[b.service_type]||'🔨'}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">
+                  <strong style="font-size:13px;">${b.service_type}</strong>
+                  <span style="font-size:10px;background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.2);padding:2px 8px;border-radius:20px;font-weight:600;">✅ Completed</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);">🏨 ${b.hostel_name||'Hostel'} &nbsp;•&nbsp; 📍 ${b.hostel_pincode||'—'} &nbsp;•&nbsp; ${b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—'}</div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          histSection.style.display = 'none';
+        }
+      }
     } catch(e) {
       jobsList.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:32px;">Failed to load hostel jobs.</div>';
     }
   }
+
+
 
   // Unlock request button
   if (unlockBtn) {
@@ -2523,8 +2549,10 @@ document.addEventListener('click', (e) => {
     jobsList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:32px;">Loading PG jobs…</div>';
     try {
       const allBookings = await NSStore.getAllHostelBookings();
-      // Filter for PG jobs assigned specifically to this serviceman
-      const matched = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status !== 'completed' && b.status !== 'cancelled' && b.hostel_id && b.hostel_id.startsWith('PG-'));
+      // Active PG jobs for this SM
+      const matched   = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status !== 'completed' && b.status !== 'cancelled' && b.hostel_id && b.hostel_id.startsWith('PG-'));
+      // Completed PG history for this SM
+      const completed = allBookings.filter(b => b.assigned_sm_id === SM.id && b.status === 'completed' && b.hostel_id && b.hostel_id.startsWith('PG-'));
 
       if (jobsBadge) {
         jobsBadge.textContent = matched.length;
@@ -2536,55 +2564,78 @@ document.addEventListener('click', (e) => {
 
       if (!matched.length) {
         jobsList.innerHTML = '<div style="text-align:center;padding:48px;color:var(--text-muted);"><div style="font-size:36px;margin-bottom:12px;">✅</div><div>You have no active PG jobs assigned.<br>New requests matching your specialization, pincode, and time slots will appear here.</div></div>';
-        return;
-      }
-
-      jobsList.innerHTML = matched.map(b => `
-        <div class="glass-card" style="padding:20px 22px;border:1px solid rgba(0,245,255,0.2);transition:border-color 0.25s;">
-          <div style="display:flex;align-items:flex-start;gap:14px;">
-            <div style="font-size:32px;flex-shrink:0;">${SVC_ICONS[b.service_type]||'🔨'}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-                <strong style="font-size:15px;">${b.service_type}</strong>
-                <span style="font-size:11px;background:rgba(0,245,255,0.12);color:var(--cyan);border:1px solid rgba(0,245,255,0.25);padding:3px 10px;border-radius:20px;font-weight:600;">PG Job</span>
+      } else {
+        jobsList.innerHTML = matched.map(b => `
+          <div class="glass-card" style="padding:20px 22px;border:1px solid rgba(0,245,255,0.2);transition:border-color 0.25s;">
+            <div style="display:flex;align-items:flex-start;gap:14px;">
+              <div style="font-size:32px;flex-shrink:0;">${SVC_ICONS[b.service_type]||'🔨'}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                  <strong style="font-size:15px;">${b.service_type}</strong>
+                  <span style="font-size:11px;background:rgba(0,245,255,0.12);color:var(--cyan);border:1px solid rgba(0,245,255,0.25);padding:3px 10px;border-radius:20px;font-weight:600;">PG Job</span>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${b.description||'No description'}</div>
+                <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);flex-wrap:wrap;">
+                  <span>🏠 ${b.hostel_name||'PG'}</span>
+                  <span>📍 ${b.hostel_pincode||'—'}</span>
+                  <span>🕐 ${b.preferred_time||'Flexible'}</span>
+                </div>
               </div>
-              <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${b.description||'No description'}</div>
-              <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);flex-wrap:wrap;">
-                <span>🏠 ${b.hostel_name||'PG'}</span>
-                <span>📍 ${b.hostel_pincode||'—'}</span>
-                <span>🕐 ${b.preferred_time||'Flexible'}</span>
-              </div>
+              <button class="sm-action-btn complete-pg-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
+                ✓ Complete
+              </button>
             </div>
-            <button class="sm-action-btn complete-pg-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
-              ✓ Complete
-            </button>
           </div>
-        </div>
-      `).join('');
+        `).join('');
 
-      document.querySelectorAll('.complete-pg-job-btn').forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          const btnEl = e.currentTarget;
-          const id = btnEl.getAttribute('data-id');
-          showCompletionPinModal(id, async () => {
-            btnEl.disabled = true;
-            btnEl.textContent = 'Completing...';
-            try {
-              await NSStore.updateHostelBookingStatus(id, 'completed');
-              showToast('✅ PG Job marked as complete!', 'success');
-              loadPgJobs();
-            } catch(err) {
-              showToast('Failed to complete job.', 'error');
-              btnEl.disabled = false;
-              btnEl.textContent = '✓ Complete';
-            }
+        document.querySelectorAll('.complete-pg-job-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const btnEl = e.currentTarget;
+            const id = btnEl.getAttribute('data-id');
+            showCompletionPinModal(id, async () => {
+              btnEl.disabled = true;
+              btnEl.textContent = 'Completing...';
+              try {
+                await NSStore.updateHostelBookingStatus(id, 'completed');
+                showToast('✅ PG Job marked as complete!', 'success');
+                loadPgJobs();
+              } catch(err) {
+                showToast('Failed to complete job.', 'error');
+                btnEl.disabled = false;
+                btnEl.textContent = '✓ Complete';
+              }
+            });
           });
         });
-      });
+      }
+
+      // Render PG history
+      const histSection = document.getElementById('pg-history-section');
+      const histList    = document.getElementById('pg-history-list');
+      if (histSection && histList) {
+        if (completed.length) {
+          histSection.style.display = 'block';
+          histList.innerHTML = completed.map(b => `
+            <div style="padding:14px 18px;border-radius:12px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.12);display:flex;align-items:center;gap:14px;">
+              <div style="font-size:22px;">${SVC_ICONS[b.service_type]||'🔨'}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">
+                  <strong style="font-size:13px;">${b.service_type}</strong>
+                  <span style="font-size:10px;background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.2);padding:2px 8px;border-radius:20px;font-weight:600;">✅ Completed</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);">🏠 ${b.hostel_name||'PG'} &nbsp;•&nbsp; 📍 ${b.hostel_pincode||'—'} &nbsp;•&nbsp; ${b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—'}</div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          histSection.style.display = 'none';
+        }
+      }
     } catch(e) {
       jobsList.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:32px;">Failed to load PG jobs.</div>';
     }
   }
+
 
   // Unlock request button
   if (unlockBtn) {
