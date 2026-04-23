@@ -530,38 +530,6 @@ window.openOrderModal = async function(id) {
       </div>
     </div>` : ''}
 
-    <!-- Assignment Audit Trail -->
-    ${(() => {
-      const audit = o.assignmentAudit;
-      if (!audit || !Array.isArray(audit) || !audit.length) return '';
-      const RESULT_STYLE = {
-        SELECTED:   { bg: 'rgba(0,255,136,.08)',  border: 'rgba(0,255,136,.25)',  color: '#00ff88', icon: '✅' },
-        PANEL_FULL: { bg: 'rgba(255,179,71,.08)', border: 'rgba(255,179,71,.25)', color: '#ffb300', icon: '⚠️' },
-        NO_MATCH:   { bg: 'rgba(255,77,77,.08)',  border: 'rgba(255,77,77,.25)',  color: '#ff6b6b', icon: '❌' },
-        SKIPPED:    { bg: 'rgba(255,255,255,.03)', border: 'rgba(255,255,255,.08)', color: 'var(--adm-text-secondary)', icon: '⏭' },
-      };
-      const rows = audit.map(a => {
-        const s = RESULT_STYLE[a.result] || RESULT_STYLE.SKIPPED;
-        return `<div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:10px;background:${s.bg};border:1px solid ${s.border};margin-bottom:8px;">
-          <span style="font-size:1rem;flex-shrink:0;">${s.icon}</span>
-          <div style="flex:1;min-width:0;">
-            <div style="font-weight:700;font-size:.85rem;color:${s.color};">${a.sm || '—'} <span style="font-size:.7rem;color:var(--adm-text-muted);font-weight:400;">${a.smId ? '· ' + a.smId : ''}</span></div>
-            <div style="font-size:.78rem;color:var(--adm-text-secondary);margin-top:2px;">${a.reason}</div>
-            ${(a.completed !== undefined) ? `<div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:3px;">Completed: ${a.completed} &nbsp;·&nbsp; Instant+Priority Load: ${a.instantPrio} &nbsp;·&nbsp; Rating: ⭐${a.rating}</div>` : ''}
-          </div>
-          <span style="font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:99px;background:${s.bg};border:1px solid ${s.border};color:${s.color};flex-shrink:0;">${a.result}</span>
-        </div>`;
-      }).join('');
-      return `
-    <div style="margin-top:20px;margin-bottom:20px;">
-      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--adm-text-muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
-        <span>🧠</span> Assignment Audit Trail
-        <span style="font-size:.7rem;font-weight:500;color:var(--adm-text-muted);text-transform:none;letter-spacing:0;margin-left:4px;">— Why this serviceman was selected</span>
-      </div>
-      ${rows}
-    </div>`;
-    })()}
-
     <!-- Admin Status Control -->
     <div style="padding:14px 16px;border-radius:12px;background:rgba(0,245,255,.04);border:1px solid rgba(0,245,255,.1);display:flex;align-items:center;gap:12px;">
       <div style="flex:1">
@@ -578,8 +546,152 @@ window.openOrderModal = async function(id) {
       </div>
       <button class="adm-btn-primary" style="flex-shrink:0" onclick="adminUpdateOrderStatus('${o.id}')">Update</button>
     </div>
+
+    <!-- Assignment Audit Trail placeholder — filled by JS below -->
+    <div id="adm-audit-trail" style="margin-top:20px;"></div>
   `;
+
   document.getElementById('order-modal').classList.remove('hidden');
+
+  // ── LIVE-COMPUTE ASSIGNMENT AUDIT TRAIL ──
+  // Uses existing servicemen + orders data to explain why this SM got the job
+  setTimeout(async () => {
+    const auditEl = document.getElementById('adm-audit-trail');
+    if (!auditEl) return;
+
+    // Determine service spec from service name
+    const svcName  = (o.service || '').replace(/^[^\w]+/, '').trim();
+    const orderType = (o.type || '').toLowerCase();
+    const isInstant  = orderType.includes('instant') || orderType.includes('⚡');
+    const isStandard = !isInstant;
+
+    // All active SMs
+    const allSMs = servicemen.filter(s => s.status === 'active');
+
+    // Step 1: Match spec + pincode
+    const step1 = allSMs.filter(s =>
+      s.spec && svcName.toLowerCase().includes(s.spec.toLowerCase()) ||
+      s.spec && s.spec.toLowerCase().includes(svcName.toLowerCase().split(' ')[0])
+    );
+
+    // Step 2: Match pincode
+    const step2 = step1.filter(s => s.pincs && o.pincode && s.pincs.includes(o.pincode));
+
+    // Step 3 (Standard only): Match time slot
+    const pool = isInstant
+      ? step2
+      : step2.filter(s => s.slots && o.time && s.slots.includes(o.time));
+
+    if (!pool.length) {
+      auditEl.innerHTML = `<div style="padding:14px 16px;border-radius:12px;background:rgba(255,77,77,.06);border:1px solid rgba(255,77,77,.2);font-size:.83rem;color:#ff6b6b;">
+        ❌ No serviceman matched Spec + Pincode${isStandard ? ' + Time Slot' : ''} for this order.
+      </div>`;
+      return;
+    }
+
+    // Fetch all orders for stats per SM
+    const allOrders = await getAllOrders();
+    const smStats = {};
+    pool.forEach(s => {
+      const smOrds = allOrders.filter(ord => ord.smId === s.id);
+      smStats[s.id] = {
+        completed:   smOrds.filter(ord => ord.status === 'completed').length,
+        stdActive:   smOrds.filter(ord =>
+          (ord.type||'').includes('Standard') &&
+          ['pending','assigned','accepted_by_sm'].includes(ord.status)
+        ).length,
+        ipActive:    smOrds.filter(ord =>
+          ((ord.type||'').includes('Instant') || (ord.type||'').includes('Priority') ||
+           (ord.type||'').includes('⚡') || (ord.type||'').includes('⭐')) &&
+          ['pending','assigned','accepted_by_sm'].includes(ord.status)
+        ).length,
+      };
+    });
+
+    // Eligible (Standard: ≥2 panel = excluded)
+    const eligible = isStandard
+      ? pool.filter(s => (smStats[s.id]?.stdActive || 0) < 2)
+      : pool;
+
+    // Sort same as booking engine
+    const sorted = [...eligible].sort((a, b) => {
+      const ca = smStats[a.id]?.completed || 0, cb = smStats[b.id]?.completed || 0;
+      if (ca !== cb) return ca - cb;
+      const ia = smStats[a.id]?.ipActive || 0, ib = smStats[b.id]?.ipActive || 0;
+      if (ia !== ib) return ia - ib;
+      return (b.rating || 0) - (a.rating || 0);
+    });
+    const winner = sorted[0];
+
+    const STYLE = {
+      SELECTED:   { bg:'rgba(0,255,136,.08)',   brd:'rgba(0,255,136,.3)',   col:'#00ff88', icon:'✅' },
+      PANEL_FULL: { bg:'rgba(255,179,71,.08)',  brd:'rgba(255,179,71,.3)',  col:'#ffb300', icon:'⚠️' },
+      SKIPPED:    { bg:'rgba(255,255,255,.03)', brd:'rgba(255,255,255,.1)', col:'var(--adm-text-secondary)', icon:'⏭️' },
+      ASSIGNED:   { bg:'rgba(0,245,255,.08)',   brd:'rgba(0,245,255,.3)',   col:'var(--cyan)', icon:'🎯' },
+    };
+
+    const rows = pool.map(s => {
+      const stat = smStats[s.id] || {};
+      const isWinner = winner && s.id === winner.id;
+      const isPanelFull = isStandard && (stat.stdActive || 0) >= 2;
+      const isActuallyAssigned = s.id === o.smId;
+
+      let result, reason, st;
+      if (isPanelFull) {
+        result = 'PANEL_FULL'; st = STYLE.PANEL_FULL;
+        reason = `Panel full — has ${stat.stdActive} Standard jobs active (max 2)`;
+      } else if (isActuallyAssigned) {
+        result = 'ASSIGNED'; st = STYLE.ASSIGNED;
+        if (isWinner) {
+          reason = isInstant
+            ? `Highest rated match for Instant broadcast (⭐${s.rating || 0})`
+            : `Fewest completed jobs (${stat.completed}), load: ${stat.ipActive} Instant/Priority, rating ⭐${s.rating || 0}`;
+        } else {
+          reason = `Manually assigned by admin`;
+        }
+      } else if (isWinner && !isActuallyAssigned) {
+        result = 'SELECTED'; st = STYLE.SELECTED;
+        reason = `Would be auto-selected — fewest completed (${stat.completed}), load ${stat.ipActive}, ⭐${s.rating || 0}`;
+      } else {
+        result = 'SKIPPED'; st = STYLE.SKIPPED;
+        const wStat = winner ? smStats[winner.id] : {};
+        if ((stat.completed || 0) > (wStat?.completed || 0))
+          reason = `More completed jobs (${stat.completed}) than selected (${wStat?.completed || 0})`;
+        else if ((stat.ipActive || 0) > (wStat?.ipActive || 0))
+          reason = `Higher Instant/Priority load (${stat.ipActive}) than selected (${wStat?.ipActive || 0})`;
+        else
+          reason = `Lower rating (⭐${s.rating || 0}) than selected (⭐${winner?.rating || 0})`;
+      }
+
+      return `<div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:10px;background:${st.bg};border:1px solid ${st.brd};margin-bottom:8px;">
+        <span style="font-size:1rem;flex-shrink:0">${st.icon}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:.85rem;color:${st.col}">${s.name}
+            <span style="font-size:.7rem;font-weight:400;color:var(--adm-text-muted)">· ${s.id}</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--adm-text-secondary);margin-top:2px">${reason}</div>
+          <div style="font-size:.7rem;color:var(--adm-text-muted);margin-top:3px">
+            Completed: ${stat.completed || 0} &nbsp;·&nbsp;
+            Active Std: ${stat.stdActive || 0} &nbsp;·&nbsp;
+            Instant+Priority: ${stat.ipActive || 0} &nbsp;·&nbsp;
+            Rating: ⭐${s.rating || 0}
+          </div>
+        </div>
+        <span style="font-size:.68rem;font-weight:700;padding:2px 9px;border-radius:99px;background:${st.bg};border:1px solid ${st.brd};color:${st.col};flex-shrink:0">${result}</span>
+      </div>`;
+    }).join('');
+
+    auditEl.innerHTML = `
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--adm-text-muted);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+        🧠 Assignment Audit Trail
+        <span style="text-transform:none;letter-spacing:0;font-weight:500;margin-left:4px;">— Why this serviceman was selected</span>
+      </div>
+      <div style="font-size:.75rem;color:var(--adm-text-muted);margin-bottom:12px;padding:8px 12px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid rgba(255,255,255,.07);">
+        Matched on: <strong>${svcName}</strong> · Pincode <strong>${o.pincode || '—'}</strong>${isStandard ? ' · Slot <strong>' + (o.time || '—') + '</strong>' : ' · <span style="color:var(--cyan)">⚡ Instant (all matching pincodes)</span>'}
+        &nbsp;·&nbsp; <strong>${pool.length}</strong> candidate${pool.length !== 1 ? 's' : ''} found
+      </div>
+      ${rows}`;
+  }, 100);
 };
 
 window.adminUpdateOrderStatus = async function(id) {
