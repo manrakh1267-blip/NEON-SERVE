@@ -701,28 +701,42 @@ const NSStore = (() => {
     let assigned_sm_id = null;
     let assigned_sm_name = null;
 
-    const isPgJob = bookingData.hostel_id.startsWith('PG-');
+    const isPgJob = bookingData.hostel_id && bookingData.hostel_id.startsWith('PG-');
 
-    // Search for matching premium serviceman (hostel_unlocked or pg_unlocked = true)
+    // Fetch all servicemen who have unlocked this category
     const unlockField = isPgJob ? 'pg_unlocked' : 'hostel_unlocked';
     const { data: smList } = await supabase.from('servicemen').select('*').eq(unlockField, true);
-    
+
     if (smList && smList.length > 0) {
-      const match = smList.find(sm => {
-        // 1. Check specialization
-        const specMatch = sm.spec === bookingData.service_type || sm.role === bookingData.service_type || (sm.spec && bookingData.service_type && sm.spec.includes(bookingData.service_type));
-        // 2. Check pincode
-        const pincMatch = sm.pincs && sm.pincs.includes(bookingData.hostel_pincode);
-        // 3. Check time slot
-        const timeMatch = sm.slots && sm.slots.some(slot => slot.includes(bookingData.preferred_time) || bookingData.preferred_time.includes(slot));
-        
+      // Helper: check if two strings partially match (case-insensitive)
+      const partialMatch = (a, b) => {
+        if (!a || !b) return false;
+        const al = a.toLowerCase().trim();
+        const bl = b.toLowerCase().trim();
+        return al.includes(bl) || bl.includes(al);
+      };
+
+      // STRICT match: spec + pincode + timeslot all match
+      let finalMatch = smList.find(sm => {
+        const specMatch = sm.spec && partialMatch(sm.spec, bookingData.service_type);
+        const pincMatch = sm.pincs && Array.isArray(sm.pincs) && sm.pincs.some(p => partialMatch(p, bookingData.hostel_pincode));
+        const timeMatch = !bookingData.preferred_time || (sm.slots && Array.isArray(sm.slots) && sm.slots.some(slot => partialMatch(slot, bookingData.preferred_time)));
         return specMatch && pincMatch && timeMatch;
       });
 
-      // Fallback: If no strict time match, assign based on spec and pincode alone
-      const finalMatch = match || smList.find(sm => {
-        return (sm.spec === bookingData.service_type || sm.role === bookingData.service_type) && sm.pincs && sm.pincs.includes(bookingData.hostel_pincode);
-      });
+      // FALLBACK 1: spec + pincode match (ignore timeslot)
+      if (!finalMatch) {
+        finalMatch = smList.find(sm => {
+          const specMatch = sm.spec && partialMatch(sm.spec, bookingData.service_type);
+          const pincMatch = sm.pincs && Array.isArray(sm.pincs) && sm.pincs.some(p => partialMatch(p, bookingData.hostel_pincode));
+          return specMatch && pincMatch;
+        });
+      }
+
+      // FALLBACK 2: spec only (if pincode also not matching)
+      if (!finalMatch) {
+        finalMatch = smList.find(sm => sm.spec && partialMatch(sm.spec, bookingData.service_type));
+      }
 
       if (finalMatch) {
         status = 'assigned';
@@ -732,20 +746,34 @@ const NSStore = (() => {
     }
 
     const { data, error } = await supabase.from('hostel_bookings').insert([{
-      hostel_id:      bookingData.hostel_id,
-      hostel_name:    bookingData.hostel_name,
-      hostel_pincode: bookingData.hostel_pincode,
-      service_type:   bookingData.service_type,
-      description:    bookingData.description || '',
-      preferred_time: bookingData.preferred_time || '',
-      status:         status,
-      assigned_sm_id: assigned_sm_id,
-      assigned_sm_name: assigned_sm_name
+      hostel_id:        bookingData.hostel_id,
+      hostel_name:      bookingData.hostel_name,
+      hostel_pincode:   bookingData.hostel_pincode,
+      service_type:     bookingData.service_type,
+      description:      bookingData.description || '',
+      preferred_time:   bookingData.preferred_time || '',
+      status:           status,
+      assigned_sm_id:   assigned_sm_id,
+      assigned_sm_name: assigned_sm_name,
     }]).select();
-    
-    if (error) throw new Error('Failed to create hostel booking: ' + error.message);
+
+    if (error) throw new Error('Failed to create booking: ' + error.message);
+
+    // Push notification to the assigned serviceman
+    if (assigned_sm_id) {
+      const jobLabel = isPgJob ? 'PG Job' : 'Hostel Job';
+      await supabase.from('notifications').insert([{
+        user_id:  assigned_sm_id,
+        user_type: 'serviceman',
+        title:   `New ${jobLabel} Assigned! 🔔`,
+        message: `You have been assigned a ${bookingData.service_type} job at ${bookingData.hostel_name} (${bookingData.hostel_pincode}). Check your ${jobLabel}s tab.`,
+        read:    false,
+      }]).catch(() => {}); // non-fatal
+    }
+
     return data[0];
   }
+
 
   async function getHostelBookings(hostelId) {
     const { data, error } = await supabase.from('hostel_bookings').select('*').eq('hostel_id', hostelId).order('created_at', { ascending: false });
