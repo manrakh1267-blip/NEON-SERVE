@@ -329,44 +329,132 @@ updatePlanBanners();
 async function loadRooms() {
   const tbody = document.getElementById('rooms-tbody');
   const countText = document.getElementById('rm-count-text');
-  if(countText) countText.textContent = HOSTEL.rooms || 20;
+  const totalRooms = parseInt(HOSTEL.rooms) || 0;
+  if(countText) countText.textContent = totalRooms;
 
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="4" class="h-table-empty">Loading rooms...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="5" class="h-table-empty">Loading rooms...</td></tr>';
   
   try {
-    const rooms = await NSStore.getHostelRooms(HOSTEL.id);
-    if (!rooms.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="h-table-empty">No student logins generated yet. Click "Generate Logins".</td></tr>';
+    const existingRooms = await NSStore.getHostelRooms(HOSTEL.id);
+    
+    if (totalRooms === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="h-table-empty">No rooms in your current plan. Please subscribe to a plan.</td></tr>';
       return;
     }
-    
-    // Sort by room number if possible
-    rooms.sort((a, b) => {
-      const aNum = parseInt(a.id.split('-R')[1]) || 0;
-      const bNum = parseInt(b.id.split('-R')[1]) || 0;
-      return aNum - bNum;
-    });
 
-    tbody.innerHTML = rooms.map((r, i) => `
-      <tr>
-        <td style="font-weight:600;">Room ${i+1}</td>
-        <td style="font-family:monospace;color:var(--cyan);">${r.id}</td>
-        <td style="font-family:monospace;letter-spacing:1px;">${r.password}</td>
-        <td><span class="badge ${r.status === 'active' ? 'badge-assigned' : 'badge-none'}">${r.status || 'Active'}</span></td>
-      </tr>
-    `).join('');
+    let html = '';
+    for (let i = 1; i <= totalRooms; i++) {
+      const roomId = `${HOSTEL.id}-R${i}`;
+      const existing = existingRooms.find(r => r.id === roomId);
+      
+      if (existing) {
+        let displayName = existing.name;
+        if (displayName.startsWith(HOSTEL.name + ' - ')) {
+          displayName = displayName.replace(HOSTEL.name + ' - ', '');
+        }
+        
+        html += `
+          <tr id="row-${roomId}">
+            <td style="font-weight:600;">
+              <span id="name-disp-${roomId}">${displayName}</span>
+              <input type="text" id="name-input-${roomId}" class="h-input" value="${displayName}" style="display:none;width:120px;padding:4px 8px;font-size:12px;">
+            </td>
+            <td style="font-family:monospace;color:var(--cyan);">${existing.id}</td>
+            <td style="font-family:monospace;letter-spacing:1px;">
+              <span id="pass-disp-${roomId}">${existing.password}</span>
+              <input type="text" id="pass-input-${roomId}" class="h-input" value="${existing.password}" style="display:none;width:100px;padding:4px 8px;font-size:12px;">
+            </td>
+            <td><span class="badge ${existing.status === 'active' ? 'badge-assigned' : 'badge-none'}">${existing.status || 'Active'}</span></td>
+            <td>
+              <button onclick="editRoom('${roomId}')" id="edit-btn-${roomId}" class="h-btn-ghost" style="padding:4px 10px;font-size:12px;">Edit</button>
+              <button onclick="saveRoom('${roomId}', true)" id="save-btn-${roomId}" class="h-btn-primary" style="display:none;padding:4px 10px;font-size:12px;">Save</button>
+            </td>
+          </tr>
+        `;
+      } else {
+        html += `
+          <tr id="row-${roomId}" style="background:rgba(255,179,71,0.05);">
+            <td style="font-weight:600;">
+              <input type="text" id="name-input-${roomId}" class="h-input" placeholder="e.g. Room ${i}" style="width:120px;padding:4px 8px;font-size:12px;">
+            </td>
+            <td style="font-family:monospace;color:var(--text-muted);">${roomId}</td>
+            <td>
+              <input type="text" id="pass-input-${roomId}" class="h-input" placeholder="Password" style="width:100px;padding:4px 8px;font-size:12px;">
+            </td>
+            <td><span class="badge badge-none" style="background:transparent;border:1px dashed var(--border);color:var(--text-muted);">Unassigned</span></td>
+            <td>
+              <button onclick="saveRoom('${roomId}', false)" id="save-btn-${roomId}" class="h-btn-primary" style="padding:4px 10px;font-size:12px;background:rgba(255,179,71,0.1);color:var(--amber);border-color:rgba(255,179,71,0.3);">Create</button>
+            </td>
+          </tr>
+        `;
+      }
+    }
+    
+    tbody.innerHTML = html;
   } catch(e) {
-    tbody.innerHTML = '<tr><td colspan="4" class="h-table-empty" style="color:red;">Error loading rooms.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="h-table-empty" style="color:red;">Error loading rooms.</td></tr>';
   }
 }
 
+window.editRoom = function(roomId) {
+  document.getElementById(`name-disp-${roomId}`).style.display = 'none';
+  document.getElementById(`pass-disp-${roomId}`).style.display = 'none';
+  document.getElementById(`edit-btn-${roomId}`).style.display = 'none';
+  
+  document.getElementById(`name-input-${roomId}`).style.display = 'inline-block';
+  document.getElementById(`pass-input-${roomId}`).style.display = 'inline-block';
+  document.getElementById(`save-btn-${roomId}`).style.display = 'inline-block';
+};
+
+window.saveRoom = async function(roomId, isUpdate) {
+  const nameInput = document.getElementById(`name-input-${roomId}`).value.trim();
+  const passInput = document.getElementById(`pass-input-${roomId}`).value.trim();
+  const btn = document.getElementById(`save-btn-${roomId}`);
+  
+  if (!nameInput) return showToast('Please enter a Room Name/Number.', 'error');
+  if (!passInput || passInput.length < 4) return showToast('Password must be at least 4 characters.', 'error');
+  
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  
+  try {
+    const fullName = `${HOSTEL.name} - ${nameInput}`;
+    
+    if (isUpdate) {
+      if (typeof NSStore !== 'undefined' && NSStore.updateCustomer) {
+        await NSStore.updateCustomer(roomId, { name: fullName, password: passInput });
+      }
+      showToast('Room updated successfully!', 'success');
+    } else {
+      await NSStore.createHostel({
+        id: roomId,
+        name: fullName,
+        password: passInput,
+        owner_name: 'STUDENT', 
+        phone: HOSTEL.phone,
+        email: HOSTEL.email,
+        city: HOSTEL.city,
+        address: HOSTEL.address,
+        pincode: HOSTEL.pincode,
+        rooms: 1
+      });
+      showToast('Room created successfully!', 'success');
+    }
+    loadRooms();
+  } catch(e) {
+    showToast('Failed to save room: ' + e.message, 'error');
+    btn.disabled = false;
+    btn.textContent = isUpdate ? 'Save' : 'Create';
+  }
+};
+
 window.generateRoomLogins = async function() {
+  // This button can now serve as an "Auto-Generate Remaining" button
+  const totalRooms = parseInt(HOSTEL.rooms) || 0;
+  if(!confirm(`This will auto-generate login credentials for any unassigned rooms out of your ${totalRooms} slots. Continue?`)) return;
+  
   const btn = document.getElementById('generate-rooms-btn');
-  const totalRooms = parseInt(HOSTEL.rooms) || 20;
-  
-  if(!confirm(`This will generate login credentials for ${totalRooms} rooms. Continue?`)) return;
-  
   btn.disabled = true;
   btn.textContent = 'Generating...';
   
@@ -376,17 +464,14 @@ window.generateRoomLogins = async function() {
     
     for(let i = 1; i <= totalRooms; i++) {
       const roomId = `${HOSTEL.id}-R${i}`;
-      // Check if exists
       if(existingRooms.find(r => r.id === roomId)) continue;
       
-      // Generate random 4 digit password
       const pass = Math.floor(1000 + Math.random() * 9000).toString();
-      
       await NSStore.createHostel({
         id: roomId,
         name: `${HOSTEL.name} - Room ${i}`,
         password: pass,
-        owner_name: 'STUDENT', // Flag to restrict UI
+        owner_name: 'STUDENT',
         phone: HOSTEL.phone,
         email: HOSTEL.email,
         city: HOSTEL.city,
@@ -398,9 +483,9 @@ window.generateRoomLogins = async function() {
     }
     
     if(createdCount > 0) {
-      showToast(`Successfully generated ${createdCount} room logins!`);
+      showToast(`Successfully auto-generated ${createdCount} room logins!`, 'success');
     } else {
-      showToast('All room logins already exist.');
+      showToast('All room slots are already assigned.', 'info');
     }
     loadRooms();
   } catch(e) {
@@ -408,7 +493,7 @@ window.generateRoomLogins = async function() {
   }
   
   btn.disabled = false;
-  btn.textContent = 'Generate Logins';
+  btn.textContent = 'Auto-Generate All';
 };
 
 /* ── 12. SERVICE BOOKING ── */
