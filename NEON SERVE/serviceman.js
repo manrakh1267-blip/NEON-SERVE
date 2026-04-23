@@ -1916,8 +1916,14 @@ async function loadDuesPanel() {
   const pendingTotal = pendingList.reduce((s, c) => s + (c.commissionamount || 0), 0);
   const paidTotal    = paidList.reduce((s, c) => s + (c.commissionamount || 0), 0);
 
-  // Count completed jobs
-  const completedJobs = JOBS.filter(j => j.status === 'completed').length;
+  // Count completed jobs — ONLY regular home-based jobs (NOT hostel/PG bookings)
+  // PG & Hostel jobs are a separate revenue stream and do NOT count toward dues
+  const completedJobs = JOBS.filter(j =>
+    j.status === 'completed' &&
+    j.source !== 'hostel' &&
+    j.source !== 'pg' &&
+    !j.hostel_id            // extra safety — hostel_bookings carry hostel_id
+  ).length;
   const nextIn = completedJobs % 5 === 0 ? 5 : (5 - (completedJobs % 5));
 
   // Update summary cards
