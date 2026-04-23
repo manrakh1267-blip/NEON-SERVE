@@ -1110,8 +1110,8 @@ window.openHostelModal = async function(id) {
     if (!subRooms || subRooms.length === 0) {
       subRoomsContainer.innerHTML = '<div style="padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.1);font-size:0.8rem;color:var(--text-muted);text-align:center;">No student rooms created yet.</div>';
     } else {
-      let tblHtml = \`
-        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:8px;">🛏️ Student Rooms (\${subRooms.length})</div>
+      let tblHtml = `
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:8px;">🛏️ Student Rooms (${subRooms.length})</div>
         <div style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
           <table style="width:100%;border-collapse:collapse;font-size:0.75rem;">
             <thead style="background:var(--bg-s);position:sticky;top:0;">
@@ -1122,15 +1122,15 @@ window.openHostelModal = async function(id) {
               </tr>
             </thead>
             <tbody>
-      \`;
+      `;
       subRooms.forEach(room => {
-        tblHtml += \`
+        tblHtml += `
           <tr>
-            <td style="padding:8px;border-bottom:1px solid var(--border);color:var(--cyan);font-family:monospace;">\${room.id}</td>
-            <td style="padding:8px;border-bottom:1px solid var(--border);font-family:monospace;">\${room.password}</td>
-            <td style="padding:8px;border-bottom:1px solid var(--border);">\${room.status === 'active' ? '<span style="color:#00ff88">Active</span>' : 'Inactive'}</td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);color:var(--cyan);font-family:monospace;">${room.id}</td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);font-family:monospace;">${room.password}</td>
+            <td style="padding:8px;border-bottom:1px solid var(--border);">${room.status === 'active' ? '<span style="color:#00ff88">Active</span>' : 'Inactive'}</td>
           </tr>
-        \`;
+        `;
       });
       tblHtml += '</tbody></table></div>';
       subRoomsContainer.innerHTML = tblHtml;
