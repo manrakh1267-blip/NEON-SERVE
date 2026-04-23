@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    NEONSERVE — ADMIN PANEL STYLES
    ============================================================ */
 
@@ -810,7 +810,7 @@ select.adm-input option { background: var(--bg-card2); }
 .adm-status-ongoing            { background: rgba(123,97,255,.1); color: var(--purple); border: 1px solid rgba(123,97,255,.2); }
 .adm-status-bargaining         { background: rgba(255,179,71,.1); color: var(--amber);  border: 1px solid rgba(255,179,71,.2); }
 .adm-status-counter_bargaining { background: rgba(123,97,255,.1); color: var(--purple); border: 1px solid rgba(123,97,255,.2); }
-.adm-status-estimated          { background: rgba(0,245,255,.1);  color: var(--cyan);   border: 1px solid rgba(0,245,255,.2); }
+.adm-status-estimated          { background: rgba(0,245,255,.1);  color: var(--cyan);   border: 1px solid rgba(0,245,255,.2); }
 
 /* ── Hostel Panel ── */
 .adm-section-card {

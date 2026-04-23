@@ -472,3 +472,13 @@ button, nav, .nav-item, .mobile-nav-tab,
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Hide redundant sidebar items on mobile */
+@media (max-width: 768px) {
+  .sidebar-nav li:has([data-panel="overview"]),
+  .sidebar-nav li:has([data-panel="bookings"]),
+  .sidebar-nav li:has([data-panel="notifications"]),
+  .sidebar-nav li:has([data-panel="profile"]) {
+    display: none !important;
+  }
+}

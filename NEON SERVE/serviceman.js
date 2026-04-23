@@ -1570,7 +1570,7 @@ document.getElementById('prof-form').addEventListener('submit', async e => {
 
   try {
     if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
-      const success = await NSStore.updateServiceman(SM.id, { name: fullName.trim(), phone: ph, email: em });
+      const success = await NSStore.updateServiceman(SM.id, { name: fullName.trim(), phone: ph, email: em });
       if (!success) throw new Error('Database update rejected');
     }
 
@@ -2345,7 +2345,7 @@ document.addEventListener('click', (e) => {
   if (dd && dd.style.display === 'block' && !e.target.closest('.notif-dropdown-wrapper')) {
     dd.style.display = 'none';
   }
-});
+});
 
 /* ============================================================
    HOSTEL JOBS SECTION

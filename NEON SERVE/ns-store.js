@@ -534,7 +534,7 @@ const NSStore = (() => {
     // Servicemen
     getServicemen,
     getActiveServicemen,
-    getServicemanById,
+    getServicemanById,
     getServicemanByPhone,
     authenticateServiceman,
     createServiceman,
@@ -850,5 +850,5 @@ const NSStore = (() => {
   return window.NSStore;
 })();
 
-
-
+
+

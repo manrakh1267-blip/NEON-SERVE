@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — DASHBOARD JS
    ============================================================ */
@@ -789,7 +789,7 @@ document.getElementById('mark-all-read')?.addEventListener('click', () => {
 
 /* â”€â”€ 4. PANEL NAVIGATION â”€â”€ */
 const panels    = document.querySelectorAll('.panel');
-const navItems  = document.querySelectorAll('.nav-item[data-panel]');
+const navItems  = document.querySelectorAll('.nav-item[data-panel], .mobile-nav-tab[data-panel]');
 const pageTitle = document.getElementById('topbar-page-title');
 
 const pageTitles = { overview:'Overview', bookings:'My Bookings', profile:'My Profile', notifications:'Notifications', settings:'Settings' };
@@ -799,8 +799,10 @@ function switchPanel(name) {
   navItems.forEach(n => n.classList.remove('active'));
   const targetPanel = document.getElementById('panel-' + name);
   const targetNav   = document.getElementById('nav-'   + name);
+  const mobTargetNav = document.getElementById('mob-nav-' + name);
   if (targetPanel) targetPanel.classList.add('active');
   if (targetNav)   targetNav.classList.add('active');
+  if (mobTargetNav) mobTargetNav.classList.add('active');
   if (pageTitle)   pageTitle.textContent = pageTitles[name] || name;
   // Close mobile sidebar
   document.getElementById('sidebar').classList.remove('mobile-open');
@@ -1497,7 +1499,7 @@ setTimeout(() => {
     setTimeout(() => openFeedbackModal(pending.id), 1800);
   }
 }, 2000);
-
-
-
-
+
+
+
+
