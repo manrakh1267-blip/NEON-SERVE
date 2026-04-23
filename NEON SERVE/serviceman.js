@@ -1607,30 +1607,50 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.submitter;
   btn.textContent = 'Saving…'; btn.disabled = true;
-  
+
   // Scrape modified data
-  const spec = document.getElementById('pf-cat').value;
+  const spec  = document.getElementById('pf-cat').value;
   const slots = [...document.querySelectorAll('#pf-slots-grid input[type="checkbox"]:checked')].map(cb => cb.value);
   const pincs = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => c.dataset.pin);
-  
-  // Persist locally for session
-  let parsed = {};
-  if (localStorage.getItem('ns_sm_user')) {
-    try { parsed = JSON.parse(localStorage.getItem('ns_sm_user')); } catch(err){}
+  const skills = document.getElementById('pf-skills')?.value?.trim() || '';
+  const exp    = document.getElementById('pf-exp')?.value?.trim()    || '';
+  const rate   = document.getElementById('pf-rate')?.value?.trim()   || '';
+  const bio    = document.getElementById('pf-bio')?.value?.trim()    || '';
+
+  try {
+    // ── Save to Supabase ──
+    if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
+      const updates = { spec, slots, pincs };
+      if (skills) updates.skills = skills;
+      if (exp)    updates.experience = exp;
+      if (rate)   updates.hourlyRate = rate;
+      if (bio)    updates.bio = bio;
+
+      const success = await NSStore.updateServiceman(SM.id, updates);
+      if (!success) throw new Error('Database update rejected');
+    }
+
+    // Update in-memory state
+    SM.spec  = spec;
+    SM.slots = slots;
+    SM.pincs = pincs;
+
+    // Update localStorage session cache
+    try {
+      let parsed = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+      parsed.spec  = spec;
+      parsed.slots = slots;
+      parsed.pincs = pincs;
+      localStorage.setItem('ns_sm_user', JSON.stringify(parsed));
+    } catch(err) {}
+
+    showToast('✅ Professional details saved!', 'success');
+  } catch(err) {
+    console.error('Error saving professional details:', err);
+    showToast('❌ Failed to save — ' + (err.message || 'try again'), 'error');
   }
-  parsed.spec = spec;
-  parsed.slots = slots;
-  parsed.pincs = pincs;
-  localStorage.setItem('ns_sm_user', JSON.stringify(parsed));
-  
-  // Immediately update local reference object
-  SM.spec = spec;
-  SM.slots = slots;
-  SM.pincs = pincs;
-  
-  await delay(800);
+
   btn.textContent = 'Update Profile'; btn.disabled = false;
-  showToast('✅ Professional details updated!', 'success');
 });
 
 /* Pincode Auto-Fill & Add Logic */
