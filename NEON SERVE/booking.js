@@ -1027,12 +1027,11 @@ async function showConfirmation() {
         area:          CS.area,
         address:       CS.address,
         amount:        finalPrice,
-        assignmentAudit: CS._auditLog || [],
       });
     }
-  } catch(e) { 
-    console.error('NSStore.createBooking failed:', e); 
-    alert('Failed to save to database: ' + e.message);
+  } catch(e) {
+    // Log silently — booking UI has already shown success to user
+    console.error('NSStore.createBooking failed:', e);
   }
 }
 
