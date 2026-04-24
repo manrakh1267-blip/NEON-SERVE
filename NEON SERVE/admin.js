@@ -782,9 +782,14 @@ function setupCreateSM() {
     const smId  = document.getElementById('csm-id').value.trim();
     const pass  = document.getElementById('csm-password').value.trim();
     const email = document.getElementById('csm-email').value.trim();
-    if (!fname || !lname || !spec || !phone || !pinRaw || !smId || !pass) {
-      showToast('⚠ Please fill in all required fields.', 'error'); return;
-    }
+    if (!fname)      { showToast('⚠ First Name is required.', 'error'); return; }
+    if (!lname)      { showToast('⚠ Last Name is required.', 'error'); return; }
+    if (!spec)       { showToast('⚠ Please select a Specialization.', 'error'); return; }
+    if (!phone)      { showToast('⚠ Phone Number is required.', 'error'); return; }
+    if (phone.replace(/\D/g,'').length !== 10) { showToast('⚠ Phone must be exactly 10 digits.', 'error'); return; }
+    if (!pinRaw)     { showToast('⚠ Service Pincode(s) are required.', 'error'); return; }
+    if (!smId)       { showToast('⚠ Service ID is required. Click Generate.', 'error'); return; }
+    if (!pass)       { showToast('⚠ Password is required. Click Generate.', 'error'); return; }
     const slots = [...document.querySelectorAll('#csm-slots input:checked')].map(cb => cb.value);
     const pincs = pinRaw.split(',').map(p => p.trim()).filter(Boolean);
     const btn = document.getElementById('csm-submit');
