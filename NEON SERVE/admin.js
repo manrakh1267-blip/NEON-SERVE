@@ -1615,3 +1615,71 @@ function renderB2BTable(data) {
     </tr>`;
   }).join('');
 }
+
+/* ================================================================
+   REAL-TIME ORDER SUBSCRIPTION
+   Listens to Supabase for ANY order UPDATE (including server-side
+   cron reassignments) and auto-refreshes:
+     • Assignment Tracking table
+     • Assignment Audit Trail panel
+     • Order badge counts
+   Works even when the cron runs while admin panel is open.
+================================================================ */
+(function startAdminRealtime() {
+  if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
+
+  let _realtimeChannel = null;
+  let _refreshDebounce = null;
+
+  function scheduleRefresh(label) {
+    // Debounce — batch rapid updates into a single refresh after 1.5s
+    clearTimeout(_refreshDebounce);
+    _refreshDebounce = setTimeout(async () => {
+      console.log('[AdminRealtime] Order change detected:', label, '— refreshing panels…');
+
+      // Re-render Assignment Tracking + Audit Trail if currently visible
+      const auditPanel = document.getElementById('panel-assignment-tracking');
+      if (auditPanel && auditPanel.classList.contains('active')) {
+        await renderRevenue();
+      }
+
+      // Refresh order badge count
+      try {
+        const allOrds = await getAllOrders();
+        const badge = document.getElementById('badge-orders');
+        if (badge) badge.textContent = allOrds.length;
+      } catch(e) { /* non-fatal */ }
+
+      // Show subtle toast
+      showAdminToast('🔄 Assignment updated automatically', 'info');
+    }, 1500);
+  }
+
+  function subscribe() {
+    if (_realtimeChannel) NSStore.supabase.removeChannel(_realtimeChannel);
+
+    _realtimeChannel = NSStore.supabase
+      .channel('admin-orders-realtime')
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'orders',
+      }, payload => {
+        scheduleRefresh(`Order ${payload.new?.id} → ${payload.new?.status} → SM: ${payload.new?.smId}`);
+      })
+      .on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'orders',
+      }, payload => {
+        scheduleRefresh(`New order: ${payload.new?.id}`);
+      })
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          console.log('[AdminRealtime] ✅ Live order subscription active');
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          console.warn('[AdminRealtime] Connection lost — reconnecting in 5s…');
+          setTimeout(subscribe, 5000);
+        }
+      });
+  }
+
+  // Start after a short delay so NSStore is ready
+  setTimeout(subscribe, 2000);
+})();
