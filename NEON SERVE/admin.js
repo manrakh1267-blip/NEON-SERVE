@@ -2601,6 +2601,9 @@ function setupCreateSM() {
 
 
           <span class="adm-status adm-status-active">Active</span>
+        </div>
+      `);
+
 
       // Refresh SM grid & badge counts
       filteredSM = await getAllServicemen();
