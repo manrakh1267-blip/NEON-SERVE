@@ -235,6 +235,7 @@ input, select, textarea { font-family: inherit; }
   display: flex; flex-direction: column;
   min-height: 100vh;
   transition: margin-left var(--t-base);
+  min-width: 0;
 }
 .adm-sidebar.collapsed ~ .adm-main { margin-left: 0; }
 
@@ -786,6 +787,14 @@ select.adm-input option { background: var(--bg-card2); }
   .adm-form-row { grid-template-columns: 1fr; }
   .adm-order-stats { flex-wrap: wrap; gap: 12px; }
   .adm-order-stat + .adm-order-stat { border-left: none; }
+  .adm-topbar-time { display: none; }
+  .adm-admin-name, .adm-admin-role { display: none; }
+  .adm-admin-chip { padding: 4px; border-radius: 50%; }
+  .adm-topbar-left { gap: 10px; }
+  .adm-topbar-right { gap: 10px; }
+  .adm-topbar-title { font-size: 0.9rem; }
+  .adm-panel-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .adm-toolbar-right { justify-content: space-between; width: 100%; }
 }
 
 /* ── Clickable order rows ── */
