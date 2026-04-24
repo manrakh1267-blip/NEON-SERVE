@@ -1,854 +1,3358 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Admin Panel  NeonServe</title>
-  <meta name="description" content="NeonServe administrator control panel." />
-    <meta name="theme-color" content="#050810" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <meta name="theme-color" content="#050810" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css" />
-<style>.adm-sub-tab{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:var(--text-secondary);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.25s;font-family:inherit;}.adm-sub-tab.active,.adm-sub-tab:hover{background:rgba(0,245,255,0.08);color:var(--cyan);border-color:rgba(0,245,255,0.2);}</style>
-  <link rel="stylesheet" href="mobile.css" />
-</head>
-<body>
-
-  <!-- -- ADMIN LOGIN GATE -- -->
-  <div id="admin-gate" class="admin-gate">
-    <div class="gate-bg">
-      <div class="gate-orb gate-orb1"></div>
-      <div class="gate-orb gate-orb2"></div>
-    </div>
-    <div class="gate-grid"></div>
-    <div class="gate-card">
-      <div class="gate-logo">
-        <svg viewBox="0 0 44 44" fill="none" width="38" height="38">
-          <polygon points="22,2 42,13 42,31 22,42 2,31 2,13" fill="none" stroke="url(#gg)" stroke-width="1.8"/>
-          <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-size="13" font-weight="700" fill="url(#gg)" font-family="Space Grotesk">NS</text>
-          <defs><linearGradient id="gg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00f5ff"/><stop offset="100%" stop-color="#00ff88"/></linearGradient></defs>
-        </svg>
-        <span>NeonServe</span>
-      </div>
-      <div class="gate-badge"> Admin Access Only</div>
-      <h1 class="gate-title">Admin Panel</h1>
-      <p class="gate-sub">Enter your admin credentials to continue.</p>
-      <form id="admin-login-form" class="gate-form" novalidate>
-        <div class="gate-field">
-          <label>Admin Username</label>
-          <div class="gate-input-wrap">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
-            <input type="text" id="gate-user" placeholder="admin" autocomplete="username" />
-          </div>
-        </div>
-        <div class="gate-field">
-          <label>Password</label>
-          <div class="gate-input-wrap">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
-            <input type="password" id="gate-pass" placeholder="" autocomplete="current-password" />
-          </div>
-        </div>
-        <div class="gate-err" id="gate-err">? Invalid credentials. Try admin / admin123</div>
-        <button type="submit" class="gate-btn" id="gate-submit">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
-          Sign In to Admin Panel
-        </button>
-        <p class="gate-hint">Demo credentials: <strong>admin</strong> / <strong>admin123</strong></p>
-      </form>
-    </div>
-  </div>
-
-  <!-- -- MAIN ADMIN APP -- -->
-  <div id="admin-app" class="admin-app hidden">
-
-    <!-- SIDEBAR -->
-    <aside class="adm-sidebar" id="adm-sidebar">
-      <div class="adm-sidebar-top">
-        <div class="adm-logo">
-          <svg viewBox="0 0 44 44" fill="none" width="30" height="30">
-            <polygon points="22,2 42,13 42,31 22,42 2,31 2,13" fill="none" stroke="url(#sg)" stroke-width="1.8"/>
-            <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-size="13" font-weight="700" fill="url(#sg)" font-family="Space Grotesk">NS</text>
-            <defs><linearGradient id="sg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00f5ff"/><stop offset="100%" stop-color="#00ff88"/></linearGradient></defs>
-          </svg>
-          <div class="adm-logo-text">
-            <span class="adm-logo-brand">NeonServe</span>
-            <span class="adm-logo-sub">Admin Panel</span>
-          </div>
-        </div>
-      </div>
-
-      <nav class="adm-nav" role="navigation" aria-label="Admin Navigation">
-        <div class="adm-nav-group">
-          <div class="adm-nav-label">Main</div>
-          <button class="adm-nav-item active" data-panel="overview" id="anav-overview">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-            <span>Overview</span>
-          </button>
-          <button class="adm-nav-item" data-panel="customers" id="anav-customers">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
-            <span>Customers</span>
-            <span class="adm-badge" id="badge-customers">5</span>
-          </button>
-          <button class="adm-nav-item" data-panel="servicemen" id="anav-servicemen">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clip-rule="evenodd"/><path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z"/></svg>
-            <span>Servicemen</span>
-            <span class="adm-badge adm-badge-green" id="badge-servicemen">6</span>
-          </button>
-          <button class="adm-nav-item" data-panel="orders" id="anav-orders">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
-            <span>Order History</span>
-            <span class="adm-badge adm-badge-amber" id="badge-orders">12</span>
-          </button>
-        </div>
-
-        <div class="adm-nav-group">
-          <div class="adm-nav-label">Actions</div>
-          <button class="adm-nav-item" data-panel="create-sm" id="anav-create-sm">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-            <span>Create Serviceman</span>
-          </button>
-          <button class="adm-nav-item" data-panel="hostels" id="anav-hostels"><svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"/></svg><span>Hostels</span></button>
-          <button class="adm-nav-item" data-panel="b2b-history" id="anav-b2b-history">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
-            <span>B2B History</span>
-            <span class="adm-badge adm-badge-cyan" id="badge-b2b-history" style="display:none;"></span>
-          </button>
-          <button class="adm-nav-item" data-panel="revenue" id="anav-revenue">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg>
-            <span>Commission Revenue</span>
+<!DOCTYPE html>
+
+
+
+<html lang="en" data-theme="dark">
+
+
+
+<head>
+
+
+
+  <meta charset="UTF-8" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+
+
+  <title>Admin Panel  NeonServe</title>
+
+
+
+  <meta name="description" content="NeonServe administrator control panel." />
+
+
+
+    <meta name="theme-color" content="#050810" />
+
+
+  <meta name="mobile-web-app-capable" content="yes" />
+
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+
+
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+
+  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+
+
+    <meta name="theme-color" content="#050810" />
+
+
+  <meta name="mobile-web-app-capable" content="yes" />
+
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+
+
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+
+  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+
+
+  <link rel="stylesheet" href="admin.css" />
+
+
+
+<style>.adm-sub-tab{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:var(--text-secondary);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.25s;font-family:inherit;}.adm-sub-tab.active,.adm-sub-tab:hover{background:rgba(0,245,255,0.08);color:var(--cyan);border-color:rgba(0,245,255,0.2);}</style>
+
+
+
+  <link rel="stylesheet" href="mobile.css" />
+
+
+
+</head>
+
+
+
+<body>
+
+
+
+
+
+
+
+  <!-- -- ADMIN LOGIN GATE -- -->
+
+
+
+  <div id="admin-gate" class="admin-gate">
+
+
+
+    <div class="gate-bg">
+
+
+
+      <div class="gate-orb gate-orb1"></div>
+
+
+
+      <div class="gate-orb gate-orb2"></div>
+
+
+
+    </div>
+
+
+
+    <div class="gate-grid"></div>
+
+
+
+    <div class="gate-card">
+
+
+
+      <div class="gate-logo">
+
+
+
+        <svg viewBox="0 0 44 44" fill="none" width="38" height="38">
+
+
+
+          <polygon points="22,2 42,13 42,31 22,42 2,31 2,13" fill="none" stroke="url(#gg)" stroke-width="1.8"/>
+
+
+
+          <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-size="13" font-weight="700" fill="url(#gg)" font-family="Space Grotesk">NS</text>
+
+
+
+          <defs><linearGradient id="gg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00f5ff"/><stop offset="100%" stop-color="#00ff88"/></linearGradient></defs>
+
+
+
+        </svg>
+
+
+
+        <span>NeonServe</span>
+
+
+
+      </div>
+
+
+
+      <div class="gate-badge"> Admin Access Only</div>
+
+
+
+      <h1 class="gate-title">Admin Panel</h1>
+
+
+
+      <p class="gate-sub">Enter your admin credentials to continue.</p>
+
+
+
+      <form id="admin-login-form" class="gate-form" novalidate>
+
+
+
+        <div class="gate-field">
+
+
+
+          <label>Admin Username</label>
+
+
+
+          <div class="gate-input-wrap">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+
+
+
+            <input type="text" id="gate-user" placeholder="admin" autocomplete="username" />
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+        <div class="gate-field">
+
+
+
+          <label>Password</label>
+
+
+
+          <div class="gate-input-wrap">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+
+
+
+            <input type="password" id="gate-pass" placeholder="" autocomplete="current-password" />
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+        <div class="gate-err" id="gate-err">? Invalid credentials. Try admin / admin123</div>
+
+
+
+        <button type="submit" class="gate-btn" id="gate-submit">
+
+
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+
+
+
+          Sign In to Admin Panel
+
+
+
+        </button>
+
+
+
+        <p class="gate-hint">Demo credentials: <strong>admin</strong> / <strong>admin123</strong></p>
+
+
+
+      </form>
+
+
+
+    </div>
+
+
+
+  </div>
+
+
+
+
+
+
+
+  <!-- -- MAIN ADMIN APP -- -->
+
+
+
+  <div id="admin-app" class="admin-app hidden">
+
+
+
+
+
+
+
+    <!-- SIDEBAR -->
+
+
+
+    <aside class="adm-sidebar" id="adm-sidebar">
+
+
+
+      <div class="adm-sidebar-top">
+
+
+
+        <div class="adm-logo">
+
+
+
+          <svg viewBox="0 0 44 44" fill="none" width="30" height="30">
+
+
+
+            <polygon points="22,2 42,13 42,31 22,42 2,31 2,13" fill="none" stroke="url(#sg)" stroke-width="1.8"/>
+
+
+
+            <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-size="13" font-weight="700" fill="url(#sg)" font-family="Space Grotesk">NS</text>
+
+
+
+            <defs><linearGradient id="sg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00f5ff"/><stop offset="100%" stop-color="#00ff88"/></linearGradient></defs>
+
+
+
+          </svg>
+
+
+
+          <div class="adm-logo-text">
+
+
+
+            <span class="adm-logo-brand">NeonServe</span>
+
+
+
+            <span class="adm-logo-sub">Admin Panel</span>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+
+
+
+
+
+      <nav class="adm-nav" role="navigation" aria-label="Admin Navigation">
+
+
+
+        <div class="adm-nav-group">
+
+
+
+          <div class="adm-nav-label">Main</div>
+
+
+
+          <button class="adm-nav-item active" data-panel="overview" id="anav-overview">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+
+
+
+            <span>Overview</span>
+
+
+
+          </button>
+
+
+
+          <button class="adm-nav-item" data-panel="customers" id="anav-customers">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+
+
+
+            <span>Customers</span>
+
+
+
+            <span class="adm-badge" id="badge-customers">5</span>
+
+
+
+          </button>
+
+
+
+          <button class="adm-nav-item" data-panel="servicemen" id="anav-servicemen">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clip-rule="evenodd"/><path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z"/></svg>
+
+
+
+            <span>Servicemen</span>
+
+
+
+            <span class="adm-badge adm-badge-green" id="badge-servicemen">6</span>
+
+
+
+          </button>
+
+
+
+          <button class="adm-nav-item" data-panel="orders" id="anav-orders">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+
+
+
+            <span>Order History</span>
+
+
+
+            <span class="adm-badge adm-badge-amber" id="badge-orders">12</span>
+
+
+
+          </button>
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div class="adm-nav-group">
+
+
+
+          <div class="adm-nav-label">Actions</div>
+
+
+
+          <button class="adm-nav-item" data-panel="create-sm" id="anav-create-sm">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+
+
+
+            <span>Create Serviceman</span>
+
+
+
+          </button>
+
+
+
+          <button class="adm-nav-item" data-panel="hostels" id="anav-hostels"><svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"/></svg><span>Hostels</span></button>
+
+
+
+          <button class="adm-nav-item" data-panel="b2b-history" id="anav-b2b-history">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+
+
+
+            <span>B2B History</span>
+
+
+
+            <span class="adm-badge adm-badge-cyan" id="badge-b2b-history" style="display:none;"></span>
+
+
+
+          </button>
+
+
+
+          <button class="adm-nav-item" data-panel="revenue" id="anav-revenue" data-panel="revenue">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg>
+
+
+
+            <span>Commission Revenue</span>
+
+
+
           </button>
           
           <div style="height:1px; background:rgba(255,255,255,0.08); margin: 8px 12px;"></div>
           
-          <button class="adm-nav-item" data-panel="create-sm" onclick="document.getElementById('anav-create-sm').click(); setTimeout(()=>document.getElementById('assignment-tracking-tbody').scrollIntoView({behavior:'smooth'}), 100);">
+          <button class="adm-nav-item" data-panel="revenue" id="anav-assignment-tracking" onclick="document.getElementById('anav-revenue').click(); setTimeout(()=>document.getElementById('assignment-tracking-tbody').scrollIntoView({behavior:'smooth'}), 100);">document.getElementById('assignment-tracking-tbody').scrollIntoView({behavior:'smooth'}), 100);">
             <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
             <span>Serviceman Tracking</span>
-          </button>
-        </div>
-      </nav>
-
-      <div class="adm-sidebar-bottom">
-        <a href="index.html" class="adm-site-link">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-          View Website
-        </a>
-        <button class="adm-logout-btn" id="adm-logout">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
-          Logout
-        </button>
-      </div>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div class="adm-main">
-
-      <!-- TOPBAR -->
-      <header class="adm-topbar">
-        <div class="adm-topbar-left">
-          <button class="adm-hamburger" id="adm-hamburger" aria-label="Toggle sidebar">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="20"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
-          </button>
-          <div>
-            <h1 class="adm-topbar-title" id="adm-page-title">Overview</h1>
-            <p class="adm-topbar-sub" id="adm-page-sub">Welcome back, Admin</p>
-          </div>
-        </div>
-        <div class="adm-topbar-right">
-          <div class="adm-topbar-time" id="adm-clock">--:--</div>
-          <div class="adm-admin-chip">
-            <div class="adm-admin-avatar">A</div>
-            <div>
-              <div class="adm-admin-name">Admin</div>
-              <div class="adm-admin-role">Super Admin</div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <!-- -- PANELS -- -->
-      <div class="adm-content" id="adm-content">
-
-        <!-- -- OVERVIEW PANEL -- -->
-        <section class="adm-panel active" id="panel-overview">
-          <div class="adm-stat-grid">
-            <div class="adm-stat-card adm-stat-cyan">
-              <div class="adm-stat-icon"></div>
-              <div class="adm-stat-info">
-                <div class="adm-stat-num" id="st-customers">5</div>
-                <div class="adm-stat-label">Total Customers</div>
-              </div>
-              <div class="adm-stat-trend up">? 12%</div>
-            </div>
-            <div class="adm-stat-card adm-stat-green">
-              <div class="adm-stat-icon"></div>
-              <div class="adm-stat-info">
-                <div class="adm-stat-num" id="st-servicemen">6</div>
-                <div class="adm-stat-label">Active Servicemen</div>
-              </div>
-              <div class="adm-stat-trend up">? 2%</div>
-            </div>
-            <div class="adm-stat-card adm-stat-purple">
-              <div class="adm-stat-icon"></div>
-              <div class="adm-stat-info">
-                <div class="adm-stat-num" id="st-orders">12</div>
-                <div class="adm-stat-label">Total Orders</div>
-              </div>
-              <div class="adm-stat-trend up">? 8%</div>
-            </div>
-            <div class="adm-stat-card adm-stat-amber">
-              <div class="adm-stat-icon"></div>
-              <div class="adm-stat-info">
-                <div class="adm-stat-num" id="st-revenue">?62.4K</div>
-                <div class="adm-stat-label">Total Revenue</div>
-              </div>
-              <div class="adm-stat-trend up">? 18%</div>
-            </div>
-          </div>
-
-          <!-- Recent Orders snapshot -->
-          <div class="adm-card">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">Recent Orders</h2>
-              <button class="adm-link-btn" data-panel="orders">View All ?</button>
-            </div>
-            <div class="adm-table-wrap">
-              <table class="adm-table" id="ov-orders-table">
-                <thead><tr>
-                  <th>Order ID</th><th>Customer</th><th>Service</th><th>Type</th><th>Serviceman</th><th>Date</th><th>Amount</th><th>Status</th>
-                </tr></thead>
-                <tbody id="ov-orders-body"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Activity Feed -->
-          <div class="adm-card">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">Live Activity</h2>
-              <span class="adm-live-dot"></span>
-            </div>
-            <div class="adm-activity-feed" id="adm-activity"></div>
-          </div>
-        </section>
-
-        <!-- -- CUSTOMERS PANEL -- -->
-        <section class="adm-panel" id="panel-customers">
-          <div class="adm-panel-toolbar">
-            <div class="adm-search-wrap">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-              <input type="text" id="customer-search" class="adm-search" placeholder="Search customers" />
-            </div>
-            <div class="adm-toolbar-right">
-              <select class="adm-select" id="customer-filter">
-                <option value="all">All Customers</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="adm-card">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">Customer Accounts <span class="adm-count-chip" id="cust-count">5</span></h2>
-            </div>
-            <div class="adm-table-wrap">
-              <table class="adm-table" id="customers-table">
-                <thead><tr>
-                  <th>Customer</th><th>Email</th><th>Phone</th><th>Total Orders</th><th>Total Spent</th><th>Joined</th><th>Status</th><th>Actions</th>
-                </tr></thead>
-                <tbody id="customers-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Customer Detail Modal -->
-          <div class="adm-modal-backdrop hidden" id="cust-modal">
-            <div class="adm-modal">
-              <div class="adm-modal-header">
-                <h3 class="adm-modal-title" id="cust-modal-title">Customer Details</h3>
-                <button class="adm-modal-close" id="cust-modal-close">?</button>
-              </div>
-              <div class="adm-modal-body" id="cust-modal-body"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- -- SERVICEMEN PANEL -- -->
-        <section class="adm-panel" id="panel-servicemen">
-          <div class="adm-panel-toolbar">
-            <div class="adm-search-wrap">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-              <input type="text" id="sm-search" class="adm-search" placeholder="Search servicemen" />
-            </div>
-            <div class="adm-toolbar-right">
-              <select class="adm-select" id="sm-filter">
-                <option value="all">All Specializations</option>
-                <option value="Electrical">Electrical</option>
-                <option value="Plumbing">Plumbing</option>
-                <option value="AC Servicing">AC Servicing</option>
-                <option value="Carpentry">Carpentry</option>
-                <option value="Cleaning">Cleaning</option>
-              </select>
-              <button class="adm-btn-primary" data-panel="create-sm" id="sm-create-btn">+ Create Serviceman</button>
-            </div>
-          </div>
-
-          <div class="adm-sm-grid" id="sm-cards-grid"></div>
-
-          <!-- SM Detail Modal -->
-          <div class="adm-modal-backdrop hidden" id="sm-modal">
-            <div class="adm-modal">
-              <div class="adm-modal-header">
-                <h3 class="adm-modal-title" id="sm-modal-title">Serviceman Details</h3>
-                <button class="adm-modal-close" id="sm-modal-close">?</button>
-              </div>
-              <div class="adm-modal-body" id="sm-modal-body"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- -- ORDER HISTORY PANEL -- -->
-        <section class="adm-panel" id="panel-orders">
-          <div class="adm-panel-toolbar">
-            <div class="adm-search-wrap">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-              <input type="text" id="order-search" class="adm-search" placeholder="Search orders" />
-            </div>
-            <div class="adm-toolbar-right">
-              <select class="adm-select" id="order-status-filter">
-                <option value="all">All Status</option>
-                <option value="completed">Completed</option>
-                <option value="upcoming">Upcoming</option>
-                <option value="assigned">Assigned</option>
-                <option value="pending">Pending</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-              <select class="adm-select" id="order-svc-filter">
-                <option value="all">All Services</option>
-                <option value="Electrical">Electrical</option>
-                <option value="Plumbing">Plumbing</option>
-                <option value="AC Service">AC Service</option>
-                <option value="Carpentry">Carpentry</option>
-                <option value="Deep Cleaning">Deep Cleaning</option>
-                <option value="Painting">Painting</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Order Stats strip -->
-          <div class="adm-order-stats">
-            <div class="adm-order-stat">
-              <span class="adm-order-stat-num" id="os-total">12</span>
-              <span class="adm-order-stat-label">Total</span>
-            </div>
-            <div class="adm-order-stat">
-              <span class="adm-order-stat-num color-green" id="os-completed">7</span>
-              <span class="adm-order-stat-label">Completed</span>
-            </div>
-            <div class="adm-order-stat">
-              <span class="adm-order-stat-num color-cyan" id="os-upcoming">3</span>
-              <span class="adm-order-stat-label">Upcoming</span>
-            </div>
-            <div class="adm-order-stat">
-              <span class="adm-order-stat-num color-amber" id="os-pending">2</span>
-              <span class="adm-order-stat-label">Pending</span>
-            </div>
-            <div class="adm-order-stat">
-              <span class="adm-order-stat-num color-purple" id="os-revenue">?62,440</span>
-              <span class="adm-order-stat-label">Revenue</span>
-            </div>
-          </div>
-
-          <div class="adm-card">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">All Orders <span class="adm-count-chip" id="order-count">12</span></h2>
-              <div class="adm-filter-tabs">
-                <button class="adm-ftab active" data-filter="all">All</button>
-                <button class="adm-ftab" data-filter="completed">Completed</button>
-                <button class="adm-ftab" data-filter="upcoming">Upcoming</button>
-                <button class="adm-ftab" data-filter="pending">Pending</button>
-              </div>
-            </div>
-            <div class="adm-table-wrap">
-              <table class="adm-table" id="orders-table">
-                <thead><tr>
-                  <th>Order ID</th><th>Customer</th><th>Service</th><th>Type</th><th>Serviceman</th><th>Date & Time</th><th>Pincode</th><th>Amount</th><th>Status</th><th>Actions</th>
-                </tr></thead>
-                <tbody id="orders-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- -- CREATE SERVICEMAN PANEL -- -->
-        <section class="adm-panel" id="panel-create-sm">
-          <div class="adm-create-grid">
-            <!-- Left: Form -->
-            <div class="adm-card adm-create-form-card">
-              <div class="adm-card-header">
-                <h2 class="adm-card-title">Create New Serviceman Account</h2>
-              </div>
-
-              <form id="create-sm-form" class="adm-create-form" novalidate autocomplete="off">
-                <div class="adm-form-row">
-                  <div class="adm-form-group">
-                    <label class="adm-label">First Name <span class="req">*</span></label>
-                    <input type="text" id="csm-fname" class="adm-input" placeholder="e.g. Rahul" required />
-                  </div>
-                  <div class="adm-form-group">
-                    <label class="adm-label">Last Name <span class="req">*</span></label>
-                    <input type="text" id="csm-lname" class="adm-input" placeholder="e.g. Verma" required />
-                  </div>
-                </div>
-
-                <div class="adm-form-row">
-                  <div class="adm-form-group">
-                    <label class="adm-label">Specialization <span class="req">*</span></label>
-                    <select id="csm-spec" class="adm-input" required>
-                      <option value=""> Select specialization </option>
-                      <option>Electrical</option>
-                      <option>Plumbing</option>
-                      <option>AC Servicing</option>
-                      <option>Carpentry</option>
-                      <option>Cleaning</option>
-                      <option>Painting</option>
-                    </select>
-                  </div>
-                  <div class="adm-form-group">
-                    <label class="adm-label">Role / Job Title</label>
-                    <input type="text" id="csm-role" class="adm-input" placeholder="e.g. Electrician" />
-                  </div>
-                </div>
-
-                <div class="adm-form-row">
-                  <div class="adm-form-group">
-                    <label class="adm-label">Phone Number <span class="req">*</span></label>
-                    <input type="tel" id="csm-phone" class="adm-input" placeholder="+91 98765 43210" required />
-                  </div>
-                  <div class="adm-form-group">
-                    <label class="adm-label">Email Address</label>
-                    <input type="email" id="csm-email" class="adm-input" placeholder="serviceman@neonserve.in" />
-                  </div>
-                </div>
-
-                <div class="adm-form-group">
-                  <label class="adm-label">Service Pincodes (comma-separated) <span class="req">*</span></label>
-                  <input type="text" id="csm-pincodes" class="adm-input" placeholder="400058, 400051, 400001" required />
-                  <div class="adm-form-hint">Serviceman will only be assigned to bookings within these pincodes.</div>
-                </div>
-
-                <div class="adm-form-group">
-                  <label class="adm-label">Available Time Slots</label>
-                  <div class="adm-slot-checkboxes" id="csm-slots">
-                    <label class="adm-slot-cb"><input type="checkbox" value="09:00 AM"/><span>09:00 AM</span></label>
-                    <label class="adm-slot-cb"><input type="checkbox" value="10:00 AM" checked/><span>10:00 AM</span></label>
-                    <label class="adm-slot-cb"><input type="checkbox" value="11:00 AM"/><span>11:00 AM</span></label>
-                    <label class="adm-slot-cb"><input type="checkbox" value="12:00 PM"/><span>12:00 PM</span></label>
-                    <label class="adm-slot-cb"><input type="checkbox" value="02:00 PM" checked/><span>02:00 PM</span></label>
-                    <label class="adm-slot-cb"><input type="checkbox" value="04:00 PM" checked/><span>04:00 PM</span></label>
-                    <label class="adm-slot-cb"><input type="checkbox" value="06:00 PM"/><span>06:00 PM</span></label>
-                  </div>
-                </div>
-
-                <div class="adm-divider-line"><span>Login Credentials</span></div>
-
-                <div class="adm-form-row">
-                  <div class="adm-form-group">
-                    <label class="adm-label">Service ID <span class="req">*</span></label>
-                    <div class="adm-input-action-wrap">
-                      <input type="text" id="csm-id" class="adm-input" placeholder="Auto-generated" readonly />
-                      <button type="button" class="adm-gen-btn" id="gen-id-btn">? Generate</button>
-                    </div>
-                  </div>
-                  <div class="adm-form-group">
-                    <label class="adm-label">Password <span class="req">*</span></label>
-                    <div class="adm-input-action-wrap">
-                      <input type="text" id="csm-password" class="adm-input" placeholder="Auto-generated" />
-                      <button type="button" class="adm-gen-btn" id="gen-pass-btn">? Generate</button>
-                    </div>
-                  </div>
-                </div>
-
-
-
-                <div class="adm-create-actions">
-                  <button type="button" class="adm-btn-ghost" id="csm-reset">Reset Form</button>
-                  <button type="submit" class="adm-btn-primary" id="csm-submit">
-                    <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-                    Create Serviceman Account
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            <!-- Right: Preview + Recent -->
-            <div class="adm-create-right">
-              <!-- Live Preview -->
-              <div class="adm-card adm-preview-card" id="csm-preview-card">
-                <div class="adm-card-header"><h2 class="adm-card-title">Live Preview</h2></div>
-                <div class="adm-preview-sm-card" id="csm-preview">
-                  <div class="adm-preview-avatar" id="pv-avatar">?</div>
-                  <div class="adm-preview-info">
-                    <div class="adm-preview-name" id="pv-name">Full Name</div>
-                    <div class="adm-preview-role" id="pv-role">Role  Specialization</div>
-                    <div class="adm-preview-id" id="pv-id">ID: </div>
-                  </div>
-                  <div class="adm-preview-badge" id="pv-badge">Active</div>
-                </div>
-                <div class="adm-cred-box" id="csm-cred-box" style="display:none">
-                  <div class="adm-cred-row"><span>Service ID</span><strong id="cred-id"></strong></div>
-                  <div class="adm-cred-row"><span>Password</span><strong id="cred-pass"></strong></div>
-                  <div class="adm-cred-note">? Share these credentials privately. Store them securely.</div>
-                </div>
-              </div>
-
-              <!-- Recently Created -->
-              <div class="adm-card">
-                <div class="adm-card-header"><h2 class="adm-card-title">Recently Created</h2></div>
-                <div id="recently-created" class="adm-recent-list">
-                  <p class="adm-empty-msg">No servicemen created in this session.</p>
-                </div>
-                <div style="font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#00f5ff,#00ff88);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">&#8377;<span id="rev-total-earned">0</span></div>
-              </div>
-              <div style="background:rgba(255,77,77,.06);border:1px solid rgba(255,77,77,.15);border-radius:12px;padding:20px;text-align:center;">
-                <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Pending</div>
-                <div style="font-size:1.6rem;font-weight:800;color:#ff6b6b;">&#8377;<span id="rev-total-pending">0</span></div>
-              </div>
-              <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);border-radius:12px;padding:20px;text-align:center;">
-                <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Collected</div>
-                <div style="font-size:1.6rem;font-weight:800;color:#00ff88;">&#8377;<span id="rev-total-collected">0</span></div>
-              </div>
-              <div style="background:rgba(255,170,0,.06);border:1px solid rgba(255,170,0,.15);border-radius:12px;padding:20px;text-align:center;">
-                <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Servicemen with Dues</div>
-                <div style="font-size:1.6rem;font-weight:800;color:#ffaa00;"><span id="rev-sm-with-dues">0</span></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Per-Serviceman Dues -->  
-          <div class="adm-card" style="margin-bottom:20px">
-            <div class="adm-card-header"><h2 class="adm-card-title">Serviceman Dues Status</h2></div>
-            <div class="adm-table-wrap">
-              <table class="adm-table">
-                <thead><tr>
-                  <th>Serviceman</th><th>Total Services</th><th>Total Service Value</th><th>Total Commission</th><th>Paid</th><th>Pending</th><th>Status</th>
-                </tr></thead>
-                <tbody id="rev-sm-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- All Commission Records -->
-          <div class="adm-card">
-            <div class="adm-card-header"><h2 class="adm-card-title">All Commission Records</h2></div>
-            <div class="adm-table-wrap">
-              <table class="adm-table">
-                <thead><tr>
-                  <th>Batch</th><th>Serviceman</th><th>Service Value</th><th>Commission (5%)</th><th>Status</th><th>Generated</th><th>Paid On</th>
-                </tr></thead>
-                <tbody id="rev-all-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-        <hr class="adm-divider" style="margin: 30px 0; border: none; border-top: 1px solid rgba(255,255,255,0.1);" />
-        <!-- Assignment Tracking -->
-        <div class="adm-card">
-          <div class="adm-card-header"><h2 class="adm-card-title">Assigned Serviceman Requests</h2></div>
-          <div class="adm-table-wrap">
-            <table class="adm-table">
-              <thead><tr>
-                <th>Order ID</th><th>Customer</th><th>Service</th><th>Assigned Serviceman</th><th>Status</th><th>Date</th>
-              </tr></thead>
-              <tbody id="assignment-tracking-tbody">
-                <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        </section>
-
-      
-      <!-- -- HOSTEL MANAGEMENT PANEL -- -->
-  <div class="adm-panel" id="panel-hostels">
-
-    <!-- Sub tabs -->
-    <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;">
-      <button class="adm-sub-tab active" data-htab="pricing" id="htab-pricing" onclick="switchHTab('pricing')">🏷️ Pricing Settings</button>
-      <button class="adm-sub-tab" data-htab="create" id="htab-create" onclick="switchHTab('create')">? Create Hostel</button>
-      <button class="adm-sub-tab" data-htab="list" id="htab-list" onclick="switchHTab('list')">🏢 All Hostels</button>
-      <button class="adm-sub-tab" data-htab="bookings" id="htab-bookings" onclick="switchHTab('bookings')">📩 Hostel Requests</button>
-      <button class="adm-sub-tab" data-htab="unlock" id="htab-unlock" onclick="switchHTab('unlock')">🔑 Unlock Requests</button>
-    </div>
-
-    <!-- PRICING SETTINGS -->
-    <div id="htab-content-pricing">
-      <div class="adm-section-card" style="max-width:520px;">
-        <h3 class="adm-section-title">Per-Room Pricing</h3>
-        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Set the monthly and yearly subscription rate per room. Changes apply immediately to the hostel panel.</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-          <div class="adm-form-group">
-            <label class="adm-label">Monthly Rate (? per room)</label>
-            <input type="number" class="adm-input" id="pricing-monthly" placeholder="299" min="1" />
-          </div>
-          <div class="adm-form-group">
-            <label class="adm-label">Yearly Rate (? per room/month)</label>
-            <input type="number" class="adm-input" id="pricing-yearly" placeholder="249" min="1" />
-          </div>
-        </div>
-        <div class="adm-form-group" style="margin-bottom:20px;">
-          <label class="adm-label">Serviceman Unlock Fee (?)</label>
-          <input type="number" class="adm-input" id="pricing-unlock-fee" placeholder="6000" min="1" />
-        </div>
-        <div id="pricing-preview" style="background:rgba(255,179,0,0.06);border:1px solid rgba(255,179,0,0.2);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;"></div>
-        <button class="adm-btn adm-btn-primary" id="save-pricing-btn" onclick="saveHostelPricing()">Save Pricing</button>
-        <div id="pricing-msg" style="margin-top:10px;font-size:13px;"></div>
-      </div>
-    </div>
-
-    <!-- CREATE HOSTEL / PG -->
-    <div id="htab-content-create" style="display:none;">
-      <div class="adm-section-card" style="max-width:580px;">
-        <h3 class="adm-section-title">Create Partner Account</h3>
-        <form id="create-hostel-form">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-            <div class="adm-form-group" style="grid-column:span 2;">
-              <label class="adm-label">Account Type *</label>
-              <select class="adm-input" id="ch-type">
-                <option value="HST">Hostel (Multiple Rooms)</option>
-                <option value="PG">PG (Single Room/Entity)</option>
-              </select>
-            </div>
-            <div class="adm-form-group">
-              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Partner ID * <button type="button" onclick="genHostelId()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-family:inherit;font-weight:600;">? Auto Generate</button></label>
-              <input type="text" class="adm-input" id="ch-id" placeholder="HST-CITY-01" required />
-            </div>
-            <div class="adm-form-group">
-              <label class="adm-label">Property Name *</label>
-              <input type="text" class="adm-input" id="ch-name" placeholder="Green Property" required />
-            </div>
-            <div class="adm-form-group">
-              <label class="adm-label">Owner Name</label>
-              <input type="text" class="adm-input" id="ch-owner" placeholder="Ravi Kumar" />
-            </div>
-            <div class="adm-form-group">
-              <label class="adm-label">Phone</label>
-              <input type="tel" class="adm-input" id="ch-phone" placeholder="9876543210" />
-            </div>
-            <div class="adm-form-group">
-              <label class="adm-label">Email</label>
-              <input type="email" class="adm-input" id="ch-email" placeholder="hostel@email.com" />
-            </div>
-            <div class="adm-form-group">
-              <label class="adm-label">City</label>
-              <input type="text" class="adm-input" id="ch-city" placeholder="Mumbai" />
-            </div>
-            <div class="adm-form-group">
-              <label class="adm-label">Pincode</label>
-              <input type="text" class="adm-input" id="ch-pincode" placeholder="400001" maxlength="6" />
-            </div>
-            <div class="adm-form-group">
-              <label class="adm-label">Rooms</label>
-              <input type="number" class="adm-input" id="ch-rooms" placeholder="20" min="1" value="1" />
-            </div>
-            <div class="adm-form-group" style="grid-column:span 2;">
-              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Password * <button type="button" onclick="genHostelPass()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88;cursor:pointer;font-family:inherit;font-weight:600;">🪄 Auto Generate</button></label>
-              <input type="text" class="adm-input" id="ch-password" placeholder="Set a strong password" required />
-            </div>
-          </div>
-          <div id="ch-msg" style="margin:12px 0;font-size:13px;"></div>
-          <button type="submit" class="adm-btn adm-btn-primary">Create Hostel Account</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- ALL HOSTELS LIST -->
-    <div id="htab-content-list" style="display:none;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <h3 class="adm-section-title" style="margin:0;">All Hostels</h3>
-        <button class="adm-btn" onclick="loadAdminHostels()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
-      </div>
-      <div class="adm-table-wrap" id="hostels-table-wrap">
-        <table class="adm-table" id="hostels-table">
-          <thead><tr><th>Hostel ID</th><th>Name</th><th>City</th><th>Rooms</th><th>Plan</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody id="hostels-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Loading</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- HOSTEL BOOKINGS -->
-    <div id="htab-content-bookings" style="display:none;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <h3 class="adm-section-title" style="margin:0;">All Hostel Service Requests</h3>
-        <button class="adm-btn" onclick="loadAdminHostelBookings()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
-      </div>
-      <div class="adm-table-wrap">
-        <table class="adm-table">
-          <thead><tr><th>Hostel</th><th>Service</th><th>Description</th><th>Time</th><th>Status</th><th>Assigned SM</th><th>Date</th></tr></thead>
-          <tbody id="hostel-bookings-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Loading</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- UNLOCK REQUESTS -->
-    <div id="htab-content-unlock" style="display:none;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <h3 class="adm-section-title" style="margin:0;">Serviceman Hostel Unlock Requests</h3>
-        <button class="adm-btn" onclick="loadHostelUnlockRequests()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
-      </div>
-      <div class="adm-table-wrap">
-        <table class="adm-table">
-          <thead><tr><th>SM ID</th><th>Name</th><th>Phone</th><th>Specialization</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="unlock-requests-tbody"><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">Loading</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-  </div><!-- /panel-hostels -->
-      
-        <!-- B2B HISTORY PANEL -->
-
-  <div class="adm-panel" id="panel-b2b-history">
-
-    <div class="adm-card" style="margin-bottom:20px;">
-
-      <div class="adm-card-header">
-
-        <h2 class="adm-card-title">&#127968; PG &amp; Hostel Service History</h2>
-
-        <button class="adm-link-btn" onclick="loadB2BHistory()">&#8635; Refresh</button>
-
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:8px 0 20px;">
-
-        <div style="background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.15);border-radius:12px;padding:18px;text-align:center;">
-
-          <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Jobs</div>
-
-          <div style="font-size:1.6rem;font-weight:800;color:#00f5ff;" id="b2b-stat-total">0</div>
-
-        </div>
-
-        <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);border-radius:12px;padding:18px;text-align:center;">
-
-          <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Completed</div>
-
-          <div style="font-size:1.6rem;font-weight:800;color:#00ff88;" id="b2b-stat-completed">0</div>
-
-        </div>
-
-        <div style="background:rgba(255,179,0,.06);border:1px solid rgba(255,179,0,.15);border-radius:12px;padding:18px;text-align:center;">
-
-          <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Pending</div>
-
-          <div style="font-size:1.6rem;font-weight:800;color:#ffb300;" id="b2b-stat-pending">0</div>
-
-        </div>
-
-        <div style="background:rgba(123,97,255,.06);border:1px solid rgba(123,97,255,.15);border-radius:12px;padding:18px;text-align:center;">
-
-          <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Assigned</div>
-
-          <div style="font-size:1.6rem;font-weight:800;color:#a78bfa;" id="b2b-stat-assigned">0</div>
-
-        </div>
-
-      </div>
-
-      <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
-
-        <button onclick="filterB2BHistory('all')" id="b2b-f-all" class="b2b-ftab b2b-ftab-active">All</button>
-
-        <button onclick="filterB2BHistory('hostel')" id="b2b-f-hostel" class="b2b-ftab">&#127968; Hostel</button>
-
-        <button onclick="filterB2BHistory('pg')" id="b2b-f-pg" class="b2b-ftab">&#127968; PG</button>
-
-        <button onclick="filterB2BHistory('completed')" id="b2b-f-completed" class="b2b-ftab">&#10003; Completed</button>
-
-        <button onclick="filterB2BHistory('pending')" id="b2b-f-pending" class="b2b-ftab">Pending</button>
-
-      </div>
-
-      <style>
-
-        .b2b-ftab{padding:7px 18px;border-radius:20px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--adm-text-secondary);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
-
-        .b2b-ftab-active{background:rgba(0,245,255,0.15)!important;border-color:rgba(0,245,255,0.3)!important;color:#00f5ff!important;}
-
-      </style>
-
-      <div class="adm-table-wrap">
-
-        <table class="adm-table">
-
-          <thead><tr>
-
-            <th>Type</th><th>Property</th><th>Service</th><th>Description</th>
-
-            <th>Time Slot</th><th>Assigned SM</th><th>Status</th><th>Date</th>
-
-          </tr></thead>
-
-          <tbody id="b2b-history-tbody">
-
-            <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--adm-text-muted);">Click Refresh to load.</td></tr>
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </div>
-
-  </div>
-
-        </div><!-- /adm-content -->
-    </div><!-- /adm-main -->
-
-    <!-- Toast -->
-    <div class="adm-toast" id="adm-toast"></div>
-  </div><!-- /admin-app -->
-
-
-  
-
-  <!-- Hostel Detail Modal -->
-  <div class="adm-modal-backdrop hidden" id="hostel-modal">
-    <div class="adm-modal" style="max-width:500px;">
-      <div class="adm-modal-header">
-        <h3 class="adm-modal-title" id="hostel-modal-title">Hostel Details</h3>
-        <button class="adm-modal-close" id="hostel-modal-close">?</button>
-      </div>
-      <div class="adm-modal-body" id="hostel-modal-body"></div>
-    </div>
-  </div>
-
-  
-
-  <!-- Order Detail Modal (global) -->
-  <div class="adm-modal-backdrop hidden" id="order-modal">
-    <div class="adm-modal adm-modal-wide">
-      <div class="adm-modal-header">
-        <h3 class="adm-modal-title" id="order-modal-title">Order Details</h3>
-        <button class="adm-modal-close" id="order-modal-close">?</button>
-      </div>
-      <div class="adm-modal-body" id="order-modal-body"></div>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="ns-store.js"></script>
-  <script src="admin.js"></script>
-</body>
-</html>
-
-
+          </button>
+
+
+
+        </div>
+
+
+
+      </nav>
+
+
+
+
+
+
+
+      <div class="adm-sidebar-bottom">
+
+
+
+        <a href="index.html" class="adm-site-link">
+
+
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+
+
+
+          View Website
+
+
+
+        </a>
+
+
+
+        <button class="adm-logout-btn" id="adm-logout">
+
+
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+
+
+
+          Logout
+
+
+
+        </button>
+
+
+
+      </div>
+
+
+
+    </aside>
+
+
+
+
+
+
+
+    <!-- MAIN CONTENT -->
+
+
+
+    <div class="adm-main">
+
+
+
+
+
+
+
+      <!-- TOPBAR -->
+
+
+
+      <header class="adm-topbar">
+
+
+
+        <div class="adm-topbar-left">
+
+
+
+          <button class="adm-hamburger" id="adm-hamburger" aria-label="Toggle sidebar">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="20"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+
+
+
+          </button>
+
+
+
+          <div>
+
+
+
+            <h1 class="adm-topbar-title" id="adm-page-title">Overview</h1>
+
+
+
+            <p class="adm-topbar-sub" id="adm-page-sub">Welcome back, Admin</p>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+        <div class="adm-topbar-right">
+
+
+
+          <div class="adm-topbar-time" id="adm-clock">--:--</div>
+
+
+
+          <div class="adm-admin-chip">
+
+
+
+            <div class="adm-admin-avatar">A</div>
+
+
+
+            <div>
+
+
+
+              <div class="adm-admin-name">Admin</div>
+
+
+
+              <div class="adm-admin-role">Super Admin</div>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+      </header>
+
+
+
+
+
+
+
+      <!-- -- PANELS -- -->
+
+
+
+      <div class="adm-content" id="adm-content">
+
+
+
+
+
+
+
+        <!-- -- OVERVIEW PANEL -- -->
+
+
+
+        <section class="adm-panel active" id="panel-overview">
+
+
+
+          <div class="adm-stat-grid">
+
+
+
+            <div class="adm-stat-card adm-stat-cyan">
+
+
+
+              <div class="adm-stat-icon"></div>
+
+
+
+              <div class="adm-stat-info">
+
+
+
+                <div class="adm-stat-num" id="st-customers">5</div>
+
+
+
+                <div class="adm-stat-label">Total Customers</div>
+
+
+
+              </div>
+
+
+
+              <div class="adm-stat-trend up">? 12%</div>
+
+
+
+            </div>
+
+
+
+            <div class="adm-stat-card adm-stat-green">
+
+
+
+              <div class="adm-stat-icon"></div>
+
+
+
+              <div class="adm-stat-info">
+
+
+
+                <div class="adm-stat-num" id="st-servicemen">6</div>
+
+
+
+                <div class="adm-stat-label">Active Servicemen</div>
+
+
+
+              </div>
+
+
+
+              <div class="adm-stat-trend up">? 2%</div>
+
+
+
+            </div>
+
+
+
+            <div class="adm-stat-card adm-stat-purple">
+
+
+
+              <div class="adm-stat-icon"></div>
+
+
+
+              <div class="adm-stat-info">
+
+
+
+                <div class="adm-stat-num" id="st-orders">12</div>
+
+
+
+                <div class="adm-stat-label">Total Orders</div>
+
+
+
+              </div>
+
+
+
+              <div class="adm-stat-trend up">? 8%</div>
+
+
+
+            </div>
+
+
+
+            <div class="adm-stat-card adm-stat-amber">
+
+
+
+              <div class="adm-stat-icon"></div>
+
+
+
+              <div class="adm-stat-info">
+
+
+
+                <div class="adm-stat-num" id="st-revenue">?62.4K</div>
+
+
+
+                <div class="adm-stat-label">Total Revenue</div>
+
+
+
+              </div>
+
+
+
+              <div class="adm-stat-trend up">? 18%</div>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <!-- Recent Orders snapshot -->
+
+
+
+          <div class="adm-card">
+
+
+
+            <div class="adm-card-header">
+
+
+
+              <h2 class="adm-card-title">Recent Orders</h2>
+
+
+
+              <button class="adm-link-btn" data-panel="orders">View All ?</button>
+
+
+
+            </div>
+
+
+
+            <div class="adm-table-wrap">
+
+
+
+              <table class="adm-table" id="ov-orders-table">
+
+
+
+                <thead><tr>
+
+
+
+                  <th>Order ID</th><th>Customer</th><th>Service</th><th>Type</th><th>Serviceman</th><th>Date</th><th>Amount</th><th>Status</th>
+
+
+
+                </tr></thead>
+
+
+
+                <tbody id="ov-orders-body"></tbody>
+
+
+
+              </table>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <!-- Activity Feed -->
+
+
+
+          <div class="adm-card">
+
+
+
+            <div class="adm-card-header">
+
+
+
+              <h2 class="adm-card-title">Live Activity</h2>
+
+
+
+              <span class="adm-live-dot"></span>
+
+
+
+            </div>
+
+
+
+            <div class="adm-activity-feed" id="adm-activity"></div>
+
+
+
+          </div>
+
+
+
+        </section>
+
+
+
+
+
+
+
+        <!-- -- CUSTOMERS PANEL -- -->
+
+
+
+        <section class="adm-panel" id="panel-customers">
+
+
+
+          <div class="adm-panel-toolbar">
+
+
+
+            <div class="adm-search-wrap">
+
+
+
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+
+
+
+              <input type="text" id="customer-search" class="adm-search" placeholder="Search customers" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-toolbar-right">
+
+
+
+              <select class="adm-select" id="customer-filter">
+
+
+
+                <option value="all">All Customers</option>
+
+
+
+                <option value="active">Active</option>
+
+
+
+                <option value="inactive">Inactive</option>
+
+
+
+              </select>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <div class="adm-card">
+
+
+
+            <div class="adm-card-header">
+
+
+
+              <h2 class="adm-card-title">Customer Accounts <span class="adm-count-chip" id="cust-count">5</span></h2>
+
+
+
+            </div>
+
+
+
+            <div class="adm-table-wrap">
+
+
+
+              <table class="adm-table" id="customers-table">
+
+
+
+                <thead><tr>
+
+
+
+                  <th>Customer</th><th>Email</th><th>Phone</th><th>Total Orders</th><th>Total Spent</th><th>Joined</th><th>Status</th><th>Actions</th>
+
+
+
+                </tr></thead>
+
+
+
+                <tbody id="customers-tbody"></tbody>
+
+
+
+              </table>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <!-- Customer Detail Modal -->
+
+
+
+          <div class="adm-modal-backdrop hidden" id="cust-modal">
+
+
+
+            <div class="adm-modal">
+
+
+
+              <div class="adm-modal-header">
+
+
+
+                <h3 class="adm-modal-title" id="cust-modal-title">Customer Details</h3>
+
+
+
+                <button class="adm-modal-close" id="cust-modal-close">?</button>
+
+
+
+              </div>
+
+
+
+              <div class="adm-modal-body" id="cust-modal-body"></div>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+        </section>
+
+
+
+
+
+
+
+        <!-- -- SERVICEMEN PANEL -- -->
+
+
+
+        <section class="adm-panel" id="panel-servicemen">
+
+
+
+          <div class="adm-panel-toolbar">
+
+
+
+            <div class="adm-search-wrap">
+
+
+
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+
+
+
+              <input type="text" id="sm-search" class="adm-search" placeholder="Search servicemen" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-toolbar-right">
+
+
+
+              <select class="adm-select" id="sm-filter">
+
+
+
+                <option value="all">All Specializations</option>
+
+
+
+                <option value="Electrical">Electrical</option>
+
+
+
+                <option value="Plumbing">Plumbing</option>
+
+
+
+                <option value="AC Servicing">AC Servicing</option>
+
+
+
+                <option value="Carpentry">Carpentry</option>
+
+
+
+                <option value="Cleaning">Cleaning</option>
+
+
+
+              </select>
+
+
+
+              <button class="adm-btn-primary" data-panel="create-sm" id="sm-create-btn">+ Create Serviceman</button>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <div class="adm-sm-grid" id="sm-cards-grid"></div>
+
+
+
+
+
+
+
+          <!-- SM Detail Modal -->
+
+
+
+          <div class="adm-modal-backdrop hidden" id="sm-modal">
+
+
+
+            <div class="adm-modal">
+
+
+
+              <div class="adm-modal-header">
+
+
+
+                <h3 class="adm-modal-title" id="sm-modal-title">Serviceman Details</h3>
+
+
+
+                <button class="adm-modal-close" id="sm-modal-close">?</button>
+
+
+
+              </div>
+
+
+
+              <div class="adm-modal-body" id="sm-modal-body"></div>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+        </section>
+
+
+
+
+
+
+
+        <!-- -- ORDER HISTORY PANEL -- -->
+
+
+
+        <section class="adm-panel" id="panel-orders">
+
+
+
+          <div class="adm-panel-toolbar">
+
+
+
+            <div class="adm-search-wrap">
+
+
+
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+
+
+
+              <input type="text" id="order-search" class="adm-search" placeholder="Search orders" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-toolbar-right">
+
+
+
+              <select class="adm-select" id="order-status-filter">
+
+
+
+                <option value="all">All Status</option>
+
+
+
+                <option value="completed">Completed</option>
+
+
+
+                <option value="upcoming">Upcoming</option>
+
+
+
+                <option value="assigned">Assigned</option>
+
+
+
+                <option value="pending">Pending</option>
+
+
+
+                <option value="cancelled">Cancelled</option>
+
+
+
+              </select>
+
+
+
+              <select class="adm-select" id="order-svc-filter">
+
+
+
+                <option value="all">All Services</option>
+
+
+
+                <option value="Electrical">Electrical</option>
+
+
+
+                <option value="Plumbing">Plumbing</option>
+
+
+
+                <option value="AC Service">AC Service</option>
+
+
+
+                <option value="Carpentry">Carpentry</option>
+
+
+
+                <option value="Deep Cleaning">Deep Cleaning</option>
+
+
+
+                <option value="Painting">Painting</option>
+
+
+
+              </select>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <!-- Order Stats strip -->
+
+
+
+          <div class="adm-order-stats">
+
+
+
+            <div class="adm-order-stat">
+
+
+
+              <span class="adm-order-stat-num" id="os-total">12</span>
+
+
+
+              <span class="adm-order-stat-label">Total</span>
+
+
+
+            </div>
+
+
+
+            <div class="adm-order-stat">
+
+
+
+              <span class="adm-order-stat-num color-green" id="os-completed">7</span>
+
+
+
+              <span class="adm-order-stat-label">Completed</span>
+
+
+
+            </div>
+
+
+
+            <div class="adm-order-stat">
+
+
+
+              <span class="adm-order-stat-num color-cyan" id="os-upcoming">3</span>
+
+
+
+              <span class="adm-order-stat-label">Upcoming</span>
+
+
+
+            </div>
+
+
+
+            <div class="adm-order-stat">
+
+
+
+              <span class="adm-order-stat-num color-amber" id="os-pending">2</span>
+
+
+
+              <span class="adm-order-stat-label">Pending</span>
+
+
+
+            </div>
+
+
+
+            <div class="adm-order-stat">
+
+
+
+              <span class="adm-order-stat-num color-purple" id="os-revenue">?62,440</span>
+
+
+
+              <span class="adm-order-stat-label">Revenue</span>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <div class="adm-card">
+
+
+
+            <div class="adm-card-header">
+
+
+
+              <h2 class="adm-card-title">All Orders <span class="adm-count-chip" id="order-count">12</span></h2>
+
+
+
+              <div class="adm-filter-tabs">
+
+
+
+                <button class="adm-ftab active" data-filter="all">All</button>
+
+
+
+                <button class="adm-ftab" data-filter="completed">Completed</button>
+
+
+
+                <button class="adm-ftab" data-filter="upcoming">Upcoming</button>
+
+
+
+                <button class="adm-ftab" data-filter="pending">Pending</button>
+
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+            <div class="adm-table-wrap">
+
+
+
+              <table class="adm-table" id="orders-table">
+
+
+
+                <thead><tr>
+
+
+
+                  <th>Order ID</th><th>Customer</th><th>Service</th><th>Type</th><th>Serviceman</th><th>Date & Time</th><th>Pincode</th><th>Amount</th><th>Status</th><th>Actions</th>
+
+
+
+                </tr></thead>
+
+
+
+                <tbody id="orders-tbody"></tbody>
+
+
+
+              </table>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+        </section>
+
+
+
+
+
+
+
+        <!-- -- CREATE SERVICEMAN PANEL -- -->
+
+
+
+        <section class="adm-panel" id="panel-create-sm">
+
+
+
+          <div class="adm-create-grid">
+
+
+
+            <!-- Left: Form -->
+
+
+
+            <div class="adm-card adm-create-form-card">
+
+
+
+              <div class="adm-card-header">
+
+
+
+                <h2 class="adm-card-title">Create New Serviceman Account</h2>
+
+
+
+              </div>
+
+
+
+
+
+
+
+              <form id="create-sm-form" class="adm-create-form" novalidate autocomplete="off">
+
+
+
+                <div class="adm-form-row">
+
+
+
+                  <div class="adm-form-group">
+
+
+
+                    <label class="adm-label">First Name <span class="req">*</span></label>
+
+
+
+                    <input type="text" id="csm-fname" class="adm-input" placeholder="e.g. Rahul" required />
+
+
+
+                  </div>
+
+
+
+                  <div class="adm-form-group">
+
+
+
+                    <label class="adm-label">Last Name <span class="req">*</span></label>
+
+
+
+                    <input type="text" id="csm-lname" class="adm-input" placeholder="e.g. Verma" required />
+
+
+
+                  </div>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="adm-form-row">
+
+
+
+                  <div class="adm-form-group">
+
+
+
+                    <label class="adm-label">Specialization <span class="req">*</span></label>
+
+
+
+                    <select id="csm-spec" class="adm-input" required>
+
+
+
+                      <option value=""> Select specialization </option>
+
+
+
+                      <option>Electrical</option>
+
+
+
+                      <option>Plumbing</option>
+
+
+
+                      <option>AC Servicing</option>
+
+
+
+                      <option>Carpentry</option>
+
+
+
+                      <option>Cleaning</option>
+
+
+
+                      <option>Painting</option>
+
+
+
+                    </select>
+
+
+
+                  </div>
+
+
+
+                  <div class="adm-form-group">
+
+
+
+                    <label class="adm-label">Role / Job Title</label>
+
+
+
+                    <input type="text" id="csm-role" class="adm-input" placeholder="e.g. Electrician" />
+
+
+
+                  </div>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="adm-form-row">
+
+
+
+                  <div class="adm-form-group">
+
+
+
+                    <label class="adm-label">Phone Number <span class="req">*</span></label>
+
+
+
+                    <input type="tel" id="csm-phone" class="adm-input" placeholder="+91 98765 43210" required />
+
+
+
+                  </div>
+
+
+
+                  <div class="adm-form-group">
+
+
+
+                    <label class="adm-label">Email Address</label>
+
+
+
+                    <input type="email" id="csm-email" class="adm-input" placeholder="serviceman@neonserve.in" />
+
+
+
+                  </div>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="adm-form-group">
+
+
+
+                  <label class="adm-label">Service Pincodes (comma-separated) <span class="req">*</span></label>
+
+
+
+                  <input type="text" id="csm-pincodes" class="adm-input" placeholder="400058, 400051, 400001" required />
+
+
+
+                  <div class="adm-form-hint">Serviceman will only be assigned to bookings within these pincodes.</div>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="adm-form-group">
+
+
+
+                  <label class="adm-label">Available Time Slots</label>
+
+
+
+                  <div class="adm-slot-checkboxes" id="csm-slots">
+
+
+
+                    <label class="adm-slot-cb"><input type="checkbox" value="09:00 AM"/><span>09:00 AM</span></label>
+
+
+
+                    <label class="adm-slot-cb"><input type="checkbox" value="10:00 AM" checked/><span>10:00 AM</span></label>
+
+
+
+                    <label class="adm-slot-cb"><input type="checkbox" value="11:00 AM"/><span>11:00 AM</span></label>
+
+
+
+                    <label class="adm-slot-cb"><input type="checkbox" value="12:00 PM"/><span>12:00 PM</span></label>
+
+
+
+                    <label class="adm-slot-cb"><input type="checkbox" value="02:00 PM" checked/><span>02:00 PM</span></label>
+
+
+
+                    <label class="adm-slot-cb"><input type="checkbox" value="04:00 PM" checked/><span>04:00 PM</span></label>
+
+
+
+                    <label class="adm-slot-cb"><input type="checkbox" value="06:00 PM"/><span>06:00 PM</span></label>
+
+
+
+                  </div>
+
+
+
+                </div>
+
+
+
+
+
+
+
+                <div class="adm-divider-line"><span>Login Credentials</span></div>
+
+
+
+
+
+
+
+                <div class="adm-form-row">
+
+
+
+                  <div class="adm-form-group">
+
+
+
+                    <label class="adm-label">Service ID <span class="req">*</span></label>
+
+
+
+                    <div class="adm-input-action-wrap">
+
+
+
+                      <input type="text" id="csm-id" class="adm-input" placeholder="Auto-generated" readonly />
+
+
+
+                      <button type="button" class="adm-gen-btn" id="gen-id-btn">? Generate</button>
+
+
+
+                    </div>
+
+
+
+                  </div>
+
+
+
+                  <div class="adm-form-group">
+
+
+
+                    <label class="adm-label">Password <span class="req">*</span></label>
+
+
+
+                    <div class="adm-input-action-wrap">
+
+
+
+                      <input type="text" id="csm-password" class="adm-input" placeholder="Auto-generated" />
+
+
+
+                      <button type="button" class="adm-gen-btn" id="gen-pass-btn">? Generate</button>
+
+
+
+                    </div>
+
+
+
+                  </div>
+
+
+
+                </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                <div class="adm-create-actions">
+
+
+
+                  <button type="button" class="adm-btn-ghost" id="csm-reset">Reset Form</button>
+
+
+
+                  <button type="submit" class="adm-btn-primary" id="csm-submit">
+
+
+
+                    <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+
+
+
+                    Create Serviceman Account
+
+
+
+                  </button>
+
+
+
+                </div>
+
+
+
+              </form>
+
+
+
+            </div>
+
+
+
+
+
+
+
+            <!-- Right: Preview + Recent -->
+
+
+
+            <div class="adm-create-right">
+
+
+
+              <!-- Live Preview -->
+
+
+
+              <div class="adm-card adm-preview-card" id="csm-preview-card">
+
+
+
+                <div class="adm-card-header"><h2 class="adm-card-title">Live Preview</h2></div>
+
+
+
+                <div class="adm-preview-sm-card" id="csm-preview">
+
+
+
+                  <div class="adm-preview-avatar" id="pv-avatar">?</div>
+
+
+
+                  <div class="adm-preview-info">
+
+
+
+                    <div class="adm-preview-name" id="pv-name">Full Name</div>
+
+
+
+                    <div class="adm-preview-role" id="pv-role">Role  Specialization</div>
+
+
+
+                    <div class="adm-preview-id" id="pv-id">ID: </div>
+
+
+
+                  </div>
+
+
+
+                  <div class="adm-preview-badge" id="pv-badge">Active</div>
+
+
+
+                </div>
+
+
+
+                <div class="adm-cred-box" id="csm-cred-box" style="display:none">
+
+
+
+                  <div class="adm-cred-row"><span>Service ID</span><strong id="cred-id"></strong></div>
+
+
+
+                  <div class="adm-cred-row"><span>Password</span><strong id="cred-pass"></strong></div>
+
+
+
+                  <div class="adm-cred-note">? Share these credentials privately. Store them securely.</div>
+
+
+
+                </div>
+
+
+
+              </div>
+
+
+
+
+
+
+
+              <!-- Recently Created -->
+
+
+
+              <div class="adm-card">
+
+
+
+                <div class="adm-card-header"><h2 class="adm-card-title">Recently Created</h2></div>
+
+
+
+                <div id="recently-created" class="adm-recent-list">
+
+
+
+                  <p class="adm-empty-msg">No servicemen created in this session.</p>
+
+
+
+                </div>
+
+
+
+                </div>
+</div>
+</div>
+
+</section>
+
+        <!-- -- COMMISSION REVENUE & ASSIGNMENT PANEL -- -->
+        <section class="adm-panel" id="panel-revenue">
+          <div class="adm-panel-toolbar" style="margin-bottom:20px;">
+            <div style="flex:1;">
+              <h2 class="adm-card-title" style="margin:0;font-size:1.4rem;">Commission & Assignments</h2>
+              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-top:4px;">Track earnings and see which serviceman goes the request.</p>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;margin-bottom:24px;">
+            <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);border-radius:12px;padding:20px;text-align:center;">
+              <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Earned</div>
+              <div style="font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#00f5ff,#00ff88);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">&#8377;<span id="rev-total-earned">0</span></div>
+            </div>
+            <div style="background:rgba(255,77,77,.06);border:1px solid rgba(255,77,77,.15);border-radius:12px;padding:20px;text-align:center;">
+              <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Pending</div>
+              <div style="font-size:1.6rem;font-weight:800;color:#ff6b6b;">&#8377;<span id="rev-total-pending">0</span></div>
+            </div>
+            <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);border-radius:12px;padding:20px;text-align:center;">
+              <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Collected</div>
+              <div style="font-size:1.6rem;font-weight:800;color:#00ff88;">&#8377;<span id="rev-total-collected">0</span></div>
+            </div>
+            <div style="background:rgba(255,170,0,.06);border:1px solid rgba(255,170,0,.15);border-radius:12px;padding:20px;text-align:center;">
+              <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Servicemen with Dues</div>
+              <div style="font-size:1.6rem;font-weight:800;color:#ffaa00;"><span id="rev-sm-with-dues">0</span></div>
+            </div>
+          </div>
+
+<!-- Per-Serviceman Dues -->  
+
+
+
+          <div class="adm-card" style="margin-bottom:20px">
+
+
+
+            <div class="adm-card-header"><h2 class="adm-card-title">Serviceman Dues Status</h2></div>
+
+
+
+            <div class="adm-table-wrap">
+
+
+
+              <table class="adm-table">
+
+
+
+                <thead><tr>
+
+
+
+                  <th>Serviceman</th><th>Total Services</th><th>Total Service Value</th><th>Total Commission</th><th>Paid</th><th>Pending</th><th>Status</th>
+
+
+
+                </tr></thead>
+
+
+
+                <tbody id="rev-sm-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading</td></tr></tbody>
+
+
+
+              </table>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <!-- All Commission Records -->
+
+
+
+          <div class="adm-card">
+
+
+
+            <div class="adm-card-header"><h2 class="adm-card-title">All Commission Records</h2></div>
+
+
+
+            <div class="adm-table-wrap">
+
+
+
+              <table class="adm-table">
+
+
+
+                <thead><tr>
+
+
+
+                  <th>Batch</th><th>Serviceman</th><th>Service Value</th><th>Commission (5%)</th><th>Status</th><th>Generated</th><th>Paid On</th>
+
+
+
+                </tr></thead>
+
+
+
+                <tbody id="rev-all-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading</td></tr></tbody>
+
+
+
+              </table>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+        <hr class="adm-divider" style="margin: 30px 0; border: none; border-top: 1px solid rgba(255,255,255,0.1);" />
+
+
+
+        <!-- Assignment Tracking -->
+
+
+
+        <div class="adm-card">
+
+
+
+          <div class="adm-card-header"><h2 class="adm-card-title">Assigned Serviceman Requests</h2></div>
+
+
+
+          <div class="adm-table-wrap">
+
+
+
+            <table class="adm-table">
+
+
+
+              <thead><tr>
+
+
+
+                <th>Order ID</th><th>Customer</th><th>Service</th><th>Assigned Serviceman</th><th>Status</th><th>Date</th>
+
+
+
+              </tr></thead>
+
+
+
+              <tbody id="assignment-tracking-tbody">
+
+
+
+                <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading</td></tr>
+
+
+
+              </tbody>
+
+
+
+            </table>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+        
+        </section>
+
+
+
+
+
+
+
+
+      
+
+
+
+      <!-- -- HOSTEL MANAGEMENT PANEL -- -->
+
+
+
+  <div class="adm-panel" id="panel-hostels">
+
+
+
+
+
+
+
+    <!-- Sub tabs -->
+
+
+
+    <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;">
+
+
+
+      <button class="adm-sub-tab active" data-htab="pricing" id="htab-pricing" onclick="switchHTab('pricing')">🏷️ Pricing Settings</button>
+
+
+
+      <button class="adm-sub-tab" data-htab="create" id="htab-create" onclick="switchHTab('create')">? Create Hostel</button>
+
+
+
+      <button class="adm-sub-tab" data-htab="list" id="htab-list" onclick="switchHTab('list')">🏢 All Hostels</button>
+
+
+
+      <button class="adm-sub-tab" data-htab="bookings" id="htab-bookings" onclick="switchHTab('bookings')">📩 Hostel Requests</button>
+
+
+
+      <button class="adm-sub-tab" data-htab="unlock" id="htab-unlock" onclick="switchHTab('unlock')">🔑 Unlock Requests</button>
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- PRICING SETTINGS -->
+
+
+
+    <div id="htab-content-pricing">
+
+
+
+      <div class="adm-section-card" style="max-width:520px;">
+
+
+
+        <h3 class="adm-section-title">Per-Room Pricing</h3>
+
+
+
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Set the monthly and yearly subscription rate per room. Changes apply immediately to the hostel panel.</p>
+
+
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+
+
+
+          <div class="adm-form-group">
+
+
+
+            <label class="adm-label">Monthly Rate (? per room)</label>
+
+
+
+            <input type="number" class="adm-input" id="pricing-monthly" placeholder="299" min="1" />
+
+
+
+          </div>
+
+
+
+          <div class="adm-form-group">
+
+
+
+            <label class="adm-label">Yearly Rate (? per room/month)</label>
+
+
+
+            <input type="number" class="adm-input" id="pricing-yearly" placeholder="249" min="1" />
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+        <div class="adm-form-group" style="margin-bottom:20px;">
+
+
+
+          <label class="adm-label">Serviceman Unlock Fee (?)</label>
+
+
+
+          <input type="number" class="adm-input" id="pricing-unlock-fee" placeholder="6000" min="1" />
+
+
+
+        </div>
+
+
+
+        <div id="pricing-preview" style="background:rgba(255,179,0,0.06);border:1px solid rgba(255,179,0,0.2);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;"></div>
+
+
+
+        <button class="adm-btn adm-btn-primary" id="save-pricing-btn" onclick="saveHostelPricing()">Save Pricing</button>
+
+
+
+        <div id="pricing-msg" style="margin-top:10px;font-size:13px;"></div>
+
+
+
+      </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- CREATE HOSTEL / PG -->
+
+
+
+    <div id="htab-content-create" style="display:none;">
+
+
+
+      <div class="adm-section-card" style="max-width:580px;">
+
+
+
+        <h3 class="adm-section-title">Create Partner Account</h3>
+
+
+
+        <form id="create-hostel-form">
+
+
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+
+
+
+            <div class="adm-form-group" style="grid-column:span 2;">
+
+
+
+              <label class="adm-label">Account Type *</label>
+
+
+
+              <select class="adm-input" id="ch-type">
+
+
+
+                <option value="HST">Hostel (Multiple Rooms)</option>
+
+
+
+                <option value="PG">PG (Single Room/Entity)</option>
+
+
+
+              </select>
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group">
+
+
+
+              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Partner ID * <button type="button" onclick="genHostelId()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-family:inherit;font-weight:600;">? Auto Generate</button></label>
+
+
+
+              <input type="text" class="adm-input" id="ch-id" placeholder="HST-CITY-01" required />
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group">
+
+
+
+              <label class="adm-label">Property Name *</label>
+
+
+
+              <input type="text" class="adm-input" id="ch-name" placeholder="Green Property" required />
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group">
+
+
+
+              <label class="adm-label">Owner Name</label>
+
+
+
+              <input type="text" class="adm-input" id="ch-owner" placeholder="Ravi Kumar" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group">
+
+
+
+              <label class="adm-label">Phone</label>
+
+
+
+              <input type="tel" class="adm-input" id="ch-phone" placeholder="9876543210" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group">
+
+
+
+              <label class="adm-label">Email</label>
+
+
+
+              <input type="email" class="adm-input" id="ch-email" placeholder="hostel@email.com" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group">
+
+
+
+              <label class="adm-label">City</label>
+
+
+
+              <input type="text" class="adm-input" id="ch-city" placeholder="Mumbai" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group">
+
+
+
+              <label class="adm-label">Pincode</label>
+
+
+
+              <input type="text" class="adm-input" id="ch-pincode" placeholder="400001" maxlength="6" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group">
+
+
+
+              <label class="adm-label">Rooms</label>
+
+
+
+              <input type="number" class="adm-input" id="ch-rooms" placeholder="20" min="1" value="1" />
+
+
+
+            </div>
+
+
+
+            <div class="adm-form-group" style="grid-column:span 2;">
+
+
+
+              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Password * <button type="button" onclick="genHostelPass()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88;cursor:pointer;font-family:inherit;font-weight:600;">🪄 Auto Generate</button></label>
+
+
+
+              <input type="text" class="adm-input" id="ch-password" placeholder="Set a strong password" required />
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+          <div id="ch-msg" style="margin:12px 0;font-size:13px;"></div>
+
+
+
+          <button type="submit" class="adm-btn adm-btn-primary">Create Hostel Account</button>
+
+
+
+        </form>
+
+
+
+      </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- ALL HOSTELS LIST -->
+
+
+
+    <div id="htab-content-list" style="display:none;">
+
+
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+
+
+
+        <h3 class="adm-section-title" style="margin:0;">All Hostels</h3>
+
+
+
+        <button class="adm-btn" onclick="loadAdminHostels()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
+
+
+
+      </div>
+
+
+
+      <div class="adm-table-wrap" id="hostels-table-wrap">
+
+
+
+        <table class="adm-table" id="hostels-table">
+
+
+
+          <thead><tr><th>Hostel ID</th><th>Name</th><th>City</th><th>Rooms</th><th>Plan</th><th>Status</th><th>Actions</th></tr></thead>
+
+
+
+          <tbody id="hostels-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Loading</td></tr></tbody>
+
+
+
+        </table>
+
+
+
+      </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- HOSTEL BOOKINGS -->
+
+
+
+    <div id="htab-content-bookings" style="display:none;">
+
+
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+
+
+
+        <h3 class="adm-section-title" style="margin:0;">All Hostel Service Requests</h3>
+
+
+
+        <button class="adm-btn" onclick="loadAdminHostelBookings()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
+
+
+
+      </div>
+
+
+
+      <div class="adm-table-wrap">
+
+
+
+        <table class="adm-table">
+
+
+
+          <thead><tr><th>Hostel</th><th>Service</th><th>Description</th><th>Time</th><th>Status</th><th>Assigned SM</th><th>Date</th></tr></thead>
+
+
+
+          <tbody id="hostel-bookings-tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Loading</td></tr></tbody>
+
+
+
+        </table>
+
+
+
+      </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- UNLOCK REQUESTS -->
+
+
+
+    <div id="htab-content-unlock" style="display:none;">
+
+
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+
+
+
+        <h3 class="adm-section-title" style="margin:0;">Serviceman Hostel Unlock Requests</h3>
+
+
+
+        <button class="adm-btn" onclick="loadHostelUnlockRequests()" style="font-size:12px;padding:7px 14px;">? Refresh</button>
+
+
+
+      </div>
+
+
+
+      <div class="adm-table-wrap">
+
+
+
+        <table class="adm-table">
+
+
+
+          <thead><tr><th>SM ID</th><th>Name</th><th>Phone</th><th>Specialization</th><th>Status</th><th>Action</th></tr></thead>
+
+
+
+          <tbody id="unlock-requests-tbody"><tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">Loading</td></tr></tbody>
+
+
+
+        </table>
+
+
+
+      </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+  </div><!-- /panel-hostels -->
+
+
+
+      
+
+
+
+
+        <!-- B2B HISTORY PANEL -->
+
+
+
+
+
+
+
+  <div class="adm-panel" id="panel-b2b-history">
+
+
+
+
+
+
+
+    <div class="adm-card" style="margin-bottom:20px;">
+
+
+
+
+
+
+
+      <div class="adm-card-header">
+
+
+
+
+
+
+
+        <h2 class="adm-card-title">&#127968; PG &amp; Hostel Service History</h2>
+
+
+
+
+
+
+
+        <button class="adm-link-btn" onclick="loadB2BHistory()">&#8635; Refresh</button>
+
+
+
+
+
+
+
+      </div>
+
+
+
+
+
+
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:8px 0 20px;">
+
+
+
+
+
+
+
+        <div style="background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.15);border-radius:12px;padding:18px;text-align:center;">
+
+
+
+
+
+
+
+          <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Jobs</div>
+
+
+
+
+
+
+
+          <div style="font-size:1.6rem;font-weight:800;color:#00f5ff;" id="b2b-stat-total">0</div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);border-radius:12px;padding:18px;text-align:center;">
+
+
+
+
+
+
+
+          <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Completed</div>
+
+
+
+
+
+
+
+          <div style="font-size:1.6rem;font-weight:800;color:#00ff88;" id="b2b-stat-completed">0</div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div style="background:rgba(255,179,0,.06);border:1px solid rgba(255,179,0,.15);border-radius:12px;padding:18px;text-align:center;">
+
+
+
+
+
+
+
+          <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Pending</div>
+
+
+
+
+
+
+
+          <div style="font-size:1.6rem;font-weight:800;color:#ffb300;" id="b2b-stat-pending">0</div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div style="background:rgba(123,97,255,.06);border:1px solid rgba(123,97,255,.15);border-radius:12px;padding:18px;text-align:center;">
+
+
+
+
+
+
+
+          <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Assigned</div>
+
+
+
+
+
+
+
+          <div style="font-size:1.6rem;font-weight:800;color:#a78bfa;" id="b2b-stat-assigned">0</div>
+
+
+
+
+
+
+
+        </div>
+
+
+
+
+
+
+
+      </div>
+
+
+
+
+
+
+
+      <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+
+
+
+
+
+
+
+        <button onclick="filterB2BHistory('all')" id="b2b-f-all" class="b2b-ftab b2b-ftab-active">All</button>
+
+
+
+
+
+
+
+        <button onclick="filterB2BHistory('hostel')" id="b2b-f-hostel" class="b2b-ftab">&#127968; Hostel</button>
+
+
+
+
+
+
+
+        <button onclick="filterB2BHistory('pg')" id="b2b-f-pg" class="b2b-ftab">&#127968; PG</button>
+
+
+
+
+
+
+
+        <button onclick="filterB2BHistory('completed')" id="b2b-f-completed" class="b2b-ftab">&#10003; Completed</button>
+
+
+
+
+
+
+
+        <button onclick="filterB2BHistory('pending')" id="b2b-f-pending" class="b2b-ftab">Pending</button>
+
+
+
+
+
+
+
+      </div>
+
+
+
+
+
+
+
+      <style>
+
+
+
+
+
+
+
+        .b2b-ftab{padding:7px 18px;border-radius:20px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--adm-text-secondary);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+
+
+
+
+
+
+
+        .b2b-ftab-active{background:rgba(0,245,255,0.15)!important;border-color:rgba(0,245,255,0.3)!important;color:#00f5ff!important;}
+
+
+
+
+
+
+
+      </style>
+
+
+
+
+
+
+
+      <div class="adm-table-wrap">
+
+
+
+
+
+
+
+        <table class="adm-table">
+
+
+
+
+
+
+
+          <thead><tr>
+
+
+
+
+
+
+
+            <th>Type</th><th>Property</th><th>Service</th><th>Description</th>
+
+
+
+
+
+
+
+            <th>Time Slot</th><th>Assigned SM</th><th>Status</th><th>Date</th>
+
+
+
+
+
+
+
+          </tr></thead>
+
+
+
+
+
+
+
+          <tbody id="b2b-history-tbody">
+
+
+
+
+
+
+
+            <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--adm-text-muted);">Click Refresh to load.</td></tr>
+
+
+
+
+
+
+
+          </tbody>
+
+
+
+
+
+
+
+        </table>
+
+
+
+
+
+
+
+      </div>
+
+
+
+
+
+
+
+    </div>
+
+
+
+
+
+
+
+  </div>
+
+
+
+
+
+
+
+
+
+        </div><!-- /adm-content -->
+
+
+
+    </div><!-- /adm-main -->
+
+
+
+
+
+
+
+    <!-- Toast -->
+
+
+
+    <div class="adm-toast" id="adm-toast"></div>
+
+
+
+  </div><!-- /admin-app -->
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+  <!-- Hostel Detail Modal -->
+
+
+
+  <div class="adm-modal-backdrop hidden" id="hostel-modal">
+
+
+
+    <div class="adm-modal" style="max-width:500px;">
+
+
+
+      <div class="adm-modal-header">
+
+
+
+        <h3 class="adm-modal-title" id="hostel-modal-title">Hostel Details</h3>
+
+
+
+        <button class="adm-modal-close" id="hostel-modal-close">?</button>
+
+
+
+      </div>
+
+
+
+      <div class="adm-modal-body" id="hostel-modal-body"></div>
+
+
+
+    </div>
+
+
+
+  </div>
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+  <!-- Order Detail Modal (global) -->
+
+
+
+  <div class="adm-modal-backdrop hidden" id="order-modal">
+
+
+
+    <div class="adm-modal adm-modal-wide">
+
+
+
+      <div class="adm-modal-header">
+
+
+
+        <h3 class="adm-modal-title" id="order-modal-title">Order Details</h3>
+
+
+
+        <button class="adm-modal-close" id="order-modal-close">?</button>
+
+
+
+      </div>
+
+
+
+      <div class="adm-modal-body" id="order-modal-body"></div>
+
+
+
+    </div>
+
+
+
+  </div>
+
+
+
+
+
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+
+  <script src="ns-store.js"></script>
+
+
+
+  <script src="admin.js"></script>
+
+
+
+</body>
+
+
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
