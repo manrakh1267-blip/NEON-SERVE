@@ -851,47 +851,102 @@ const NSStore = (() => {
 
     const isPgJob = bookingData.hostel_id && bookingData.hostel_id.startsWith('PG-');
 
-    // Fetch all servicemen who have unlocked this category
+    // ── TIER 0 (PRE-FILTER): Only servicemen who PAID to unlock Hostel/PG access ──
     const unlockField = isPgJob ? 'pg_unlocked' : 'hostel_unlocked';
-    const { data: smList } = await supabase.from('servicemen').select('*').eq(unlockField, true);
+    const { data: unlockedSMs } = await supabase
+      .from('servicemen')
+      .select('*')
+      .eq(unlockField, true)
+      .eq('status', 'active');
 
-    if (smList && smList.length > 0) {
-      // Helper: check if two strings partially match (case-insensitive)
-      const partialMatch = (a, b) => {
-        if (!a || !b) return false;
-        const al = a.toLowerCase().trim();
-        const bl = b.toLowerCase().trim();
-        return al.includes(bl) || bl.includes(al);
-      };
+    if (unlockedSMs && unlockedSMs.length > 0) {
+      // Fetch all orders to compute per-SM load stats
+      const { data: allOrds } = await supabase.from('orders').select('id, smId, type, status');
+      const { data: allHostelOrds } = await supabase.from('hostel_bookings').select('id, assigned_sm_id, status');
 
-      // STRICT match: spec + pincode + timeslot all match
-      let finalMatch = smList.find(sm => {
-        const specMatch = sm.spec && partialMatch(sm.spec, bookingData.service_type);
-        const pincMatch = sm.pincs && Array.isArray(sm.pincs) && sm.pincs.some(p => partialMatch(p, bookingData.hostel_pincode));
-        const timeMatch = !bookingData.preferred_time || (sm.slots && Array.isArray(sm.slots) && sm.slots.some(slot => partialMatch(slot, bookingData.preferred_time)));
-        return specMatch && pincMatch && timeMatch;
+      const svcType = (bookingData.service_type || '').toLowerCase();
+      const jobPin  = (bookingData.hostel_pincode || '').toString().trim();
+      const jobTime = (bookingData.preferred_time || '').trim();
+
+      // ── TIER 1: Spec + Pincode + Time Slot all match (within unlocked pool) ──
+      const tier1Pool = unlockedSMs.filter(sm => {
+        const specOk = sm.spec && svcType.includes(sm.spec.toLowerCase());
+        const pincOk = Array.isArray(sm.pincs) && sm.pincs.some(p =>
+          p.toString().trim() === jobPin ||
+          jobPin.startsWith(p.toString().trim().slice(0,3))
+        );
+        const timeOk = !jobTime ||
+          (Array.isArray(sm.slots) && sm.slots.some(s => s.includes(jobTime.split(':')[0])));
+        return specOk && pincOk && timeOk;
       });
 
-      // FALLBACK 1: spec + pincode match (ignore timeslot)
-      if (!finalMatch) {
-        finalMatch = smList.find(sm => {
-          const specMatch = sm.spec && partialMatch(sm.spec, bookingData.service_type);
-          const pincMatch = sm.pincs && Array.isArray(sm.pincs) && sm.pincs.some(p => partialMatch(p, bookingData.hostel_pincode));
-          return specMatch && pincMatch;
-        });
-      }
+      // Fallback pools for Tier 1 relaxation
+      const tier1FallbackPin = unlockedSMs.filter(sm => {
+        const specOk = sm.spec && svcType.includes(sm.spec.toLowerCase());
+        const pincOk = Array.isArray(sm.pincs) && sm.pincs.some(p =>
+          p.toString().trim() === jobPin ||
+          jobPin.startsWith(p.toString().trim().slice(0,3))
+        );
+        return specOk && pincOk;
+      });
 
-      // FALLBACK 2: spec only (if pincode also not matching)
-      if (!finalMatch) {
-        finalMatch = smList.find(sm => sm.spec && partialMatch(sm.spec, bookingData.service_type));
-      }
+      const tier1FallbackSpec = unlockedSMs.filter(sm =>
+        sm.spec && svcType.includes(sm.spec.toLowerCase())
+      );
 
-      if (finalMatch) {
+      // Use the best available pool
+      const candidatePool =
+        tier1Pool.length > 0          ? tier1Pool :
+        tier1FallbackPin.length > 0   ? tier1FallbackPin :
+        tier1FallbackSpec.length > 0  ? tier1FallbackSpec :
+        unlockedSMs; // last resort: any unlocked SM
+
+      // ── TIER 2-5: Sort by load, completions, IP jobs, rating ──
+      const smStats = {};
+      candidatePool.forEach(sm => {
+        const stdOrds = (allOrds || []).filter(o => o.smId === sm.id);
+        const hstOrds = (allHostelOrds || []).filter(o => o.assigned_sm_id === sm.id);
+        smStats[sm.id] = {
+          completed:  stdOrds.filter(o => o.status === 'completed').length
+                    + hstOrds.filter(o => o.status === 'completed').length,
+          stdActive:  stdOrds.filter(o => ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
+          hstActive:  hstOrds.filter(o => ['pending','assigned'].includes(o.status)).length,
+          ipActive:   stdOrds.filter(o =>
+            ((o.type||'').includes('Instant') || (o.type||'').includes('Priority')) &&
+            ['pending','assigned','accepted_by_sm'].includes(o.status)
+          ).length,
+        };
+      });
+
+      // Tier 2: max 2 active standard + max 3 active hostel jobs
+      const eligible = candidatePool.filter(sm =>
+        (smStats[sm.id]?.stdActive || 0) < 2 &&
+        (smStats[sm.id]?.hstActive || 0) < 3
+      );
+
+      const sortPool = eligible.length > 0 ? eligible : candidatePool;
+
+      const sorted = [...sortPool].sort((a, b) => {
+        // Tier 3: fewest total completed jobs (fair rotation)
+        const ca = smStats[a.id]?.completed || 0;
+        const cb = smStats[b.id]?.completed || 0;
+        if (ca !== cb) return ca - cb;
+        // Tier 4: fewest active hostel+standard jobs (least busy)
+        const la = (smStats[a.id]?.stdActive || 0) + (smStats[a.id]?.hstActive || 0);
+        const lb = (smStats[b.id]?.stdActive || 0) + (smStats[b.id]?.hstActive || 0);
+        if (la !== lb) return la - lb;
+        // Tier 5: highest rating
+        return (b.rating || 0) - (a.rating || 0);
+      });
+
+      const bestSM = sorted[0];
+      if (bestSM) {
         status = 'assigned';
-        assigned_sm_id = finalMatch.id;
-        assigned_sm_name = finalMatch.name;
+        assigned_sm_id   = bestSM.id;
+        assigned_sm_name = bestSM.name;
       }
     }
+
 
     const { data, error } = await supabase.from('hostel_bookings').insert([{
       hostel_id:        bookingData.hostel_id,
