@@ -215,8 +215,27 @@
       </div>
     </div>
 
-    <!-- Scrolling Marquees -->
-    <div class="hero-marquees animate-in" data-delay="5" aria-hidden="true">
+
+
+    <!-- Video controls -->
+    <button class="video-ctrl" id="video-ctrl" aria-label="Pause video" title="Play/Pause background video">
+      <svg id="video-ctrl-icon" viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+    </button>
+
+    <!-- Scroll indicator -->
+    <div class="scroll-indicator" aria-hidden="true">
+      <div class="scroll-mouse">
+        <div class="scroll-wheel"></div>
+      </div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ========== PHOTO MARQUEES ========== -->
+  <section class="photo-marquees-section" aria-hidden="true">
+    <div class="hero-marquees">
       <div class="marquee-row marquee-right">
         <div class="marquee-track">
           <img src="assets/photo1.png" alt="" />
@@ -225,7 +244,6 @@
           <img src="assets/photo4.png" alt="" />
           <img src="assets/photo5.png" alt="" />
           <img src="assets/photo6.png" alt="" />
-          <!-- Duplicate for seamless loop -->
           <img src="assets/photo1.png" alt="" />
           <img src="assets/photo2.png" alt="" />
           <img src="assets/photo3.png" alt="" />
@@ -242,7 +260,6 @@
           <img src="assets/photo10.png" alt="" />
           <img src="assets/photo11.png" alt="" />
           <img src="assets/photo1.png" alt="" />
-          <!-- Duplicate for seamless loop -->
           <img src="assets/photo7.png" alt="" />
           <img src="assets/photo8.png" alt="" />
           <img src="assets/photo9.png" alt="" />
@@ -251,21 +268,6 @@
           <img src="assets/photo1.png" alt="" />
         </div>
       </div>
-    </div>
-
-    <!-- Video controls -->
-    <button class="video-ctrl" id="video-ctrl" aria-label="Pause video" title="Play/Pause background video">
-      <svg id="video-ctrl-icon" viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
-      </svg>
-    </button>
-
-    <!-- Scroll indicator -->
-    <div class="scroll-indicator" aria-hidden="true">
-      <div class="scroll-mouse">
-        <div class="scroll-wheel"></div>
-      </div>
-      <span>Scroll</span>
     </div>
   </section>
 
