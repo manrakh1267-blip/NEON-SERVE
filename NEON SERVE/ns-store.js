@@ -67,8 +67,16 @@ const NSStore = (() => {
     const { data: phoneCheck } = await supabase.from('servicemen').select('id').ilike('phone', phone).limit(1);
     if (phoneCheck && phoneCheck.length > 0) throw new Error(`Phone number ${phone} is already registered to another serviceman.`);
 
-    // Email: same email is allowed for multiple servicemen (no uniqueness enforced)
-    const email = data.email || data.id.toLowerCase().replace(/-/g,'.') + '@neonserve.in';
+    // Email: same email allowed — but if DB has a unique constraint, generate a safe unique one
+    const baseEmail = data.email || '';
+    let email = baseEmail || `${data.id.toLowerCase().replace(/-/g,'.')}.${Date.now()}@neonserve.in`;
+    if (baseEmail) {
+      const { data: emailCheck } = await supabase.from('servicemen').select('id').ilike('email', baseEmail).limit(1);
+      if (emailCheck && emailCheck.length > 0) {
+        // Email already taken in DB — generate unique fallback silently
+        email = `${data.id.toLowerCase().replace(/-/g,'.')}.${Date.now()}@neonserve.in`;
+      }
+    }
 
 
     const newSM = {
