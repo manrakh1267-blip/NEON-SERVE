@@ -1,440 +1,883 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Hostel Panel  NeonServe</title>
-  <meta name="description" content="NeonServe Hostel Partner Panel  manage services, plans, and bookings." />
-    <meta name="theme-color" content="#050810" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <meta name="theme-color" content="#050810" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="hostel.css" />
-  <link rel="stylesheet" href="mobile.css" />
-</head>
-<body>
-
-<!-- Background -->
-<div class="h-bg">
-  <div class="h-orb h-orb-1"></div>
-  <div class="h-orb h-orb-2"></div>
-</div>
-<div class="h-grid"></div>
-
-<div class="h-shell">
-
-  <!-- -- SIDEBAR -- -->
-  <aside class="h-sidebar">
-    <div class="h-sidebar-head">
-      <div class="h-logo">
-        <div class="h-logo-icon"></div>
-        <span class="h-logo-text">NeonServe</span>
-      </div>
-      <div class="h-hostel-badge">
-        <div class="h-hostel-name" id="sidebar-hostel-name">Hostel</div>
-        <div class="h-hostel-id" id="sidebar-hostel-id">---</div>
-        <div class="h-status-dot">Online</div>
-      </div>
-    </div>
-
-    <nav class="h-nav">
-      <ul>
-        <li><button class="h-nav-item active" data-panel="dashboard" id="hnav-dashboard">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-          <span>Dashboard</span>
-        </button></li>
-        <li><button class="h-nav-item" data-panel="plan" id="hnav-plan">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-          <span>My Plan</span>
-        </button></li>
-        <li><button class="h-nav-item" data-panel="rooms" id="hnav-rooms">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11 1H6v8l4-2 4 2V6z" clip-rule="evenodd"/></svg>
-          <span>Manage Rooms</span>
-        </button></li>
-        <li><button class="h-nav-item" data-panel="book" id="hnav-book">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-          <span>Book Service</span>
-        </button></li>
-        <li><button class="h-nav-item" data-panel="requests" id="hnav-requests">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
-          <span>My Requests</span>
-          <span class="h-nav-badge" id="req-nav-badge" style="display:none"></span>
-        </button></li>
-        <li><button class="h-nav-item" data-panel="profile" id="hnav-profile">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
-          <span>Profile</span>
-        </button></li>
-      </ul>
-    </nav>
-
-    <button class="h-logout-btn" id="hostel-logout-btn">
-      <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
-      <span>Logout</span>
-    </button>
-  </aside>
-
-  <!-- -- MAIN -- -->
-  <div class="h-main">
-
-    <!-- Topbar -->
-    <header class="h-topbar">
-      <div class="h-topbar-title" id="topbar-title">Dashboard</div>
-      <div class="h-topbar-right">
-        <div class="h-plan-chip none" id="topbar-plan-chip">No Plan</div>
-      </div>
-    </header>
-
-    <!-- -- PANEL: DASHBOARD -- -->
-    <section class="h-panel active" id="panel-dashboard">
-      <div class="welcome-banner">
-        <div>
-          <div class="welcome-greeting" id="welcome-greeting">Good evening! </div>
-          <div class="welcome-sub" id="welcome-sub">Manage your hostel services from one place.</div>
-        </div>
-        <div class="welcome-emoji"></div>
-      </div>
-
-      <div class="h-stats-grid">
-        <div class="h-stat-card">
-          <div class="h-stat-icon">?</div>
-          <div>
-            <div class="h-stat-val" id="stat-rooms"></div>
-            <div class="h-stat-label">Total Rooms</div>
-          </div>
-        </div>
-        <div class="h-stat-card">
-          <div class="h-stat-icon"></div>
-          <div>
-            <div class="h-stat-val" id="stat-requests">0</div>
-            <div class="h-stat-label">Service Requests</div>
-          </div>
-        </div>
-        <div class="h-stat-card">
-          <div class="h-stat-icon">?</div>
-          <div>
-            <div class="h-stat-val" id="stat-completed">0</div>
-            <div class="h-stat-label">Completed</div>
-          </div>
-        </div>
-        <div class="h-stat-card">
-          <div class="h-stat-icon">?</div>
-          <div>
-            <div class="h-stat-val" id="stat-pending">0</div>
-            <div class="h-stat-label">Pending</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Plan status -->
-      <div class="plan-status-banner no-plan" id="dash-plan-banner">
-        <div class="plan-banner-icon"></div>
-        <div class="plan-banner-text">
-          <strong id="dash-plan-title">No Active Plan</strong>
-          <p id="dash-plan-sub">Subscribe to a Monthly or Yearly plan to access all services.</p>
-        </div>
-        <div class="plan-banner-badge" id="dash-plan-badge"></div>
-      </div>
-
-      <!-- Recent requests -->
-      <div class="glass-card" style="padding:24px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
-          <h3 style="font-size:15px;font-weight:600;">Recent Requests</h3>
-          <button class="h-btn-ghost" onclick="showPanel('requests')">View All</button>
-        </div>
-        <div id="dash-recent-list" style="min-height:80px;"></div>
-      </div>
-    </section>
-
-    <!-- -- PANEL: MY PLAN -- -->
-    <section class="h-panel" id="panel-plan">
-      <div class="h-panel-header">
-        <h2>My Plan</h2>
-        <p>Choose the plan that works best for your hostel. Pricing is per room per month.</p>
-      </div>
-
-      <!-- Current plan status -->
-      <div class="plan-status-banner no-plan" id="plan-panel-status" style="margin-bottom:28px;">
-        <div class="plan-banner-icon"></div>
-        <div class="plan-banner-text">
-          <strong id="plan-panel-title">No Active Plan</strong>
-          <p id="plan-panel-sub">Select a plan below to get started.</p>
-        </div>
-      </div>
-
-      <!-- Pricing cards -->
-      <div class="plan-cards-grid" id="pricing-cards-grid">
-        <!-- Rendered by JS -->
-      </div>
-
-      <!-- Rooms selector -->
-      <div class="rooms-row">
-        <div class="rooms-label">
-          <strong>Number of Rooms</strong>
-          <p>Total rooms in your hostel covered by this plan</p>
-        </div>
-        <div class="rooms-counter">
-          <button class="rooms-btn" id="rooms-dec">-</button>
-          <div class="rooms-val" id="rooms-val">1</div>
-          <button class="rooms-btn" id="rooms-inc">+</button>
-        </div>
-      </div>
-
-      <!-- Total -->
-      <div class="total-row" id="plan-total-row">
-        <div class="label">Estimated Total</div>
-        <div class="amount" id="plan-total-amt">?0</div>
-      </div>
-
-      <button class="h-btn-primary" id="subscribe-btn" style="width:100%;">
-        <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-        Request Plan Subscription
-      </button>
-      <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:12px;">
-        Plan will be activated by admin after payment confirmation.
-      </p>
-    </section>
-
-    <!-- -- PANEL: MANAGE ROOMS -- -->
-    <section class="h-panel" id="panel-rooms">
-      <div class="h-panel-header">
-        <h2>Manage Rooms (Students)</h2>
-        <p>Generate and share login credentials so your students can request services directly.</p>
-      </div>
-
-      <div class="glass-card" style="padding:24px;margin-bottom:20px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <h3 style="font-size:16px;font-weight:600;margin-bottom:6px;">Student Room Logins</h3>
-            <p style="font-size:13px;color:var(--text-muted);">You have <strong id="rm-count-text" style="color:var(--cyan);">0</strong> rooms in your current plan.</p>
-          </div>
-          <button class="h-btn-primary" id="generate-rooms-btn" onclick="generateRoomLogins()">Generate Logins</button>
-        </div>
-      </div>
-
-      <div class="h-table-wrap">
-        <table class="h-table">
-          <thead>
-            <tr>
-              <th>Room No</th>
-              <th>Login ID</th>
-              <th>Password</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="rooms-tbody">
-            <tr><td colspan="4" class="h-table-empty">Loading rooms...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- -- PANEL: BOOK SERVICE -- -->
-    <section class="h-panel" id="panel-book">
-      <div class="h-panel-header">
-        <h2>Book a Service</h2>
-        <p>Select the type of service your hostel needs and submit a request.</p>
-      </div>
-
-      <div class="svc-cards-grid">
-        <div class="svc-card" data-svc="Electrical" id="svc-electrical">
-          <span class="svc-card-icon">?</span>
-          <div class="svc-card-name">Electrician</div>
-          <div class="svc-card-desc">Wiring, fans, switches, MCB</div>
-        </div>
-        <div class="svc-card" data-svc="Carpentry" id="svc-carpentry">
-          <span class="svc-card-icon"></span>
-          <div class="svc-card-name">Carpenter</div>
-          <div class="svc-card-desc">Doors, furniture, locks, hinges</div>
-        </div>
-        <div class="svc-card" data-svc="Plumbing" id="svc-plumbing">
-          <span class="svc-card-icon"></span>
-          <div class="svc-card-name">Plumber</div>
-          <div class="svc-card-desc">Pipe leaks, taps, motors, tanks</div>
-        </div>
-        <div class="svc-card" data-svc="AC Servicing" id="svc-ac">
-          <span class="svc-card-icon"></span>
-          <div class="svc-card-name">AC Repair &amp; Service</div>
-          <div class="svc-card-desc">Gas refill, filter clean, repair</div>
-        </div>
-      </div>
-
-      <div class="booking-form-box" id="booking-form-box">
-        <h3 style="font-size:15px;font-weight:600;margin-bottom:18px;">
-          Request: <span id="selected-svc-label" style="color:var(--amber);"></span>
-        </h3>
-        <div class="h-form-group">
-          <label>Select Common Issue</label>
-          <div id="booking-issue-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
-          <label>Or Describe the Problem</label>
-          <textarea class="h-textarea" id="booking-desc" placeholder="Describe the issue or work needed"></textarea>
-        </div>
-        <div class="h-form-group">
-          <label>Preferred Time Slot</label>
-          <select class="h-select" id="booking-time">
-            <option value=""> Select time slot </option>
-            <option>08:00 AM</option><option>09:00 AM</option><option>10:00 AM</option>
-            <option>11:00 AM</option><option>12:00 PM</option><option>01:00 PM</option>
-            <option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option>
-            <option>05:00 PM</option><option>06:00 PM</option><option>07:00 PM</option>
-          </select>
-        </div>
-        <div style="display:flex;gap:12px;align-items:center;">
-          <button class="h-btn-primary" id="submit-booking-btn">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd"/></svg>
-            Submit Request
-          </button>
-          <button class="h-btn-ghost" id="cancel-booking-btn">Cancel</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- -- PANEL: MY REQUESTS -- -->
-    <section class="h-panel" id="panel-requests">
-      <div class="h-panel-header">
-        <h2>My Service Requests</h2>
-        <p>All service requests submitted by your hostel.</p>
-      </div>
-      <div class="h-table-wrap">
-        <table class="h-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Service</th>
-              <th>Description</th>
-              <th>Time Slot</th>
-              <th>Status</th>
-              <th>Assigned To</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody id="requests-tbody">
-            <tr><td colspan="7" class="h-table-empty">Loading requests</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- -- PANEL: PROFILE -- -->
-    <section class="h-panel" id="panel-profile">
-      <div class="h-panel-header">
-        <h2>Hostel Profile</h2>
-        <p>Update your hostel's details and contact information.</p>
-      </div>
-      <div class="glass-card" style="padding:28px;max-width:640px;">
-        <form id="hostel-profile-form">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-            <div class="h-form-group">
-              <label>Hostel Name</label>
-              <input type="text" class="h-input" id="pf-name" />
-            </div>
-            <div class="h-form-group">
-              <label>Owner Name</label>
-              <input type="text" class="h-input" id="pf-owner" />
-            </div>
-            <div class="h-form-group">
-              <label>Phone</label>
-              <input type="tel" class="h-input" id="pf-phone" />
-            </div>
-            <div class="h-form-group">
-              <label>Email</label>
-              <input type="email" class="h-input" id="pf-email" />
-            </div>
-            <div class="h-form-group">
-              <label>City</label>
-              <input type="text" class="h-input" id="pf-city" />
-            </div>
-            <div class="h-form-group">
-              <label>Pincode</label>
-              <input type="text" class="h-input" id="pf-pincode" maxlength="6" />
-            </div>
-          </div>
-          <div class="h-form-group">
-            <label>Address</label>
-            <textarea class="h-textarea" id="pf-address" rows="2"></textarea>
-          </div>
-          <button type="submit" class="h-btn-primary">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-            Save Changes
-          </button>
-        </form>
-      </div>
-    </section>
-
-  </div><!-- /h-main -->
-</div><!-- /h-shell -->
-
-<!-- -- BOOKING DETAIL MODAL -- -->
-<div class="bd-backdrop" id="bd-backdrop" hidden>
-  <div class="bd-modal glass-card">
-    <div class="bd-header">
-      <div class="bd-header-left">
-        <div class="bd-service-icon" id="bd-icon">?</div>
-        <div>
-          <h2 class="bd-title" id="bd-title">Service Name</h2>
-          <div class="bd-booking-id" id="bd-booking-id">NB-0000</div>
-        </div>
-      </div>
-      <button class="bd-close" id="bd-close" aria-label="Close">?</button>
-    </div>
-
-    <div class="bd-status-bar" id="bd-status-bar">
-      <span class="bd-status-pill" id="bd-status-pill">Pending</span>
-      <span class="bd-status-msg" id="bd-status-msg">Looking for a professional near you</span>
-    </div>
-
-    <div class="bd-info-grid">
-      <div class="bd-info-cell">
-        <div class="bd-info-label">📅 Date & Time</div>
-        <div class="bd-info-val" id="bd-date"></div>
-      </div>
-      <div class="bd-info-cell">
-        <div class="bd-info-label">👷 Technician</div>
-        <div class="bd-info-val" id="bd-tech"></div>
-      </div>
-      <div class="bd-info-cell">
-        <div class="bd-info-label">💰 Amount</div>
-        <div class="bd-info-val" id="bd-amount"></div>
-      </div>
-      <div class="bd-info-cell">
-        <div class="bd-info-label">📋 Booking Type</div>
-        <div class="bd-info-val" id="bd-type">Hostel Request</div>
-      </div>
-    </div>
-
-    <div class="bd-timeline" id="bd-timeline"></div>
-
-    <div id="bd-extra-actions" style="display:none"></div>
-
-    <div class="bd-cancel-section" id="bd-cancel-section" style="display:none">
-      <div class="bd-cancel-heading">Cancel this booking</div>
-      <p class="bd-cancel-sub">Select a reason to proceed with cancellation:</p>
-      <div class="bd-reason-grid" id="bd-reason-grid">
-        <button class="bd-reason-btn" data-reason="Found another service provider">Found another provider</button>
-        <button class="bd-reason-btn" data-reason="My issue has been resolved">Issue resolved</button>
-        <button class="bd-reason-btn" data-reason="Scheduled time no longer works">Time no longer works</button>
-        <button class="bd-reason-btn" data-reason="Other reason">Other reason</button>
-      </div>
-      <button class="bd-confirm-cancel" id="bd-confirm-cancel" disabled>Confirm Cancellation</button>
-    </div>
-
-    <div class="bd-footer">
-      <button class="bd-close-btn" id="bd-close-btn">Close</button>
-    </div>
-  </div>
-</div>
-
-<div class="h-toast" id="h-toast"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="ns-store.js"></script>
-<script src="hostel.js"></script>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html lang="en" data-theme="dark">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <title>Hostel Panel  NeonServe</title>
+
+  <meta name="description" content="NeonServe Hostel Partner Panel  manage services, plans, and bookings." />
+
+    <meta name="theme-color" content="#050810" />
+
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <meta name="theme-color" content="#050810" />
+
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="hostel.css" />
+
+  <link rel="stylesheet" href="mobile.css" />
+
+
+  <link rel="icon" type="image/jpeg" href="ns-logo.jpg">
+  <link rel="apple-touch-icon" href="ns-logo.jpg">
+</head>
+
+<body>
+
+
+
+<!-- Background -->
+
+<div class="h-bg">
+
+  <div class="h-orb h-orb-1"></div>
+
+  <div class="h-orb h-orb-2"></div>
+
+</div>
+
+<div class="h-grid"></div>
+
+
+
+<div class="h-shell">
+
+
+
+  <!-- -- SIDEBAR -- -->
+
+  <aside class="h-sidebar">
+
+    <div class="h-sidebar-head">
+
+      <div class="h-logo">
+
+        <div class="h-logo-icon"></div>
+
+        <span class="h-logo-text">NeonServe</span>
+
+      </div>
+
+      <div class="h-hostel-badge">
+
+        <div class="h-hostel-name" id="sidebar-hostel-name">Hostel</div>
+
+        <div class="h-hostel-id" id="sidebar-hostel-id">---</div>
+
+        <div class="h-status-dot">Online</div>
+
+      </div>
+
+    </div>
+
+
+
+    <nav class="h-nav">
+
+      <ul>
+
+        <li><button class="h-nav-item active" data-panel="dashboard" id="hnav-dashboard">
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+
+          <span>Dashboard</span>
+
+        </button></li>
+
+        <li><button class="h-nav-item" data-panel="plan" id="hnav-plan">
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+
+          <span>My Plan</span>
+
+        </button></li>
+
+        <li><button class="h-nav-item" data-panel="rooms" id="hnav-rooms">
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11 1H6v8l4-2 4 2V6z" clip-rule="evenodd"/></svg>
+
+          <span>Manage Rooms</span>
+
+        </button></li>
+
+        <li><button class="h-nav-item" data-panel="book" id="hnav-book">
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+
+          <span>Book Service</span>
+
+        </button></li>
+
+        <li><button class="h-nav-item" data-panel="requests" id="hnav-requests">
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+
+          <span>My Requests</span>
+
+          <span class="h-nav-badge" id="req-nav-badge" style="display:none"></span>
+
+        </button></li>
+
+        <li><button class="h-nav-item" data-panel="profile" id="hnav-profile">
+
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+
+          <span>Profile</span>
+
+        </button></li>
+
+      </ul>
+
+    </nav>
+
+
+
+    <button class="h-logout-btn" id="hostel-logout-btn">
+
+      <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+
+      <span>Logout</span>
+
+    </button>
+
+  </aside>
+
+
+
+  <!-- -- MAIN -- -->
+
+  <div class="h-main">
+
+
+
+    <!-- Topbar -->
+
+    <header class="h-topbar">
+
+      <div class="h-topbar-title" id="topbar-title">Dashboard</div>
+
+      <div class="h-topbar-right">
+
+        <div class="h-plan-chip none" id="topbar-plan-chip">No Plan</div>
+
+      </div>
+
+    </header>
+
+
+
+    <!-- -- PANEL: DASHBOARD -- -->
+
+    <section class="h-panel active" id="panel-dashboard">
+
+      <div class="welcome-banner">
+
+        <div>
+
+          <div class="welcome-greeting" id="welcome-greeting">Good evening! </div>
+
+          <div class="welcome-sub" id="welcome-sub">Manage your hostel services from one place.</div>
+
+        </div>
+
+        <div class="welcome-emoji"></div>
+
+      </div>
+
+
+
+      <div class="h-stats-grid">
+
+        <div class="h-stat-card">
+
+          <div class="h-stat-icon">?</div>
+
+          <div>
+
+            <div class="h-stat-val" id="stat-rooms"></div>
+
+            <div class="h-stat-label">Total Rooms</div>
+
+          </div>
+
+        </div>
+
+        <div class="h-stat-card">
+
+          <div class="h-stat-icon"></div>
+
+          <div>
+
+            <div class="h-stat-val" id="stat-requests">0</div>
+
+            <div class="h-stat-label">Service Requests</div>
+
+          </div>
+
+        </div>
+
+        <div class="h-stat-card">
+
+          <div class="h-stat-icon">?</div>
+
+          <div>
+
+            <div class="h-stat-val" id="stat-completed">0</div>
+
+            <div class="h-stat-label">Completed</div>
+
+          </div>
+
+        </div>
+
+        <div class="h-stat-card">
+
+          <div class="h-stat-icon">?</div>
+
+          <div>
+
+            <div class="h-stat-val" id="stat-pending">0</div>
+
+            <div class="h-stat-label">Pending</div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Plan status -->
+
+      <div class="plan-status-banner no-plan" id="dash-plan-banner">
+
+        <div class="plan-banner-icon"></div>
+
+        <div class="plan-banner-text">
+
+          <strong id="dash-plan-title">No Active Plan</strong>
+
+          <p id="dash-plan-sub">Subscribe to a Monthly or Yearly plan to access all services.</p>
+
+        </div>
+
+        <div class="plan-banner-badge" id="dash-plan-badge"></div>
+
+      </div>
+
+
+
+      <!-- Recent requests -->
+
+      <div class="glass-card" style="padding:24px;">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+
+          <h3 style="font-size:15px;font-weight:600;">Recent Requests</h3>
+
+          <button class="h-btn-ghost" onclick="showPanel('requests')">View All</button>
+
+        </div>
+
+        <div id="dash-recent-list" style="min-height:80px;"></div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- -- PANEL: MY PLAN -- -->
+
+    <section class="h-panel" id="panel-plan">
+
+      <div class="h-panel-header">
+
+        <h2>My Plan</h2>
+
+        <p>Choose the plan that works best for your hostel. Pricing is per room per month.</p>
+
+      </div>
+
+
+
+      <!-- Current plan status -->
+
+      <div class="plan-status-banner no-plan" id="plan-panel-status" style="margin-bottom:28px;">
+
+        <div class="plan-banner-icon"></div>
+
+        <div class="plan-banner-text">
+
+          <strong id="plan-panel-title">No Active Plan</strong>
+
+          <p id="plan-panel-sub">Select a plan below to get started.</p>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Pricing cards -->
+
+      <div class="plan-cards-grid" id="pricing-cards-grid">
+
+        <!-- Rendered by JS -->
+
+      </div>
+
+
+
+      <!-- Rooms selector -->
+
+      <div class="rooms-row">
+
+        <div class="rooms-label">
+
+          <strong>Number of Rooms</strong>
+
+          <p>Total rooms in your hostel covered by this plan</p>
+
+        </div>
+
+        <div class="rooms-counter">
+
+          <button class="rooms-btn" id="rooms-dec">-</button>
+
+          <div class="rooms-val" id="rooms-val">1</div>
+
+          <button class="rooms-btn" id="rooms-inc">+</button>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Total -->
+
+      <div class="total-row" id="plan-total-row">
+
+        <div class="label">Estimated Total</div>
+
+        <div class="amount" id="plan-total-amt">?0</div>
+
+      </div>
+
+
+
+      <button class="h-btn-primary" id="subscribe-btn" style="width:100%;">
+
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+
+        Request Plan Subscription
+
+      </button>
+
+      <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:12px;">
+
+        Plan will be activated by admin after payment confirmation.
+
+      </p>
+
+    </section>
+
+
+
+    <!-- -- PANEL: MANAGE ROOMS -- -->
+
+    <section class="h-panel" id="panel-rooms">
+
+      <div class="h-panel-header">
+
+        <h2>Manage Rooms (Students)</h2>
+
+        <p>Generate and share login credentials so your students can request services directly.</p>
+
+      </div>
+
+
+
+      <div class="glass-card" style="padding:24px;margin-bottom:20px;">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+
+          <div>
+
+            <h3 style="font-size:16px;font-weight:600;margin-bottom:6px;">Student Room Logins</h3>
+
+            <p style="font-size:13px;color:var(--text-muted);">You have <strong id="rm-count-text" style="color:var(--cyan);">0</strong> rooms in your current plan.</p>
+
+          </div>
+
+          <button class="h-btn-primary" id="generate-rooms-btn" onclick="generateRoomLogins()">Generate Logins</button>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="h-table-wrap">
+
+        <table class="h-table">
+
+          <thead>
+
+            <tr>
+
+              <th>Room No</th>
+
+              <th>Login ID</th>
+
+              <th>Password</th>
+
+              <th>Status</th>
+
+              <th>Action</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="rooms-tbody">
+
+            <tr><td colspan="4" class="h-table-empty">Loading rooms...</td></tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- -- PANEL: BOOK SERVICE -- -->
+
+    <section class="h-panel" id="panel-book">
+
+      <div class="h-panel-header">
+
+        <h2>Book a Service</h2>
+
+        <p>Select the type of service your hostel needs and submit a request.</p>
+
+      </div>
+
+
+
+      <div class="svc-cards-grid">
+
+        <div class="svc-card" data-svc="Electrical" id="svc-electrical">
+
+          <span class="svc-card-icon">?</span>
+
+          <div class="svc-card-name">Electrician</div>
+
+          <div class="svc-card-desc">Wiring, fans, switches, MCB</div>
+
+        </div>
+
+        <div class="svc-card" data-svc="Carpentry" id="svc-carpentry">
+
+          <span class="svc-card-icon"></span>
+
+          <div class="svc-card-name">Carpenter</div>
+
+          <div class="svc-card-desc">Doors, furniture, locks, hinges</div>
+
+        </div>
+
+        <div class="svc-card" data-svc="Plumbing" id="svc-plumbing">
+
+          <span class="svc-card-icon"></span>
+
+          <div class="svc-card-name">Plumber</div>
+
+          <div class="svc-card-desc">Pipe leaks, taps, motors, tanks</div>
+
+        </div>
+
+        <div class="svc-card" data-svc="AC Servicing" id="svc-ac">
+
+          <span class="svc-card-icon"></span>
+
+          <div class="svc-card-name">AC Repair &amp; Service</div>
+
+          <div class="svc-card-desc">Gas refill, filter clean, repair</div>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="booking-form-box" id="booking-form-box">
+
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:18px;">
+
+          Request: <span id="selected-svc-label" style="color:var(--amber);"></span>
+
+        </h3>
+
+        <div class="h-form-group">
+
+          <label>Select Common Issue</label>
+
+          <div id="booking-issue-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
+
+          <label>Or Describe the Problem</label>
+
+          <textarea class="h-textarea" id="booking-desc" placeholder="Describe the issue or work needed"></textarea>
+
+        </div>
+
+        <div class="h-form-group">
+
+          <label>Preferred Time Slot</label>
+
+          <select class="h-select" id="booking-time">
+
+            <option value=""> Select time slot </option>
+
+            <option>08:00 AM</option><option>09:00 AM</option><option>10:00 AM</option>
+
+            <option>11:00 AM</option><option>12:00 PM</option><option>01:00 PM</option>
+
+            <option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option>
+
+            <option>05:00 PM</option><option>06:00 PM</option><option>07:00 PM</option>
+
+          </select>
+
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;">
+
+          <button class="h-btn-primary" id="submit-booking-btn">
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd"/></svg>
+
+            Submit Request
+
+          </button>
+
+          <button class="h-btn-ghost" id="cancel-booking-btn">Cancel</button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- -- PANEL: MY REQUESTS -- -->
+
+    <section class="h-panel" id="panel-requests">
+
+      <div class="h-panel-header">
+
+        <h2>My Service Requests</h2>
+
+        <p>All service requests submitted by your hostel.</p>
+
+      </div>
+
+      <div class="h-table-wrap">
+
+        <table class="h-table">
+
+          <thead>
+
+            <tr>
+
+              <th>#</th>
+
+              <th>Service</th>
+
+              <th>Description</th>
+
+              <th>Time Slot</th>
+
+              <th>Status</th>
+
+              <th>Assigned To</th>
+
+              <th>Date</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="requests-tbody">
+
+            <tr><td colspan="7" class="h-table-empty">Loading requests</td></tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- -- PANEL: PROFILE -- -->
+
+    <section class="h-panel" id="panel-profile">
+
+      <div class="h-panel-header">
+
+        <h2>Hostel Profile</h2>
+
+        <p>Update your hostel's details and contact information.</p>
+
+      </div>
+
+      <div class="glass-card" style="padding:28px;max-width:640px;">
+
+        <form id="hostel-profile-form">
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+            <div class="h-form-group">
+
+              <label>Hostel Name</label>
+
+              <input type="text" class="h-input" id="pf-name" />
+
+            </div>
+
+            <div class="h-form-group">
+
+              <label>Owner Name</label>
+
+              <input type="text" class="h-input" id="pf-owner" />
+
+            </div>
+
+            <div class="h-form-group">
+
+              <label>Phone</label>
+
+              <input type="tel" class="h-input" id="pf-phone" />
+
+            </div>
+
+            <div class="h-form-group">
+
+              <label>Email</label>
+
+              <input type="email" class="h-input" id="pf-email" />
+
+            </div>
+
+            <div class="h-form-group">
+
+              <label>City</label>
+
+              <input type="text" class="h-input" id="pf-city" />
+
+            </div>
+
+            <div class="h-form-group">
+
+              <label>Pincode</label>
+
+              <input type="text" class="h-input" id="pf-pincode" maxlength="6" />
+
+            </div>
+
+          </div>
+
+          <div class="h-form-group">
+
+            <label>Address</label>
+
+            <textarea class="h-textarea" id="pf-address" rows="2"></textarea>
+
+          </div>
+
+          <button type="submit" class="h-btn-primary">
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+
+            Save Changes
+
+          </button>
+
+        </form>
+
+      </div>
+
+    </section>
+
+
+
+  </div><!-- /h-main -->
+
+</div><!-- /h-shell -->
+
+
+
+<!-- -- BOOKING DETAIL MODAL -- -->
+
+<div class="bd-backdrop" id="bd-backdrop" hidden>
+
+  <div class="bd-modal glass-card">
+
+    <div class="bd-header">
+
+      <div class="bd-header-left">
+
+        <div class="bd-service-icon" id="bd-icon">?</div>
+
+        <div>
+
+          <h2 class="bd-title" id="bd-title">Service Name</h2>
+
+          <div class="bd-booking-id" id="bd-booking-id">NB-0000</div>
+
+        </div>
+
+      </div>
+
+      <button class="bd-close" id="bd-close" aria-label="Close">?</button>
+
+    </div>
+
+
+
+    <div class="bd-status-bar" id="bd-status-bar">
+
+      <span class="bd-status-pill" id="bd-status-pill">Pending</span>
+
+      <span class="bd-status-msg" id="bd-status-msg">Looking for a professional near you</span>
+
+    </div>
+
+
+
+    <div class="bd-info-grid">
+
+      <div class="bd-info-cell">
+
+        <div class="bd-info-label">📅 Date & Time</div>
+
+        <div class="bd-info-val" id="bd-date"></div>
+
+      </div>
+
+      <div class="bd-info-cell">
+
+        <div class="bd-info-label">👷 Technician</div>
+
+        <div class="bd-info-val" id="bd-tech"></div>
+
+      </div>
+
+      <div class="bd-info-cell">
+
+        <div class="bd-info-label">💰 Amount</div>
+
+        <div class="bd-info-val" id="bd-amount"></div>
+
+      </div>
+
+      <div class="bd-info-cell">
+
+        <div class="bd-info-label">📋 Booking Type</div>
+
+        <div class="bd-info-val" id="bd-type">Hostel Request</div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="bd-timeline" id="bd-timeline"></div>
+
+
+
+    <div id="bd-extra-actions" style="display:none"></div>
+
+
+
+    <div class="bd-cancel-section" id="bd-cancel-section" style="display:none">
+
+      <div class="bd-cancel-heading">Cancel this booking</div>
+
+      <p class="bd-cancel-sub">Select a reason to proceed with cancellation:</p>
+
+      <div class="bd-reason-grid" id="bd-reason-grid">
+
+        <button class="bd-reason-btn" data-reason="Found another service provider">Found another provider</button>
+
+        <button class="bd-reason-btn" data-reason="My issue has been resolved">Issue resolved</button>
+
+        <button class="bd-reason-btn" data-reason="Scheduled time no longer works">Time no longer works</button>
+
+        <button class="bd-reason-btn" data-reason="Other reason">Other reason</button>
+
+      </div>
+
+      <button class="bd-confirm-cancel" id="bd-confirm-cancel" disabled>Confirm Cancellation</button>
+
+    </div>
+
+
+
+    <div class="bd-footer">
+
+      <button class="bd-close-btn" id="bd-close-btn">Close</button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<div class="h-toast" id="h-toast"></div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="ns-store.js"></script>
+
+<script src="hostel.js"></script>
+
+</body>
+
+</html>
+
