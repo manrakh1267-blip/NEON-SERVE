@@ -295,6 +295,16 @@ window.openSMModal = async function(id) {
   const allOrders = await getAllOrders();
   const smOrders = allOrders.filter(o => o.smId === id);
   document.getElementById('sm-modal-title').textContent = sm.name + ' — Serviceman Profile';
+
+  const ALL_SLOTS = ['08:00 AM','09:00 AM','10:00 AM','11:00 AM','12:00 PM','01:00 PM','02:00 PM','03:00 PM','04:00 PM','05:00 PM','06:00 PM','07:00 PM','08:00 PM'];
+  const slotCheckboxes = ALL_SLOTS.map(slot => {
+    const checked = (sm.slots || []).includes(slot) ? 'checked' : '';
+    return `<label style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;font-size:.72rem;cursor:pointer;background:${checked?'rgba(0,245,255,0.15)':'rgba(255,255,255,0.04)'};border:1px solid ${checked?'rgba(0,245,255,0.3)':'rgba(255,255,255,0.1)'};color:${checked?'var(--cyan)':'var(--text-m)'}">
+      <input type="checkbox" value="${slot}" ${checked} style="display:none" onchange="this.closest('label').style.background=this.checked?'rgba(0,245,255,0.15)':'rgba(255,255,255,0.04)';this.closest('label').style.borderColor=this.checked?'rgba(0,245,255,0.3)':'rgba(255,255,255,0.1)';this.closest('label').style.color=this.checked?'var(--cyan)':'var(--text-m)'">
+      ${slot}
+    </label>`;
+  }).join('');
+
   document.getElementById('sm-modal-body').innerHTML = `
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
       <div class="adm-sm-avatar" style="width:52px;height:52px;font-size:1.1rem">${sm.avatar}</div>
@@ -303,35 +313,78 @@ window.openSMModal = async function(id) {
         <div style="font-size:0.78rem;color:var(--text-m)">${sm.id} · Joined ${sm.joined}</div>
         <span class="adm-status adm-status-${sm.status}" style="margin-top:4px;display:inline-flex">${cap(sm.status)}</span>
       </div>
+      <button onclick="toggleSMEdit('${sm.id}')" id="sm-edit-toggle-btn" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:var(--cyan);cursor:pointer;font-size:.8rem;font-weight:600;font-family:inherit;">✏️ Edit</button>
     </div>
-    <div class="adm-detail-grid" style="margin-bottom:16px;">
-      <div class="adm-detail-cell"><div class="adm-detail-label">Role</div><div class="adm-detail-val">${sm.role}</div></div>
-      <div class="adm-detail-cell"><div class="adm-detail-label">Specialization</div><div class="adm-detail-val">${sm.spec}</div></div>
-      <div class="adm-detail-cell"><div class="adm-detail-label">Phone</div><div class="adm-detail-val">${sm.phone}</div></div>
-      <div class="adm-detail-cell"><div class="adm-detail-label">Email</div><div class="adm-detail-val">${sm.email}</div></div>
-      <div class="adm-detail-cell"><div class="adm-detail-label">Rating</div><div class="adm-detail-val" style="color:var(--amber)">⭐ ${sm.rating}</div></div>
-      <div class="adm-detail-cell"><div class="adm-detail-label">Jobs Completed</div><div class="adm-detail-val" style="color:var(--cyan)">${sm.jobs}</div></div>
-    </div>
-    <div class="adm-modal-section">
-      <div class="adm-modal-section-title">Login Credentials</div>
-      <div style="display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.12);border-radius:10px;margin-bottom:16px;">
-        <div style="display:flex;justify-content:space-between;font-size:.85rem">
-          <span style="color:var(--text-s)">Service ID</span><strong style="font-family:monospace;color:var(--green)">${sm.id}</strong>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:.85rem">
-          <span style="color:var(--text-s)">Password</span><strong style="font-family:monospace;color:var(--green)">${sm.password}</strong>
+
+    <!-- VIEW MODE -->
+    <div id="sm-view-mode">
+      <div class="adm-detail-grid" style="margin-bottom:16px;">
+        <div class="adm-detail-cell"><div class="adm-detail-label">Role</div><div class="adm-detail-val">${sm.role}</div></div>
+        <div class="adm-detail-cell"><div class="adm-detail-label">Specialization</div><div class="adm-detail-val">${sm.spec}</div></div>
+        <div class="adm-detail-cell"><div class="adm-detail-label">Phone</div><div class="adm-detail-val">${sm.phone}</div></div>
+        <div class="adm-detail-cell"><div class="adm-detail-label">Email</div><div class="adm-detail-val">${sm.email}</div></div>
+        <div class="adm-detail-cell"><div class="adm-detail-label">Rating</div><div class="adm-detail-val" style="color:var(--amber)">⭐ ${sm.rating}</div></div>
+        <div class="adm-detail-cell"><div class="adm-detail-label">Jobs Completed</div><div class="adm-detail-val" style="color:var(--cyan)">${sm.jobs}</div></div>
+      </div>
+      <div class="adm-modal-section">
+        <div class="adm-modal-section-title">Login Credentials</div>
+        <div style="display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.12);border-radius:10px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;font-size:.85rem">
+            <span style="color:var(--text-s)">Service ID</span><strong style="font-family:monospace;color:var(--green)">${sm.id}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.85rem">
+            <span style="color:var(--text-s)">Password</span><strong style="font-family:monospace;color:var(--green)">${sm.password}</strong>
+          </div>
         </div>
       </div>
+      <div class="adm-modal-section">
+        <div class="adm-modal-section-title">Service Pincodes</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">${(sm.pincs||[]).map(p => `<span class="adm-sm-pin">${p}</span>`).join('')}</div>
+        <div class="adm-modal-section-title">Available Slots</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">${(sm.slots||[]).map(s => `<span style="padding:3px 10px;border-radius:99px;font-size:.72rem;background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.15);color:var(--cyan)">${s}</span>`).join('')}</div>
+      </div>
     </div>
-    <div class="adm-modal-section">
-      <div class="adm-modal-section-title">Service Pincodes</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">${sm.pincs.map(p => `<span class="adm-sm-pin">${p}</span>`).join('')}</div>
-      <div class="adm-modal-section-title">Available Slots</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">${sm.slots.map(s => `<span style="padding:3px 10px;border-radius:99px;font-size:.72rem;background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.15);color:var(--cyan)">${s}</span>`).join('')}</div>
+
+    <!-- EDIT MODE (hidden by default) -->
+    <div id="sm-edit-mode" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:.72rem;color:var(--text-m);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">First Name</label>
+          <input id="edit-fname" class="adm-input" style="margin-top:4px;padding:8px 10px;font-size:.85rem;" value="${sm.name.split(' ')[0]||''}" placeholder="First Name"/>
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:var(--text-m);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Last Name</label>
+          <input id="edit-lname" class="adm-input" style="margin-top:4px;padding:8px 10px;font-size:.85rem;" value="${sm.name.split(' ').slice(1).join(' ')||''}" placeholder="Last Name"/>
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:var(--text-m);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Role / Job Title</label>
+          <input id="edit-role" class="adm-input" style="margin-top:4px;padding:8px 10px;font-size:.85rem;" value="${sm.role||''}" placeholder="e.g. Electrician"/>
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:var(--text-m);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Phone Number</label>
+          <input id="edit-phone" class="adm-input" style="margin-top:4px;padding:8px 10px;font-size:.85rem;" value="${sm.phone||''}" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="10-digit number"/>
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:var(--text-m);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">New Password</label>
+          <input id="edit-password" class="adm-input" style="margin-top:4px;padding:8px 10px;font-size:.85rem;" value="${sm.password||''}" placeholder="Leave as-is or change"/>
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:var(--text-m);font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Service Pincodes</label>
+          <input id="edit-pincs" class="adm-input" style="margin-top:4px;padding:8px 10px;font-size:.85rem;" value="${(sm.pincs||[]).join(', ')}" placeholder="400058, 400051"/>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-size:.72rem;color:var(--text-m);font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:8px;">Available Time Slots</label>
+        <div id="edit-slots" style="display:flex;gap:6px;flex-wrap:wrap;">${slotCheckboxes}</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button onclick="saveSMEdit('${sm.id}')" style="flex:1;padding:10px;border-radius:10px;border:none;background:linear-gradient(135deg,#00f5ff,#00ff88);color:#0a0a0f;font-weight:700;font-size:.88rem;cursor:pointer;font-family:inherit;">💾 Save Changes</button>
+        <button onclick="toggleSMEdit('${sm.id}')" style="padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:transparent;color:var(--text-m);font-size:.85rem;cursor:pointer;font-family:inherit;">Cancel</button>
+      </div>
     </div>
-    </div>
+
     ${smOrders.length > 0 ? `
-    <div class="adm-modal-section">
+    <div class="adm-modal-section" id="sm-orders-section">
       <div class="adm-modal-section-title">Recent Orders (${smOrders.length})</div>
       ${smOrders.slice(0,3).map(o => `
         <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
@@ -342,11 +395,66 @@ window.openSMModal = async function(id) {
       `).join('')}
     </div>` : ''}
     <div style="margin-top:20px;">
-      <button class="adm-btn-primary" style="width:100%;background:rgba(255,50,50,0.1);color:#ff5555;border-color:rgba(255,50,50,0.2)" onclick="removeServiceman('${sm.id}')">Remove Serviceman Profile</button>
+      <button class="adm-btn-primary" style="width:100%;background:rgba(255,50,50,0.1);color:#ff5555;border-color:rgba(255,50,50,0.2)" onclick="removeServiceman('${sm.id}')">🗑 Remove Serviceman Profile</button>
     </div>
   `;
   document.getElementById('sm-modal').classList.remove('hidden');
 };
+
+window.toggleSMEdit = function(id) {
+  const view = document.getElementById('sm-view-mode');
+  const edit = document.getElementById('sm-edit-mode');
+  const btn  = document.getElementById('sm-edit-toggle-btn');
+  const orders = document.getElementById('sm-orders-section');
+  const isEditing = edit.style.display !== 'none';
+  view.style.display  = isEditing ? '' : 'none';
+  edit.style.display  = isEditing ? 'none' : 'block';
+  if (orders) orders.style.display = isEditing ? '' : 'none';
+  btn.textContent = isEditing ? '✏️ Edit' : '✕ Cancel';
+  btn.style.background = isEditing ? 'rgba(0,245,255,0.08)' : 'rgba(255,80,80,0.08)';
+  btn.style.borderColor = isEditing ? 'rgba(0,245,255,0.3)' : 'rgba(255,80,80,0.3)';
+  btn.style.color = isEditing ? 'var(--cyan)' : '#ff6b6b';
+};
+
+window.saveSMEdit = async function(id) {
+  const fname    = document.getElementById('edit-fname').value.trim();
+  const lname    = document.getElementById('edit-lname').value.trim();
+  const role     = document.getElementById('edit-role').value.trim();
+  const phone    = document.getElementById('edit-phone').value.replace(/\D/g,'');
+  const password = document.getElementById('edit-password').value.trim();
+  const pincsRaw = document.getElementById('edit-pincs').value;
+  const slots    = [...document.querySelectorAll('#edit-slots input:checked')].map(cb => cb.value);
+  const pincs    = pincsRaw.split(',').map(p => p.trim()).filter(Boolean);
+
+  if (!fname) { showToast('⚠ First Name is required.', 'error'); return; }
+  if (phone.length !== 10) { showToast('⚠ Phone must be exactly 10 digits.', 'error'); return; }
+  if (!pincs.length) { showToast('⚠ At least one pincode is required.', 'error'); return; }
+
+  const btn = document.querySelector('#sm-edit-mode button');
+  btn.textContent = 'Saving…'; btn.disabled = true;
+
+  try {
+    const updates = {
+      name:     `${fname} ${lname}`.trim(),
+      avatar:   fname[0].toUpperCase(),
+      role,
+      phone,
+      pincs,
+      slots,
+    };
+    if (password) updates.password = password;
+
+    await NSStore.updateServiceman(id, updates);
+    showToast('✅ Serviceman profile updated!', 'success');
+    await openSMModal(id); // Refresh modal with new data
+    filteredSM = await getAllServicemen();
+    renderSMGrid(filteredSM);
+  } catch(e) {
+    showToast('❌ Save failed: ' + e.message, 'error');
+    btn.textContent = '💾 Save Changes'; btn.disabled = false;
+  }
+};
+
 window.removeServiceman = async function(id) {
   if(!confirm('Are you certain you want to remove and block this serviceman account?')) return;
   await NSStore.removeServiceman(id);
@@ -356,6 +464,7 @@ window.removeServiceman = async function(id) {
   document.getElementById('badge-servicemen').textContent = filteredSM.length;
   showToast('Serviceman successfully removed!', 'success');
 };
+
 /* ── ORDERS TABLE ─────────────────────────────────────────── */
 function renderOrdersTable(list) {
   if (!list) list = getAllOrders();
