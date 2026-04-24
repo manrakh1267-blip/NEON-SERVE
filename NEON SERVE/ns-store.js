@@ -409,16 +409,20 @@ const NSStore = (() => {
       }
     }
 
-    // The current SM at queueIndex has timed out — move to next
-    let nextIndex = queueIndex + 1;
-    let nextSmId  = null;
+    // ── Restore cycle count ──
+    let cycle = typeof order.reassignCycle === 'number' ? order.reassignCycle : 0;
+
+    // The current SM at queueIndex has timed out — move to next (INFINITE LOOP)
+    let nextIndex  = queueIndex + 1;
+    let nextSmId   = null;
     let nextSmName = 'Pending';
     let wrapAround = false;
 
     if (nextIndex >= queue.length) {
-      // All SMs tried — wrap back to the #1 (index 0) and force-assign
+      // All SMs tried in this round — wrap back to #1 and keep going
       nextIndex  = 0;
       wrapAround = true;
+      cycle++;   // Track how many full rounds have completed
     }
 
     nextSmId = queue[nextIndex];
@@ -432,26 +436,31 @@ const NSStore = (() => {
     // Notify the previous SM that the job was taken away
     if (order.smId) {
       await pushSmNotification(order.smId,
-        `⏰ Your job (${orderId}) was not accepted within 10 minutes and has been automatically transferred to the next available serviceman.`
+        `⏰ Job (${orderId}) not accepted within 10 min — transferred to next serviceman.`
       );
     }
 
-    // Log the skip in rejectionLog
+    // Log the skip with cycle + position info
     const rejectionLog = Array.isArray(order.rejectionLog) ? order.rejectionLog : [];
+    const position     = queueIndex + 1;
+    const totalInQueue = queue.length;
     rejectionLog.push({
       smId:   order.smId,
       smName: order.smName,
-      reason: wrapAround ? 'All servicemen timed out — wrapping back to #1' : '10-minute acceptance timeout',
-      date:   new Date().toISOString(),
+      reason: wrapAround
+        ? `Round ${cycle} complete — all ${totalInQueue} servicemen timed out. Restarting from #1.`
+        : `Round ${cycle + 1}, Position ${position}/${totalInQueue} — 10-min acceptance timeout.`,
+      date: new Date().toISOString(),
     });
 
     await updateOrderStatus(orderId, {
-      smId:         nextSmId   || null,
-      smName:       nextSmName,
-      status:       nextSmId ? 'assigned' : 'pending',
-      assignedAt:   nextSmId ? new Date().toISOString() : null,
+      smId:          nextSmId   || null,
+      smName:        nextSmName,
+      status:        nextSmId ? 'assigned' : 'pending',
+      assignedAt:    nextSmId ? new Date().toISOString() : null,
       reassignQueue: queue,
       reassignIndex: nextIndex,
+      reassignCycle: cycle,
       rejectionLog,
     });
 
