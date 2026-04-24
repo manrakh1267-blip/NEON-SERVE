@@ -59,13 +59,25 @@ const NSStore = (() => {
     const existing = await getServicemanById(data.id);
     if (existing) throw new Error(`Serviceman ID "${data.id}" already exists.`);
 
+    // Phone: must be exactly 10 digits
+    const phone = (data.phone || '').replace(/\D/g, '');
+    if (phone.length !== 10) throw new Error('Phone number must be exactly 10 digits.');
+
+    // Phone: must be unique — no two servicemen can share the same number
+    const { data: phoneCheck } = await supabase.from('servicemen').select('id').ilike('phone', phone).limit(1);
+    if (phoneCheck && phoneCheck.length > 0) throw new Error(`Phone number ${phone} is already registered to another serviceman.`);
+
+    // Email: same email is allowed for multiple servicemen (no uniqueness enforced)
+    const email = data.email || data.id.toLowerCase().replace(/-/g,'.') + '@neonserve.in';
+
+
     const newSM = {
       id:       data.id,
       name:     data.name,
       role:     data.role,
       spec:     data.spec,
-      phone:    data.phone,
-      email:    data.email || data.id.toLowerCase().replace(/-/g,'.') + '@neonserve.in',
+      phone:    phone,
+      email:    email,
       password: data.password,
       pincs:    data.pincs || [],
       slots:    data.slots || [],
