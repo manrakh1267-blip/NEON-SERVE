@@ -498,7 +498,7 @@
           
           <div style="height:1px; background:rgba(255,255,255,0.08); margin: 8px 12px;"></div>
           
-          <button class="adm-nav-item" data-panel="revenue" id="anav-assignment-tracking" onclick="document.getElementById('anav-revenue').click(); setTimeout(()=>document.getElementById('assignment-tracking-tbody').scrollIntoView({behavior:'smooth'}), 100);">
+          <button class="adm-nav-item" data-panel="assignment-tracking" id="anav-assignment-tracking">
             <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
             <span>Serviceman Tracking</span>
           </button>
@@ -2175,19 +2175,14 @@
 
 
 
-        <hr class="adm-divider" style="margin: 30px 0; border: none; border-top: 1px solid rgba(255,255,255,0.1);" />
-
-
+        </section>
 
         <!-- Assignment Tracking -->
-
-
+        <section class="adm-panel" id="panel-assignment-tracking">
 
         <div class="adm-card">
 
-
-
-          <div class="adm-card-header"><h2 class="adm-card-title">Assigned Serviceman Requests</h2></div>
+          <div class="adm-card-header"><h2 class="adm-card-title">Assignment Audit Trail</h2></div>
 
 
 
@@ -2203,7 +2198,7 @@
 
 
 
-                <th>Order ID</th><th>Customer</th><th>Service</th><th>Assigned Serviceman</th><th>Status</th><th>Date</th>
+                <th>Order ID</th><th>Customer</th><th>Service</th><th>Assigned Serviceman</th><th>Status</th><th>Date</th><th>Audit</th>
 
 
 
@@ -3118,7 +3113,7 @@
 
 
 
-            <th>Time Slot</th><th>Assigned SM</th><th>Status</th><th>Date</th>
+            <th>Time Slot</th><th>Assigned SM</th><th>Status</th><th>Date</th><th>Audit</th>
 
 
 

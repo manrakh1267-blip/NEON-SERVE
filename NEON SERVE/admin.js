@@ -102,7 +102,8 @@ const PAGE_TITLES = {
   servicemen:    ['Serviceman Accounts', 'View all →active and inactive servicemen'],
   orders:        ['Order History', 'All bookings across the platform'],
   'create-sm':   ['Create Serviceman', 'Add a new serviceman account with credentials'],
-  revenue:       ['Commission Revenue', 'NeonServe platform fee earnings from servicemen'],
+  revenue:       ['Commission Revenue', 'NeonServe platform fee earnings from servicemen'],
+  'assignment-tracking': ['Assignment Audit Trail', 'Track serviceman assignment logic and requests'],
   hostels:       ['Hostel Management', 'Create hostel accounts and manage service requests'],
   'b2b-history': ['B2B Service History', 'All PG and Hostel job requests and completions'],
 };
@@ -1082,7 +1083,7 @@ async function renderRevenue() {
 
 // Auto-load revenue when panel is navigated to
 document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-panel="revenue"]');
+  const btn = e.target.closest('[data-panel="revenue"]') || e.target.closest('[data-panel="assignment-tracking"]');
   if (btn) setTimeout(renderRevenue, 100);
 });
 
