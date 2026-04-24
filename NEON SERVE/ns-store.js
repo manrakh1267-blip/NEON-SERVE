@@ -323,9 +323,130 @@ const NSStore = (() => {
     });
   }
 
+  // ── SMART CASCADING AUTO-REASSIGNMENT ENGINE ──
+  // Called when a serviceman doesn't accept within 10 minutes.
+  // Picks the next serviceman from the sorted Tier 1-5 queue.
+  // If all decline → wraps back to #1 (first top-ranked) so job is never lost.
   async function autoReassignExpiredOrder(orderId) {
-    return declineBargainAndReassign(orderId, null, 'Auto-reassigned due to 10-minute acceptance timeout');
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) return false;
+
+    // Only act on orders stuck in 'assigned' state (not yet accepted)
+    if (order.status !== 'assigned') return false;
+
+    // Check: 10-minute window must have elapsed since assignedAt
+    if (order.assignedAt) {
+      const elapsed = Date.now() - new Date(order.assignedAt).getTime();
+      if (elapsed < 10 * 60 * 1000) return false; // not expired yet
+    }
+
+    // ── Build / retrieve the ranked reassignment queue ──
+    let queue = Array.isArray(order.reassignQueue) ? order.reassignQueue : [];
+    let queueIndex = typeof order.reassignIndex === 'number' ? order.reassignIndex : 0;
+
+    if (queue.length === 0) {
+      // First timeout — build the queue using Tier 1-5 logic
+      const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+      const { data: allOrds }   = await supabase.from('orders').select('*');
+      const svcName = (order.service || '').replace(/^[^\w]+/, '').trim();
+
+      // Tier 1: spec + pincode + timeslot match
+      const pool = (activeSMs || []).filter(s =>
+        (s.spec && (svcName.toLowerCase().includes(s.spec.toLowerCase()) ||
+                    s.spec.toLowerCase().includes(svcName.toLowerCase().split(' ')[0]))) &&
+        s.pincs && s.pincs.includes(order.pincode) &&
+        s.slots && s.slots.includes(order.time)
+      );
+
+      // Build per-SM stats
+      const smStats = {};
+      pool.forEach(s => {
+        const smOrds = (allOrds || []).filter(o => o.smId === s.id);
+        smStats[s.id] = {
+          completed:  smOrds.filter(o => o.status === 'completed').length,
+          stdActive:  smOrds.filter(o => (o.type||'').includes('Standard') && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
+          ipActive:   smOrds.filter(o => ((o.type||'').includes('Instant') || (o.type||'').includes('Priority')) && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
+        };
+      });
+
+      // Tier 2-5 sort: load limit → fewest completed → fewest IP → highest rating
+      const sorted = [...pool]
+        .filter(s => (smStats[s.id]?.stdActive || 0) < 2) // Tier 2: load limit
+        .sort((a, b) => {
+          const ca = smStats[a.id]?.completed || 0, cb = smStats[b.id]?.completed || 0;
+          if (ca !== cb) return ca - cb;                    // Tier 3: fewest completed
+          const ia = smStats[a.id]?.ipActive  || 0, ib = smStats[b.id]?.ipActive  || 0;
+          if (ia !== ib) return ia - ib;                    // Tier 4: fewest IP jobs
+          return (b.rating || 0) - (a.rating || 0);         // Tier 5: highest rating
+        });
+
+      queue = sorted.map(s => s.id);
+      queueIndex = 0;
+
+      // Make sure the current assigned SM is at position 0 (already tried)
+      // Move current SM to front so next iteration goes to index 1
+      if (order.smId && queue[0] !== order.smId) {
+        queue = queue.filter(id => id !== order.smId);
+        queue.unshift(order.smId);
+      }
+    }
+
+    // The current SM at queueIndex has timed out — move to next
+    let nextIndex = queueIndex + 1;
+    let nextSmId  = null;
+    let nextSmName = 'Pending';
+    let wrapAround = false;
+
+    if (nextIndex >= queue.length) {
+      // All SMs tried — wrap back to the #1 (index 0) and force-assign
+      nextIndex  = 0;
+      wrapAround = true;
+    }
+
+    nextSmId = queue[nextIndex];
+
+    // Fetch SM details
+    if (nextSmId) {
+      const { data: smData } = await supabase.from('servicemen').select('name').eq('id', nextSmId).single();
+      if (smData) nextSmName = smData.name;
+    }
+
+    // Notify the previous SM that the job was taken away
+    if (order.smId) {
+      await pushSmNotification(order.smId,
+        `⏰ Your job (${orderId}) was not accepted within 10 minutes and has been automatically transferred to the next available serviceman.`
+      );
+    }
+
+    // Log the skip in rejectionLog
+    const rejectionLog = Array.isArray(order.rejectionLog) ? order.rejectionLog : [];
+    rejectionLog.push({
+      smId:   order.smId,
+      smName: order.smName,
+      reason: wrapAround ? 'All servicemen timed out — wrapping back to #1' : '10-minute acceptance timeout',
+      date:   new Date().toISOString(),
+    });
+
+    await updateOrderStatus(orderId, {
+      smId:         nextSmId   || null,
+      smName:       nextSmName,
+      status:       nextSmId ? 'assigned' : 'pending',
+      assignedAt:   nextSmId ? new Date().toISOString() : null,
+      reassignQueue: queue,
+      reassignIndex: nextIndex,
+      rejectionLog,
+    });
+
+    // Notify the newly assigned SM
+    if (nextSmId) {
+      await pushSmNotification(nextSmId,
+        `🔔 New Standard job assigned to you! Order ${orderId}. You have 10 minutes to accept before it is transferred.`
+      );
+    }
+
+    return true;
   }
+
 
   async function submitCounterBargain(orderId, amount) {
     return updateOrderStatus(orderId, {
