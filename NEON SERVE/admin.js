@@ -1058,8 +1058,28 @@ async function renderRevenue() {
       `).join('');
     }
   }
-}
-
+
+  // Assignment Tracking table
+  const assignmentTbody = document.getElementById('assignment-tracking-tbody');
+  if (assignmentTbody) {
+    if (orders.length === 0) {
+      assignmentTbody.innerHTML = `<tr><td colspan='6' style='text-align:center;padding:24px;color:var(--adm-text-muted);'>No orders found.</td></tr>`;
+    } else {
+      assignmentTbody.innerHTML = orders.map(o => {
+        const isPending = !o.smName || o.smName === 'Pending';
+        return `<tr class='adm-order-row' style='cursor:pointer' onclick='openOrderModal("${o.id}")'>
+          <td style='font-family:monospace;font-size:.8rem;color:var(--cyan)'>${o.id}</td>
+          <td style='font-weight:600;color:var(--text-p)'>${o.customerName || o.customer || '�'}</td>
+          <td>${o.icon || '??'} ${o.service}</td>
+          <td style='font-weight:600;color:${isPending?'var(--amber)':'var(--cyan)'}'>${isPending ? '? Unassigned' : o.smName}</td>
+          <td><span class='adm-status adm-status-${o.status}'>${cap(o.status)}</span></td>
+          <td style='font-size:.82rem;color:var(--text-m)'>${o.date}${o.time && o.time !== '�' ? ' � ' + o.time : ''}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
+}
+
 // Auto-load revenue when panel is navigated to
 document.addEventListener('click', e => {
   const btn = e.target.closest('[data-panel="revenue"]');
