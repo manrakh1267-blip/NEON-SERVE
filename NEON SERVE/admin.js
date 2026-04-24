@@ -1024,7 +1024,7 @@ setInterval(() => {
     const diff = expiresAt - Date.now();
     
     if (diff <= 0) {
-      el.textContent = '⏳ Expired (Auto-Reassigning...)';
+      el.textContent = '🔄 Timer Expired — Transferring to next serviceman…';
     } else {
       const m = Math.floor(diff / 60000);
       const s = Math.floor((diff % 60000) / 1000);
@@ -1682,4 +1682,53 @@ function renderB2BTable(data) {
 
   // Start after a short delay so NSStore is ready
   setTimeout(subscribe, 2000);
+})();
+
+/* ================================================================
+   ADMIN-SIDE REASSIGNMENT POLLER
+   Runs every 30 seconds while admin panel is open.
+   Checks all 'assigned' Standard orders → triggers auto-reassign
+   if 10-minute window has expired.
+   This works as a fallback even before the Vercel cron is deployed.
+================================================================ */
+(function startAdminReassignPoller() {
+  const POLL_INTERVAL = 30 * 1000; // 30 seconds
+  const TEN_MINUTES   = 10 * 60 * 1000;
+
+  async function checkAndReassign() {
+    if (typeof NSStore === 'undefined') return;
+    try {
+      const allOrders = await getAllOrders();
+      const now = Date.now();
+      let triggered = 0;
+
+      for (const order of allOrders) {
+        // Only Standard bookings cascade
+        const type = (order.type || '').toLowerCase();
+        if (type.includes('instant') || type.includes('preferred') || type.includes('priority')) continue;
+        if (order.status !== 'assigned') continue;
+        if (!order.assignedAt) continue;
+
+        const elapsed = now - new Date(order.assignedAt).getTime();
+        if (elapsed >= TEN_MINUTES) {
+          console.log(`[AdminPoller] Order ${order.id} expired (${Math.floor(elapsed/60000)}min) — triggering reassign`);
+          await NSStore.autoReassignExpiredOrder(order.id);
+          triggered++;
+        }
+      }
+
+      if (triggered > 0) {
+        console.log(`[AdminPoller] Triggered ${triggered} reassignment(s)`);
+        // Let the real-time subscription handle the UI refresh
+      }
+    } catch(e) {
+      console.warn('[AdminPoller] Error:', e.message);
+    }
+  }
+
+  // Start polling after 3 seconds (wait for NSStore to be ready)
+  setTimeout(() => {
+    checkAndReassign(); // immediate first run
+    setInterval(checkAndReassign, POLL_INTERVAL);
+  }, 3000);
 })();
