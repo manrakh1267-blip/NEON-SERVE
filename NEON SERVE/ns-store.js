@@ -67,16 +67,9 @@ const NSStore = (() => {
     const { data: phoneCheck } = await supabase.from('servicemen').select('id').ilike('phone', phone).limit(1);
     if (phoneCheck && phoneCheck.length > 0) throw new Error(`Phone number ${phone} is already registered to another serviceman.`);
 
-    // Email: same email allowed — but if DB has a unique constraint, generate a safe unique one
-    const baseEmail = data.email || '';
-    let email = baseEmail || `${data.id.toLowerCase().replace(/-/g,'.')}.${Date.now()}@neonserve.in`;
-    if (baseEmail) {
-      const { data: emailCheck } = await supabase.from('servicemen').select('id').ilike('email', baseEmail).limit(1);
-      if (emailCheck && emailCheck.length > 0) {
-        // Email already taken in DB — generate unique fallback silently
-        email = `${data.id.toLowerCase().replace(/-/g,'.')}.${Date.now()}@neonserve.in`;
-      }
-    }
+    // Email: fully optional. Use as-is if provided, store empty if blank.
+    // If Supabase has a unique constraint and the email is already taken, show a clear error.
+    const email = (data.email || '').trim();
 
 
     const newSM = {
@@ -99,7 +92,12 @@ const NSStore = (() => {
     };
 
     const { error } = await supabase.from('servicemen').insert([newSM]);
-    if (error) throw new Error('Failed to create serviceman: ' + error.message);
+    if (error) {
+      if (error.message && error.message.includes('servicemen_email_key')) {
+        throw new Error(`Email "${email}" is already used by another serviceman. Please use a different email or leave it blank.`);
+      }
+      throw new Error('Failed to create serviceman: ' + error.message);
+    }
     return newSM;
   }
 
