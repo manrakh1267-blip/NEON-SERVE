@@ -1808,7 +1808,7 @@ window.loadChatViolations = async function() {
       const msgSnippet = (v.message_text || '—').slice(0, 60) + (v.message_text?.length > 60 ? '…' : '');
       const time = v.violated_at ? new Date(v.violated_at).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
 
-      return `<tr style="cursor:pointer;border-bottom:1px solid rgba(255,255,255,.04);" onclick="adminViewViolationChat('${v.order_id}','${v.id}')" onmouseenter="this.style.background='rgba(0,245,255,0.04)'" onmouseleave="this.style.background=''">
+      return `<tr style="cursor:pointer;border-bottom:1px solid rgba(255,255,255,.04);" onclick="openOrderModal('${v.order_id}')" onmouseenter="this.style.background='rgba(0,245,255,0.04)'" onmouseleave="this.style.background=''">
         <td style="font-size:.78rem;white-space:nowrap;">${time}</td>
         <td>${sender}</td>
         <td>${(roleLabel[v.sender_role] || v.sender_role || '—')}</td>
@@ -1819,8 +1819,8 @@ window.loadChatViolations = async function() {
         <td style="font-family:monospace;font-size:.8rem;color:var(--cyan);">${v.order_id || '—'}</td>
         <td>${reviewedTag}</td>
         <td style="white-space:nowrap;" onclick="event.stopPropagation()">
-          <button onclick="adminViewViolationChat('${v.order_id}', '${v.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(0,245,255,.25);background:rgba(0,245,255,.07);color:var(--cyan);cursor:pointer;font-size:.72rem;font-weight:600;margin-right:4px;">View Chat</button>
-          ${!v.reviewed ? `<button onclick="event.stopPropagation();adminMarkViolationReviewed('${v.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(0,255,136,.25);background:rgba(0,255,136,.07);color:var(--green);cursor:pointer;font-size:.72rem;font-weight:600;">Mark Done</button>` : ''}
+          <button onclick="adminViewViolationChat('${v.order_id}','${v.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(0,245,255,.25);background:rgba(0,245,255,.07);color:var(--cyan);cursor:pointer;font-size:.72rem;font-weight:600;margin-right:4px;">💬 View Chat</button>
+          ${!v.reviewed ? `<button onclick="adminMarkViolationReviewed('${v.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(0,255,136,.25);background:rgba(0,255,136,.07);color:var(--green);cursor:pointer;font-size:.72rem;font-weight:600;">✅ Mark Done</button>` : ''}
         </td>
       </tr>`;
     }).join('');
@@ -1869,15 +1869,24 @@ window.adminViewViolationChat = async function(orderId, violationId) {
     if (violationId) {
       const { data: viol } = await NSStore.supabase.from('chat_violations').select('*').eq('id', violationId).single();
       if (viol) {
-        const typeLabel = viol.violation_type === 'phone_number' ? '📞 Phone Number Shared' : '🚫 Forbidden Keyword Used';
-        const roleLabel = viol.sender_role === 'serviceman' ? `👷 Serviceman: ${viol.sm_name || viol.sm_id}` : `👤 Customer: ${viol.customer_name || viol.customer_id}`;
-        const violTime  = viol.violated_at ? new Date(viol.violated_at).toLocaleString('en-IN') : '';
-        bannerEl.innerHTML = `<strong>${typeLabel}</strong> · ${roleLabel}<br>
-          <span style="font-size:.73rem;opacity:.8;">Blocked message: "<em>${(viol.message_text||'').slice(0,120)}</em>" · ${violTime}</span>`;
+        const typeLabel   = viol.violation_type === 'phone_number' ? '📞 Phone Number Detected' : '🚫 Forbidden Keyword Detected';
+        const senderName  = viol.sender_role === 'serviceman'
+          ? `👷 ${viol.sm_name || viol.sm_id || 'Serviceman'}`
+          : `👤 ${viol.customer_name || viol.customer_id || 'Customer'}`;
+        const violTime    = viol.violated_at ? new Date(viol.violated_at).toLocaleString('en-IN') : '';
+
+        bannerEl.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="font-size:.85rem;font-weight:700;">${typeLabel}</span>
+            <span style="font-size:.72rem;opacity:.7;">· ${senderName} · ${violTime}</span>
+          </div>
+          <div style="font-size:.78rem;opacity:.9;">
+            <span style="opacity:.7;">🚷 Blocked message (never sent to chat):</span><br>
+            <span style="display:inline-block;margin-top:4px;padding:5px 10px;border-radius:6px;background:rgba(255,77,77,0.15);border:1px dashed rgba(255,77,77,0.4);font-family:monospace;word-break:break-all;">"${(viol.message_text||'—')}"</span>
+          </div>`;
         bannerEl.style.display = 'block';
 
-        // Sub title: mark reviewed status
-        subEl.textContent = viol.reviewed ? '✅ Already reviewed' : '🔴 Pending review';
+        subEl.textContent     = viol.reviewed ? '✅ Already reviewed' : '🔴 Pending review';
         markBtn.style.display = viol.reviewed ? 'none' : '';
       }
     }
@@ -1895,36 +1904,35 @@ window.adminViewViolationChat = async function(orderId, violationId) {
       return;
     }
 
-    // Render chat messages
-    msgsEl.innerHTML = msgs.map(m => {
-      const isSystem = m.senderrole === 'system' || m.senderid === 'system';
-      const isSM     = m.senderrole === 'serviceman';
-      const time     = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
-      const dateStr  = m.createdat ? new Date(m.createdat).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '';
+    // Render real chat messages — skip system/automated warnings
+    const realMsgs = msgs.filter(m => m.senderrole !== 'system' && m.senderid !== 'system');
 
-      if (isSystem) {
-        return `<div style="width:100%;padding:8px 12px;border-radius:8px;background:rgba(255,77,77,0.08);border:1px solid rgba(255,77,77,0.25);color:#ff9999;font-size:.78rem;text-align:center;">
-          🛡️ ${m.text || ''} <span style="opacity:.6;font-size:.68rem;">· ${time}</span>
-        </div>`;
-      }
+    if (realMsgs.length === 0) {
+      msgsEl.innerHTML = '<div style="text-align:center;color:var(--adm-text-muted);padding:32px;">No real user messages found for this order.</div>';
+      return;
+    }
 
-      const align  = isSM ? 'flex-end' : 'flex-start';
-      const bgGrad = isSM
+    msgsEl.innerHTML = realMsgs.map(m => {
+      const isSM      = m.senderrole === 'serviceman';
+      const time      = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+      const dateStr   = m.createdat ? new Date(m.createdat).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '';
+      const align     = isSM ? 'flex-end' : 'flex-start';
+      const label     = isSM ? '👷 Serviceman' : '👤 Customer';
+      const labelColor = isSM ? 'color:var(--cyan)' : 'color:var(--amber)';
+      const bgGrad    = isSM
         ? 'background:linear-gradient(135deg,rgba(0,245,255,.18),rgba(0,255,136,.12));border:1px solid rgba(0,245,255,.2);'
         : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
-      const label  = isSM ? '👷 Serviceman' : '👤 Customer';
-      const labelColor = isSM ? 'color:var(--cyan)' : 'color:var(--amber)';
 
       const photosHtml = (m.photos || []).map(p =>
-        `<img src="${p}" style="max-width:160px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`
+        `<img src="${p}" style="max-width:160px;border-radius:8px;margin-top:6px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`
       ).join('');
 
-      return `<div style="display:flex;flex-direction:column;align-items:${align};gap:2px;">
-        <div style="font-size:.65rem;${labelColor};margin-bottom:1px;">${label}</div>
-        <div style="${bgGrad}border-radius:12px;padding:8px 12px;font-size:.85rem;color:#fff;max-width:80%;word-break:break-word;">
+      return `<div style="display:flex;flex-direction:column;align-items:${align};gap:2px;margin-bottom:4px;">
+        <div style="font-size:.65rem;${labelColor};margin-bottom:1px;font-weight:600;">${label}</div>
+        <div style="${bgGrad}border-radius:12px;padding:9px 13px;font-size:.85rem;color:#fff;max-width:82%;word-break:break-word;line-height:1.45;">
           ${m.text ? m.text : ''}${photosHtml}
         </div>
-        <div style="font-size:.62rem;color:var(--adm-text-muted);">${dateStr} ${time}</div>
+        <div style="font-size:.62rem;color:var(--adm-text-muted);">${dateStr} · ${time}</div>
       </div>`;
     }).join('');
 
