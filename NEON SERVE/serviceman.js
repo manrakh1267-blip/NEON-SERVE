@@ -1540,7 +1540,7 @@ async function logChatViolationSM({ smId, smName, orderId, messageText, violatio
       reviewed:       false,
     }]);
   } catch(e) {
-    console.warn('[NeonServe] Chat violation log failed:', e.message);
+    console.error('[NeonServe] Chat violation log failed:', e.message);
   }
 }
 
@@ -1552,15 +1552,13 @@ async function sendMsg() {
 
   const btn = document.getElementById('chat-send-btn');
 
-  // ── Safety check: block in regular customer chats only ──
+  // Safety check: block in regular customer chats only (not PG/Hostel)
   if (text && !isSMInB2BChat()) {
     const hasPhone   = PHONE_REGEX_SM.test(text);
     const hasKeyword = CHAT_FORBIDDEN_KEYWORDS_SM.some(kw => kw.test(text));
 
     if (hasPhone || hasKeyword) {
-      const vtype = hasPhone ? 'phone_number' : 'forbidden_keyword';
       input.value = '';
-
       showToast(
         hasPhone
           ? '🚫 Phone numbers cannot be shared in chat. Violation reported.'
@@ -1568,22 +1566,23 @@ async function sendMsg() {
         'error'
       );
 
+      // Log to admin panel (Supabase chat_violations)
       logChatViolationSM({
-        smId:        SM_USER?.id || 'unknown',
-        smName:      SM.name || 'Unknown SM',
-        orderId:     activeOrder.orderId,
-        messageText: text,
-        violationType: vtype,
+        smId:          SM_USER?.id || 'unknown',
+        smName:        SM.name || 'Unknown SM',
+        orderId:       activeOrder.orderId,
+        messageText:   text,
+        violationType: hasPhone ? 'phone_number' : 'forbidden_keyword',
       });
 
-      // Inject auto system-warning visible to both parties
+      // Show warning ONLY locally to the violating SM (NOT saved to DB)
       const warningText = hasPhone
-        ? '🚨 [NeonServe] A phone number was detected and blocked. Sharing contact details is strictly prohibited and may result in a permanent ban.'
-        : '⚠️ [NeonServe] A contact-related message was blocked. Please keep all communication within the app.';
-      try {
-        await NSStore.sendMessage({ orderId: activeOrder.orderId, senderId: 'system', senderRole: 'system', text: warningText, photos: [] });
-        appendMessage({ senderid:'system', senderrole:'system', text: warningText, createdat: new Date().toISOString(), photos:[] }, activeOrder.initials);
-      } catch(e) {}
+        ? '🚨 [NeonServe Warning] Your message was blocked. Sharing phone numbers is strictly prohibited and may result in a permanent ban.'
+        : '⚠️ [NeonServe Warning] Your message was blocked. Contact-exchange keywords are not allowed in app chat.';
+      appendMessage(
+        { senderid:'system', senderrole:'system', text: warningText, createdat: new Date().toISOString(), photos:[] },
+        activeOrder.initials
+      );
 
       input.focus();
       return;

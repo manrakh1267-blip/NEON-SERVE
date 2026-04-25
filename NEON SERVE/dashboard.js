@@ -1219,17 +1219,14 @@ async function custSendMsg() {
         'error'
       );
       logChatViolationCust({ orderId: custActiveOrder.orderId, messageText: text, violationType: hasPhone ? 'phone_number' : 'forbidden_keyword' });
-      // Auto-admin notice message
+      // Show warning ONLY locally to the customer (NOT saved to DB - SM won't see it)
       const warningText = hasPhone
-        ? '🚨 [Admin Notice] You attempted to share a phone number. If you arrange an offline deal outside the app, NeonServe does NOT guarantee any service completion or refund. All transactions must go through the platform for your protection.'
-        : '⚠️ [Admin Notice] A contact-related message was blocked. Arranging offline deals removes your safety net — please use the in-app chat only.';
-      try {
-        await NSStore.sendMessage({ orderId: custActiveOrder.orderId, senderId: 'system', senderRole: 'system', text: warningText, photos: [] });
-        const msgsEl = document.getElementById('cust-chat-messages');
-        const u2 = NSStore.getCurrentCustomer();
-        msgsEl.insertAdjacentHTML('beforeend', custBuildRow({ senderid:'system', senderrole:'system', text: warningText, createdat: new Date().toISOString(), photos:[] }, u2?.id));
-        msgsEl.scrollTop = msgsEl.scrollHeight;
-      } catch(e2) {}
+        ? '🚨 [Admin Notice] Your message was blocked. If you arrange an offline deal, NeonServe does NOT guarantee any service completion or refund. All transactions must go through the platform.'
+        : '⚠️ [Admin Notice] Your message was blocked. Contact exchange is not allowed. Offline deals remove your protection.';
+      const msgsEl = document.getElementById('cust-chat-messages');
+      const u2 = NSStore.getCurrentCustomer();
+      msgsEl.insertAdjacentHTML('beforeend', custBuildRow({ senderid:'system', senderrole:'system', text: warningText, createdat: new Date().toISOString(), photos:[] }, u2?.id));
+      msgsEl.scrollTop = msgsEl.scrollHeight;
       input.focus();
       return;
     }
