@@ -3,21 +3,21 @@ let text = fs.readFileSync('c:\\NEON SERVE\\admin.js', 'utf8');
 
 const targetStr = `return \`<tr class='adm-order-row' style='cursor:pointer' onclick='openOrderModal("${o.id}")'>
           <td style='font-family:monospace;font-size:.8rem;color:var(--cyan)'>${o.id}</td>
-          <td style='font-weight:600;color:var(--text-p)'>${o.customerName || o.customer || '—'}</td>
+          <td style='font-weight:600;color:var(--text-p)'>${o.customerName || o.customer || 'ï¿½'}</td>
           <td>${o.icon || '??'} ${o.service}</td>
           <td style='font-weight:600;color:${isPending?'var(--amber)':'var(--cyan)'}'>${isPending ? '? Unassigned' : o.smName}</td>
           <td><span class='adm-status adm-status-${o.status}'>${cap(o.status)}</span></td>
-          <td style='font-size:.82rem;color:var(--text-m)'>${o.date}${o.time && o.time !== '—' ? ' · ' + o.time : ''}</td>
+          <td style='font-size:.82rem;color:var(--text-m)'>${o.date}${o.time && o.time !== 'ï¿½' ? ' ï¿½ ' + o.time : ''}</td>
         </tr>\`;`;
 
 const replacementStr = `return \`
         <tr class='adm-order-row' style='cursor:pointer' onclick='openOrderModal("${o.id}")'>
           <td style='font-family:monospace;font-size:.8rem;color:var(--cyan)'>${o.id}</td>
-          <td style='font-weight:600;color:var(--text-p)'>${o.customerName || o.customer || '—'}</td>
+          <td style='font-weight:600;color:var(--text-p)'>${o.customerName || o.customer || 'ï¿½'}</td>
           <td>${o.icon || '??'} ${o.service}</td>
           <td style='font-weight:600;color:${isPending?'var(--amber)':'var(--cyan)'}'>${isPending ? '? Unassigned' : o.smName}</td>
           <td><span class='adm-status adm-status-${o.status}'>${cap(o.status)}</span></td>
-          <td style='font-size:.82rem;color:var(--text-m)'>${o.date}${o.time && o.time !== '—' ? ' · ' + o.time : ''}</td>
+          <td style='font-size:.82rem;color:var(--text-m)'>${o.date}${o.time && o.time !== 'ï¿½' ? ' ï¿½ ' + o.time : ''}</td>
           <td><button class="adm-action-btn" style="padding:4px 8px;font-size:11px;" onclick="event.stopPropagation(); window.toggleAudit('${o.id}')">Audit Trail</button></td>
         </tr>
         <tr id="audit-row-${o.id}" style="display:none;background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);">
@@ -145,4 +145,4 @@ if (!newText.includes('window.toggleAudit')) {
   newText += "\n" + toggleLogic;
 }
 
-fs.writeFileSync('c:\\NEON SERVE\\admin.js', newText, 'utf8');
+fs.writeFileSync('c:\\NEON SERVE\\admin.js', newText, 'utf8');
