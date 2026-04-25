@@ -1256,7 +1256,7 @@ const NSStore = (() => {
 
 
 
-  //  // Called after each job completion — checks if a commission batch is due
+  //  /  // Called after each job completion — checks if a commission batch is due
   async function checkAndGenerateCommission(smId, smName, completedOrder) {
     try {
       // Count total completed orders for this SM
@@ -1267,14 +1267,10 @@ const NSStore = (() => {
       const count = completedOrders.length;
       // Every 5th completed service generates a commission batch
       if (count > 0 && count % 5 === 0) {
-        // Fetch sm to check if partner
-        const { data: smData } = await supabase.from('servicemen').select('spec').eq('id', smId).single();
-        const commissionRate = (smData && smData.spec === 'Partner') ? 0.15 : 0.05;
-
         // Get the last 5 orders
         const last5 = completedOrders.slice(-5);
         const totalServiceAmt = last5.reduce((s, o) => s + (o.amount || 0), 0);
-        const commissionAmt   = Math.round(totalServiceAmt * commissionRate * 100) / 100;
+        const commissionAmt   = Math.round(totalServiceAmt * 0.05 * 100) / 100;
         const orderIds        = last5.map(o => o.id);
 
         // Check if we already generated commission for this exact batch
