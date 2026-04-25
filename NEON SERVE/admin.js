@@ -1808,7 +1808,7 @@ window.loadChatViolations = async function() {
       const msgSnippet = (v.message_text || '—').slice(0, 60) + (v.message_text?.length > 60 ? '…' : '');
       const time = v.violated_at ? new Date(v.violated_at).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
 
-      return `<tr style="cursor:default;border-bottom:1px solid rgba(255,255,255,.04);" onmouseenter="this.style.background='rgba(0,245,255,0.03)'" onmouseleave="this.style.background=''">
+      return `<tr style="cursor:pointer;border-bottom:1px solid rgba(255,255,255,.04);" onclick="adminViewViolationChat('${v.order_id}','${v.id}')" onmouseenter="this.style.background='rgba(0,245,255,0.04)'" onmouseleave="this.style.background=''">
         <td style="font-size:.78rem;white-space:nowrap;">${time}</td>
         <td>${sender}</td>
         <td>${(roleLabel[v.sender_role] || v.sender_role || '—')}</td>
@@ -1818,9 +1818,9 @@ window.loadChatViolations = async function() {
         </td>
         <td style="font-family:monospace;font-size:.8rem;color:var(--cyan);">${v.order_id || '—'}</td>
         <td>${reviewedTag}</td>
-        <td style="white-space:nowrap;">
+        <td style="white-space:nowrap;" onclick="event.stopPropagation()">
           <button onclick="adminViewViolationChat('${v.order_id}', '${v.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(0,245,255,.25);background:rgba(0,245,255,.07);color:var(--cyan);cursor:pointer;font-size:.72rem;font-weight:600;margin-right:4px;">View Chat</button>
-          ${!v.reviewed ? `<button onclick="adminMarkViolationReviewed('${v.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(0,255,136,.25);background:rgba(0,255,136,.07);color:var(--green);cursor:pointer;font-size:.72rem;font-weight:600;">Mark Done</button>` : ''}
+          ${!v.reviewed ? `<button onclick="event.stopPropagation();adminMarkViolationReviewed('${v.id}')" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(0,255,136,.25);background:rgba(0,255,136,.07);color:var(--green);cursor:pointer;font-size:.72rem;font-weight:600;">Mark Done</button>` : ''}
         </td>
       </tr>`;
     }).join('');
@@ -1842,14 +1842,125 @@ window.adminMarkViolationReviewed = async function(violationId) {
 };
 
 window.adminViewViolationChat = async function(orderId, violationId) {
-  if (!orderId || orderId === 'undefined') { showToast('No order ID found for this violation.', 'error'); return; }
-  // Open order modal so admin can see the context
-  showToast(`Loading chat for Order ${orderId}…`, 'info');
-  switchPanel('orders');
-  // Short delay to allow panel switch, then open modal
-  setTimeout(() => openOrderModal(orderId), 300);
-  // Also auto-mark as reviewed
-  if (violationId) {
-    try { await NSStore.supabase.from('chat_violations').update({ reviewed: true }).eq('id', violationId); } catch(e) {}
+  if (!orderId || orderId === 'undefined' || orderId === 'null') {
+    showToast('No order ID linked to this violation.', 'error');
+    return;
+  }
+
+  // Store violationId globally so "Mark Reviewed" button can use it
+  window._chatReviewViolationId = violationId || null;
+
+  // Show the modal
+  const modal    = document.getElementById('chat-review-modal');
+  const titleEl  = document.getElementById('chat-review-title');
+  const subEl    = document.getElementById('chat-review-subtitle');
+  const bannerEl = document.getElementById('chat-review-violation-banner');
+  const msgsEl   = document.getElementById('chat-review-messages');
+  const markBtn  = document.getElementById('chat-review-mark-done');
+
+  titleEl.textContent = `Chat — Order ${orderId}`;
+  subEl.textContent   = '';
+  bannerEl.style.display = 'none';
+  msgsEl.innerHTML    = '<div style="text-align:center;color:var(--adm-text-muted);padding:32px;">Loading messages...</div>';
+  modal.classList.remove('hidden');
+
+  try {
+    // Fetch violation details for the banner
+    if (violationId) {
+      const { data: viol } = await NSStore.supabase.from('chat_violations').select('*').eq('id', violationId).single();
+      if (viol) {
+        const typeLabel = viol.violation_type === 'phone_number' ? '📞 Phone Number Shared' : '🚫 Forbidden Keyword Used';
+        const roleLabel = viol.sender_role === 'serviceman' ? `👷 Serviceman: ${viol.sm_name || viol.sm_id}` : `👤 Customer: ${viol.customer_name || viol.customer_id}`;
+        const violTime  = viol.violated_at ? new Date(viol.violated_at).toLocaleString('en-IN') : '';
+        bannerEl.innerHTML = `<strong>${typeLabel}</strong> · ${roleLabel}<br>
+          <span style="font-size:.73rem;opacity:.8;">Blocked message: "<em>${(viol.message_text||'').slice(0,120)}</em>" · ${violTime}</span>`;
+        bannerEl.style.display = 'block';
+
+        // Sub title: mark reviewed status
+        subEl.textContent = viol.reviewed ? '✅ Already reviewed' : '🔴 Pending review';
+        markBtn.style.display = viol.reviewed ? 'none' : '';
+      }
+    }
+
+    // Fetch all messages for this order
+    const { data: msgs, error } = await NSStore.supabase
+      .from('messages').select('*')
+      .eq('orderid', orderId)
+      .order('createdat', { ascending: true });
+
+    if (error) throw error;
+
+    if (!msgs || msgs.length === 0) {
+      msgsEl.innerHTML = '<div style="text-align:center;color:var(--adm-text-muted);padding:32px;">No messages found for this order.</div>';
+      return;
+    }
+
+    // Render chat messages
+    msgsEl.innerHTML = msgs.map(m => {
+      const isSystem = m.senderrole === 'system' || m.senderid === 'system';
+      const isSM     = m.senderrole === 'serviceman';
+      const time     = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+      const dateStr  = m.createdat ? new Date(m.createdat).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '';
+
+      if (isSystem) {
+        return `<div style="width:100%;padding:8px 12px;border-radius:8px;background:rgba(255,77,77,0.08);border:1px solid rgba(255,77,77,0.25);color:#ff9999;font-size:.78rem;text-align:center;">
+          🛡️ ${m.text || ''} <span style="opacity:.6;font-size:.68rem;">· ${time}</span>
+        </div>`;
+      }
+
+      const align  = isSM ? 'flex-end' : 'flex-start';
+      const bgGrad = isSM
+        ? 'background:linear-gradient(135deg,rgba(0,245,255,.18),rgba(0,255,136,.12));border:1px solid rgba(0,245,255,.2);'
+        : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
+      const label  = isSM ? '👷 Serviceman' : '👤 Customer';
+      const labelColor = isSM ? 'color:var(--cyan)' : 'color:var(--amber)';
+
+      const photosHtml = (m.photos || []).map(p =>
+        `<img src="${p}" style="max-width:160px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`
+      ).join('');
+
+      return `<div style="display:flex;flex-direction:column;align-items:${align};gap:2px;">
+        <div style="font-size:.65rem;${labelColor};margin-bottom:1px;">${label}</div>
+        <div style="${bgGrad}border-radius:12px;padding:8px 12px;font-size:.85rem;color:#fff;max-width:80%;word-break:break-word;">
+          ${m.text ? m.text : ''}${photosHtml}
+        </div>
+        <div style="font-size:.62rem;color:var(--adm-text-muted);">${dateStr} ${time}</div>
+      </div>`;
+    }).join('');
+
+    // Scroll to bottom
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+
+    // Auto-mark as reviewed
+    if (violationId) {
+      await NSStore.supabase.from('chat_violations').update({ reviewed: true }).eq('id', violationId);
+      markBtn.style.display = 'none';
+      subEl.textContent = '✅ Marked as reviewed';
+      loadChatViolations(); // refresh the table in background
+    }
+
+  } catch(e) {
+    msgsEl.innerHTML = `<div style="text-align:center;color:#ff6b6b;padding:32px;">Error loading chat: ${e.message}</div>`;
+    console.error('[ChatReview]', e);
   }
 };
+
+window.closeChatReviewModal = function() {
+  document.getElementById('chat-review-modal').classList.add('hidden');
+  window._chatReviewViolationId = null;
+};
+
+window.adminMarkReviewedFromModal = async function() {
+  const vid = window._chatReviewViolationId;
+  if (!vid) return;
+  try {
+    await NSStore.supabase.from('chat_violations').update({ reviewed: true }).eq('id', vid);
+    document.getElementById('chat-review-subtitle').textContent = '✅ Marked as reviewed';
+    document.getElementById('chat-review-mark-done').style.display = 'none';
+    showToast('✅ Violation marked as reviewed.', 'success');
+    loadChatViolations();
+  } catch(e) {
+    showToast('Failed: ' + e.message, 'error');
+  }
+};
+
