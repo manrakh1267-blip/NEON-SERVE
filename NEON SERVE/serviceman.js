@@ -2784,13 +2784,13 @@ document.addEventListener('click', (e) => {
         localStorage.setItem('ns_sm_user', JSON.stringify(stored));
         // If panel is already visible, re-render with fresh data
         const pgPanel = document.getElementById('panel-pg-jobs');
-        if (pgPanel && pgPanel.classList.contains('active')) {
-        stored.hostelUnlockStatus = SM.hostelUnlockStatus;
-        localStorage.setItem('ns_sm_user', JSON.stringify(stored));
-      }
-    } catch(e) {}
-  }
-  syncHostelStatus();
+                if (pgPanel && pgPanel.classList.contains('active')) {
+          showPgSection();
+        }
+      }
+    } catch(e) {}
+  }
+  syncPgStatus();
 })();
 
 /* ============================================================
