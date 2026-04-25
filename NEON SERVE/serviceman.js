@@ -1424,7 +1424,7 @@ async function openChat(orderId, customerName, initials, orderStatus) {
 
   // Subscribe to new messages — skip own messages (already shown after send)
   msgChannel = NSStore.subscribeToMessages(orderId, (newMsg) => {
-    if (newMsg.senderrole === 'serviceman') return; // already shown via sendMsg()
+    if (newMsg.senderrole === 'serviceman') return;
     appendMessage(newMsg, initials);
   });
 }
@@ -1444,20 +1444,17 @@ function appendMessage(msg, initials) {
 }
 
 function buildMsgRow(m, myId, initials) {
+  // System safety warning — render as full-width alert banner
+  if (m.senderrole === 'system' || m.senderid === 'system') {
+    const t = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div style="width:100%;margin:6px 0;padding:10px 14px;border-radius:10px;background:rgba(255,77,77,0.10);border:1.5px solid rgba(255,77,77,0.3);color:#ff9999;font-size:.8rem;line-height:1.5;display:flex;align-items:flex-start;gap:8px;"><span style="font-size:1rem;flex-shrink:0;">🛡️</span><div style="flex:1;"><div>${m.text||''}</div><div style="font-size:.65rem;color:rgba(255,153,153,0.6);margin-top:4px;">${t} · NeonServe Safety</div></div></div>`;
+  }
   const isMe = m.senderid === myId || m.senderrole === 'serviceman';
   const side = isMe ? 'me' : 'them';
-  const avatar = isMe ? (SM_USER?.firstName?.[0] || 'S') : initials[0];
+  const avatar = isMe ? (SM_USER?.firstName?.[0] || 'S') : (initials?.[0] || 'C');
   const time = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
   const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
-  return `
-    <div class="msg-row ${side}">
-      <div class="msg-avatar ${side}">${avatar}</div>
-      <div>
-        ${m.text ? `<div class="msg-bubble ${side}">${m.text}</div>` : ''}
-        ${photosHtml}
-        <div class="msg-time">${time}</div>
-      </div>
-    </div>`;
+  return `<div class="msg-row ${side}"><div class="msg-avatar ${side}">${avatar}</div><div>${m.text ? `<div class="msg-bubble ${side}">${m.text}</div>` : ''}${photosHtml}<div class="msg-time">${time}</div></div></div>`;
 }
 
 /* Photo upload */
@@ -1511,6 +1508,42 @@ window.removePhoto = (i) => { pendingPhotos.splice(i, 1); renderPhotoPreview(); 
   });
 })();
 
+/* ── CHAT SAFETY ENGINE ── */
+// Detects phone numbers and forbidden keywords in regular customer chats.
+// Serviceman CAN share numbers freely in PG/Hostel job chats (B2B context).
+const CHAT_FORBIDDEN_KEYWORDS_SM = [
+  /\bcall me\b/i, /\bphone number\b/i, /\bphone no\b/i,
+  /\bmobile no\b/i, /\bmobile number\b/i,
+  /\bwhatsapp no\b/i, /\bwhatsapp number\b/i, /\bwhatsapp num\b/i,
+  /\bcontact me\b/i, /\bmy number\b/i, /\bmy contact\b/i,
+];
+const PHONE_REGEX_SM = /(?<!\d)(\+91[\s\-]?)?[6-9]\d[\s\-]?\d{4}[\s\-]?\d{4}(?!\d)/;
+
+function isSMInB2BChat() {
+  if (!activeOrder) return false;
+  const job = JOBS.find(j => j.id === activeOrder.orderId);
+  if (!job) return false;
+  return job.type === 'PG Job' || job.type === 'Hostel Job';
+}
+
+async function logChatViolationSM({ smId, smName, orderId, messageText, violationType }) {
+  try {
+    if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
+    await NSStore.supabase.from('chat_violations').insert([{
+      sm_id:          smId,
+      sm_name:        smName,
+      order_id:       orderId,
+      message_text:   messageText,
+      violation_type: violationType,
+      sender_role:    'serviceman',
+      violated_at:    new Date().toISOString(),
+      reviewed:       false,
+    }]);
+  } catch(e) {
+    console.warn('[NeonServe] Chat violation log failed:', e.message);
+  }
+}
+
 async function sendMsg() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
@@ -1518,6 +1551,45 @@ async function sendMsg() {
   if (activeOrder.status === 'completed' || activeOrder.status === 'cancelled') return;
 
   const btn = document.getElementById('chat-send-btn');
+
+  // ── Safety check: block in regular customer chats only ──
+  if (text && !isSMInB2BChat()) {
+    const hasPhone   = PHONE_REGEX_SM.test(text);
+    const hasKeyword = CHAT_FORBIDDEN_KEYWORDS_SM.some(kw => kw.test(text));
+
+    if (hasPhone || hasKeyword) {
+      const vtype = hasPhone ? 'phone_number' : 'forbidden_keyword';
+      input.value = '';
+
+      showToast(
+        hasPhone
+          ? '🚫 Phone numbers cannot be shared in chat. Violation reported.'
+          : '⚠️ Message blocked — contact exchange not allowed in app chat.',
+        'error'
+      );
+
+      logChatViolationSM({
+        smId:        SM_USER?.id || 'unknown',
+        smName:      SM.name || 'Unknown SM',
+        orderId:     activeOrder.orderId,
+        messageText: text,
+        violationType: vtype,
+      });
+
+      // Inject auto system-warning visible to both parties
+      const warningText = hasPhone
+        ? '🚨 [NeonServe] A phone number was detected and blocked. Sharing contact details is strictly prohibited and may result in a permanent ban.'
+        : '⚠️ [NeonServe] A contact-related message was blocked. Please keep all communication within the app.';
+      try {
+        await NSStore.sendMessage({ orderId: activeOrder.orderId, senderId: 'system', senderRole: 'system', text: warningText, photos: [] });
+        appendMessage({ senderid:'system', senderrole:'system', text: warningText, createdat: new Date().toISOString(), photos:[] }, activeOrder.initials);
+      } catch(e) {}
+
+      input.focus();
+      return;
+    }
+  }
+
   btn.disabled = true;
   try {
     const sent = await NSStore.sendMessage({
@@ -1527,7 +1599,6 @@ async function sendMsg() {
       text,
       photos:     [...pendingPhotos],
     });
-    // Immediately show own message — don't wait for real-time echo
     if (sent) appendMessage(sent, activeOrder.initials);
     input.value = '';
     pendingPhotos = [];

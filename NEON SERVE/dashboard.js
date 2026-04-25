@@ -1104,19 +1104,18 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
   }
   document.getElementById('cust-chat-avatar').textContent = smInitials;
   document.getElementById('cust-chat-name').textContent = smName;
-  document.getElementById('cust-chat-status').textContent = isCompleted ? '[Closed] Service ended' : 'Online - Active Job';
+  document.getElementById('cust-chat-status').textContent = isCompleted ? '🔒 Closed' : '🟢 Active Job';
 
   const input = document.getElementById('cust-chat-input');
   const sendBtn = document.getElementById('cust-send-btn');
   const photoBtn = document.getElementById('cust-photo-btn');
   const inputRow = document.getElementById('cust-chat-input-row');
-
   if (isCompleted) {
-    input.disabled = true; input.placeholder = '[Locked] Messaging closed after service completion.';
-    sendBtn.disabled = true; photoBtn.disabled = true; inputRow.style.opacity = '0.45';
+    input.disabled = true; input.placeholder = '🔒 Messaging closed after service completion.';
+    sendBtn.disabled = true; if (photoBtn) photoBtn.disabled = true; inputRow.style.opacity = '0.45';
   } else {
-    input.disabled = false; input.placeholder = 'Type a messageï¿½';
-    sendBtn.disabled = false; photoBtn.disabled = false; inputRow.style.opacity = '1';
+    input.disabled = false; input.placeholder = 'Type a message…';
+    sendBtn.disabled = false; if (photoBtn) photoBtn.disabled = false; inputRow.style.opacity = '1';
   }
 
   const user = NSStore.getCurrentCustomer();
@@ -1127,37 +1126,32 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
 
   custMsgChannel = NSStore.subscribeToMessages(orderId, (newMsg) => {
     if (newMsg.senderrole === 'customer') return;
-    const msgsEl = document.getElementById('cust-chat-messages');
-    msgsEl.insertAdjacentHTML('beforeend', custBuildRow(newMsg, user?.id));
-    msgsEl.scrollTop = msgsEl.scrollHeight;
+    const el = document.getElementById('cust-chat-messages');
+    el.insertAdjacentHTML('beforeend', custBuildRow(newMsg, user?.id));
+    el.scrollTop = el.scrollHeight;
   });
 }
 
 function custBuildRow(m, myId) {
+  if (m.senderrole === 'system' || m.senderid === 'system') {
+    const t = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div style="width:100%;margin:6px 0;padding:10px 14px;border-radius:10px;background:rgba(255,77,77,0.10);border:1.5px solid rgba(255,77,77,0.3);color:#ff9999;font-size:.8rem;line-height:1.5;display:flex;align-items:flex-start;gap:8px;"><span style="font-size:1rem;flex-shrink:0;">🛡️</span><div style="flex:1;"><div>${m.text||''}</div><div style="font-size:.65rem;color:rgba(255,153,153,0.6);margin-top:4px;">${t} · NeonServe Safety</div></div></div>`;
+  }
   const isMe = m.senderid === myId || m.senderrole === 'customer';
-  const side = isMe ? 'me' : 'them';
   const avatar = isMe ? 'Y' : (custActiveOrder?.smInitials?.[0] || 'S');
   const time = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
   const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
-  const bubbleStyle = isMe
-    ? 'background:linear-gradient(135deg,rgba(0,245,255,.2),rgba(0,255,136,.15));border:1px solid rgba(0,245,255,.2);'
-    : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
-  return `<div style="display:flex;gap:8px;align-items:flex-end;flex-direction:${isMe ? 'row-reverse' : 'row'};">
-    <div style="width:30px;height:30px;border-radius:50%;background:${isMe ? 'linear-gradient(135deg,#00f5ff,#00ff88)' : 'linear-gradient(135deg,#7c3aed,#a855f7)'};display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:${isMe ? '#0a0a0f' : '#fff'};flex-shrink:0;">${avatar}</div>
-    <div style="max-width:65%;${isMe ? 'align-items:flex-end;' : ''}display:flex;flex-direction:column;gap:2px;">
-      ${m.text ? `<div style="${bubbleStyle}border-radius:12px;padding:8px 12px;font-size:.87rem;color:#fff;">${m.text}</div>` : ''}
-      ${photosHtml}
-      <div style="font-size:.68rem;color:#8b97a9;${isMe ? 'text-align:right;' : ''}">${time}</div>
-    </div>
-  </div>`;
+  const bubbleStyle = isMe ? 'background:linear-gradient(135deg,rgba(0,245,255,.2),rgba(0,255,136,.15));border:1px solid rgba(0,245,255,.2);' : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
+  return `<div style="display:flex;gap:8px;align-items:flex-end;flex-direction:${isMe ? 'row-reverse' : 'row'};"><div style="width:30px;height:30px;border-radius:50%;background:${isMe ? 'linear-gradient(135deg,#00f5ff,#00ff88)' : 'linear-gradient(135deg,#7c3aed,#a855f7)'};display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:${isMe ? '#0a0a0f' : '#fff'};flex-shrink:0;">${avatar}</div><div style="max-width:65%;${isMe ? 'align-items:flex-end;' : ''}display:flex;flex-direction:column;gap:2px;">${m.text ? `<div style="${bubbleStyle}border-radius:12px;padding:8px 12px;font-size:.87rem;color:#fff;">${m.text}</div>` : ''}${photosHtml}<div style="font-size:.68rem;color:#8b97a9;${isMe ? 'text-align:right;' : ''}">${time}</div></div></div>`;
 }
 
 function custRenderPhotoPreview() {
   const prev = document.getElementById('cust-photo-preview');
+  if (!prev) return;
   prev.innerHTML = custPendingPhotos.map((p, i) => `
     <div style="position:relative;display:inline-block">
       <img src="${p}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #00f5ff">
-      <button onclick="custRemovePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#ff4757;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1">?</button>
+      <button onclick="custRemovePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#ff4757;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1">✕</button>
     </div>`).join('');
 }
 
@@ -1175,12 +1169,72 @@ document.getElementById('cust-file-input')?.addEventListener('change', function(
   });
 });
 
+/* ── CUSTOMER CHAT SAFETY ENGINE ── */
+const CUST_FORBIDDEN_KEYWORDS = [
+  /\bcall me\b/i, /\bphone number\b/i, /\bphone no\b/i,
+  /\bmobile no\b/i, /\bmobile number\b/i,
+  /\bwhatsapp no\b/i, /\bwhatsapp number\b/i, /\bwhatsapp num\b/i,
+  /\bcontact me\b/i, /\bmy number\b/i, /\bmy contact\b/i,
+];
+const PHONE_REGEX_CUST = /(?<!\d)(\+91[\s\-]?)?[6-9]\d[\s\-]?\d{4}[\s\-]?\d{4}(?!\d)/;
+
+async function logChatViolationCust({ orderId, messageText, violationType }) {
+  try {
+    if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
+    const u = NSStore.getCurrentCustomer();
+    await NSStore.supabase.from('chat_violations').insert([{
+      sm_id:          null,
+      sm_name:        null,
+      customer_id:    u?.id || null,
+      customer_name:  u ? `${u.firstName||''} ${u.lastName||''}`.trim() : null,
+      order_id:       orderId,
+      message_text:   messageText,
+      violation_type: violationType,
+      sender_role:    'customer',
+      violated_at:    new Date().toISOString(),
+      reviewed:       false,
+    }]);
+  } catch(e) {
+    console.warn('[NeonServe] Customer chat violation log failed:', e.message);
+  }
+}
+
 async function custSendMsg() {
   const input = document.getElementById('cust-chat-input');
   const text = input.value.trim();
   if (!custActiveOrder || (!text && custPendingPhotos.length === 0)) return;
   if (custActiveOrder.status === 'completed' || custActiveOrder.status === 'cancelled') return;
   const btn = document.getElementById('cust-send-btn');
+
+  // Customers cannot share phone numbers or forbidden contact keywords in any chat
+  if (text) {
+    const hasPhone   = PHONE_REGEX_CUST.test(text);
+    const hasKeyword = CUST_FORBIDDEN_KEYWORDS.some(kw => kw.test(text));
+    if (hasPhone || hasKeyword) {
+      input.value = '';
+      showToast(
+        hasPhone
+          ? '🚫 Phone numbers are not allowed in chat.'
+          : '⚠️ Message blocked — contact exchange not permitted.',
+        'error'
+      );
+      logChatViolationCust({ orderId: custActiveOrder.orderId, messageText: text, violationType: hasPhone ? 'phone_number' : 'forbidden_keyword' });
+      // Auto-admin notice message
+      const warningText = hasPhone
+        ? '🚨 [Admin Notice] You attempted to share a phone number. If you arrange an offline deal outside the app, NeonServe does NOT guarantee any service completion or refund. All transactions must go through the platform for your protection.'
+        : '⚠️ [Admin Notice] A contact-related message was blocked. Arranging offline deals removes your safety net — please use the in-app chat only.';
+      try {
+        await NSStore.sendMessage({ orderId: custActiveOrder.orderId, senderId: 'system', senderRole: 'system', text: warningText, photos: [] });
+        const msgsEl = document.getElementById('cust-chat-messages');
+        const u2 = NSStore.getCurrentCustomer();
+        msgsEl.insertAdjacentHTML('beforeend', custBuildRow({ senderid:'system', senderrole:'system', text: warningText, createdat: new Date().toISOString(), photos:[] }, u2?.id));
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+      } catch(e2) {}
+      input.focus();
+      return;
+    }
+  }
+
   btn.disabled = true;
   try {
     const user = NSStore.getCurrentCustomer();
@@ -1191,7 +1245,11 @@ async function custSendMsg() {
       text,
       photos: [...custPendingPhotos],
     });
-    if (sent) { const msgsEl = document.getElementById('cust-chat-messages'); msgsEl.insertAdjacentHTML('beforeend', custBuildRow(sent, user?.id)); msgsEl.scrollTop = msgsEl.scrollHeight; }
+    if (sent) {
+      const msgsEl = document.getElementById('cust-chat-messages');
+      msgsEl.insertAdjacentHTML('beforeend', custBuildRow(sent, user?.id));
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }
     input.value = ''; custPendingPhotos = []; custRenderPhotoPreview();
   } catch(e) { showToast('Send failed: ' + e.message, 'error'); }
   finally { btn.disabled = false; input.focus(); }
