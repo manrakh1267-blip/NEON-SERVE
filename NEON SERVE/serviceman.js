@@ -1668,10 +1668,10 @@ document.getElementById('prof-form').addEventListener('submit', async e => {
       } catch(err){}
     }
 
-    showToast('? Profile saved successfully!', 'success');
+    showToast('✅ Profile saved successfully!', 'success');
   } catch (err) {
     console.error('Error saving profile:', err);
-    showToast('? Failed to save profile.', 'error');
+    showToast('❌ Failed to save profile.', 'error');
   }
 
   btn.textContent = 'Save Changes'; btn.disabled = false;
