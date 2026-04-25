@@ -349,7 +349,11 @@ document.querySelectorAll('.link-btn[data-panel], .btn[data-panel]').forEach(btn
 /* ── 5. SIDEBAR COLLAPSE ── */
 const sidebar = document.getElementById('sm-sidebar');
 document.getElementById('sm-collapse-btn').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
-document.getElementById('sm-menu-btn').addEventListener('click', () => sidebar.classList.toggle('mobile-open'));
+document.getElementById('sm-menu-btn').addEventListener('click', () => {
+  sidebar.classList.toggle('mobile-open');
+  const overlay = document.getElementById('sm-sidebar-overlay');
+  if (overlay) overlay.classList.toggle('show', sidebar.classList.contains('mobile-open'));
+});
 
 /* ── 6. ONLINE / OFFLINE TOGGLE ── */
 const onlineToggle = document.getElementById('sm-online-toggle');
