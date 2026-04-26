@@ -17,6 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=1.1" />
   <link rel="stylesheet" href="mobile.css" />
+  <link rel="stylesheet" href="mascot.css" />
   <script>
     /* ── APK / Installed PWA: redirect to login if not logged in ── */
     (function() {
@@ -618,9 +619,16 @@
   <!-- Toast notification -->
   <div class="toast" id="toast" role="alert" aria-live="polite"></div>
 
+  <!-- ========== SCROLL MASCOT ========== -->
+  <div id="ns-mascot" class="ns-mascot" aria-hidden="true">
+    <img id="ns-mascot-img" src="assets/mascot-laugh.png" alt="" />
+    <div id="ns-mascot-zzz" class="mascot-zzz">Zzz...</div>
+  </div>
+
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="app.js"></script>
+  <script src="mascot.js"></script>
   <script>
     (function() {
       const smRaw   = localStorage.getItem('ns_sm_user');
