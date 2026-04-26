@@ -2834,12 +2834,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 }
 .faq-item.active .faq-icon { transform: rotate(45deg); color: #ff6b6b; }
 .faq-item.active { border-color: var(--cyan); box-shadow: 0 4px 20px rgba(0,245,255,0.08); }
-.faq-answer {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
-  background: rgba(0,0,0,0.1);
-}
+
 
 
 
