@@ -3004,7 +3004,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 .faq-question {
   width: 100%;
   text-align: left;
-  padding: 24px;
+  padding: 22px 24px 22px 32px;
   background: transparent;
   border: none;
   font-family: 'Space Grotesk', sans-serif;
@@ -3033,7 +3033,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 }
 [data-theme="light"] .faq-answer { background: rgba(0,0,0,0.02); }
 .faq-answer p {
-  padding: 14px 26px 18px;
+  padding: 14px 26px 18px 32px;
   margin: 0;
   font-size: 0.78rem;
   font-weight: 400;
