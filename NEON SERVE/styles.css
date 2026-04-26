@@ -3016,15 +3016,21 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   justify-content: space-between;
   align-items: center;
   outline: none;
+  list-style: none;
 }
+.faq-question::-webkit-details-marker { display: none; }
+.faq-question::marker { display: none; }
 .faq-icon {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   color: var(--cyan);
   transition: transform var(--t-base);
   font-weight: 400;
   line-height: 1;
+  flex-shrink: 0;
 }
+.faq-item[open] > .faq-question .faq-icon,
 .faq-item.active .faq-icon { transform: rotate(45deg); color: #ff6b6b; }
+.faq-item[open],
 .faq-item.active { border-color: var(--cyan); box-shadow: 0 4px 20px rgba(0,245,255,0.08); }
 .faq-answer {
   overflow: hidden;
