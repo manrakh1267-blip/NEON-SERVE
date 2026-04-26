@@ -2992,7 +2992,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
    ============================================================ */
 .faq-section { background: transparent; padding: 100px 0; }
 [data-theme="light"] .faq-section { background: #f8faff; }
-.faq-accordion { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.faq-accordion { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 .faq-item {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -3008,7 +3008,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   background: transparent;
   border: none;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1rem;
+  font-size: 1.08rem;
   font-weight: 700;
   color: #ffffff;
   cursor: pointer;
