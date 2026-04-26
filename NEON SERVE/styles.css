@@ -24,13 +24,13 @@
 
   /* Dark theme */
 
-  --bg-base: #050810;
+  --bg-base: #000000;
 
-  --bg-surface: #0d1117;
+  --bg-surface: #030507;
 
-  --bg-card: #111827;
+  --bg-card: #080d13;
 
-  --bg-card-hover: #141f2e;
+  --bg-card-hover: #0c1219;
 
   --border: rgba(255,255,255,0.07);
 
@@ -197,7 +197,7 @@ input, select, textarea { font-family: inherit; }
 
   background: var(--grad-primary);
 
-  color: #050810;
+  color: #000000;
 
   box-shadow: 0 2px 12px rgba(0,245,255,0.25);
 
@@ -1822,7 +1822,7 @@ section { padding: 100px 0; }
 
   display: flex; align-items: center; justify-content: center;
 
-  font-weight: 700; font-size: 1rem; color: #050810;
+  font-weight: 700; font-size: 1rem; color: #000000;
 
   flex-shrink: 0;
 
@@ -1932,7 +1932,7 @@ section { padding: 100px 0; }
 
   background: #f0f4f8;
 
-  color: #0d1117;
+  color: #030507;
 
 }
 
@@ -2414,7 +2414,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
 }
 
-.auth-tab.active { color: #050810; }
+.auth-tab.active { color: #000000; }
 
 .auth-tab-indicator {
 
@@ -2506,7 +2506,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
 }
 
-[data-theme="light"] .input-wrap input { background: #f0f4f8; color: #0d1117; }
+[data-theme="light"] .input-wrap input { background: #f0f4f8; color: #030507; }
 
 .input-wrap input::placeholder { color: var(--text-muted); }
 
@@ -2736,7 +2736,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
   content: ''; width: 8px; height: 5px;
 
-  border-left: 2px solid #050810; border-bottom: 2px solid #050810;
+  border-left: 2px solid #000000; border-bottom: 2px solid #000000;
 
   transform: rotate(-45deg) translateY(-1px);
 
@@ -2930,7 +2930,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
   content: ''; width: 8px; height: 5px;
 
-  border-left: 2px solid #050810; border-bottom: 2px solid #050810;
+  border-left: 2px solid #000000; border-bottom: 2px solid #000000;
 
   transform: rotate(-45deg) translateY(-1px);
 
@@ -3066,8 +3066,8 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   transition: transform var(--t-base), box-shadow var(--t-base);
 }
 .promo-banner-img:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 32px 80px rgba(0,245,255,0.12);
+  transform: none;
+  box-shadow: none;
 }
 @media (max-width: 768px) {
   .promo-banner-section {
