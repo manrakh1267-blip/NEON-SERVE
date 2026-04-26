@@ -622,6 +622,22 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="app.js"></script>
   <script>
+    /* FAQ Accordion */
+    document.querySelectorAll('.faq-question').forEach(function(button) {
+      button.addEventListener('click', function() {
+        var item = button.parentElement;
+        var answer = item.querySelector('.faq-answer');
+        document.querySelectorAll('.faq-item').forEach(function(other) {
+          if (other !== item) {
+            other.classList.remove('active');
+            other.querySelector('.faq-answer').style.maxHeight = null;
+          }
+        });
+        item.classList.toggle('active');
+        answer.style.maxHeight = item.classList.contains('active') ? answer.scrollHeight + 'px' : null;
+      });
+    });
+  </script>
     (function() {
       const smRaw   = localStorage.getItem('ns_sm_user');
       const userRaw = localStorage.getItem('ns_user');

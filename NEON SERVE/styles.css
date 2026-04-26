@@ -2800,7 +2800,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
    ============================================================ */
 .faq-section { background: var(--bg-surface); padding: 100px 0; }
 [data-theme="light"] .faq-section { background: #f8faff; }
-.faq-accordion { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.faq-accordion { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .faq-item {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -2836,8 +2836,9 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 .faq-item.active { border-color: var(--cyan); box-shadow: 0 4px 20px rgba(0,245,255,0.08); }
 .faq-answer {
   max-height: 0;
-  content: ''; flex: 1; height: 1px; background: var(--border);
-
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+  background: rgba(0,0,0,0.1);
 }
 
 
@@ -2994,7 +2995,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
    ============================================================ */
 .faq-section { background: transparent; padding: 100px 0; }
 [data-theme="light"] .faq-section { background: #f8faff; }
-.faq-accordion { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.faq-accordion { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .faq-item {
   background: var(--bg-card);
   border: 1px solid var(--border);
