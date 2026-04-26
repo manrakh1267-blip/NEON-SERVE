@@ -622,6 +622,21 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="app.js"></script>
 
+  <!-- FAQ accordion: close others when one opens -->
+  <script>
+    document.querySelectorAll('.faq-item').forEach(function(details) {
+      details.addEventListener('toggle', function() {
+        if (details.open) {
+          document.querySelectorAll('.faq-item').forEach(function(other) {
+            if (other !== details && other.open) {
+              other.removeAttribute('open');
+            }
+          });
+        }
+      });
+    });
+  </script>
+
   <script>
     (function() {
       const smRaw   = localStorage.getItem('ns_sm_user');
