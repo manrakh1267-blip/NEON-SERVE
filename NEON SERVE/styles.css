@@ -2992,7 +2992,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
    ============================================================ */
 .faq-section { background: transparent; padding: 100px 0; }
 [data-theme="light"] .faq-section { background: #f8faff; }
-.faq-accordion { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.faq-accordion { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 .faq-item {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -3039,13 +3039,14 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 }
 [data-theme="light"] .faq-answer { background: rgba(0,0,0,0.02); }
 .faq-answer p {
-  padding: 14px 26px 18px 32px;
+  padding: 14px 40px 18px 40px;
   margin: 0;
   font-size: 0.78rem;
   font-weight: 400;
   color: rgba(140, 155, 175, 0.72);
   line-height: 1.8;
   letter-spacing: 0.01em;
+  text-align: center;
 }
 
 /* ============================================================
