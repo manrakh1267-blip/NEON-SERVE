@@ -3056,17 +3056,25 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   background: #f8faff;
 }
 .promo-banner-img {
-  width: 100%;
-  max-width: 100%;
+  width: calc(100% - 80px);
+  max-width: 1100px;
+  margin: 0 auto;
   display: block;
+  border-radius: 24px;
   object-fit: cover;
-  transition: opacity var(--t-base);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  transition: transform var(--t-base), box-shadow var(--t-base);
 }
 .promo-banner-img:hover {
-  opacity: 0.9;
+  transform: translateY(-4px);
+  box-shadow: 0 32px 80px rgba(0,245,255,0.12);
 }
 @media (max-width: 768px) {
   .promo-banner-section {
     padding: 0 0 60px 0;
+  }
+  .promo-banner-img {
+    width: calc(100% - 32px);
+    border-radius: 16px;
   }
 }
