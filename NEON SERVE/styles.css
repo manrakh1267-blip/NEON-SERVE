@@ -2831,9 +2831,11 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   transition: transform var(--t-base);
   font-weight: 400;
   line-height: 1;
-}
-.faq-item.active .faq-icon { transform: rotate(45deg); color: #ff6b6b; }
-.faq-item.active { border-color: var(--cyan); box-shadow: 0 4px 20px rgba(0,245,255,0.08); }
+.faq-question::-webkit-details-marker { display: none; }
+.faq-question { list-style: none; }
+.faq-item[open] .faq-icon { transform: rotate(45deg); color: #ff6b6b; }
+.faq-item[open] { border-color: var(--cyan); box-shadow: 0 4px 20px rgba(0,245,255,0.08); }
+.faq-item[open] .faq-answer { max-height: 500px; }
 
 
 
