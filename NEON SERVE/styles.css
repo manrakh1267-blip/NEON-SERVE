@@ -2816,9 +2816,9 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   background: transparent;
   border: none;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
@@ -2835,7 +2835,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 .faq-question { list-style: none; }
 .faq-item[open] .faq-icon { transform: rotate(45deg); color: #ff6b6b; }
 .faq-item[open] { border-color: var(--cyan); box-shadow: 0 4px 20px rgba(0,245,255,0.08); }
-.faq-item[open] .faq-answer { max-height: 500px; }
+.faq-item[open] 
 
 
 
@@ -3008,9 +3008,9 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   background: transparent;
   border: none;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
@@ -3028,17 +3028,18 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 .faq-item.active { border-color: var(--cyan); box-shadow: 0 4px 20px rgba(0,245,255,0.08); }
 .faq-answer {
   overflow: hidden;
-  transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1);
-  background: rgba(255,255,255,0.03);
-  border-top: 1px solid rgba(255,255,255,0.06);
+  background: rgba(0, 245, 255, 0.04);
+  border-top: 1px solid rgba(0, 245, 255, 0.12);
 }
 [data-theme="light"] .faq-answer { background: rgba(0,0,0,0.02); }
 .faq-answer p {
-  padding: 18px 24px 22px;
+  padding: 16px 26px 20px;
   margin: 0;
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #8b97a9;
+  line-height: 1.85;
+  letter-spacing: 0.015em;
 }
 
 /* ============================================================
