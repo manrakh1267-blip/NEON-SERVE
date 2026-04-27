@@ -210,15 +210,32 @@ const isUpcoming = (s) => ['pending', 'assigned', 'accepted_by_sm', 'estimated',
 initDashboard();
 
 function bookingItemHTML(b) {
+  const stClass = b.status === 'upcoming' ? 'ongoing' : b.status;
+  // Final agreed price after all bargaining
+  let priceHtml = '';
+  if (['upcoming','ongoing','completed'].includes(b.status)) {
+    const finalPrice = b.counterBargain || b.estimate?.total || b.rawAmount;
+    priceHtml = finalPrice ? `<span class="booking-amount-sm">₹${finalPrice}</span>` : `<span class="booking-amount-sm">${b.amount}</span>`;
+  } else if (b.status === 'bargaining') {
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--amber);font-size:.72rem">Your Offer: ₹${b.bargainAmount}</span>`;
+  } else if (b.status === 'counter_bargaining') {
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--purple);font-size:.72rem">Serviceman Counter: ₹${b.counterBargain}</span>`;
+  } else if (b.status === 'estimated') {
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">Estimate: ₹${b.estimate?.total || 0}</span>`;
+  } else {
+    priceHtml = `<span class="booking-amount-sm">${b.amount || '—'}</span>`;
+  }
   return `
-    <div class="booking-item" onclick="openBookingDetail('${b.id}')" style="cursor:pointer">
-      <div class="booking-item-icon" style="background:rgba(0,245,255,.08)">${b.icon}</div>
-      <div class="booking-item-body">
-        <div class="booking-item-title">${b.service}</div>
-        <div class="booking-item-meta">📅 ${b.date} · 👷 ${b.tech}</div>
+    <div class="booking-item-compact" onclick="openBookingDetail('${b.id}')" style="cursor:pointer">
+      <div class="booking-item-icon-sm">${b.icon}</div>
+      <div class="booking-item-center">
+        <div class="booking-item-service">${b.service}</div>
+        <div class="booking-item-id">${b.id}</div>
       </div>
-      <span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span>
-      <span class="booking-amount">${b.amount}</span>
+      <div class="booking-item-right">
+        <span class="booking-status status-${stClass}">${statusLabel(b.status)}</span>
+        ${priceHtml}
+      </div>
     </div>
   `;
 }
@@ -266,7 +283,7 @@ function renderBookingsTable(filter) {
       <td data-label="Type"><span style="font-size:0.78rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${b.type || 'Standard'}</span></td>
       <td data-label="Date">${b.date}</td>
       <td data-label="Technician">${techCell}</td>
-      <td data-label="Status"><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${b.status === 'upcoming' ? 'Ongoing' : capitalise(b.status)}</span></td>
+      <td data-label="Status"><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${statusLabel(b.status)}</span></td>
       <td data-label="Amount" style="font-weight:600">
         ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
         ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
@@ -804,8 +821,9 @@ function switchPanel(name) {
   if (targetNav)   targetNav.classList.add('active');
   if (mobTargetNav) mobTargetNav.classList.add('active');
   if (pageTitle)   pageTitle.textContent = pageTitles[name] || name;
-  // Close mobile sidebar
+  // Close mobile sidebar + overlay
   document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebar-overlay')?.classList.remove('active');
 }
 
 navItems.forEach(btn => {
@@ -834,7 +852,13 @@ document.getElementById('sidebar-collapse')?.addEventListener('click', () => {
 
 /* â”€â”€ 7. MOBILE TOPBAR MENU â”€â”€ */
 document.getElementById('topbar-menu')?.addEventListener('click', () => {
-  sidebar.classList.toggle('mobile-open');
+  const isOpen = sidebar.classList.toggle('mobile-open');
+  document.getElementById('sidebar-overlay')?.classList.toggle('active', isOpen);
+});
+// Tap dark overlay area to close sidebar
+document.getElementById('sidebar-overlay')?.addEventListener('click', () => {
+  sidebar.classList.remove('mobile-open');
+  document.getElementById('sidebar-overlay').classList.remove('active');
 });
 
 /* â”€â”€ 8. THEME TOGGLE â”€â”€ */
@@ -972,6 +996,22 @@ document.getElementById('export-data-btn')?.addEventListener('click', () => {
 
 /* â”€â”€ 15. HELPERS â”€â”€ */
 function capitalise(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
+
+function statusLabel(s) {
+  const map = {
+    pending:            'Pending',
+    assigned:           'Assigned',
+    accepted_by_sm:     'Accepted by Serviceman',
+    estimated:          'Estimate Ready',
+    bargaining:         'Bargaining',
+    counter_bargaining: 'Counter Offer',
+    upcoming:           'Ongoing',
+    ongoing:            'Ongoing',
+    completed:          'Completed',
+    cancelled:          'Cancelled',
+  };
+  return map[s] || capitalise(s);
+}
 
 function formatDate(d) {
   if (!d) return '—';
@@ -1160,9 +1200,9 @@ window.custRemovePhoto = (i) => { custPendingPhotos.splice(i, 1); custRenderPhot
 document.getElementById('cust-photo-btn')?.addEventListener('click', () => document.getElementById('cust-file-input')?.click());
 document.getElementById('cust-file-input')?.addEventListener('change', function() {
   const files = Array.from(this.files); this.value = '';
-  if (custPendingPhotos.length >= 2) { showToast('Max 2 photos per message.', 'error'); return; }
-  files.slice(0, 2 - custPendingPhotos.length).forEach(file => {
-    if (file.size > 100 * 1024) { showToast(`"${file.name}" exceeds 100KB limit.`, 'error'); return; }
+  if (custPendingPhotos.length >= 3) { showToast('Max 3 photos per message.', 'error'); return; }
+  files.slice(0, 3 - custPendingPhotos.length).forEach(file => {
+    if (file.size > 5 * 1024 * 1024) { showToast(`“${file.name}” exceeds 5 MB limit.`, 'error'); return; }
     const reader = new FileReader();
     reader.onload = e => { custPendingPhotos.push(e.target.result); custRenderPhotoPreview(); };
     reader.readAsDataURL(file);
@@ -1259,7 +1299,7 @@ async function custSendMsg() {
   const text = input.value.trim();
   if (!custActiveOrder || (!text && custPendingPhotos.length === 0)) return;
   if (custActiveOrder.status === 'completed' || custActiveOrder.status === 'cancelled') return;
-  const btn = document.getElementById('cust-send-btn');
+  const btn = document.getElementById('cust-send-btn'); // may be null if button hidden
 
   // Run comprehensive safety check
   if (text) {
@@ -1295,7 +1335,7 @@ async function custSendMsg() {
     }
   }
 
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   try {
     const user = NSStore.getCurrentCustomer();
     const sent = await NSStore.sendMessage({
@@ -1312,7 +1352,7 @@ async function custSendMsg() {
     }
     input.value = ''; custPendingPhotos = []; custRenderPhotoPreview();
   } catch(e) { showToast('Send failed: ' + e.message, 'error'); }
-  finally { btn.disabled = false; input.focus(); }
+  finally { if (btn) btn.disabled = false; input.focus(); }
 }
 
 document.getElementById('cust-send-btn')?.addEventListener('click', custSendMsg);
