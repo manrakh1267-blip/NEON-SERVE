@@ -1262,6 +1262,8 @@ input, select, textarea { font-family: inherit; }
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow: hidden;
+  border-radius: var(--r-xl);
 }
 
 
