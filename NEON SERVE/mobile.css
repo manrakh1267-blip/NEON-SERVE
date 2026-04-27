@@ -187,7 +187,7 @@ body {
     backdrop-filter: blur(4px);
     display: none;
   }
-  .sidebar-overlay.visible { display: block; }
+  .sidebar-overlay.active { display: block; }
 
   /* Main takes full width */
   .main-wrap {
@@ -315,17 +315,35 @@ body {
   .pwd-form-row { grid-template-columns: 1fr !important; }
   .form-row-2 { grid-template-columns: 1fr !important; }
 
-  /* Messages panel — full height stack */
-  #panel-messages > div {
+  /* Messages panel — full-height flex, NO scroll on panel itself */
+  #panel-messages.active {
+    display: flex !important;
     flex-direction: column !important;
-    height: auto !important; min-height: auto !important;
+    overflow: hidden !important;
+    padding: 12px 12px 0 !important;
   }
-  #panel-messages .glass-card:first-child {
-    width: 100% !important; min-width: unset !important;
-    height: 200px !important;
+  .chat-layout {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
   }
-  #panel-messages .glass-card:last-child {
-    height: 350px !important;
+  .chat-contacts {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-height: 160px !important;
+    flex-shrink: 0 !important;
+  }
+  .chat-main {
+    flex: 1 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    margin-bottom: 8px;
   }
 
   /* Modal — full screen on mobile */
