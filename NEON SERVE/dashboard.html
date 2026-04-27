@@ -2198,107 +2198,56 @@
 
 
 
-      <div style="display:flex;gap:16px;height:calc(100vh - 200px);min-height:400px;">
+      <div class="chat-layout">
 
-
-
-        <div class="glass-card" style="width:260px;min-width:200px;display:flex;flex-direction:column;overflow:hidden;padding:0;">
-
-
-
+        <!-- Contact / booking list -->
+        <div class="chat-contacts glass-card">
           <div style="padding:12px;border-bottom:1px solid rgba(255,255,255,.07);">
-
-
-
-            <input type="text" id="cust-chat-search" placeholder="Search bookings" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:8px 12px;font-size:.82rem;outline:none;box-sizing:border-box;"/>
-
-
-
+            <input type="text" id="cust-chat-search" placeholder="Search bookings"
+              style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:8px 12px;font-size:.82rem;outline:none;box-sizing:border-box;"/>
           </div>
-
-
-
           <div id="cust-contact-list" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
-
-
-
         </div>
 
+        <!-- Chat panel -->
+        <div class="chat-main glass-card">
 
-
-        <div class="glass-card" style="flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0;min-height:0;">
-
-
-
-          <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07);">
-
-
-
-            <div id="cust-chat-avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#00f5ff,#00ff88);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0a0f;">S</div>
-
-
-
-            <div><div id="cust-chat-name" style="font-weight:600;">Select a booking</div><div id="cust-chat-status" style="font-size:.72rem;color:#8b97a9;"></div></div>
-
-
-
+          <!-- Header -->
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;">
+            <div id="cust-chat-avatar" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#00f5ff,#00ff88);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0a0f;flex-shrink:0;">S</div>
+            <div style="flex:1;min-width:0;">
+              <div id="cust-chat-name" style="font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Select a booking</div>
+              <div id="cust-chat-status" style="font-size:.7rem;color:#8b97a9;"></div>
+            </div>
           </div>
 
+          <!-- Estimate banner -->
+          <div id="cust-chat-estimate" style="display:none;border-bottom:1px solid rgba(255,255,255,.07);padding:12px 16px;flex-shrink:0;"></div>
 
-
-          <div id="cust-chat-estimate" style="display:none; border-bottom:1px solid rgba(255,255,255,.07); padding:16px 18px; flex-shrink:0;"></div>
-
-
-
-          <div id="cust-chat-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;">
-
-
-
+          <!-- Messages -->
+          <div id="cust-chat-messages" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;">
             <div id="cust-chat-empty" style="margin:auto;text-align:center;color:#8b97a9;font-size:.82rem;">Select a booking to chat with your serviceman</div>
-
-
-
           </div>
 
+          <!-- Photo preview -->
+          <div id="cust-photo-preview" style="display:flex;gap:6px;padding:0 12px;flex-wrap:wrap;"></div>
 
-
-          <div id="cust-photo-preview" style="display:flex;gap:8px;padding:0 14px;flex-wrap:wrap;"></div>
-
-
-
-          <div id="cust-chat-input-row" style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);">
-
-
-
-            <button id="cust-photo-btn" title="Attach photos (max 3, 5 MB each)" style="background:rgba(0,245,255,.12);border:1px solid rgba(0,245,255,.2);color:#00f5ff;border-radius:10px;padding:8px 10px;cursor:pointer;flex-shrink:0;">
-
-
-
+          <!-- Input row -->
+          <div id="cust-chat-input-row" style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;">
+            <button id="cust-photo-btn" title="Attach photos (max 3, 5 MB each)"
+              style="background:rgba(0,245,255,.12);border:1px solid rgba(0,245,255,.2);color:#00f5ff;border-radius:10px;padding:8px 9px;cursor:pointer;flex-shrink:0;">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/></svg>
-
-
-
             </button>
-
-
-
             <input type="file" id="cust-file-input" accept="image/*" multiple style="display:none"/>
-
-
-
-            <input type="text" id="cust-chat-input" placeholder="Select a chat first" disabled style="flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:10px 14px;font-size:.88rem;outline:none;"/>
-
-
-
-
+            <input type="text" id="cust-chat-input" placeholder="Select a chat first" disabled
+              style="flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:9px 12px;font-size:.85rem;outline:none;"/>
+            <button id="cust-send-btn" disabled
+              style="background:linear-gradient(135deg,#00f5ff,#00ff88);border:none;border-radius:10px;padding:9px 13px;cursor:pointer;color:#0a0a0f;font-weight:700;flex-shrink:0;">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+            </button>
           </div>
-
-
 
         </div>
-
-
-
       </div>
 
 

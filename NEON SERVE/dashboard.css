@@ -1399,3 +1399,36 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 .booking-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;}
 .booking-amount-sm{font-size:.82rem;font-weight:700;color:var(--text-pri);}
 
+/* ── Messages / Chat layout ── */
+.chat-layout{
+  display:flex;gap:14px;
+  height:calc(100vh - 210px);min-height:360px;
+}
+.chat-contacts{
+  width:250px;min-width:200px;
+  display:flex;flex-direction:column;overflow:hidden;padding:0;flex-shrink:0;
+}
+.chat-main{
+  flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0;min-width:0;
+}
+
+@media(max-width:768px){
+  .chat-layout{
+    flex-direction:column;gap:8px;
+    height:auto;min-height:0;
+    /* Fill available panel space */
+    flex:1;overflow:hidden;
+  }
+  /* Panel itself must flex on mobile */
+  #panel-messages{display:flex;flex-direction:column;}
+  /* Override the generic .panel.active{display:block} */
+  #panel-messages.active{display:flex;}
+  .chat-contacts{
+    width:100%;min-width:0;
+    max-height:170px;flex-shrink:0;
+  }
+  .chat-main{
+    flex:1;min-height:260px;
+  }
+}
+
