@@ -1419,10 +1419,8 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
     /* Fill available panel space */
     flex:1;overflow:hidden;
   }
-  /* Panel itself must flex on mobile */
-  #panel-messages{display:flex;flex-direction:column;}
-  /* Override the generic .panel.active{display:block} */
-  #panel-messages.active{display:flex;}
+  /* Force flex ONLY when active — never override display:none for inactive panel */
+  #panel-messages.active{display:flex !important;flex-direction:column !important;overflow:hidden !important;}
   .chat-contacts{
     width:100%;min-width:0;
     max-height:170px;flex-shrink:0;

@@ -315,26 +315,26 @@ body {
   .pwd-form-row { grid-template-columns: 1fr !important; }
   .form-row-2 { grid-template-columns: 1fr !important; }
 
-  /* Messages panel — full-height flex, NO scroll on panel itself */
+  /* Messages panel — fixed-height flex; bottom pad clears the mobile nav bar */
   #panel-messages.active {
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
-    padding: 12px 12px 0 !important;
+    /* top 10 + bottom = nav-height(60) + 8 safety = 68 */
+    padding: 10px 10px calc(var(--mob-nav-h) + 8px) !important;
   }
   .chat-layout {
     flex: 1 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 8px !important;
-    height: auto !important;
+    gap: 6px !important;
     min-height: 0 !important;
     overflow: hidden !important;
   }
   .chat-contacts {
     width: 100% !important;
     min-width: 0 !important;
-    max-height: 160px !important;
+    max-height: 150px !important;
     flex-shrink: 0 !important;
   }
   .chat-main {
@@ -343,7 +343,6 @@ body {
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
-    margin-bottom: 8px;
   }
 
   /* Modal — full screen on mobile */
