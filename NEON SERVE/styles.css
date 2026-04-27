@@ -1254,8 +1254,8 @@ input, select, textarea { font-family: inherit; }
 
 
 .hero-marquees {
-  width: calc(100vw - 80px);
-  max-width: 1600px;
+  width: calc(100vw - 140px);
+  max-width: 1400px;
   position: relative;
   left: 50%;
   transform: translateX(-50%);
