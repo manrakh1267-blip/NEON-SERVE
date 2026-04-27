@@ -1262,9 +1262,6 @@ input, select, textarea { font-family: inherit; }
   display: flex;
   flex-direction: column;
   gap: 16px;
-  /* Mask to fade out edges */
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
 
