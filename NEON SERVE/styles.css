@@ -1684,8 +1684,17 @@ section { padding: 100px 0; }
   transition: transform var(--t-base), box-shadow var(--t-base);
   background: var(--bg-card);
   animation: floatAnimation 6s ease-in-out infinite;
-  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+}
+.step-app-mockup::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 150px;
+  background: linear-gradient(to top, var(--bg-base) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 10;
 }
 #step-1 .step-app-mockup { animation-delay: 0s; }
 #step-2 .step-app-mockup { 
