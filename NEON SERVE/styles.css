@@ -1684,6 +1684,8 @@ section { padding: 100px 0; }
   transition: transform var(--t-base), box-shadow var(--t-base);
   background: var(--bg-card);
   animation: floatAnimation 6s ease-in-out infinite;
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
 }
 #step-1 .step-app-mockup { animation-delay: 0s; }
 #step-2 .step-app-mockup { 
