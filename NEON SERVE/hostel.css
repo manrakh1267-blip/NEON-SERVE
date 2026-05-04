@@ -678,9 +678,11 @@ body {
 
   max-width: 320px; display: flex; align-items: center; gap: 10px;
 
+  pointer-events: none;
+
 }
 
-.h-toast.show { transform: none; opacity: 1; }
+.h-toast.show { transform: none; opacity: 1; pointer-events: auto; }
 
 .h-toast.success { border-color: rgba(0,255,136,0.3); }
 
