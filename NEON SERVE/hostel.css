@@ -248,6 +248,16 @@ body {
 
 .h-topbar-title { font-size: 17px; font-weight: 600; }
 
+.h-hamburger {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  margin-right: 12px;
+  padding: 4px;
+}
+
 .h-topbar-right { display: flex; align-items: center; gap: 12px; }
 
 .h-plan-chip {
@@ -718,8 +728,28 @@ body {
 
 @media (max-width: 768px) {
 
-  /* Hide desktop sidebar completely */
-  .h-sidebar { display: none !important; }
+  /* Slide-in mobile sidebar */
+  .h-sidebar { 
+    position: fixed !important;
+    left: -100% !important;
+    top: 0; bottom: 0;
+    z-index: 500 !important;
+    width: 260px !important;
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+  .h-sidebar.mobile-open {
+    left: 0 !important;
+    box-shadow: 8px 0 60px rgba(0,0,0,0.7) !important;
+  }
+  .h-sidebar-overlay {
+    position: fixed; inset: 0; z-index: 499;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    display: none;
+  }
+  .h-sidebar-overlay.active { display: block; }
+  
+  .h-hamburger { display: flex; }
 
   /* Main takes full width with no left margin */
   .h-main { margin-left: 0; padding-bottom: 76px; }
