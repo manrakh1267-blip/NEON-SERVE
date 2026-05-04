@@ -1264,6 +1264,8 @@ input, select, textarea { font-family: inherit; }
   gap: 16px;
   overflow: hidden;
   border-radius: var(--r-xl);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
 }
 
 
