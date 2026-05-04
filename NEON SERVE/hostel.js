@@ -30,18 +30,14 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 function restrictStudentUI() {
-  // Hide Profile, Plan, and Rooms nav items
-  const planBtn = document.getElementById('hnav-plan');
-  const profileBtn = document.getElementById('hnav-profile');
-  const roomsBtn = document.getElementById('hnav-rooms'); // if it exists
-  if(planBtn) planBtn.style.display = 'none';
-  if(profileBtn) profileBtn.style.display = 'none';
-  if(roomsBtn) roomsBtn.style.display = 'none';
-  
+  // Hide Profile, Plan, and Rooms nav items (sidebar + bottom nav)
+  ['hnav-plan','hnav-profile','hnav-rooms','hbn-plan','hbn-profile','hbn-rooms'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
   // Also hide the topbar plan chip
   const chip = document.getElementById('topbar-plan-chip');
   if(chip) chip.style.display = 'none';
-  
   // Replace welcome sub text
   const sub = document.getElementById('welcome-sub');
   if(sub) sub.textContent = 'Book services for your room directly.';
@@ -64,18 +60,33 @@ function showToast(msg, type = 'success') {
 }
 
 function showPanel(name) {
+  // Deactivate all panels
   document.querySelectorAll('.h-panel').forEach(p => p.classList.remove('active'));
+  // Deactivate sidebar nav items
   document.querySelectorAll('.h-nav-item').forEach(b => b.classList.remove('active'));
-  const panel = document.getElementById(`panel-${name}`);
+  // Deactivate bottom nav items
+  document.querySelectorAll('.h-bn-item').forEach(b => b.classList.remove('active'));
+
+  const panel  = document.getElementById(`panel-${name}`);
   const navBtn = document.getElementById(`hnav-${name}`);
-  if (panel) panel.classList.add('active');
+  const bnBtn  = document.getElementById(`hbn-${name}`);
+
+  if (panel)  panel.classList.add('active');
   if (navBtn) navBtn.classList.add('active');
+  if (bnBtn)  bnBtn.classList.add('active');
+
   const titles = { dashboard:'Dashboard', plan:'My Plan', book:'Book Service', requests:'My Requests', profile:'Profile', rooms:'Manage Rooms' };
   document.getElementById('topbar-title').textContent = titles[name] || name;
+
+  // Scroll main content to top on panel switch (important on mobile)
+  const mainEl = document.querySelector('.h-main');
+  if (mainEl) mainEl.scrollTop = 0;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
   if (name === 'requests') loadRequests();
-  if (name === 'plan') renderPlanCards();
+  if (name === 'plan')      renderPlanCards();
   if (name === 'dashboard') refreshDashboard();
-  if (name === 'rooms') loadRooms();
+  if (name === 'rooms')     loadRooms();
 }
 
 function fmtDate(iso) {
@@ -684,9 +695,12 @@ async function loadRequests() {
       </tr>
       `;
     }).join('');
-    const badge = document.getElementById('req-nav-badge');
     const pending = BOOKINGS.filter(b => b.status === 'pending').length;
-    badge.textContent = pending; badge.style.display = pending ? '' : 'none';
+    // Sync badge on both sidebar and bottom nav
+    ['req-nav-badge', 'req-bn-badge'].forEach(id => {
+      const badge = document.getElementById(id);
+      if (badge) { badge.textContent = pending; badge.style.display = pending ? '' : 'none'; }
+    });
   } catch(e) { tbody.innerHTML = '<tr><td colspan="7" class="h-table-empty">Failed to load.</td></tr>'; }
 }
 
@@ -889,15 +903,25 @@ document.getElementById('hostel-profile-form').addEventListener('submit', async 
 });
 
 /* ── 15. NAV ── */
+// Sidebar nav
 document.querySelectorAll('.h-nav-item').forEach(btn => {
   btn.addEventListener('click', () => showPanel(btn.dataset.panel));
 });
 
+// Bottom nav (mobile)
+document.querySelectorAll('.h-bn-item[data-panel]').forEach(btn => {
+  btn.addEventListener('click', () => showPanel(btn.dataset.panel));
+});
+
 /* ── 16. LOGOUT ── */
-document.getElementById('hostel-logout-btn').addEventListener('click', () => {
+function doLogout() {
   localStorage.removeItem('ns_hostel_user');
   window.location.href = '/hostel-login';
-});
+}
+document.getElementById('hostel-logout-btn').addEventListener('click', doLogout);
+// Mobile bottom-nav logout button
+const mobileLogoutBtn = document.getElementById('hbn-logout-btn');
+if (mobileLogoutBtn) mobileLogoutBtn.addEventListener('click', doLogout);
 
 /* ── 17. BOOT ── */
 loadPricing();
