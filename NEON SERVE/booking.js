@@ -237,107 +237,81 @@ document.querySelectorAll('.svc-card').forEach(card => {
 document.getElementById('s1-next').addEventListener('click', () => goToStep(3));
 
 /* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
-   STEP 3 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â LOCATION
-ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
-const pinInput  = document.getElementById('bk-pincode');
-const pinArea   = document.getElementById('pincode-area');
-const pinLabel  = document.getElementById('pincode-label');
-
-const addrInput = document.getElementById('bk-address');
-const s2Next    = document.getElementById('s2-next');
-
-function checkS3() {
-  const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
-  const addrOk = addrInput.value.trim().length > 5;
-  const cityOk = !!CS.city;
-  s2Next.disabled = !(pinOk && addrOk && cityOk);
-}
-
-pinInput.addEventListener('input', e => {
-  const val = e.target.value.replace(/\D/g, '');
-  e.target.value = val;
-  CS.pincode = val;
-
-  // Reset
-  pinArea.className = 'pincode-area';
-  pinLabel.textContent = 'Enter pincode to detect area';
-  
-  
-  
-  document.getElementById('bk-city').value = '';
-  CS.city = '';
-  const sEl = document.getElementById('bk-state');
-  if (sEl) sEl.value = '';
-  CS.state = '';
-  checkS3(); updatePill();
-
-  if (val.length === 6) {
-    pinArea.className = 'pincode-area';
-    pinLabel.textContent = 'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â Detecting areaÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
-
-    fetch(`https://api.postalpincode.in/pincode/${val}`)
-      .then(r => r.json())
-      .then(data => {
-        if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
-          const offices = data[0].PostOffice;
-          const city    = offices[0].District || offices[0].Division;
-          const state   = offices[0].State;
-
-          // Populate dropdown with actual post office/locality names for this PIN
-          const seen = new Set();
-          const areaOptions = [];
-          offices.forEach(po => {
-            if (!seen.has(po.Name)) {
-              seen.add(po.Name);
-              areaOptions.push(po.Name);
-            }
-          });
-
-          
-            `<option value="${a}">${a}</option>`
-          ).join('');
-          
-
-          
-          
-
-          document.getElementById('bk-city').value = city;
-          CS.city = city;
-          const stateInput = document.getElementById('bk-state');
-          if (stateInput) stateInput.value = state;
-          CS.state = state;
-
-          pinArea.className = 'pincode-area matched';
-          pinLabel.textContent = `ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ ${city}, ${state} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â select your locality below`;
-
-          
-
-        } else {
-          pinArea.className = 'pincode-area error';
-          pinLabel.textContent = 'ÃƒÂ¢Ã…â€œÃ¢â‚¬â€œ Invalid PIN code ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â please check and try again';
-          
-          
-          
-        }
-        checkS3(); updatePill();
-      })
-      .catch(() => {
-        pinArea.className = 'pincode-area error';
-        pinLabel.textContent = 'ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â Could not fetch area. Please fill manually.';
-        
-        checkS3();
-      });
-  }
-});
-
-
-document.querySelectorAll('.pchip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    pinInput.value = chip.dataset.pin;
-    pinInput.dispatchEvent(new Event('input'));
-  });
-});
-
+/* ═══════════════════════════════════════════════════════════
+   STEP 3 — LOCATION
+═══════════════════════════════════════════════════════════ */
+const pinInput  = document.getElementById('bk-pincode');
+const pinArea   = document.getElementById('pincode-area');
+const pinLabel  = document.getElementById('pincode-label');
+const addrInput = document.getElementById('bk-address');
+const s2Next    = document.getElementById('s2-next');
+
+function checkS3() {
+  const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
+  const addrOk = addrInput.value.trim().length > 5;
+  const cityOk = !!CS.city;
+  s2Next.disabled = !(pinOk && addrOk && cityOk);
+}
+
+pinInput.addEventListener('input', e => {
+  const val = e.target.value.replace(/\D/g, '');
+  e.target.value = val;
+  CS.pincode = val;
+
+  // Reset
+  pinArea.className = 'pincode-area';
+  pinLabel.textContent = 'Enter pincode to detect area';
+  document.getElementById('bk-city').value = '';
+  CS.city = '';
+  const sEl = document.getElementById('bk-state');
+  if (sEl) sEl.value = '';
+  CS.state = '';
+  checkS3(); updatePill();
+
+  if (val.length === 6) {
+    pinArea.className = 'pincode-area';
+    pinLabel.textContent = '🔍 Detecting area…';
+
+    fetch(`https://api.postalpincode.in/pincode/${val}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
+          const offices = data[0].PostOffice;
+          const city    = offices[0].District || offices[0].Division;
+          const state   = offices[0].State;
+
+          document.getElementById('bk-city').value = city;
+          CS.city = city;
+          const stateInput = document.getElementById('bk-state');
+          if (stateInput) stateInput.value = state;
+          CS.state = state;
+
+          pinArea.className = 'pincode-area matched';
+          pinLabel.textContent = `✓ ${city}, ${state}`;
+
+        } else {
+          pinArea.className = 'pincode-area error';
+          pinLabel.textContent = '✖ Invalid PIN code — please check and try again';
+          CS.city = ''; CS.state = '';
+        }
+        checkS3(); updatePill();
+      })
+      .catch(() => {
+        pinArea.className = 'pincode-area error';
+        pinLabel.textContent = '⚠️ Could not fetch area. Please fill manually.';
+        checkS3();
+      });
+  }
+});
+
+
+document.querySelectorAll('.pchip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    pinInput.value = chip.dataset.pin;
+    pinInput.dispatchEvent(new Event('input'));
+  });
+});
+
 const detectBtn = document.getElementById('btn-detect-loc');
 if (detectBtn) {
   detectBtn.addEventListener('click', () => {
@@ -345,86 +319,88 @@ if (detectBtn) {
       alert("Geolocation is not supported by your browser.");
       return;
     }
-    
-    detectBtn.innerHTML = 'â³ Detecting...';
+
+    detectBtn.innerHTML = '⏳ Detecting...';
     detectBtn.disabled = true;
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
-          // Free reverse geocoding via Nominatim
+          // Free reverse geocoding via Nominatim (with User-Agent for accuracy)
           const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`, {
             headers: {
               'Accept-Language': 'en-US,en;q=0.9',
-              'User-Agent': 'NeonServe/1.0'
+              'User-Agent': 'NeonServe/1.0 (neon-serve.vercel.app)'
             }
           });
           const data = await res.json();
-          
+
           if (data && data.address) {
-            const address = data.address;
-            const pin = address.postcode;
-            
+            const pin = data.address.postcode;
+
             if (pin) {
               pinInput.value = pin;
               pinInput.dispatchEvent(new Event('input'));
-              
-              // Ensure we show the map
+
+              // Show Google Maps iframe with detected location
               const iframe = document.getElementById('gmap-iframe');
               const mapCont = document.getElementById('map-container');
               if (iframe && mapCont) {
                 iframe.src = `https://maps.google.com/maps?q=${latitude},${longitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
                 mapCont.style.display = 'block';
               }
-              
+
+              // Auto-fill address only if user hasn't typed much (still editable)
               setTimeout(() => {
-                if (addrInput.value.length < 5) {
+                if (addrInput.value.trim().length < 5) {
                   addrInput.value = data.display_name;
                   addrInput.dispatchEvent(new Event('input'));
                 }
-              }, 800);
+              }, 900);
             } else {
-              alert('Could not detect postal code from location. Please enter manually.');
+              alert('Could not detect postal code from your location. Please enter manually.');
             }
           } else {
-            alert('Could not resolve location. Please enter manually.');
+            alert('Could not resolve your location. Please enter manually.');
           }
         } catch (err) {
           console.error(err);
-          alert('Failed to detect location due to network error.');
+          alert('Failed to detect location due to a network error.');
         } finally {
-          detectBtn.innerHTML = 
+          detectBtn.innerHTML = `
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
               <circle cx="12" cy="9" r="2.5"/>
             </svg>
             Detect Location Automatically
-          ;
+          `;
           detectBtn.disabled = false;
         }
       },
       (error) => {
         console.error(error);
-        alert('Location access denied or unavailable.');
-        detectBtn.innerHTML = 
+        alert('Location access denied or unavailable. Please allow location access and try again.');
+        detectBtn.innerHTML = `
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
             <circle cx="12" cy="9" r="2.5"/>
           </svg>
           Detect Location Automatically
-        ;
+        `;
         detectBtn.disabled = false;
-      }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   });
 }
-addrInput.addEventListener('input', e => { CS.address = e.target.value; checkS3(); });
-s2Next.addEventListener('click', () => {
-  goToStep(4);
-  // Re-render calendar and slots every time step 4 is entered
-  setTimeout(() => { renderMockCal(); renderSlots(); }, 50);
-});
+
+addrInput.addEventListener('input', e => { CS.address = e.target.value; checkS3(); });
+s2Next.addEventListener('click', () => {
+  goToStep(4);
+  // Re-render calendar and slots every time step 4 is entered
+  setTimeout(() => { renderMockCal(); renderSlots(); }, 50);
+});
 
 /* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
    STEP 4 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â DATE & TIME
