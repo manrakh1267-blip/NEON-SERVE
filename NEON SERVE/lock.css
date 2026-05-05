@@ -1,0 +1,292 @@
+/* ============================================================
+   NEON SERVE — SITE LOCK OVERLAY
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap');
+
+#ns-lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 60% 40%, #0f0c29 0%, #090618 60%, #000 100%);
+  font-family: 'Outfit', sans-serif;
+  overflow: hidden;
+}
+
+/* ---- animated background grid ---- */
+#ns-lock-overlay::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background-image:
+    linear-gradient(rgba(99,0,255,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,0,255,.08) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridDrift 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes gridDrift {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(60px, 60px); }
+}
+
+/* ---- floating orbs ---- */
+.ns-lock-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  animation: orbFloat 8s ease-in-out infinite alternate;
+}
+.ns-lock-orb:nth-child(1) { width: 400px; height: 400px; background: rgba(99,0,255,.35); top: -10%; left: -10%; animation-duration: 9s; }
+.ns-lock-orb:nth-child(2) { width: 300px; height: 300px; background: rgba(0,180,255,.25); bottom: -5%; right: -5%; animation-duration: 11s; }
+.ns-lock-orb:nth-child(3) { width: 200px; height: 200px; background: rgba(255,60,120,.2); top: 50%; left: 55%; animation-duration: 7s; }
+
+@keyframes orbFloat {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(30px, -30px) scale(1.08); }
+}
+
+/* ---- card ---- */
+#ns-lock-card {
+  position: relative;
+  z-index: 2;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  padding: 48px 44px 44px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow:
+    0 0 0 1px rgba(99,0,255,.3),
+    0 32px 80px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(20px);
+  animation: cardIn .6s cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(40px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- construction badge ---- */
+#ns-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(135deg, #ffd60044 0%, #ff930022 100%);
+  border: 1px solid rgba(255,214,0,.35);
+  border-radius: 50px;
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #ffd600;
+  margin-bottom: 22px;
+  animation: badgePulse 2.4s ease-in-out infinite;
+}
+#ns-lock-badge span.dot {
+  width: 7px; height: 7px;
+  background: #ffd600;
+  border-radius: 50%;
+  animation: dotBlink 1.2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,214,0,.4); }
+  50%      { box-shadow: 0 0 0 8px rgba(255,214,0,0); }
+}
+@keyframes dotBlink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .2; }
+}
+
+/* ---- lock icon ---- */
+#ns-lock-icon {
+  width: 68px; height: 68px;
+  background: linear-gradient(135deg, #6300ff 0%, #b800ff 100%);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 20px;
+  box-shadow: 0 0 40px rgba(99,0,255,.55);
+  animation: iconPop .8s cubic-bezier(.34,1.56,.64,1) .2s both;
+}
+@keyframes iconPop {
+  from { transform: scale(0) rotate(-20deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0deg);  opacity: 1; }
+}
+
+/* ---- headings ---- */
+#ns-lock-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  text-align: center;
+  margin: 0 0 6px;
+  letter-spacing: -.3px;
+}
+#ns-lock-sub {
+  font-size: 14px;
+  color: rgba(255,255,255,.55);
+  text-align: center;
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+#ns-lock-sub strong {
+  color: rgba(255,255,255,.8);
+  font-weight: 600;
+}
+
+/* ---- divider ---- */
+.ns-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+  margin: 0 0 24px;
+}
+
+/* ---- input group ---- */
+#ns-lock-form label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+  margin-bottom: 8px;
+}
+
+#ns-lock-input-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+#ns-lock-pass {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255,255,255,.06);
+  border: 1.5px solid rgba(255,255,255,.14);
+  border-radius: 12px;
+  padding: 14px 48px 14px 16px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  color: #fff;
+  outline: none;
+  transition: border-color .25s, box-shadow .25s;
+}
+#ns-lock-pass::placeholder { letter-spacing: .1em; font-weight: 400; color: rgba(255,255,255,.25); }
+#ns-lock-pass:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 4px rgba(124,58,237,.2);
+}
+
+#ns-lock-toggle {
+  position: absolute;
+  right: 14px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none;
+  color: rgba(255,255,255,.4);
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  transition: color .2s;
+}
+#ns-lock-toggle:hover { color: rgba(255,255,255,.8); }
+
+/* ---- error ---- */
+#ns-lock-error {
+  font-size: 13px;
+  color: #ff6b6b;
+  text-align: center;
+  margin-bottom: 14px;
+  min-height: 20px;
+  animation: shake .4s ease;
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%,60% { transform: translateX(-6px); }
+  40%,80% { transform: translateX(6px); }
+}
+
+/* ---- submit button ---- */
+#ns-lock-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6300ff 0%, #b800ff 100%);
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(99,0,255,.45);
+  transition: transform .18s, box-shadow .18s, opacity .18s;
+  position: relative;
+  overflow: hidden;
+}
+#ns-lock-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+  opacity: 0;
+  transition: opacity .2s;
+}
+#ns-lock-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(99,0,255,.6); }
+#ns-lock-btn:hover::after { opacity: 1; }
+#ns-lock-btn:active { transform: translateY(0); }
+
+/* ---- contact footer ---- */
+#ns-lock-contact {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  text-align: center;
+}
+#ns-lock-contact p {
+  font-size: 12.5px;
+  color: rgba(255,255,255,.38);
+  margin: 0 0 8px;
+}
+#ns-lock-contact .ns-phones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+#ns-lock-contact a {
+  color: #a78bfa;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: color .2s;
+}
+#ns-lock-contact a:hover { color: #c4b5fd; }
+
+/* ---- wrong password shake ---- */
+#ns-lock-card.ns-shake {
+  animation: cardShake .45s ease;
+}
+@keyframes cardShake {
+  0%,100% { transform: translateX(0); }
+  20%,60% { transform: translateX(-10px); }
+  40%,80% { transform: translateX(10px); }
+}
+
+/* ---- mobile ---- */
+@media (max-width: 500px) {
+  #ns-lock-card { padding: 36px 22px 32px; margin: 16px; border-radius: 22px; }
+  #ns-lock-title { font-size: 22px; }
+}

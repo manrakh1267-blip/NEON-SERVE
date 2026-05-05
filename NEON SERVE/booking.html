@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8"/>
@@ -16,6 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   <link rel="stylesheet" href="booking.css"/>
   <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('ns-theme')||'dark');</script>
   <link rel="stylesheet" href="mobile.css" />
@@ -181,17 +182,17 @@
         </div>
         
         <div id="map-container" style="display: none; margin-top: 15px; margin-bottom: 20px;">
-          <iframe id="gmap-iframe" width="100%" height="250" style="border:0; border-radius:10px;" allowfullscreen="" loading="lazy"></iframe>
+          <div id="interactive-map" style="width:100%; height:250px; border-radius:10px; z-index:1;"></div>
         </div>
         <div class="form-row-2">
-          <div class="form-group-bk">
-            <label for="bk-state">State</label>
-            <input type="text" id="bk-state" placeholder="Auto-detected" readonly/>
-          </div>
-          <div class="form-group-bk">
-            <label for="bk-city">City</label>
-            <input type="text" id="bk-city" placeholder="Auto-detected" readonly/>
-          </div>
+            <div class="form-group-bk">
+              <label for="bk-state">State</label>
+              <input type="text" id="bk-state" placeholder="State" />
+            </div>
+            <div class="form-group-bk">
+              <label for="bk-city">City</label>
+              <input type="text" id="bk-city" placeholder="City" />
+            </div>
         </div>
 
         <div class="form-group-bk">
@@ -456,6 +457,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="ns-store.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="booking.js"></script>
-  </body>
+<script src="lock.js"></script></body>
 </html>
