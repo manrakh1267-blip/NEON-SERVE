@@ -1,9 +1,9 @@
 'use strict';
 /* ============================================================
-   NEONSERVE — BOOKING PAGE JS  (6-step + 3 booking modes)
+   NEONSERVE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â BOOKING PAGE JS  (6-step + 3 booking modes)
    ============================================================ */
 
-/* ── DOM refs ─────────────────────────────────────────────── */
+/* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ DOM refs ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 const DOM = {
   steps:      document.querySelectorAll('.bk-step'),
   indicators: document.querySelectorAll('.step-item'),
@@ -13,7 +13,7 @@ const DOM = {
   slotsGrid:  document.getElementById('slots-grid'),
 };
 
-/* ── STATE ────────────────────────────────────────────────── */
+/* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ STATE ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 let CS = {
   step:        1,
   bookingType: '',          // 'standard' | 'preferred' | 'instant'
@@ -35,7 +35,7 @@ let CS = {
   isAuth:      !!localStorage.getItem('ns_user'),
 };
 
-/* ── SERVICEMEN DB — live from NSStore ──────────────────── */
+/* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SERVICEMEN DB ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â live from NSStore ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 let SERVICEMEN = [];
 async function initBookingData() {
   if (typeof NSStore !== 'undefined') {
@@ -47,20 +47,20 @@ initBookingData();
 
 const RATE_CARD_ISSUES = {
   'Electrical': [
-    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: '₹300 – ₹450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
-    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: '₹200 – ₹350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
-    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: '₹250 – ₹400',  defaultPrice: 325,  remark: 'Customer provided' },
-    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: '₹120 – ₹200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
-    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: '₹350 – ₹700',  defaultPrice: 525,  remark: 'Size & height dependent' },
-    { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: '₹80 – ₹150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
-    { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: '4–8 switches (board by customer)' },
-    { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: '₹350 – ₹550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
-    { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: '₹250 – ₹500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
-    { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: '₹900 – ₹1800 per room', defaultPrice: 1350, remark: '4–6 points, labour only' },
-    { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: 'Connection & testing' },
-    { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: '₹350 – ₹650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
-    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: '₹500 – ₹900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
-    { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: '₹400 – ₹750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
+    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹300 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
+    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹200 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
+    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹250 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹400',  defaultPrice: 325,  remark: 'Customer provided' },
+    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹120 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
+    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹350 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹700',  defaultPrice: 525,  remark: 'Size & height dependent' },
+    { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹80 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
+    { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹600 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹1200', defaultPrice: 900,  remark: '4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“8 switches (board by customer)' },
+    { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹350 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
+    { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹250 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
+    { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹900 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹1800 per room', defaultPrice: 1350, remark: '4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“6 points, labour only' },
+    { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹600 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹1200', defaultPrice: 900,  remark: 'Connection & testing' },
+    { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹350 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
+    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹500 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
+    { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹400 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
   ],
   'Plumbing': [
     { id: 'plum_1', title: 'Tap & Sink Leakage Fix', defaultPrice: 200 }, { id: 'plum_2', title: 'Motor Pump Install/Repair', defaultPrice: 700 }, 
@@ -93,22 +93,22 @@ const RATE_CARD_ISSUES = {
   ]
 };
 
-/* ── SERVICES ─────────────────────────────────────────────── */
+/* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SERVICES ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 const SERVICES = [
-  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'⚡', price:599,  spec:'Electrical'   },
-  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',      icon:'🔧', price:499,  spec:'Plumbing'     },
-  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair',  icon:'❄️', price:899,  spec:'AC Servicing' },
-  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',      icon:'🪚', price:699,  spec:'Carpentry'    },
-  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',         icon:'✨', price:1499, spec:'Cleaning'     },
-  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',       icon:'🎨', price:2499, spec:'Painting'     },
+  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'ÃƒÂ¢Ã…Â¡Ã‚Â¡', price:599,  spec:'Electrical'   },
+  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',      icon:'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â§', price:499,  spec:'Plumbing'     },
+  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair',  icon:'ÃƒÂ¢Ã‚ÂÃ¢â‚¬Å¾ÃƒÂ¯Ã‚Â¸Ã‚Â', price:899,  spec:'AC Servicing' },
+  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',      icon:'ÃƒÂ°Ã…Â¸Ã‚ÂªÃ…Â¡', price:699,  spec:'Carpentry'    },
+  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',         icon:'ÃƒÂ¢Ã…â€œÃ‚Â¨', price:1499, spec:'Cleaning'     },
+  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',       icon:'ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¨', price:2499, spec:'Painting'     },
 ];
 
-const PINDATA = {}; // No longer used — India Post API handles all pincodes
+const PINDATA = {}; // No longer used ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â India Post API handles all pincodes
 
 
-/* ═══════════════════════════════════════════════════════════
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
    STEP NAVIGATION
-═══════════════════════════════════════════════════════════ */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 function goToStep(target, dir = 'forward') {
   DOM.steps.forEach(s => s.classList.remove('active', 'going-back'));
   const el = document.getElementById(`step-${target}`);
@@ -140,9 +140,9 @@ function updatePill() {
   const visible = CS.step > 1 && CS.step < 6;
   DOM.pill.style.display = visible ? 'flex' : 'none';
   if (visible) {
-    document.getElementById('sp-service').textContent = CS.serviceName || '—';
-    document.getElementById('sp-pin').textContent     = CS.pincode    ? `📍 ${CS.pincode}` : 'Location';
-    document.getElementById('sp-time').textContent    = CS.timeSlot   ? `🕐 ${CS.timeSlot}` : 'Time';
+    document.getElementById('sp-service').textContent = CS.serviceName || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+    document.getElementById('sp-pin').textContent     = CS.pincode    ? `ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â ${CS.pincode}` : 'Location';
+    document.getElementById('sp-time').textContent    = CS.timeSlot   ? `ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¢Ã‚Â ${CS.timeSlot}` : 'Time';
   }
 }
 
@@ -151,13 +151,13 @@ document.querySelectorAll('.btn-back').forEach(btn => {
   btn.addEventListener('click', () => goToStep(parseInt(btn.dataset.target), 'back'));
 });
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 1 — BOOKING TYPE
-═══════════════════════════════════════════════════════════ */
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+   STEP 1 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â BOOKING TYPE
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 const BTYPE_META = {
-  standard:  { icon:'📋', label:'Standard Service',       color:'cyan',  msg:'Smart auto-assignment — best matching pro will be allocated.' },
-  preferred: { icon:'⭐', label:'Preferred Serviceman',   color:'amber', msg:'Enter your preferred serviceman ID in Your Details step.' },
-  instant:   { icon:'⚡', label:'Instant Service (+₹10)', color:'green', msg:'Request broadcast to ALL matching servicemen — first available wins!' },
+  standard:  { icon:'ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹', label:'Standard Service',       color:'cyan',  msg:'Smart auto-assignment ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â best matching pro will be allocated.' },
+  preferred: { icon:'ÃƒÂ¢Ã‚Â­Ã‚Â', label:'Preferred Serviceman',   color:'amber', msg:'Enter your preferred serviceman ID in Your Details step.' },
+  instant:   { icon:'ÃƒÂ¢Ã…Â¡Ã‚Â¡', label:'Instant Service (+ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹10)', color:'green', msg:'Request broadcast to ALL matching servicemen ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â first available wins!' },
 };
 
 document.querySelectorAll('.btype-card').forEach(card => {
@@ -172,9 +172,9 @@ document.querySelectorAll('.btype-card').forEach(card => {
 
 document.getElementById('s0-next').addEventListener('click', () => goToStep(2));
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 2 — SERVICE SELECTION
-═══════════════════════════════════════════════════════════ */
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+   STEP 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â SERVICE SELECTION
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 DOM.svGrid.innerHTML = SERVICES.map(s => {
   const issues = RATE_CARD_ISSUES[s.spec] || [];
   const issueHtml = issues.map(i => `
@@ -189,7 +189,7 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
   return `
   <div class="svc-card toggle-card" data-sid="${s.id}">
     <div class="svc-card-inner">
-      <div class="svc-check">✓</div>
+      <div class="svc-check">ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“</div>
       <div class="svc-icon">${s.icon}</div>
       <div class="svc-name">${s.name}</div>
       <div class="svc-desc">${s.desc}</div>
@@ -211,7 +211,7 @@ document.querySelectorAll('.svc-card').forEach(card => {
     if (!isAct) card.classList.add('expanded');
   });
 
-  // selecting an issue — clicking ANYWHERE on the label box selects it
+  // selecting an issue ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â clicking ANYWHERE on the label box selects it
   card.querySelectorAll('.svc-issue-item').forEach(item => {
     item.addEventListener('click', e => {
       e.stopPropagation();
@@ -236,21 +236,21 @@ document.querySelectorAll('.svc-card').forEach(card => {
 });
 document.getElementById('s1-next').addEventListener('click', () => goToStep(3));
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 3 — LOCATION
-═══════════════════════════════════════════════════════════ */
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+   STEP 3 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â LOCATION
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 const pinInput  = document.getElementById('bk-pincode');
 const pinArea   = document.getElementById('pincode-area');
 const pinLabel  = document.getElementById('pincode-label');
-const areaInput = document.getElementById('bk-area');
+
 const addrInput = document.getElementById('bk-address');
 const s2Next    = document.getElementById('s2-next');
 
 function checkS3() {
   const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
   const addrOk = addrInput.value.trim().length > 5;
-  const areaOk = !!(CS.area && CS.city);
-  s2Next.disabled = !(pinOk && addrOk && areaOk);
+  const cityOk = !!CS.city;
+  s2Next.disabled = !(pinOk && addrOk && cityOk);
 }
 
 pinInput.addEventListener('input', e => {
@@ -261,9 +261,9 @@ pinInput.addEventListener('input', e => {
   // Reset
   pinArea.className = 'pincode-area';
   pinLabel.textContent = 'Enter pincode to detect area';
-  areaInput.innerHTML = '<option value="">-- Enter PIN code first --</option>';
-  areaInput.disabled = true;
-  CS.area = '';
+  
+  
+  
   document.getElementById('bk-city').value = '';
   CS.city = '';
   const sEl = document.getElementById('bk-state');
@@ -273,7 +273,7 @@ pinInput.addEventListener('input', e => {
 
   if (val.length === 6) {
     pinArea.className = 'pincode-area';
-    pinLabel.textContent = '🔍 Detecting area…';
+    pinLabel.textContent = 'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â Detecting areaÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
 
     fetch(`https://api.postalpincode.in/pincode/${val}`)
       .then(r => r.json())
@@ -293,13 +293,13 @@ pinInput.addEventListener('input', e => {
             }
           });
 
-          areaInput.innerHTML = areaOptions.map(a =>
+          
             `<option value="${a}">${a}</option>`
           ).join('');
-          areaInput.disabled = false;
+          
 
-          CS.area = areaOptions[0];
-          areaInput.value = areaOptions[0];
+          
+          
 
           document.getElementById('bk-city').value = city;
           CS.city = city;
@@ -308,26 +308,23 @@ pinInput.addEventListener('input', e => {
           CS.state = state;
 
           pinArea.className = 'pincode-area matched';
-          pinLabel.textContent = `✓ ${city}, ${state} — select your locality below`;
+          pinLabel.textContent = `ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ ${city}, ${state} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â select your locality below`;
 
-          areaInput.onchange = () => {
-            CS.area = areaInput.value;
-            checkS3();
-          };
+          
 
         } else {
           pinArea.className = 'pincode-area error';
-          pinLabel.textContent = '✖ Invalid PIN code — please check and try again';
-          areaInput.innerHTML = '<option value="">-- Invalid PIN --</option>';
-          areaInput.disabled = true;
-          CS.area = ''; CS.city = ''; CS.state = '';
+          pinLabel.textContent = 'ÃƒÂ¢Ã…â€œÃ¢â‚¬â€œ Invalid PIN code ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â please check and try again';
+          
+          
+          
         }
         checkS3(); updatePill();
       })
       .catch(() => {
         pinArea.className = 'pincode-area error';
-        pinLabel.textContent = '⚠️ Could not fetch area. Please fill manually.';
-        areaInput.disabled = true;
+        pinLabel.textContent = 'ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â Could not fetch area. Please fill manually.';
+        
         checkS3();
       });
   }
@@ -341,75 +338,87 @@ document.querySelectorAll('.pchip').forEach(chip => {
   });
 });
 
-const detectBtn = document.getElementById('btn-detect-loc');
-if (detectBtn) {
-  detectBtn.addEventListener('click', () => {
-    if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
-      return;
-    }
-    
-    detectBtn.innerHTML = '⏳ Detecting...';
-    detectBtn.disabled = true;
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          // Free reverse geocoding via Nominatim
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`);
-          const data = await res.json();
-          
-          if (data && data.address) {
-            const address = data.address;
-            const pin = address.postcode;
-            
-            if (pin) {
-              pinInput.value = pin;
-              pinInput.dispatchEvent(new Event('input'));
-              
-              setTimeout(() => {
-                if (!addrInput.value) {
-                  addrInput.value = data.display_name;
-                  addrInput.dispatchEvent(new Event('input'));
-                }
-              }, 800);
-            } else {
-              alert('Could not detect postal code from location. Please enter manually.');
-            }
-          } else {
-            alert('Could not resolve location. Please enter manually.');
-          }
-        } catch (err) {
-          console.error(err);
-          alert('Failed to detect location due to network error.');
-        } finally {
-          detectBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-              <circle cx="12" cy="9" r="2.5"/>
-            </svg>
-            Detect Location Automatically
-          `;
-          detectBtn.disabled = false;
-        }
-      },
-      (error) => {
-        console.error(error);
-        alert('Location access denied or unavailable.');
-        detectBtn.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-            <circle cx="12" cy="9" r="2.5"/>
-          </svg>
-          Detect Location Automatically
-        `;
-        detectBtn.disabled = false;
-      }
-    );
-  });
-}
-
+const detectBtn = document.getElementById('btn-detect-loc');
+if (detectBtn) {
+  detectBtn.addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+    
+    detectBtn.innerHTML = 'â³ Detecting...';
+    detectBtn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          // Free reverse geocoding via Nominatim
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`, {
+            headers: {
+              'Accept-Language': 'en-US,en;q=0.9',
+              'User-Agent': 'NeonServe/1.0'
+            }
+          });
+          const data = await res.json();
+          
+          if (data && data.address) {
+            const address = data.address;
+            const pin = address.postcode;
+            
+            if (pin) {
+              pinInput.value = pin;
+              pinInput.dispatchEvent(new Event('input'));
+              
+              // Ensure we show the map
+              const iframe = document.getElementById('gmap-iframe');
+              const mapCont = document.getElementById('map-container');
+              if (iframe && mapCont) {
+                iframe.src = `https://maps.google.com/maps?q=${latitude},${longitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+                mapCont.style.display = 'block';
+              }
+              
+              setTimeout(() => {
+                if (addrInput.value.length < 5) {
+                  addrInput.value = data.display_name;
+                  addrInput.dispatchEvent(new Event('input'));
+                }
+              }, 800);
+            } else {
+              alert('Could not detect postal code from location. Please enter manually.');
+            }
+          } else {
+            alert('Could not resolve location. Please enter manually.');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Failed to detect location due to network error.');
+        } finally {
+          detectBtn.innerHTML = 
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+              <circle cx="12" cy="9" r="2.5"/>
+            </svg>
+            Detect Location Automatically
+          ;
+          detectBtn.disabled = false;
+        }
+      },
+      (error) => {
+        console.error(error);
+        alert('Location access denied or unavailable.');
+        detectBtn.innerHTML = 
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          Detect Location Automatically
+        ;
+        detectBtn.disabled = false;
+      }
+    );
+  });
+}
 addrInput.addEventListener('input', e => { CS.address = e.target.value; checkS3(); });
 s2Next.addEventListener('click', () => {
   goToStep(4);
@@ -417,9 +426,9 @@ s2Next.addEventListener('click', () => {
   setTimeout(() => { renderMockCal(); renderSlots(); }, 50);
 });
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 4 — DATE & TIME
-═══════════════════════════════════════════════════════════ */
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+   STEP 4 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â DATE & TIME
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 const s3Next = document.getElementById('s3-next');
 
 const ALL_SLOTS = [
@@ -448,7 +457,7 @@ function renderMockCal() {
     const isPast  = d < currentDay;
     const isToday = d === currentDay;
     const isSel   = CS.date === d;
-    // Only apply 'today' glow when NOT also selected — prevents double highlight
+    // Only apply 'today' glow when NOT also selected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prevents double highlight
     const cls = ['mcd',
       isPast ? 'past' : 'available',
       (isToday && !isSel) ? 'today' : '',
@@ -482,7 +491,7 @@ function renderSlots() {
   const currentHour = now.getHours();
   const currentMin  = now.getMinutes();
 
-  // ── Build set of slots covered by matching servicemen ──
+  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ Build set of slots covered by matching servicemen ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
   const svc = SERVICES.find(s => s.id === CS.serviceId);
   let coveredSlots = new Set();
 
@@ -498,7 +507,7 @@ function renderSlots() {
       }
     });
   } else {
-    // No service/pincode selected yet — show all as available
+    // No service/pincode selected yet ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â show all as available
     ALL_SLOTS.forEach(s => coveredSlots.add(s));
   }
 
@@ -533,11 +542,11 @@ function renderSlots() {
     }
 
     if (!isCovered) {
-      // No matching serviceman right now — still bookable, but warn customer
+      // No matching serviceman right now ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â still bookable, but warn customer
       // A new serviceman may be added by admin to fulfil this slot
       return `<button class="slot-btn available slot-no-sm"
         style="border-color:rgba(255,179,71,.35);color:rgba(255,179,71,.85);background:rgba(255,179,71,.06);"
-        title="No serviceman currently available for this slot — booking will be pending until one is assigned">${s} ⚠️</button>`;
+        title="No serviceman currently available for this slot ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â booking will be pending until one is assigned">${s} ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â</button>`;
     }
 
     return `<button class="slot-btn available">${s}</button>`;
@@ -545,7 +554,7 @@ function renderSlots() {
 
   // Show info message if no slots are covered at all
   if (noSlotsAtAll && msgEl) {
-    msgEl.textContent = '⚠️ No serviceman is available in pincode ' + (CS.pincode || '—') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later.';
+    msgEl.textContent = 'ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â No serviceman is available in pincode ' + (CS.pincode || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later.';
     msgEl.style.display = 'block';
   }
 
@@ -563,9 +572,9 @@ function renderSlots() {
 
 s3Next.addEventListener('click', () => goToStep(5));
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 5 — YOUR DETAILS
-═══════════════════════════════════════════════════════════ */
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+   STEP 5 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â YOUR DETAILS
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 const fnIn  = document.getElementById('bk-fname');
 const lnIn  = document.getElementById('bk-lname');
 const phIn  = document.getElementById('bk-phone');
@@ -627,9 +636,9 @@ prefSmInput?.addEventListener('input', async e => {
     CS.prefSmObj = match;
     prefSmResult.className = 'pref-sm-result found';
     prefSmResult.innerHTML = `
-      ✓ <strong>${match.name}</strong> — ${match.role}
-      &nbsp;·&nbsp; ⭐ ${match.rating} &nbsp;·&nbsp; ${match.jobs} jobs
-      &nbsp;·&nbsp; Covers: ${match.pincs.join(', ')}
+      ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ <strong>${match.name}</strong> ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${match.role}
+      &nbsp;Ãƒâ€šÃ‚Â·&nbsp; ÃƒÂ¢Ã‚Â­Ã‚Â ${match.rating} &nbsp;Ãƒâ€šÃ‚Â·&nbsp; ${match.jobs} jobs
+      &nbsp;Ãƒâ€šÃ‚Â·&nbsp; Covers: ${match.pincs.join(', ')}
     `;
 
     // Unpaid Dues Penalty Check
@@ -644,7 +653,7 @@ prefSmInput?.addEventListener('input', async e => {
 
   } else {
     prefSmResult.className = 'pref-sm-result error';
-    prefSmResult.textContent = `✗ No serviceman found with code "${val}". Check your confirmation for the correct code.`;
+    prefSmResult.textContent = `ÃƒÂ¢Ã…â€œÃ¢â‚¬â€ No serviceman found with code "${val}". Check your confirmation for the correct code.`;
   }
   checkS5();
 });
@@ -667,9 +676,9 @@ s4Next.addEventListener('click', () => {
   goToStep(6);
 });
 
-/* ═══════════════════════════════════════════════════════════
-   STEP 6 — SUMMARY & AUTH GATE
-═══════════════════════════════════════════════════════════ */
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+   STEP 6 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â SUMMARY & AUTH GATE
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 async function renderSummary() {
   const bMeta = BTYPE_META[CS.bookingType] || BTYPE_META.standard;
 
@@ -684,17 +693,17 @@ async function renderSummary() {
   const sumDiv = document.getElementById('summary-rows');
   let prefRow = '';
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
-    prefRow = `<div class="sum-row"><span class="sum-row-label">Preferred Pro</span><span class="sum-row-val" style="color:var(--amber)">⭐ ${CS.prefSmObj.name} (${CS.prefSmObj.id})</span></div>`;
+    prefRow = `<div class="sum-row"><span class="sum-row-label">Preferred Pro</span><span class="sum-row-val" style="color:var(--amber)">ÃƒÂ¢Ã‚Â­Ã‚Â ${CS.prefSmObj.name} (${CS.prefSmObj.id})</span></div>`;
   }
   sumDiv.innerHTML = `
     <div class="sum-row"><span class="sum-row-label">Booking Type</span><span class="sum-row-val">${bMeta.icon} ${bMeta.label}</span></div>
     <div class="sum-row"><span class="sum-row-label">Service</span><span class="sum-row-val">${CS.serviceName}</span></div>
     <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">Apr ${CS.date}, 2026 at ${CS.timeSlot}</span></div>
-    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} — ${CS.pincode}</span></span></div>
+    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${CS.pincode}</span></span></div>
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
     ${prefRow}
   `;
-  /* Instant ₹10 fee row */
+  /* Instant ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹10 fee row */
   const feeRow = document.getElementById('instant-fee-row');
   if (feeRow) feeRow.style.display = CS.bookingType === 'instant' ? 'flex' : 'none';
 
@@ -706,12 +715,12 @@ async function renderSummary() {
     if (authCard) {
       authCard.innerHTML = `
         <div style="text-align:center;padding:28px 20px;">
-          <div style="font-size:2rem;margin-bottom:12px;">👋</div>
+          <div style="font-size:2rem;margin-bottom:12px;">ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ¢â‚¬Â¹</div>
           <p style="color:var(--text-s);margin-bottom:20px;font-size:.9rem">
             Signed in as <strong style="color:var(--cyan)">${userName}</strong>
           </p>
           <button class="btn-confirm" id="final-confirm-btn">
-            ${CS.bookingType === 'instant' ? '⚡ Confirm &amp; Broadcast (₹10)' : 'Confirm Booking Now'}
+            ${CS.bookingType === 'instant' ? 'ÃƒÂ¢Ã…Â¡Ã‚Â¡ Confirm &amp; Broadcast (ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹10)' : 'Confirm Booking Now'}
           </button>
         </div>
       `;
@@ -748,7 +757,7 @@ document.getElementById('ag-login-btn')?.addEventListener('click', async e => {
   const email = document.getElementById('ag-l-email').value.trim();
   if (!email) { document.getElementById('ag-l-error').textContent = 'Please enter your email.'; return; }
   document.getElementById('ag-l-error').textContent = '';
-  btn.textContent = 'Authenticating…'; btn.disabled = true;
+  btn.textContent = 'AuthenticatingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'; btn.disabled = true;
   await delay(900);
   const nameParts = email.split('@')[0].replace(/[._-]/g,' ').split(' ');
   localStorage.setItem('ns_user', JSON.stringify({
@@ -771,16 +780,16 @@ document.getElementById('ag-signup-btn')?.addEventListener('click', async e => {
   if (!fn || !em || !ph) { errEl.textContent = 'Please fill in all required fields.'; return; }
   if (!terms)            { errEl.textContent = 'Please accept the Terms of Service.';  return; }
   errEl.textContent = '';
-  btn.textContent = 'Creating Account…'; btn.disabled = true;
+  btn.textContent = 'Creating AccountÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'; btn.disabled = true;
   await delay(1000);
   localStorage.setItem('ns_user', JSON.stringify({ firstName:fn, lastName:ln, email:em, phone:ph, role:'customer' }));
   CS.isAuth = true;
   startAssignment();
 });
 
-/* ═══════════════════════════════════════════════════════════
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
    ASSIGNMENT ENGINE  (3 modes)
-═══════════════════════════════════════════════════════════ */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 async function startAssignment() {
   // Show assignment animation
   DOM.steps.forEach(s => s.classList.remove('active'));
@@ -788,7 +797,7 @@ async function startAssignment() {
   DOM.pill.style.display = 'none';
 
   const svc = SERVICES.find(s => s.id === CS.serviceId);
-  document.getElementById('assign-service-icon').textContent = svc?.icon || '🔧';
+  document.getElementById('assign-service-icon').textContent = svc?.icon || 'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â§';
 
   const a1 = document.getElementById('acrit-1');
   const a2 = document.getElementById('acrit-2');
@@ -796,19 +805,19 @@ async function startAssignment() {
 
   // Customise labels based on booking mode
   if (CS.bookingType === 'preferred') {
-    document.querySelector('.assign-title').textContent = 'Connecting you with your preferred pro…';
+    document.querySelector('.assign-title').textContent = 'Connecting you with your preferred proÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
     a1.querySelector('.acrit-label').textContent = 'Verifying Serviceman ID';
     a2.querySelector('.acrit-label').textContent = 'Confirming Pincode Coverage';
     a3.querySelector('.acrit-label').textContent = 'Checking Availability';
   } else if (CS.bookingType === 'instant') {
-    document.querySelector('.assign-title').textContent = '⚡ Broadcasting to all matching pros…';
+    document.querySelector('.assign-title').textContent = 'ÃƒÂ¢Ã…Â¡Ã‚Â¡ Broadcasting to all matching prosÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
     a1.querySelector('.acrit-label').textContent = 'Matching Specialization';
     a2.querySelector('.acrit-label').textContent = 'Broadcasting to Area Pincodes';
-    a3.querySelector('.acrit-label').textContent = 'First Available Responding…';
+    a3.querySelector('.acrit-label').textContent = 'First Available RespondingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
     // change ring colors to green for instant
     document.querySelectorAll('.assign-ring').forEach(r => { r.style.borderColor = 'rgba(0,255,136,0.5)'; });
   } else {
-    document.querySelector('.assign-title').textContent = 'Finding your best match…';
+    document.querySelector('.assign-title').textContent = 'Finding your best matchÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
     a1.querySelector('.acrit-label').textContent = 'Matching Specialization';
     a2.querySelector('.acrit-label').textContent = 'Checking Pincode Coverage';
     a3.querySelector('.acrit-label').textContent = 'Verifying Time Slot';
@@ -845,7 +854,7 @@ async function showConfirmation() {
   const svc = SERVICES.find(s => s.id === CS.serviceId);
   let match = null;
 
-  /* ── MODE-SPECIFIC MATCHING LOGIC ── */
+  /* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ MODE-SPECIFIC MATCHING LOGIC ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
     if (CS.prefSmOffline) {
       // Offline -> Transfer to another pro
@@ -853,7 +862,7 @@ async function showConfirmation() {
       
       // Notify serviceman via Supabase (cross-tab safe)
       if (typeof NSStore !== 'undefined' && NSStore.pushSmNotification) {
-        await NSStore.pushSmNotification(originalProId, `🚨 Losing Customers! A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman.`);
+        await NSStore.pushSmNotification(originalProId, `ÃƒÂ°Ã…Â¸Ã…Â¡Ã‚Â¨ Losing Customers! A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman.`);
       }
 
       // Find standard match
@@ -871,7 +880,7 @@ async function showConfirmation() {
       setTimeout(() => {
         const badge = document.getElementById('asm-match-badge');
         if (badge) {
-          badge.innerHTML = `🔄 Transferred Pro`;
+          badge.innerHTML = `ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬Å¾ Transferred Pro`;
           badge.style.background  = 'rgba(255,179,71,.12)';
           badge.style.color       = 'var(--amber)';
           badge.style.borderColor = 'rgba(255,179,71,.3)';
@@ -887,7 +896,7 @@ async function showConfirmation() {
       setTimeout(() => {
         const badge = document.getElementById('asm-match-badge');
         if (badge) {
-          badge.innerHTML = `⭐ Preferred Pro`;
+          badge.innerHTML = `ÃƒÂ¢Ã‚Â­Ã‚Â Preferred Pro`;
           badge.style.background  = 'rgba(255,179,71,.12)';
           badge.style.color       = 'var(--amber)';
           badge.style.borderColor = 'rgba(255,179,71,.3)';
@@ -903,16 +912,16 @@ async function showConfirmation() {
     match = candidates[0] || null;
     if (match) {
       document.getElementById('done-sub').textContent =
-        `⚡ Your service has been broadcast to ${match.name} and nearby professionals.`;
+        `ÃƒÂ¢Ã…Â¡Ã‚Â¡ Your service has been broadcast to ${match.name} and nearby professionals.`;
     }
     CS._auditLog = match
       ? [{ sm: match.name, smId: match.id, result: 'SELECTED', reason: 'Highest rated match for Instant broadcast' }]
-      : [{ sm: '—', smId: null, result: 'NO_MATCH', reason: 'No serviceman with matching spec and pincode found' }];
+      : [{ sm: 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â', smId: null, result: 'NO_MATCH', reason: 'No serviceman with matching spec and pincode found' }];
 
   } else {
-    // ── SMART STANDARD ASSIGNMENT ENGINE (5-tier) ──
+    // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SMART STANDARD ASSIGNMENT ENGINE (5-tier) ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
 
-    // STEP 1: Base pool — spec + pincode + timeslot match
+    // STEP 1: Base pool ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â spec + pincode + timeslot match
     let pool = SERVICEMEN.filter(sm =>
       sm.status === 'active' &&
       sm.spec === svc.spec &&
@@ -924,7 +933,7 @@ async function showConfirmation() {
 
     if (!pool.length) {
       match = null;
-      CS._auditLog = [{ sm: '—', smId: null, result: 'NO_MATCH', reason: 'No serviceman matched Specialization + Pincode + Time Slot' }];
+      CS._auditLog = [{ sm: 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â', smId: null, result: 'NO_MATCH', reason: 'No serviceman matched Specialization + Pincode + Time Slot' }];
     } else {
       // STEP 2: Fetch live pending jobs per SM to count standard jobs in panel
       let ordersData = [];
@@ -945,18 +954,18 @@ async function showConfirmation() {
         const completedCount = smOrders.filter(o => o.status === 'completed').length;
         const instantPrioActive = smOrders.filter(o =>
           (o.type || '').includes('Instant') || (o.type || '').includes('Priority') ||
-          (o.type || '').includes('⚡') || (o.type || '').includes('⭐')
+          (o.type || '').includes('ÃƒÂ¢Ã…Â¡Ã‚Â¡') || (o.type || '').includes('ÃƒÂ¢Ã‚Â­Ã‚Â')
         ).filter(o => ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)).length;
 
         smStats[sm.id] = { stdActive, completedCount, instantPrioActive };
       }
 
-      // STEP 2 filter: exclude SMs with ≥2 Standard jobs in panel (for Standard bookings)
+      // STEP 2 filter: exclude SMs with ÃƒÂ¢Ã¢â‚¬Â°Ã‚Â¥2 Standard jobs in panel (for Standard bookings)
       const eligible = pool.filter(sm => (smStats[sm.id]?.stdActive || 0) < 2);
 
       if (!eligible.length) {
         match = null;
-        auditLog.push({ sm: '(all)', smId: null, result: 'PANEL_FULL', reason: 'All matching servicemen already have 2 Standard jobs in panel — cannot assign' });
+        auditLog.push({ sm: '(all)', smId: null, result: 'PANEL_FULL', reason: 'All matching servicemen already have 2 Standard jobs in panel ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â cannot assign' });
         CS._auditLog = auditLog;
       } else {
         // STEP 3: Sort by fewest completed jobs
@@ -982,7 +991,7 @@ async function showConfirmation() {
 
           if (stats.stdActive >= 2) {
             result = 'PANEL_FULL';
-            reason = `Panel full — already has ${stats.stdActive} Standard jobs`;
+            reason = `Panel full ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â already has ${stats.stdActive} Standard jobs`;
           } else if (sm.id === sorted[0].id) {
             result = 'SELECTED';
             reason = `Fewest completed jobs (${stats.completedCount}), Instant+Priority load: ${stats.instantPrioActive}, Rating: ${sm.rating || 0}`;
@@ -1002,7 +1011,7 @@ async function showConfirmation() {
                 // Notify lower-rated serviceman
                 if (typeof NSStore !== 'undefined' && NSStore.pushSmNotification) {
                   NSStore.pushSmNotification(sm.id,
-                    `⚠️ A new ${svc?.name} request in pincode ${CS.pincode} was assigned to another serviceman because their rating is higher than yours (${sm.rating || 0}). Deliver better service to improve your rating!`
+                    `ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â A new ${svc?.name} request in pincode ${CS.pincode} was assigned to another serviceman because their rating is higher than yours (${sm.rating || 0}). Deliver better service to improve your rating!`
                   );
                 }
               }
@@ -1018,7 +1027,7 @@ async function showConfirmation() {
     }
   } // end Standard block
 
-  /* Populate confirmation card — hide SM identity until they accept */
+  /* Populate confirmation card ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â hide SM identity until they accept */
   if (match) {
     document.getElementById('assigned-sm-card').style.display = 'block';
     
@@ -1028,14 +1037,14 @@ async function showConfirmation() {
     document.getElementById('assigned-sm-card').style.display = 'none';
   }
 
-  /* Booking ID — generate and show */
+  /* Booking ID ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â generate and show */
   const bId = 'NS-' + Math.random().toString(36).substr(2,4).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900);
   document.getElementById('booking-id-text').textContent = bId;
 
   /* Persist booking to NSStore */
   const currentUser = NSStore.getCurrentCustomer();
-  const typeLabel = CS.bookingType === 'instant' ? '⚡ Instant' :
-                    CS.bookingType === 'preferred' ? '⭐ Preferred' : '📋 Standard';
+  const typeLabel = CS.bookingType === 'instant' ? 'ÃƒÂ¢Ã…Â¡Ã‚Â¡ Instant' :
+                    CS.bookingType === 'preferred' ? 'ÃƒÂ¢Ã‚Â­Ã‚Â Preferred' : 'ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ Standard';
   const finalPrice = CS.bookingType === 'instant' ? CS.price + 10 : CS.price;
 
   // Also keep localStorage copy for backward-compat with dashboard
@@ -1044,9 +1053,9 @@ async function showConfirmation() {
     id:      bId,
     type:    typeLabel,
     service: `${CS.serviceName} - ${CS.issueName || 'General'}`,
-    date:    `Apr ${CS.date}, 2026 · ${CS.timeSlot}`,
+    date:    `Apr ${CS.date}, 2026 Ãƒâ€šÃ‚Â· ${CS.timeSlot}`,
     status:  match ? 'Assigned' : 'Pending',
-    pro:     match ? match.name : 'Allocating…',
+    pro:     match ? match.name : 'AllocatingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦',
     price:   finalPrice,
   });
   localStorage.setItem('ns_active_jobs', JSON.stringify(jobs));
@@ -1064,10 +1073,10 @@ async function showConfirmation() {
         smName:        match?.name || 'Pending',
         service:       svc?.name   || CS.serviceName,
         issue:         CS.issueName || 'General',
-        icon:          svc?.icon   || '🏠',
+        icon:          svc?.icon   || 'ÃƒÂ°Ã…Â¸Ã‚ÂÃ‚Â ',
         type:          typeLabel,
         date:          `Apr ${CS.date}, 2026`,
-        time:          CS.timeSlot || '—',
+        time:          CS.timeSlot || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â',
         pincode:       CS.pincode,
         area:          CS.area,
         address:       CS.address,
@@ -1075,14 +1084,14 @@ async function showConfirmation() {
       });
     }
   } catch(e) {
-    // Log silently — booking UI has already shown success to user
+    // Log silently ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â booking UI has already shown success to user
     console.error('NSStore.createBooking failed:', e);
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
    UTILITIES
-═══════════════════════════════════════════════════════════ */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 

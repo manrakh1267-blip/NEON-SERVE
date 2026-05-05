@@ -179,6 +179,10 @@
             Detect Location Automatically
           </button>
         </div>
+        
+        <div id="map-container" style="display: none; margin-top: 15px; margin-bottom: 20px;">
+          <iframe id="gmap-iframe" width="100%" height="250" style="border:0; border-radius:10px;" allowfullscreen="" loading="lazy"></iframe>
+        </div>
         <div class="form-row-2">
           <div class="form-group-bk">
             <label for="bk-state">State</label>
@@ -189,12 +193,7 @@
             <input type="text" id="bk-city" placeholder="Auto-detected" readonly/>
           </div>
         </div>
-        <div class="form-group-bk">
-          <label for="bk-area">Area / Locality <span class="req">*</span></label>
-          <select id="bk-area" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text-p);font-size:.95rem;cursor:pointer" disabled>
-            <option value="">-- Enter PIN code first --</option>
-          </select>
-        </div>
+
         <div class="form-group-bk">
           <label for="bk-address">Full Address <span class="req">*</span></label>
           <textarea id="bk-address" rows="2" placeholder="Flat no., Building name, Street"></textarea>
