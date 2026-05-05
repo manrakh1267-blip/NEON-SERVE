@@ -94,13 +94,13 @@ const RATE_CARD_ISSUES = {
 };
 
 /* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SERVICES ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
-const SERVICES = [
-  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'ÃƒÂ¢Ã…Â¡Ã‚Â¡', price:599,  spec:'Electrical'   },
-  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',      icon:'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â§', price:499,  spec:'Plumbing'     },
-  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair',  icon:'ÃƒÂ¢Ã‚ÂÃ¢â‚¬Å¾ÃƒÂ¯Ã‚Â¸Ã‚Â', price:899,  spec:'AC Servicing' },
-  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',      icon:'ÃƒÂ°Ã…Â¸Ã‚ÂªÃ…Â¡', price:699,  spec:'Carpentry'    },
-  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',         icon:'ÃƒÂ¢Ã…â€œÃ‚Â¨', price:1499, spec:'Cleaning'     },
-  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',       icon:'ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¨', price:2499, spec:'Painting'     },
+const SERVICES = [
+  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'\u26A1', price:599,  spec:'Electrical'   },
+  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',     icon:'\uD83D\uDD27', price:499,  spec:'Plumbing'     },
+  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair', icon:'\u2744\uFE0F', price:899,  spec:'AC Servicing' },
+  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'\uD83E\uDEDA', price:699,  spec:'Carpentry'    },
+  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'\u2728', price:1499, spec:'Cleaning'     },
+  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'\uD83C\uDFA8', price:2499, spec:'Painting'     },
 ];
 
 const PINDATA = {}; // No longer used ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â India Post API handles all pincodes
@@ -140,9 +140,9 @@ function updatePill() {
   const visible = CS.step > 1 && CS.step < 6;
   DOM.pill.style.display = visible ? 'flex' : 'none';
   if (visible) {
-    document.getElementById('sp-service').textContent = CS.serviceName || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
-    document.getElementById('sp-pin').textContent     = CS.pincode    ? `ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â ${CS.pincode}` : 'Location';
-    document.getElementById('sp-time').textContent    = CS.timeSlot   ? `ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¢Ã‚Â ${CS.timeSlot}` : 'Time';
+    document.getElementById('sp-service').textContent = CS.serviceName || '\u2014';
+    document.getElementById('sp-pin').textContent     = CS.pincode    ? \uD83D\uDCCD $ : 'Location';
+    document.getElementById('sp-time').textContent    = CS.timeSlot   ? \uD83D\uDD50 $ : 'Time';
   }
 }
 
@@ -189,7 +189,7 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
   return `
   <div class="svc-card toggle-card" data-sid="${s.id}">
     <div class="svc-card-inner">
-      <div class="svc-check">ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“</div>
+      <div class="svc-check">\u2713</div>
       <div class="svc-icon">${s.icon}</div>
       <div class="svc-name">${s.name}</div>
       <div class="svc-desc">${s.desc}</div>
