@@ -96,91 +96,92 @@ const RATE_CARD_ISSUES = {
 
   'Electrical': [
 
-    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹300 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
+    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: '₹300 – ₹450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
 
-    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹200 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
+    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: '₹200 – ₹350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
 
-    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹250 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹400',  defaultPrice: 325,  remark: 'Customer provided' },
+    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: '₹250 – ₹400',  defaultPrice: 325,  remark: 'Customer provided' },
 
-    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹120 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
+    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: '₹120 – ₹200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
 
-    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹350 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹700',  defaultPrice: 525,  remark: 'Size & height dependent' },
+    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: '₹350 – ₹700',  defaultPrice: 525,  remark: 'Size & height dependent' },
 
-    { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹80 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
+    { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: '₹80 – ₹150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
 
-    { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹600 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹1200', defaultPrice: 900,  remark: '4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“8 switches (board by customer)' },
+    { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: '4–8 switches (board by customer)' },
 
-    { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹350 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
+    { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: '₹350 – ₹550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
 
-    { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹250 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
+    { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: '₹250 – ₹500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
 
-    { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹900 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹1800 per room', defaultPrice: 1350, remark: '4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“6 points, labour only' },
+    { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: '₹900 – ₹1800 per room', defaultPrice: 1350, remark: '4–6 points, labour only' },
 
-    { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹600 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹1200', defaultPrice: 900,  remark: 'Connection & testing' },
+    { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: 'Connection & testing' },
 
-    { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹350 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
+    { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: '₹350 – ₹650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
 
-    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹500 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
+    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: '₹500 – ₹900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
 
-    { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: 'ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹400 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“ ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
+    { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: '₹400 – ₹750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
 
   ],
 
   'Plumbing': [
 
-    { id: 'plum_1', title: 'Tap & Sink Leakage Fix', defaultPrice: 200 }, { id: 'plum_2', title: 'Motor Pump Install/Repair', defaultPrice: 700 }, 
-
-    { id: 'plum_3', title: 'Drain/Pipe Unclogging', defaultPrice: 400 }, { id: 'plum_4', title: 'Flush/Commode Repair', defaultPrice: 350 },
-
-    { id: 'plum_5', title: 'Bathroom Fittings Install', defaultPrice: 450 }, { id: 'plum_6', title: 'Water Tank Installation', defaultPrice: 1200 },
-
-    { id: 'plum_7', title: 'Concealed Pipeline Work', defaultPrice: 1800 }
+    { id: 'plum_1', title: 'Tap & Sink Leakage Fix',       priceRange: '₹150 – ₹300', defaultPrice: 200 },
+    { id: 'plum_2', title: 'Motor Pump Install/Repair',     priceRange: '₹500 – ₹900', defaultPrice: 700 },
+    { id: 'plum_3', title: 'Drain/Pipe Unclogging',         priceRange: '₹300 – ₹600', defaultPrice: 400 },
+    { id: 'plum_4', title: 'Flush/Commode Repair',          priceRange: '₹250 – ₹500', defaultPrice: 350 },
+    { id: 'plum_5', title: 'Bathroom Fittings Install',     priceRange: '₹350 – ₹600', defaultPrice: 450 },
+    { id: 'plum_6', title: 'Water Tank Installation',       priceRange: '₹900 – ₹1500', defaultPrice: 1200 },
+    { id: 'plum_7', title: 'Concealed Pipeline Work',       priceRange: '₹1200 – ₹2500', defaultPrice: 1800 }
 
   ],
 
   'AC Servicing': [
 
-    { id: 'ac_1', title: 'Split AC Regular Service', defaultPrice: 499 }, { id: 'ac_2', title: 'Window AC Regular Service', defaultPrice: 399 }, 
-
-    { id: 'ac_3', title: 'AC Gas Refill', defaultPrice: 1200 }, { id: 'ac_4', title: 'PCB Circuit Repair', defaultPrice: 1500 },
-
-    { id: 'ac_5', title: 'AC Install / Dismantle', defaultPrice: 800 }, { id: 'ac_6', title: 'Water Leakage Fix', defaultPrice: 400 },
-
-    { id: 'ac_7', title: 'Compressor Replacement', defaultPrice: 2500 }
-
-  ],
-
-  'Carpentry':  [
-
-    { id: 'carp_1', title: 'Door Lock/Hinge Fix', defaultPrice: 250 }, { id: 'carp_2', title: 'Furniture Assembly', defaultPrice: 600 },
-
-    { id: 'carp_3', title: 'Bed / Sofa Repair', defaultPrice: 800 }, { id: 'carp_4', title: 'Window Mosquito Net Fix', defaultPrice: 400 },
-
-    { id: 'carp_5', title: 'Custom Wardrobe Work', defaultPrice: 3500 }, { id: 'carp_6', title: 'Modular Kitchen Repairs', defaultPrice: 1200 },
-
-    { id: 'carp_7', title: 'Wood Polishing', defaultPrice: 2000 }
+    { id: 'ac_1', title: 'Split AC Regular Service',   priceRange: '₹399 – ₹599', defaultPrice: 499 },
+    { id: 'ac_2', title: 'Window AC Regular Service',  priceRange: '₹299 – ₹499', defaultPrice: 399 },
+    { id: 'ac_3', title: 'AC Gas Refill',              priceRange: '₹900 – ₹1500', defaultPrice: 1200 },
+    { id: 'ac_4', title: 'PCB Circuit Repair',         priceRange: '₹1000 – ₹2000', defaultPrice: 1500 },
+    { id: 'ac_5', title: 'AC Install / Dismantle',     priceRange: '₹600 – ₹1000', defaultPrice: 800 },
+    { id: 'ac_6', title: 'Water Leakage Fix',          priceRange: '₹300 – ₹500', defaultPrice: 400 },
+    { id: 'ac_7', title: 'Compressor Replacement',     priceRange: '₹2000 – ₹3000', defaultPrice: 2500 }
 
   ],
 
-  'Cleaning':   [
+  'Carpentry': [
 
-    { id: 'clean_1', title: '1 BHK Full Deep Clean', defaultPrice: 1499 }, { id: 'clean_2', title: '2 BHK Full Deep Clean', defaultPrice: 2199 },
-
-    { id: 'clean_3', title: '3 BHK Full Deep Clean', defaultPrice: 2899 }, { id: 'clean_4', title: 'Sofa/Carpet Dry Clean', defaultPrice: 799 },
-
-    { id: 'clean_5', title: 'Bathroom Deep Clean', defaultPrice: 599 }, { id: 'clean_6', title: 'Kitchen Deep Clean', defaultPrice: 899 },
-
-    { id: 'clean_7', title: 'Pest Control Services', defaultPrice: 1100 }
+    { id: 'carp_1', title: 'Door Lock/Hinge Fix',          priceRange: '₹150 – ₹350', defaultPrice: 250 },
+    { id: 'carp_2', title: 'Furniture Assembly',            priceRange: '₹400 – ₹800', defaultPrice: 600 },
+    { id: 'carp_3', title: 'Bed / Sofa Repair',            priceRange: '₹600 – ₹1000', defaultPrice: 800 },
+    { id: 'carp_4', title: 'Window Mosquito Net Fix',       priceRange: '₹300 – ₹500', defaultPrice: 400 },
+    { id: 'carp_5', title: 'Custom Wardrobe Work',          priceRange: '₹2500 – ₹5000', defaultPrice: 3500 },
+    { id: 'carp_6', title: 'Modular Kitchen Repairs',       priceRange: '₹800 – ₹1500', defaultPrice: 1200 },
+    { id: 'carp_7', title: 'Wood Polishing',                priceRange: '₹1500 – ₹2500', defaultPrice: 2000 }
 
   ],
 
-  'Painting':   [
+  'Cleaning': [
 
-    { id: 'paint_1', title: 'Touch-up & Patch Repair', defaultPrice: 800 }, { id: 'paint_2', title: 'Single Room Custom Paint', defaultPrice: 2500 },
+    { id: 'clean_1', title: '1 BHK Full Deep Clean',     priceRange: '₹1299 – ₹1699', defaultPrice: 1499 },
+    { id: 'clean_2', title: '2 BHK Full Deep Clean',     priceRange: '₹1999 – ₹2399', defaultPrice: 2199 },
+    { id: 'clean_3', title: '3 BHK Full Deep Clean',     priceRange: '₹2699 – ₹3099', defaultPrice: 2899 },
+    { id: 'clean_4', title: 'Sofa/Carpet Dry Clean',     priceRange: '₹599 – ₹999',  defaultPrice: 799 },
+    { id: 'clean_5', title: 'Bathroom Deep Clean',       priceRange: '₹499 – ₹699',  defaultPrice: 599 },
+    { id: 'clean_6', title: 'Kitchen Deep Clean',        priceRange: '₹699 – ₹1099', defaultPrice: 899 },
+    { id: 'clean_7', title: 'Pest Control Services',     priceRange: '₹899 – ₹1299', defaultPrice: 1100 }
 
-    { id: 'paint_3', title: '2 BHK Full Painting', defaultPrice: 8000 }, { id: 'paint_4', title: 'Exterior Wall Painting', defaultPrice: 12000 },
+  ],
 
-    { id: 'paint_5', title: 'Waterproofing Treatment', defaultPrice: 3500 }, { id: 'paint_6', title: 'Door/Window Enamel Paint', defaultPrice: 1500 }
+  'Painting': [
+
+    { id: 'paint_1', title: 'Touch-up & Patch Repair',       priceRange: '₹600 – ₹1000', defaultPrice: 800 },
+    { id: 'paint_2', title: 'Single Room Custom Paint',       priceRange: '₹2000 – ₹3000', defaultPrice: 2500 },
+    { id: 'paint_3', title: '2 BHK Full Painting',           priceRange: '₹6000 – ₹10000', defaultPrice: 8000 },
+    { id: 'paint_4', title: 'Exterior Wall Painting',         priceRange: '₹10000 – ₹15000', defaultPrice: 12000 },
+    { id: 'paint_5', title: 'Waterproofing Treatment',        priceRange: '₹2500 – ₹4500', defaultPrice: 3500 },
+    { id: 'paint_6', title: 'Door/Window Enamel Paint',       priceRange: '₹1200 – ₹1800', defaultPrice: 1500 }
 
   ]
 
