@@ -1,14 +1,14 @@
-﻿'use strict';
+'use strict';
 
 /* ============================================================
 
-   NEONSERVE — BOOKING PAGE JS  (6-step + 3 booking modes)
+   NEONSERVE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â BOOKING PAGE JS  (6-step + 3 booking modes)
 
    ============================================================ */
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�â�?s¬�f¢â�,�â�?s¬ DOM refs �f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s═ 50 */
+/* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ DOM refs ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 
 const DOM = {
 
@@ -28,7 +28,7 @@ const DOM = {
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�â�?s¬�f¢â�,�â�?s¬ STATE �f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s═ 50 */
+/* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ STATE ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 
 let CS = {
 
@@ -60,6 +60,14 @@ let CS = {
 
   address:     '',
 
+  dropPincode: '',
+
+  dropCity:    '',
+
+  dropState:   '',
+
+  dropAddress: '',
+
   date:        null,
 
   timeSlot:    null,
@@ -72,7 +80,7 @@ let CS = {
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�â�?s¬�f¢â�,�â�?s¬ SERVICEMEN DB �f¢â�?s¬â�,� live from NSStore �f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s═ 50 */
+/* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SERVICEMEN DB ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â live from NSStore ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 
 let SERVICEMEN = [];
 
@@ -96,100 +104,108 @@ const RATE_CARD_ISSUES = {
 
   'Electrical': [
 
-    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: '?300 - ?450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
+    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: '₹300 – ₹450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
 
-    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: '?200 - ?350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
+    { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: '₹200 – ₹350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
 
-    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: '?250 - ?400',  defaultPrice: 325,  remark: 'Customer provided' },
+    { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: '₹250 – ₹400',  defaultPrice: 325,  remark: 'Customer provided' },
 
-    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: '?120 - ?200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
+    { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: '₹120 – ₹200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
 
-    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: '?350 - ?700',  defaultPrice: 525,  remark: 'Size & height dependent' },
+    { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: '₹350 – ₹700',  defaultPrice: 525,  remark: 'Size & height dependent' },
 
-    { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: '?80 - ?150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
+    { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: '₹80 – ₹150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
 
-    { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: '?600 - ?1200', defaultPrice: 900,  remark: '4-8 switches (board by customer)' },
+    { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: '4–8 switches (board by customer)' },
 
-    { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: '?350 - ?550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
+    { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: '₹350 – ₹550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
 
-    { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: '?250 - ?500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
+    { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: '₹250 – ₹500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
 
-    { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: '?900 - ?1800 per room', defaultPrice: 1350, remark: '4-6 points, labour only' },
+    { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: '₹900 – ₹1800 per room', defaultPrice: 1350, remark: '4–6 points, labour only' },
 
-    { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: '?600 - ?1200', defaultPrice: 900,  remark: 'Connection & testing' },
+    { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: 'Connection & testing' },
 
-    { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: '?350 - ?650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
+    { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: '₹350 – ₹650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
 
-    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: '?500 - ?900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
+    { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: '₹500 – ₹900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
 
-    { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: '?400 - ?750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
+    { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: '₹400 – ₹750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
 
   ],
 
   'Plumbing': [
 
-    { id: 'plum_1', title: 'Tap & Sink Leakage Fix',       priceRange: '?150 - ?300', defaultPrice: 200 },
-    { id: 'plum_2', title: 'Motor Pump Install/Repair',     priceRange: '?500 - ?900', defaultPrice: 700 },
-    { id: 'plum_3', title: 'Drain/Pipe Unclogging',         priceRange: '?300 - ?600', defaultPrice: 400 },
-    { id: 'plum_4', title: 'Flush/Commode Repair',          priceRange: '?250 - ?500', defaultPrice: 350 },
-    { id: 'plum_5', title: 'Bathroom Fittings Install',     priceRange: '?350 - ?600', defaultPrice: 450 },
-    { id: 'plum_6', title: 'Water Tank Installation',       priceRange: '?900 - ?1500', defaultPrice: 1200 },
-    { id: 'plum_7', title: 'Concealed Pipeline Work',       priceRange: '?1200 - ?2500', defaultPrice: 1800 }
+    { id: 'plum_1', title: 'Tap & Sink Leakage Fix',       priceRange: '₹150 – ₹300', defaultPrice: 200 },
+    { id: 'plum_2', title: 'Motor Pump Install/Repair',     priceRange: '₹500 – ₹900', defaultPrice: 700 },
+    { id: 'plum_3', title: 'Drain/Pipe Unclogging',         priceRange: '₹300 – ₹600', defaultPrice: 400 },
+    { id: 'plum_4', title: 'Flush/Commode Repair',          priceRange: '₹250 – ₹500', defaultPrice: 350 },
+    { id: 'plum_5', title: 'Bathroom Fittings Install',     priceRange: '₹350 – ₹600', defaultPrice: 450 },
+    { id: 'plum_6', title: 'Water Tank Installation',       priceRange: '₹900 – ₹1500', defaultPrice: 1200 },
+    { id: 'plum_7', title: 'Concealed Pipeline Work',       priceRange: '₹1200 – ₹2500', defaultPrice: 1800 }
 
   ],
 
   'AC Servicing': [
 
-    { id: 'ac_1', title: 'Split AC Regular Service',   priceRange: '?399 - ?599', defaultPrice: 499 },
-    { id: 'ac_2', title: 'Window AC Regular Service',  priceRange: '?299 - ?499', defaultPrice: 399 },
-    { id: 'ac_3', title: 'AC Gas Refill',              priceRange: '?900 - ?1500', defaultPrice: 1200 },
-    { id: 'ac_4', title: 'PCB Circuit Repair',         priceRange: '?1000 - ?2000', defaultPrice: 1500 },
-    { id: 'ac_5', title: 'AC Install / Dismantle',     priceRange: '?600 - ?1000', defaultPrice: 800 },
-    { id: 'ac_6', title: 'Water Leakage Fix',          priceRange: '?300 - ?500', defaultPrice: 400 },
-    { id: 'ac_7', title: 'Compressor Replacement',     priceRange: '?2000 - ?3000', defaultPrice: 2500 }
+    { id: 'ac_1', title: 'Split AC Regular Service',   priceRange: '₹399 – ₹599', defaultPrice: 499 },
+    { id: 'ac_2', title: 'Window AC Regular Service',  priceRange: '₹299 – ₹499', defaultPrice: 399 },
+    { id: 'ac_3', title: 'AC Gas Refill',              priceRange: '₹900 – ₹1500', defaultPrice: 1200 },
+    { id: 'ac_4', title: 'PCB Circuit Repair',         priceRange: '₹1000 – ₹2000', defaultPrice: 1500 },
+    { id: 'ac_5', title: 'AC Install / Dismantle',     priceRange: '₹600 – ₹1000', defaultPrice: 800 },
+    { id: 'ac_6', title: 'Water Leakage Fix',          priceRange: '₹300 – ₹500', defaultPrice: 400 },
+    { id: 'ac_7', title: 'Compressor Replacement',     priceRange: '₹2000 – ₹3000', defaultPrice: 2500 }
 
   ],
 
   'Carpentry': [
 
-    { id: 'carp_1', title: 'Door Lock/Hinge Fix',          priceRange: '?150 - ?350', defaultPrice: 250 },
-    { id: 'carp_2', title: 'Furniture Assembly',            priceRange: '?400 - ?800', defaultPrice: 600 },
-    { id: 'carp_3', title: 'Bed / Sofa Repair',            priceRange: '?600 - ?1000', defaultPrice: 800 },
-    { id: 'carp_4', title: 'Window Mosquito Net Fix',       priceRange: '?300 - ?500', defaultPrice: 400 },
-    { id: 'carp_5', title: 'Custom Wardrobe Work',          priceRange: '?2500 - ?5000', defaultPrice: 3500 },
-    { id: 'carp_6', title: 'Modular Kitchen Repairs',       priceRange: '?800 - ?1500', defaultPrice: 1200 },
-    { id: 'carp_7', title: 'Wood Polishing',                priceRange: '?1500 - ?2500', defaultPrice: 2000 }
+    { id: 'carp_1', title: 'Door Lock/Hinge Fix',          priceRange: '₹150 – ₹350', defaultPrice: 250 },
+    { id: 'carp_2', title: 'Furniture Assembly',            priceRange: '₹400 – ₹800', defaultPrice: 600 },
+    { id: 'carp_3', title: 'Bed / Sofa Repair',            priceRange: '₹600 – ₹1000', defaultPrice: 800 },
+    { id: 'carp_4', title: 'Window Mosquito Net Fix',       priceRange: '₹300 – ₹500', defaultPrice: 400 },
+    { id: 'carp_5', title: 'Custom Wardrobe Work',          priceRange: '₹2500 – ₹5000', defaultPrice: 3500 },
+    { id: 'carp_6', title: 'Modular Kitchen Repairs',       priceRange: '₹800 – ₹1500', defaultPrice: 1200 },
+    { id: 'carp_7', title: 'Wood Polishing',                priceRange: '₹1500 – ₹2500', defaultPrice: 2000 }
 
   ],
 
   'Cleaning': [
 
-    { id: 'clean_1', title: '1 BHK Full Deep Clean',     priceRange: '?1299 - ?1699', defaultPrice: 1499 },
-    { id: 'clean_2', title: '2 BHK Full Deep Clean',     priceRange: '?1999 - ?2399', defaultPrice: 2199 },
-    { id: 'clean_3', title: '3 BHK Full Deep Clean',     priceRange: '?2699 - ?3099', defaultPrice: 2899 },
-    { id: 'clean_4', title: 'Sofa/Carpet Dry Clean',     priceRange: '?599 - ?999',  defaultPrice: 799 },
-    { id: 'clean_5', title: 'Bathroom Deep Clean',       priceRange: '?499 - ?699',  defaultPrice: 599 },
-    { id: 'clean_6', title: 'Kitchen Deep Clean',        priceRange: '?699 - ?1099', defaultPrice: 899 },
-    { id: 'clean_7', title: 'Pest Control Services',     priceRange: '?899 - ?1299', defaultPrice: 1100 }
+    { id: 'clean_1', title: '1 BHK Full Deep Clean',     priceRange: '₹1299 – ₹1699', defaultPrice: 1499 },
+    { id: 'clean_2', title: '2 BHK Full Deep Clean',     priceRange: '₹1999 – ₹2399', defaultPrice: 2199 },
+    { id: 'clean_3', title: '3 BHK Full Deep Clean',     priceRange: '₹2699 – ₹3099', defaultPrice: 2899 },
+    { id: 'clean_4', title: 'Sofa/Carpet Dry Clean',     priceRange: '₹599 – ₹999',  defaultPrice: 799 },
+    { id: 'clean_5', title: 'Bathroom Deep Clean',       priceRange: '₹499 – ₹699',  defaultPrice: 599 },
+    { id: 'clean_6', title: 'Kitchen Deep Clean',        priceRange: '₹699 – ₹1099', defaultPrice: 899 },
+    { id: 'clean_7', title: 'Pest Control Services',     priceRange: '₹899 – ₹1299', defaultPrice: 1100 }
 
   ],
 
   'Painting': [
 
-    { id: 'paint_1', title: 'Touch-up & Patch Repair',       priceRange: '?600 - ?1000', defaultPrice: 800 },
-    { id: 'paint_2', title: 'Single Room Custom Paint',       priceRange: '?2000 - ?3000', defaultPrice: 2500 },
-    { id: 'paint_3', title: '2 BHK Full Painting',           priceRange: '?6000 - ?10000', defaultPrice: 8000 },
-    { id: 'paint_4', title: 'Exterior Wall Painting',         priceRange: '?10000 - ?15000', defaultPrice: 12000 },
-    { id: 'paint_5', title: 'Waterproofing Treatment',        priceRange: '?2500 - ?4500', defaultPrice: 3500 },
-    { id: 'paint_6', title: 'Door/Window Enamel Paint',       priceRange: '?1200 - ?1800', defaultPrice: 1500 }
+    { id: 'paint_1', title: 'Touch-up & Patch Repair',       priceRange: '₹600 – ₹1000', defaultPrice: 800 },
+    { id: 'paint_2', title: 'Single Room Custom Paint',       priceRange: '₹2000 – ₹3000', defaultPrice: 2500 },
+    { id: 'paint_3', title: '2 BHK Full Painting',           priceRange: '₹6000 – ₹10000', defaultPrice: 8000 },
+    { id: 'paint_4', title: 'Exterior Wall Painting',         priceRange: '₹10000 – ₹15000', defaultPrice: 12000 },
+    { id: 'paint_5', title: 'Waterproofing Treatment',        priceRange: '₹2500 – ₹4500', defaultPrice: 3500 },
+    { id: 'paint_6', title: 'Door/Window Enamel Paint',       priceRange: '₹1200 – ₹1800', defaultPrice: 1500 }
 
+  ],
+
+  'Residential Relocation': [
+    { id: 'move_1', title: '1 BHK Shifting',            priceRange: '₹3500 - ₹5000', defaultPrice: 4000 },
+    { id: 'move_2', title: '2 BHK Shifting',            priceRange: '₹5500 - ₹8000', defaultPrice: 6500 },
+    { id: 'move_3', title: '3 BHK Shifting',            priceRange: '₹8500 - ₹12000', defaultPrice: 10000 },
+    { id: 'move_4', title: 'Mini Truck (Tata Ace)',     priceRange: '₹800 - ₹1500', defaultPrice: 1000, remark: 'Transport only (no labor)' },
+    { id: 'move_5', title: 'Labor Only (Loading/Unloading)', priceRange: '₹500 - ₹800', defaultPrice: 600, remark: 'Per person' }
   ]
 
 };
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�â�?s¬�f¢â�,�â�?s¬ SERVICES �f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s¬�f¢â�,�â�?s═ 50 */
+/* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SERVICES ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 
 const SERVICES = [
   { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'\u26A1', price:599,  spec:'Electrical'   },
@@ -198,21 +214,22 @@ const SERVICES = [
   { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'\uD83E\uDEDA', price:699,  spec:'Carpentry'    },
   { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'\u2728', price:1499, spec:'Cleaning'     },
   { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'\uD83C\uDFA8', price:2499, spec:'Painting'     },
+  { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'\uD83D\uDE9A', price:1000, spec:'Relocation' },
 ];
 
 
 
-const PINDATA = {}; // No longer used �f¢â�?s¬â�,� India Post API handles all pincodes
+const PINDATA = {}; // No longer used ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â India Post API handles all pincodes
 
 
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
    STEP NAVIGATION
 
-�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,═ 50 */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 
 function goToStep(target, dir = 'forward') {
 
@@ -301,18 +318,30 @@ document.querySelectorAll('.btn-back').forEach(btn => {
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
-   STEP 1 �f¢â�?s¬â�,� BOOKING TYPE
+   STEP 1 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â BOOKING TYPE
 
-�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,═ 50 */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â 
+
+   STEP 1 ÃƒÂ¢Ã¢\u20AC\u0161Ã‚Â¬ÃƒÂ¢Ã¢\u20AC\u0161Ã‚Â¬ BOOKING TYPE
+
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â ÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â  */
 
 const BTYPE_META = {
-  standard:  { icon:'🔹', label:'Standard Service',       color:'cyan',  msg:'Smart auto-assignment — best matching pro will be allocated.' },
-  preferred: { icon:'⭐', label:'Preferred Serviceman',   color:'amber', msg:'Enter your preferred serviceman ID in Your Details step.' },
-  instant:   { icon:'⚡', label:'Instant Service (+₹10)', color:'green', msg:'Request broadcast to ALL matching servicemen — first available wins!' },
+
+  standard:  { icon:'ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹', label:'Standard Service',       color:'cyan',  msg:'Smart auto-assignment ÃƒÂ¢Ã¢\u20AC\u0161Ã‚Â¬ÃƒÂ¢Ã¢\u20AC\u0161Ã‚Â¬  best matching pro will be allocated.' },
+
+  preferred: { icon:'ÃƒÂ¢Ã‚Â­Ã‚Â ', label:'Preferred Serviceman',   color:'amber', msg:'Enter your preferred serviceman ID in Your Details step.' },
+
+  instant:   { icon:'ÃƒÂ¢Ã…Â¡Ã‚Â¡', label:'Instant Service (+ÃƒÂ¢Ã¢\u20AC\u0161Ã‚Â¬Ã‚Â¹10)', color:'green', msg:'Request broadcast to ALL matching servicemen ÃƒÂ¢Ã¢\u20AC\u0161Ã‚Â¬ÃƒÂ¢Ã¢\u20AC\u0161Ã‚Â¬  first available wins!' },
 
 };
+
+/* ═══════════════════════════════════════════════════════════
+   STEP 3 — LOCATION
+═══════════════════════════════════════════════════════════ */
 
 
 
@@ -378,7 +407,7 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
 
 
 
-// �"?�"? STEP 2: Select Category �"?�"?
+// â”€â”€ STEP 2: Select Category â”€â”€
 document.querySelectorAll('.svc-card').forEach(card => {
 
   const inner = card.querySelector('.svc-card-inner');
@@ -411,7 +440,7 @@ document.getElementById('s1-next').addEventListener('click', () => {
   goToStep('2b');
 });
 
-// �"?�"? STEP 2B: Select Issue �"?�"?
+// â”€â”€ STEP 2B: Select Issue â”€â”€
 function renderIssueStep() {
   const svc    = SERVICES.find(s => s.id === CS.serviceId);
   const issues = RATE_CARD_ISSUES[svc ? svc.name : ''] || [];
@@ -419,7 +448,7 @@ function renderIssueStep() {
   // Update heading
   const titleEl = document.getElementById('issue-step-title');
   const subEl   = document.getElementById('issue-step-sub');
-  if (titleEl) titleEl.textContent = svc ? `${svc.icon} ${svc.name} �?" What's the issue?` : "What's the issue?";
+  if (titleEl) titleEl.textContent = svc ? `${svc.icon} ${svc.name} â€” What's the issue?` : "What's the issue?";
   if (subEl)   subEl.textContent   = svc ? `Select the specific problem with your ${svc.name.toLowerCase()} service.` : '';
 
   // Show selected category badge
@@ -512,7 +541,20 @@ if (issueBackBtn) {
 // Issue step next: go to location (step 3)
 const s1bNext = document.getElementById('s1b-next');
 if (s1bNext) {
-  s1bNext.addEventListener('click', () => goToStep(3));
+  s1bNext.addEventListener('click', () => {
+    const dropSection = document.getElementById('drop-location-section');
+    const pickupLabel = document.getElementById('pickup-address-label');
+    if (dropSection) {
+      if (CS.serviceId === 'move') {
+        dropSection.style.display = 'block';
+        if (pickupLabel) pickupLabel.innerHTML = 'Initial Address (Pickup) <span class="req">*</span>';
+      } else {
+        dropSection.style.display = 'none';
+        if (pickupLabel) pickupLabel.innerHTML = 'Address <span class="req">*</span>';
+      }
+    }
+    goToStep(3);
+  });
 }
 
 // Location step back: go to issue step (step-2b)
@@ -523,34 +565,38 @@ if (locBackBtn) {
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
-/*  ══════════════════════════════════════════════════
-   STEP 3 - LOCATION
-══════════════════════════════════════════════════  */
+/* ═══════════════════════════════════════════════════════════
+   STEP 3 — LOCATION
+═══════════════════════════════════════════════════════════ */
 const pinInput  = document.getElementById('bk-pincode');
 const pinArea   = document.getElementById('pincode-area');
 const pinLabel  = document.getElementById('pincode-label');
 const addrInput = document.getElementById('bk-address');
 const s2Next    = document.getElementById('s2-next');
 
+const dropPinInput  = document.getElementById('bk-drop-pincode');
+const dropPinArea   = document.getElementById('drop-pincode-area');
+const dropPinLabel  = document.getElementById('drop-pincode-label');
+const dropAddrInput = document.getElementById('bk-drop-address');
+const dropCityInput = document.getElementById('bk-drop-city');
+const dropStateInput = document.getElementById('bk-drop-state');
+
 function checkS3() {
   const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
   const addrOk = addrInput.value.trim().length > 5;
   const cityOk = !!CS.city;
+  let ok = pinOk && addrOk && cityOk;
 
-  // If Residential Relocation is selected, also require drop pin + address
-  const isRelocation = CS.serviceName && CS.serviceName.toLowerCase().includes('relocation');
-  let dropOk = true;
-  if (isRelocation) {
-    const dropPinEl  = document.getElementById('bk-drop-pincode');
-    const dropAddrEl = document.getElementById('bk-drop-address');
-    const dropPinOk  = dropPinEl  && dropPinEl.value.length === 6 && /^\d+$/.test(dropPinEl.value);
-    const dropAddrOk = dropAddrEl && dropAddrEl.value.trim().length > 5;
-    dropOk = dropPinOk && dropAddrOk;
+  if (CS.serviceId === 'move') {
+    const dropPinOk = dropPinInput && dropPinInput.value.length === 6 && /^\d+$/.test(dropPinInput.value);
+    const dropAddrOk = dropAddrInput && dropAddrInput.value.trim().length > 5;
+    const dropCityOk = dropCityInput && dropCityInput.value.trim().length > 0;
+    ok = ok && dropPinOk && dropAddrOk && dropCityOk;
   }
 
-  s2Next.disabled = !(pinOk && addrOk && cityOk && dropOk);
+  s2Next.disabled = !ok;
 }
 
 pinInput.addEventListener('input', e => {
@@ -570,7 +616,7 @@ pinInput.addEventListener('input', e => {
 
   if (val.length === 6) {
     pinArea.className = 'pincode-area';
-    pinLabel.textContent = '?? Detecting area.';
+    pinLabel.textContent = '🔍 Detecting area…';
 
     fetch(`https://api.postalpincode.in/pincode/${val}`)
       .then(r => r.json())
@@ -587,18 +633,18 @@ pinInput.addEventListener('input', e => {
           CS.state = state;
 
           pinArea.className = 'pincode-area matched';
-          pinLabel.textContent = `? ${city}, ${state}`;
+          pinLabel.textContent = `✓ ${city}, ${state}`;
 
         } else {
           pinArea.className = 'pincode-area error';
-          pinLabel.textContent = '? Invalid PIN code - please check and try again';
+          pinLabel.textContent = '✖ Invalid PIN code — please check and try again';
           CS.city = ''; CS.state = '';
         }
         checkS3(); updatePill();
       })
       .catch(() => {
         pinArea.className = 'pincode-area error';
-        pinLabel.textContent = '?? Could not fetch area. Please fill manually.';
+        pinLabel.textContent = '⚠️ Could not fetch area. Please fill manually.';
         checkS3();
       });
   }
@@ -620,7 +666,7 @@ if (detectBtn) {
       return;
     }
 
-    detectBtn.innerHTML = '? Detecting...';
+    detectBtn.innerHTML = '⏳ Detecting...';
     detectBtn.disabled = true;
 
     navigator.geolocation.getCurrentPosition(
@@ -769,23 +815,24 @@ const stateInputEl = document.getElementById('bk-state');
 if (cityInputEl)  cityInputEl.addEventListener('input',  e => { CS.city  = e.target.value; checkS3(); });
 if (stateInputEl) stateInputEl.addEventListener('input', e => { CS.state = e.target.value; });
 
-// Drop-field listeners for Relocation - also trigger checkS3
-const dropPinInput  = document.getElementById('bk-drop-pincode');
-const dropAddrInput = document.getElementById('bk-drop-address');
-const dropPinArea   = document.getElementById('drop-pincode-area');
-const dropPinLabel  = document.getElementById('drop-pincode-label');
-
 if (dropPinInput) {
   dropPinInput.addEventListener('input', e => {
     const val = e.target.value.replace(/\D/g, '');
     e.target.value = val;
     CS.dropPincode = val;
-    if (dropPinArea) dropPinArea.className = 'pincode-area';
-    if (dropPinLabel) dropPinLabel.textContent = 'Enter pincode to detect area';
+
+    dropPinArea.className = 'pincode-area';
+    dropPinLabel.textContent = 'Enter pincode to detect area';
+    if(dropCityInput) dropCityInput.value = '';
+    CS.dropCity = '';
+    if(dropStateInput) dropStateInput.value = '';
+    CS.dropState = '';
     checkS3();
 
     if (val.length === 6) {
-      if (dropPinLabel) dropPinLabel.textContent = '\uD83D\uDD0D Detecting area\u2026';
+      dropPinArea.className = 'pincode-area';
+      dropPinLabel.textContent = '🔍 Detecting area…';
+
       fetch(`https://api.postalpincode.in/pincode/${val}`)
         .then(r => r.json())
         .then(data => {
@@ -793,30 +840,32 @@ if (dropPinInput) {
             const offices = data[0].PostOffice;
             const city    = offices[0].District || offices[0].Division;
             const state   = offices[0].State;
-            const dropCityEl  = document.getElementById('bk-drop-city');
-            const dropStateEl = document.getElementById('bk-drop-state');
-            if (dropCityEl)  dropCityEl.value  = city;
-            if (dropStateEl) dropStateEl.value = state;
-            if (dropPinArea)  dropPinArea.className = 'pincode-area matched';
-            if (dropPinLabel) dropPinLabel.textContent = '\u2713 ' + city + ', ' + state;
+
+            if(dropCityInput) dropCityInput.value = city;
+            CS.dropCity = city;
+            if(dropStateInput) dropStateInput.value = state;
+            CS.dropState = state;
+
+            dropPinArea.className = 'pincode-area matched';
+            dropPinLabel.textContent = `✓ ${city}, ${state}`;
           } else {
-            if (dropPinArea)  dropPinArea.className = 'pincode-area error';
-            if (dropPinLabel) dropPinLabel.textContent = '\u2716 Invalid PIN code';
+            dropPinArea.className = 'pincode-area error';
+            dropPinLabel.textContent = '✖ Invalid PIN code';
+            CS.dropCity = ''; CS.dropState = '';
           }
           checkS3();
         })
         .catch(() => {
-          if (dropPinArea)  dropPinArea.className = 'pincode-area error';
-          if (dropPinLabel) dropPinLabel.textContent = '\u26a0\ufe0f Could not fetch area. Fill manually.';
+          dropPinArea.className = 'pincode-area error';
+          dropPinLabel.textContent = '⚠️ Could not fetch area.';
           checkS3();
         });
     }
   });
 }
-
-if (dropAddrInput) {
-  dropAddrInput.addEventListener('input', () => { CS.dropAddress = dropAddrInput.value; checkS3(); });
-}
+if(dropAddrInput) dropAddrInput.addEventListener('input', e => { CS.dropAddress = e.target.value; checkS3(); });
+if(dropCityInput) dropCityInput.addEventListener('input', e => { CS.dropCity = e.target.value; checkS3(); });
+if(dropStateInput) dropStateInput.addEventListener('input', e => { CS.dropState = e.target.value; checkS3(); });
 
 s2Next.addEventListener('click', () => {
   goToStep(4);
@@ -825,11 +874,11 @@ s2Next.addEventListener('click', () => {
 });
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
-   STEP 4 �f¢â�?s¬â�,� DATE & TIME
+   STEP 4 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â DATE & TIME
 
-�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,═ 50 */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 
 const s3Next = document.getElementById('s3-next');
 
@@ -887,7 +936,7 @@ function renderMockCal() {
 
     const isSel   = CS.date === d;
 
-    // Only apply 'today' glow when NOT also selected �f¢â�?s¬â�,� prevents double highlight
+    // Only apply 'today' glow when NOT also selected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prevents double highlight
 
     const cls = ['mcd',
 
@@ -955,7 +1004,7 @@ function renderSlots() {
 
 
 
-  // �f¢â�,�â�?s¬�f¢â�,�â�?s¬ Build set of slots covered by matching servicemen �f¢â�,�â�?s¬�f¢â�,�â�?s¬
+  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ Build set of slots covered by matching servicemen ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
 
   const svc = SERVICES.find(s => s.id === CS.serviceId);
 
@@ -987,7 +1036,7 @@ function renderSlots() {
 
   } else {
 
-    // No service/pincode selected yet �f¢â�?s¬â�,� show all as available
+    // No service/pincode selected yet ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â show all as available
 
     ALL_SLOTS.forEach(s => coveredSlots.add(s));
 
@@ -1057,7 +1106,7 @@ function renderSlots() {
 
     if (!isCovered) {
 
-      // No matching serviceman right now �f¢â�?s¬â�,� still bookable, but warn customer
+      // No matching serviceman right now ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â still bookable, but warn customer
 
       // A new serviceman may be added by admin to fulfil this slot
 
@@ -1065,7 +1114,7 @@ function renderSlots() {
 
         style="border-color:rgba(255,179,71,.35);color:rgba(255,179,71,.85);background:rgba(255,179,71,.06);"
 
-        title="No serviceman currently available for this slot �f¢â�?s¬â�,� booking will be pending until one is assigned">${s} ??</button>`;
+        title="No serviceman currently available for this slot ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â booking will be pending until one is assigned">${s} ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â</button>`;
 
     }
 
@@ -1081,7 +1130,7 @@ function renderSlots() {
 
   if (noSlotsAtAll && msgEl) {
 
-    msgEl.textContent = '\u26a0\ufe0f No serviceman is available in pincode ' + (CS.pincode || '\u2014') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later.';
+    msgEl.textContent = 'ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â No serviceman is available in pincode ' + (CS.pincode || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later.';
 
     msgEl.style.display = 'block';
 
@@ -1117,11 +1166,11 @@ s3Next.addEventListener('click', () => goToStep(5));
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
-   STEP 5 �f¢â�?s¬â�,� YOUR DETAILS
+   STEP 5 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â YOUR DETAILS
 
-�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,═ 50 */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 
 const fnIn  = document.getElementById('bk-fname');
 
@@ -1245,11 +1294,11 @@ prefSmInput?.addEventListener('input', async e => {
 
     prefSmResult.innerHTML = `
 
-      �f¢�.�?oâ�,��" <strong>${match.name}</strong> �f¢â�?s¬â�,� ${match.role}
+      ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ <strong>${match.name}</strong> ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${match.role}
 
-      &nbsp;�f�?s�,·&nbsp; �f¢�,­�, ${match.rating} &nbsp;�f�?s�,·&nbsp; ${match.jobs} jobs
+      &nbsp;Ãƒâ€šÃ‚Â·&nbsp; ÃƒÂ¢Ã‚Â­Ã‚Â ${match.rating} &nbsp;Ãƒâ€šÃ‚Â·&nbsp; ${match.jobs} jobs
 
-      &nbsp;�f�?s�,·&nbsp; Covers: ${match.pincs.join(', ')}
+      &nbsp;Ãƒâ€šÃ‚Â·&nbsp; Covers: ${match.pincs.join(', ')}
 
     `;
 
@@ -1279,7 +1328,7 @@ prefSmInput?.addEventListener('input', async e => {
 
     prefSmResult.className = 'pref-sm-result error';
 
-    prefSmResult.textContent = `�f¢�.�?oâ�,��?� No serviceman found with code "${val}". Check your confirmation for the correct code.`;
+    prefSmResult.textContent = `ÃƒÂ¢Ã…â€œÃ¢â‚¬â€ No serviceman found with code "${val}". Check your confirmation for the correct code.`;
 
   }
 
@@ -1325,11 +1374,11 @@ s4Next.addEventListener('click', () => {
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
-   STEP 6 �f¢â�?s¬â�,� SUMMARY & AUTH GATE
+   STEP 6 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â SUMMARY & AUTH GATE
 
-�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,═ 50 */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 
 async function renderSummary() {
 
@@ -1359,7 +1408,7 @@ async function renderSummary() {
 
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
 
-    prefRow = `<div class="sum-row"><span class="sum-row-label">Preferred Pro</span><span class="sum-row-val" style="color:var(--amber)">�f¢�,­�, ${CS.prefSmObj.name} (${CS.prefSmObj.id})</span></div>`;
+    prefRow = `<div class="sum-row"><span class="sum-row-label">Preferred Pro</span><span class="sum-row-val" style="color:var(--amber)">ÃƒÂ¢Ã‚Â­Ã‚Â ${CS.prefSmObj.name} (${CS.prefSmObj.id})</span></div>`;
 
   }
 
@@ -1371,7 +1420,7 @@ async function renderSummary() {
 
     <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">Apr ${CS.date}, 2026 at ${CS.timeSlot}</span></div>
 
-    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} �f¢â�?s¬â�,� ${CS.pincode}</span></span></div>
+    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${CS.pincode}</span></span></div>
 
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
 
@@ -1379,7 +1428,7 @@ async function renderSummary() {
 
   `;
 
-  /* Instant �f¢â�,�š�,¹10 fee row */
+  /* Instant ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹10 fee row */
 
   const feeRow = document.getElementById('instant-fee-row');
 
@@ -1403,7 +1452,7 @@ async function renderSummary() {
 
         <div style="text-align:center;padding:28px 20px;">
 
-          <div style="font-size:2rem;margin-bottom:12px;">�f°�.¸â�,��oâ�,�¹</div>
+          <div style="font-size:2rem;margin-bottom:12px;">ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ¢â‚¬Â¹</div>
 
           <p style="color:var(--text-s);margin-bottom:20px;font-size:.9rem">
 
@@ -1413,7 +1462,7 @@ async function renderSummary() {
 
           <button class="btn-confirm" id="final-confirm-btn">
 
-            ${CS.bookingType === 'instant' ? '�f¢�.¡�,¡ Confirm &amp; Broadcast (�f¢â�,�š�,¹10)' : 'Confirm Booking Now'}
+            ${CS.bookingType === 'instant' ? 'ÃƒÂ¢Ã…Â¡Ã‚Â¡ Confirm &amp; Broadcast (ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹10)' : 'Confirm Booking Now'}
 
           </button>
 
@@ -1487,7 +1536,7 @@ document.getElementById('ag-login-btn')?.addEventListener('click', async e => {
 
   document.getElementById('ag-l-error').textContent = '';
 
-  btn.textContent = 'Authenticating�f¢â�?s¬�,¦'; btn.disabled = true;
+  btn.textContent = 'AuthenticatingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'; btn.disabled = true;
 
   await delay(900);
 
@@ -1533,7 +1582,7 @@ document.getElementById('ag-signup-btn')?.addEventListener('click', async e => {
 
   errEl.textContent = '';
 
-  btn.textContent = 'Creating Account�f¢â�?s¬�,¦'; btn.disabled = true;
+  btn.textContent = 'Creating AccountÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦'; btn.disabled = true;
 
   await delay(1000);
 
@@ -1547,11 +1596,11 @@ document.getElementById('ag-signup-btn')?.addEventListener('click', async e => {
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
    ASSIGNMENT ENGINE  (3 modes)
 
-�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,═ 50 */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 
 async function startAssignment() {
 
@@ -1567,7 +1616,7 @@ async function startAssignment() {
 
   const svc = SERVICES.find(s => s.id === CS.serviceId);
 
-  document.getElementById('assign-service-icon').textContent = svc?.icon || '�f°�.¸â�,��,§';
+  document.getElementById('assign-service-icon').textContent = svc?.icon || 'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â§';
 
 
 
@@ -1583,7 +1632,7 @@ async function startAssignment() {
 
   if (CS.bookingType === 'preferred') {
 
-    document.querySelector('.assign-title').textContent = 'Connecting you with your preferred pro�f¢â�?s¬�,¦';
+    document.querySelector('.assign-title').textContent = 'Connecting you with your preferred proÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
 
     a1.querySelector('.acrit-label').textContent = 'Verifying Serviceman ID';
 
@@ -1593,13 +1642,13 @@ async function startAssignment() {
 
   } else if (CS.bookingType === 'instant') {
 
-    document.querySelector('.assign-title').textContent = '�f¢�.¡�,¡ Broadcasting to all matching pros�f¢â�?s¬�,¦';
+    document.querySelector('.assign-title').textContent = 'ÃƒÂ¢Ã…Â¡Ã‚Â¡ Broadcasting to all matching prosÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
 
     a1.querySelector('.acrit-label').textContent = 'Matching Specialization';
 
     a2.querySelector('.acrit-label').textContent = 'Broadcasting to Area Pincodes';
 
-    a3.querySelector('.acrit-label').textContent = 'First Available Responding�f¢â�?s¬�,¦';
+    a3.querySelector('.acrit-label').textContent = 'First Available RespondingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
 
     // change ring colors to green for instant
 
@@ -1607,7 +1656,7 @@ async function startAssignment() {
 
   } else {
 
-    document.querySelector('.assign-title').textContent = 'Finding your best match�f¢â�?s¬�,¦';
+    document.querySelector('.assign-title').textContent = 'Finding your best matchÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦';
 
     a1.querySelector('.acrit-label').textContent = 'Matching Specialization';
 
@@ -1681,7 +1730,7 @@ async function showConfirmation() {
 
 
 
-  /*  ══════════════════════════════════════════════════ 50f¢â�,�â�?s¬�f¢â�,�â�?s¬ MODE-SPECIFIC MATCHING LOGIC �f¢â�,�â�?s¬�f¢â�,�â�?s═ 50 */
+  /* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ MODE-SPECIFIC MATCHING LOGIC ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
 
@@ -1697,7 +1746,7 @@ async function showConfirmation() {
 
       if (typeof NSStore !== 'undefined' && NSStore.pushSmNotification) {
 
-        await NSStore.pushSmNotification(originalProId, `�f°�.¸�.¡�,¨ Losing Customers! A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman.`);
+        await NSStore.pushSmNotification(originalProId, `ÃƒÂ°Ã…Â¸Ã…Â¡Ã‚Â¨ Losing Customers! A customer tried to book you, but because you are out of town/have unpaid dues, the booking was transferred to another serviceman.`);
 
       }
 
@@ -1733,7 +1782,7 @@ async function showConfirmation() {
 
         if (badge) {
 
-          badge.innerHTML = `�f°�.¸â�,�â�,�ž Transferred Pro`;
+          badge.innerHTML = `ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬Å¾ Transferred Pro`;
 
           badge.style.background  = 'rgba(255,179,71,.12)';
 
@@ -1765,7 +1814,7 @@ async function showConfirmation() {
 
         if (badge) {
 
-          badge.innerHTML = `�f¢�,­�, Preferred Pro`;
+          badge.innerHTML = `ÃƒÂ¢Ã‚Â­Ã‚Â Preferred Pro`;
 
           badge.style.background  = 'rgba(255,179,71,.12)';
 
@@ -1797,7 +1846,7 @@ async function showConfirmation() {
 
       document.getElementById('done-sub').textContent =
 
-        `�f¢�.¡�,¡ Your service has been broadcast to ${match.name} and nearby professionals.`;
+        `ÃƒÂ¢Ã…Â¡Ã‚Â¡ Your service has been broadcast to ${match.name} and nearby professionals.`;
 
     }
 
@@ -1805,17 +1854,17 @@ async function showConfirmation() {
 
       ? [{ sm: match.name, smId: match.id, result: 'SELECTED', reason: 'Highest rated match for Instant broadcast' }]
 
-      : [{ sm: '�f¢â�?s¬â�,�', smId: null, result: 'NO_MATCH', reason: 'No serviceman with matching spec and pincode found' }];
+      : [{ sm: 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â', smId: null, result: 'NO_MATCH', reason: 'No serviceman with matching spec and pincode found' }];
 
 
 
   } else {
 
-    // �f¢â�,�â�?s¬�f¢â�,�â�?s¬ SMART STANDARD ASSIGNMENT ENGINE (5-tier) �f¢â�,�â�?s¬�f¢â�,�â�?s¬
+    // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SMART STANDARD ASSIGNMENT ENGINE (5-tier) ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
 
 
 
-    // STEP 1: Base pool �f¢â�?s¬â�,� spec + pincode + timeslot match
+    // STEP 1: Base pool ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â spec + pincode + timeslot match
 
     let pool = SERVICEMEN.filter(sm =>
 
@@ -1839,7 +1888,7 @@ async function showConfirmation() {
 
       match = null;
 
-      CS._auditLog = [{ sm: '�f¢â�?s¬â�,�', smId: null, result: 'NO_MATCH', reason: 'No serviceman matched Specialization + Pincode + Time Slot' }];
+      CS._auditLog = [{ sm: 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â', smId: null, result: 'NO_MATCH', reason: 'No serviceman matched Specialization + Pincode + Time Slot' }];
 
     } else {
 
@@ -1881,7 +1930,7 @@ async function showConfirmation() {
 
           (o.type || '').includes('Instant') || (o.type || '').includes('Priority') ||
 
-          (o.type || '').includes('�f¢�.¡�,¡') || (o.type || '').includes('�f¢�,­�,')
+          (o.type || '').includes('ÃƒÂ¢Ã…Â¡Ã‚Â¡') || (o.type || '').includes('ÃƒÂ¢Ã‚Â­Ã‚Â')
 
         ).filter(o => ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)).length;
 
@@ -1893,7 +1942,7 @@ async function showConfirmation() {
 
 
 
-      // STEP 2 filter: exclude SMs with �f¢â�,�°�,¥2 Standard jobs in panel (for Standard bookings)
+      // STEP 2 filter: exclude SMs with ÃƒÂ¢Ã¢â‚¬Â°Ã‚Â¥2 Standard jobs in panel (for Standard bookings)
 
       const eligible = pool.filter(sm => (smStats[sm.id]?.stdActive || 0) < 2);
 
@@ -1903,7 +1952,7 @@ async function showConfirmation() {
 
         match = null;
 
-        auditLog.push({ sm: '(all)', smId: null, result: 'PANEL_FULL', reason: 'All matching servicemen already have 2 Standard jobs in panel �f¢â�?s¬â�,� cannot assign' });
+        auditLog.push({ sm: '(all)', smId: null, result: 'PANEL_FULL', reason: 'All matching servicemen already have 2 Standard jobs in panel ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â cannot assign' });
 
         CS._auditLog = auditLog;
 
@@ -1955,7 +2004,7 @@ async function showConfirmation() {
 
             result = 'PANEL_FULL';
 
-            reason = `Panel full �f¢â�?s¬â�,� already has ${stats.stdActive} Standard jobs`;
+            reason = `Panel full ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â already has ${stats.stdActive} Standard jobs`;
 
           } else if (sm.id === sorted[0].id) {
 
@@ -1995,7 +2044,7 @@ async function showConfirmation() {
 
                   NSStore.pushSmNotification(sm.id,
 
-                    `�f¢�.¡�, �f¯�,¸�, A new ${svc?.name} request in pincode ${CS.pincode} was assigned to another serviceman because their rating is higher than yours (${sm.rating || 0}). Deliver better service to improve your rating!`
+                    `ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â A new ${svc?.name} request in pincode ${CS.pincode} was assigned to another serviceman because their rating is higher than yours (${sm.rating || 0}). Deliver better service to improve your rating!`
 
                   );
 
@@ -2027,7 +2076,7 @@ async function showConfirmation() {
 
 
 
-  /* Populate confirmation card �f¢â�?s¬â�,� hide SM identity until they accept */
+  /* Populate confirmation card ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â hide SM identity until they accept */
 
   if (match) {
 
@@ -2047,7 +2096,7 @@ async function showConfirmation() {
 
 
 
-  /* Booking ID �f¢â�?s¬â�,� generate and show */
+  /* Booking ID ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â generate and show */
 
   const bId = 'NS-' + Math.random().toString(36).substr(2,4).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900);
 
@@ -2059,9 +2108,9 @@ async function showConfirmation() {
 
   const currentUser = NSStore.getCurrentCustomer();
 
-  const typeLabel = CS.bookingType === 'instant' ? '�f¢�.¡�,¡ Instant' :
+  const typeLabel = CS.bookingType === 'instant' ? 'ÃƒÂ¢Ã…Â¡Ã‚Â¡ Instant' :
 
-                    CS.bookingType === 'preferred' ? '�f¢�,­�, Preferred' : '�f°�.¸â�,��"â�,�¹ Standard';
+                    CS.bookingType === 'preferred' ? 'ÃƒÂ¢Ã‚Â­Ã‚Â Preferred' : 'ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ Standard';
 
   const finalPrice = CS.bookingType === 'instant' ? CS.price + 10 : CS.price;
 
@@ -2079,11 +2128,11 @@ async function showConfirmation() {
 
     service: `${CS.serviceName} - ${CS.issueName || 'General'}`,
 
-    date:    `Apr ${CS.date}, 2026 �f�?s�,· ${CS.timeSlot}`,
+    date:    `Apr ${CS.date}, 2026 Ãƒâ€šÃ‚Â· ${CS.timeSlot}`,
 
     status:  match ? 'Assigned' : 'Pending',
 
-    pro:     match ? match.name : 'Allocating�f¢â�?s¬�,¦',
+    pro:     match ? match.name : 'AllocatingÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦',
 
     price:   finalPrice,
 
@@ -2119,19 +2168,27 @@ async function showConfirmation() {
 
         issue:         CS.issueName || 'General',
 
-        icon:          svc?.icon   || '�f°�.¸�,�, ',
+        icon:          svc?.icon   || 'ÃƒÂ°Ã…Â¸Ã‚ÂÃ‚Â ',
 
         type:          typeLabel,
 
         date:          `Apr ${CS.date}, 2026`,
 
-        time:          CS.timeSlot || '�f¢â�?s¬â�,�',
+        time:          CS.timeSlot || 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â',
 
         pincode:       CS.pincode,
 
         area:          CS.area,
 
         address:       CS.address,
+
+        dropPincode:   CS.dropPincode || '',
+        
+        dropCity:      CS.dropCity || '',
+        
+        dropState:     CS.dropState || '',
+        
+        dropAddress:   CS.dropAddress || '',
 
         amount:        finalPrice,
 
@@ -2141,7 +2198,7 @@ async function showConfirmation() {
 
   } catch(e) {
 
-    // Log silently �f¢â�?s¬â�,� booking UI has already shown success to user
+    // Log silently ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â booking UI has already shown success to user
 
     console.error('NSStore.createBooking failed:', e);
 
@@ -2151,11 +2208,11 @@ async function showConfirmation() {
 
 
 
-/*  ══════════════════════════════════════════════════ 50f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,
+/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
    UTILITIES
 
-�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,�f¢â�,�¢�,═ 50 */
+ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
 
 function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 

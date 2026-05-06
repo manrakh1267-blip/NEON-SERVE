@@ -1,48 +1,47 @@
-with open('admin.js', 'r', encoding='utf-8') as f:
+import re
+
+with open('c:/NEON SERVE/booking.js', 'r', encoding='utf-8-sig') as f:
     content = f.read()
 
-# Fix the broken alert inside the onclick that has unescaped single quotes
-bad = """          <td><button class="adm-btn-ghost" style="padding:4px 8px;font-size:0.75rem;" onclick="event.stopPropagation(); alert('Audit Logic Details:\\\\n\\\\nThis booking type is: ' + (o.type || 'Standard') + '\\\\n\\\\nThe intelligent model evaluates specialization, pincode, current standard job load, and ranks matching servicemen to pick the most optimal one.\\\\n\\\\nDetailed step-by-step audit logs will be available here soon.')">View Log</button></td>"""
+# Replace any giant block of ═ and mojibake that spans multiple lines and contains STEP X, DOM refs, etc.
+# The regex uses (?s) to match across newlines.
+content = re.sub(r'(?s)/\*  ═{30,}.*?STEP 1.*?═ 50 \*/', '/* ═══════════════════════════════════════════════════\n   STEP 1 — BOOKING TYPE\n═══════════════════════════════════════════════════ */', content)
+content = re.sub(r'(?s)/\*  ═{30,}.*?STEP 3.*?═ 50  \*/', '/* ═══════════════════════════════════════════════════\n   STEP 3 — LOCATION\n═══════════════════════════════════════════════════ */', content)
+content = re.sub(r'(?s)/\*  ═{30,}.*?STEP 4.*?═ 50 \*/', '/* ═══════════════════════════════════════════════════\n   STEP 4 — DATE & TIME\n═══════════════════════════════════════════════════ */', content)
+content = re.sub(r'(?s)/\*  ═{30,}.*?STEP 5.*?═ 50 \*/', '/* ═══════════════════════════════════════════════════\n   STEP 5 — YOUR DETAILS\n═══════════════════════════════════════════════════ */', content)
+content = re.sub(r'(?s)/\*  ═{30,}.*?STEP 6.*?═ 50 \*/', '/* ═══════════════════════════════════════════════════\n   STEP 6 — SUMMARY & AUTH GATE\n═══════════════════════════════════════════════════ */', content)
 
-good = """          <td><button class="adm-btn-ghost" style="padding:4px 8px;font-size:0.75rem;" onclick="event.stopPropagation(); showAuditInfo(this)">View Log</button></td>"""
+# But wait, Step 3 has a different closing: `══════════════════════════════════════════════════  */`
+# Let's just use a more generic matcher for ANY unclosed giant block of ═.
+content = re.sub(r'(?s)/\*  ═{30,} 50f.*?/\*  ═{30,}\n\s*STEP 3 - LOCATION\n═{30,}  \*/', '/* ═══════════════════════════════════════════════════\n   STEP 3 — LOCATION\n═══════════════════════════════════════════════════ */', content)
 
-if bad in content:
-    content = content.replace(bad, good)
-    print("Fixed inline onclick alert.")
-else:
-    print("String not found — trying alternate fix...")
-    # Try to find and replace by line keyword
-    lines = content.split('\n')
-    fixed = []
-    for line in lines:
-        if 'View Log' in line and 'Audit Logic Details' in line:
-            fixed.append('          <td><button class="adm-btn-ghost" style="padding:4px 8px;font-size:0.75rem;" onclick="event.stopPropagation(); showAuditInfo(this)">View Log</button></td>')
-            print("Fixed via line scan.")
-        else:
-            fixed.append(line)
-    content = '\n'.join(fixed)
+# Let's just strip out any line that contains the mojibake `50f` and `═`.
+content = re.sub(r'(?m)^.*═ 50f.*$\n?', '', content)
+content = re.sub(r'(?m)^.*═ 50 \*/\n?', '', content)
 
-# Also add the showAuditInfo helper function before the closing of renderRevenue
-if 'function showAuditInfo' not in content:
-    helper = """
-// Audit info helper (called from Assignment Tracking table)
-function showAuditInfo(btn) {
-  const row = btn.closest('tr');
-  const type = row ? (row.querySelector('td:nth-child(3)')?.textContent?.trim() || 'Standard') : 'Standard';
-  alert('Audit Logic Details:\\n\\nBooking Type: ' + type + '\\n\\nThe intelligent assignment model selects servicemen by:\\n1. Matching Specialization + Pincode + Time Slot\\n2. Excluding those with 2+ active Standard jobs\\n3. Prioritizing fewest completed jobs (fair rotation)\\n4. Tiebreak: fewest Instant/Priority jobs\\n5. Final tiebreak: highest customer rating');
-}
-"""
-    # Insert before the auto-load revenue comment
-    content = content.replace('// Auto-load revenue when panel is navigated to', helper + '\n// Auto-load revenue when panel is navigated to')
-    print("Added showAuditInfo helper.")
+# Fix inline comments
+content = re.sub(r'// .*? STEP 2: Select Category .*', '// 🔧 STEP 2: Select Category 🔧', content)
+content = re.sub(r'// .*? STEP 2B: Select Issue .*', '// 📋 STEP 2B: Select Issue 📋', content)
 
-with open('admin.js', 'w', encoding='utf-8') as f:
+# Fix prices with ?
+content = re.sub(r"priceRange: '\?(\d+)", r"priceRange: '₹\1", content)
+content = re.sub(r" - \?(\d+)'", r" - ₹\1'", content)
+content = re.sub(r"priceRange: '\?([a-zA-Z0-9 ]+)'", r"priceRange: '₹\1'", content)
+content = re.sub(r"priceRange: '\?(\d+) \- \?(\d+)", r"priceRange: '₹\1 - ₹\2", content)
+
+# Add relocation back if it's missing
+if 'Residential Relocation' not in content:
+    svc_target = r"  \{ id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'\uD83C\uDFA8', price:2499, spec:'Painting'     \},\n\];"
+    svc_repl = "  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'🎨', price:2499, spec:'Painting'     },\n  { id:'reloc', name:'Residential Relocation', desc:'Full house shifting, packing, transport', icon:'🚚', price:4999, spec:'Relocation' }\n];"
+    content = re.sub(svc_target, svc_repl, content)
+
+    rc_target = r"    \{ id: 'paint_6', title: 'Door\/Window Enamel Paint',       priceRange: '₹1200 - ₹1800', defaultPrice: 1500 \}\n\n  \]\n\n\};"
+    rc_repl = "    { id: 'paint_6', title: 'Door/Window Enamel Paint',       priceRange: '₹1200 - ₹1800', defaultPrice: 1500 }\n\n  ],\n\n  'Relocation': [\n    { id: 'reloc_1', title: '1 BHK Complete Shifting', priceRange: '₹4000 - ₹6000', defaultPrice: 5000, remark: 'Includes packing & local transport' },\n    { id: 'reloc_2', title: '2 BHK Complete Shifting', priceRange: '₹6000 - ₹9000', defaultPrice: 7500, remark: 'Includes packing & local transport' },\n    { id: 'reloc_3', title: '3 BHK Complete Shifting', priceRange: '₹9000 - ₹14000', defaultPrice: 11500, remark: 'Includes packing & local transport' },\n    { id: 'reloc_4', title: 'Only Transport (Mini Truck)', priceRange: '₹1000 - ₹2000', defaultPrice: 1500, remark: 'Customer packs/loads' },\n    { id: 'reloc_5', title: 'Only Packing Labor', priceRange: '₹1500 - ₹2500', defaultPrice: 2000, remark: 'Materials extra' }\n  ]\n\n};"
+    content = re.sub(rc_target, rc_repl, content)
+
+# Check and fix missing closing braces or broken headers explicitly:
+content = re.sub(r'/\*  ═{30,}\n\s*STEP 3 - LOCATION\n═{30,}  \*/', '/* ═══════════════════════════════════════════════════\n   STEP 3 — LOCATION\n═══════════════════════════════════════════════════ */', content)
+
+with open('c:/NEON SERVE/booking.js', 'w', encoding='utf-8-sig') as f:
     f.write(content)
-
-print("Done. Running syntax check...")
-import subprocess
-result = subprocess.run(['node', '--check', 'admin.js'], capture_output=True, text=True)
-if result.returncode == 0:
-    print("✅ Syntax OK!")
-else:
-    print("❌ Still has errors:", result.stderr[:500])
+print("Syntax fix applied.")
