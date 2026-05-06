@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8"/>
@@ -169,6 +169,8 @@
     </section>
     <!-- --- STEP 3: LOCATION --- -->
     <section class="bk-step" id="step-3">
+    <!-- --- STEP 3: LOCATION --- -->
+    <section class="bk-step" id="step-3">
       <div class="bk-step-header">
         <h1 class="bk-step-title">Where do you need the service?</h1>
         <p class="bk-step-sub">We'll match a professional available in your area.</p>
@@ -176,6 +178,7 @@
       <div class="bk-form-card">
         <div class="form-group-bk">
           <label for="bk-pincode">PIN Code <span class="req">*</span></label>
+          <small style="display:block;color:var(--text-m);font-size:0.72rem;margin-top:-4px;margin-bottom:6px;">initial home where you live</small>
           <div class="pincode-wrap">
             <input type="text" id="bk-pincode" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"/>
             <div class="pincode-area" id="pincode-area">
@@ -204,12 +207,13 @@
         </div>
 
         <div class="form-group-bk">
-          <label for="bk-address" id="pickup-address-label">Full Address <span class="req">*</span></label>
+          <label for="bk-address" id="pickup-address-label">Initial Address (Pickup) <span class="req">*</span></label>
           <textarea id="bk-address" rows="2" placeholder="Flat no., Building name, Street"></textarea>
         </div>
 
                 <div id="drop-location-section" style="display:none; margin-top:20px; padding-top:20px; border-top:1px solid var(--border);">
-          <h3 style="font-size:1rem;margin-bottom:15px;color:var(--cyan)">Final Location (Drop)</h3>
+          <h3 style="font-size:1rem;margin-bottom:4px;color:var(--cyan)">Final Location (Drop)</h3>
+          <p style="font-size:0.73rem;color:var(--text-m);margin-bottom:14px;">where you are shifting to</p>
           
           <div class="form-group-bk">
             <label for="bk-drop-pincode">Drop PIN Code <span class="req">*</span></label>
