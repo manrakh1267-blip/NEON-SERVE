@@ -163,10 +163,10 @@ $newGoToStep = "    if (target === 6) renderSummary();
       const pickupLabel = document.getElementById('pickup-address-label');
       if (CS.serviceId === 'reloc') {
         if (dropSection) dropSection.style.display = 'block';
-        if (pickupLabel) pickupLabel.innerHTML = 'Initial Address (Pickup) <span class="req">*</span>';
+        if (pickupLabel) pickupLabel.innerHTML = 'Initial Address (Pickup) <span class=`"req`">*</span>';
       } else {
         if (dropSection) dropSection.style.display = 'none';
-        if (pickupLabel) pickupLabel.innerHTML = 'Full Address <span class="req">*</span>';
+        if (pickupLabel) pickupLabel.innerHTML = 'Full Address <span class=`"req`">*</span>';
       }
       checkS3();
     }
