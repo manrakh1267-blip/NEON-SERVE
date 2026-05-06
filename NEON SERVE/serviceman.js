@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* ============================================================
    NEONSERVE — SERVICEMAN DASHBOARD JS
    ============================================================ */
@@ -1702,6 +1702,8 @@ document.getElementById('prof-form').addEventListener('submit', async e => {
   btn.textContent = 'Saving'; btn.disabled = true;
   
   const fn = document.getElementById('pf-fn').value.trim();
+  const vsel = document.getElementById('pf-vehicle');
+  const vval = (SM.spec === 'Relocation' && vsel) ? vsel.value : null;
   const ln = document.getElementById('pf-ln').value.trim();
   const fullName = fn + ' ' + ln;
   const ph = document.getElementById('pf-ph').value.trim();
@@ -1710,7 +1712,9 @@ document.getElementById('prof-form').addEventListener('submit', async e => {
 
   try {
     if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
-      const success = await NSStore.updateServiceman(SM.id, { name: fullName.trim(), phone: ph, email: em });
+      let updateData = { name: fullName.trim(), phone: ph, email: em };
+      if (vval) updateData.vehicleType = vval;
+      const success = await NSStore.updateServiceman(SM.id, updateData);
       if (!success) throw new Error('Database update rejected');
     }
 
@@ -1718,6 +1722,7 @@ document.getElementById('prof-form').addEventListener('submit', async e => {
     SM.name = fullName.trim();
     SM.phone = ph;
     SM.email = em;
+    if (vval) SM.vehicleType = vval;
 
     // Update UI elements
     setEl('prof-name-disp', SM.name);
