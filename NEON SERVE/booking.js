@@ -59,6 +59,7 @@ let CS = {
   area:        '',
 
   address:     '',
+  dropAddress: '',
 
   date:        null,
 
@@ -174,6 +175,13 @@ const RATE_CARD_ISSUES = {
 
   ],
 
+  'Residential Relocation': [
+    { id: 'reloc_tempo', title: 'Tempo', priceRange: '₹800 – ₹1500', defaultPrice: 1000, remark: 'Suitable for 1 BHK or fewer items' },
+    { id: 'reloc_truck_small', title: 'Truck - Small Size', priceRange: '₹1500 – ₹2500', defaultPrice: 2000, remark: 'Suitable for 2 BHK' },
+    { id: 'reloc_truck_medium', title: 'Truck - Medium Size', priceRange: '₹2500 – ₹4000', defaultPrice: 3000, remark: 'Suitable for 3 BHK' },
+    { id: 'reloc_truck_large', title: 'Truck - Large Size', priceRange: '₹4000 – ₹8000', defaultPrice: 5000, remark: 'Suitable for 4+ BHK' }
+  ],
+
   'Painting': [
 
     { id: 'paint_1', title: 'Touch-up & Patch Repair',       priceRange: '₹600 – ₹1000', defaultPrice: 800 },
@@ -198,6 +206,7 @@ const SERVICES = [
   { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'\uD83E\uDEDA', price:699,  spec:'Carpentry'    },
   { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'\u2728', price:1499, spec:'Cleaning'     },
   { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'\uD83C\uDFA8', price:2499, spec:'Painting'     },
+  { id:'reloc', name:'Residential Relocation', desc:'Tempo, Truck, House Shifting', icon:'\uD83D\uDE9A', price:1000, spec:'Relocation' },
 ];
 
 
@@ -237,6 +246,25 @@ function goToStep(target, dir = 'forward') {
     updatePill();
 
     if (target === 6) renderSummary();
+
+    // Step 3 UI customization for Relocation
+    if (target === 3) {
+      const dropWrap = document.getElementById('drop-address-wrap');
+      const dropInput = document.getElementById('bk-drop-address');
+      const pickupLabel = document.getElementById('pickup-address-label');
+      if (CS.serviceId === 'reloc') {
+        if (dropWrap) dropWrap.style.display = 'block';
+        if (pickupLabel) pickupLabel.innerHTML = 'Initial Address (Pickup) <span class="req">*</span>';
+        if (dropInput) {
+            dropInput.removeEventListener('input', handleDropAddress);
+            dropInput.addEventListener('input', handleDropAddress);
+        }
+      } else {
+        if (dropWrap) dropWrap.style.display = 'none';
+        if (pickupLabel) pickupLabel.innerHTML = 'Full Address <span class="req">*</span>';
+      }
+      checkS3();
+    }
 
   }
 
@@ -541,7 +569,12 @@ function checkS3() {
   const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
   const addrOk = addrInput.value.trim().length > 5;
   const cityOk = !!CS.city;
-  s2Next.disabled = !(pinOk && addrOk && cityOk);
+  let dropOk = true;
+  if (CS.serviceId === 'reloc') {
+    const dropInput = document.getElementById('bk-drop-address');
+    dropOk = dropInput && dropInput.value.trim().length > 5;
+  }
+  s2Next.disabled = !(pinOk && addrOk && cityOk && dropOk);
 }
 
 pinInput.addEventListener('input', e => {
@@ -1313,7 +1346,7 @@ async function renderSummary() {
 
     <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">Apr ${CS.date}, 2026 at ${CS.timeSlot}</span></div>
 
-    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${CS.pincode}</span></span></div>
+    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${(CS.serviceId === "reloc" && CS.dropAddress) ? ("Pickup: " + CS.address + "<br>Drop: " + CS.dropAddress) : CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.city}, ${CS.state} - ${CS.pincode}</span></span></div>
 
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
 
@@ -2193,3 +2226,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+
+function handleDropAddress(e) {
+    CS.dropAddress = e.target.value;
+    checkS3();
+}
