@@ -946,13 +946,13 @@ document.getElementById('profile-form')?.addEventListener('submit', async e => {
   showToast('✅ Profile updated successfully!', 'success');
 });
 
-/* â”€â”€ 13. PASSWORD FORM â”€â”€ (connected to Supabase) */
+/* ── 13. PASSWORD FORM ── (connected to Supabase) */
 document.getElementById('pwd-form')?.addEventListener('submit', async e => {
   e.preventDefault();
   const np = document.getElementById('pwd-new').value;
   const cp = document.getElementById('pwd-confirm').value;
-  if (np.length < 8) { showToast('âš  Password must be at least 8 characters.', 'error'); return; }
-  if (np !== cp)     { showToast('âš  Passwords do not match.', 'error'); return; }
+  if (np.length < 8) { showToast('⚠️ Password must be at least 8 characters.', 'error'); return; }
+  if (np !== cp)     { showToast('⚠️ Passwords do not match.', 'error'); return; }
   const btn = e.submitter;
   btn.textContent = 'Updating…'; btn.disabled = true;
   try {
@@ -963,19 +963,186 @@ document.getElementById('pwd-form')?.addEventListener('submit', async e => {
     document.getElementById('pwd-form').reset();
     showToast('✅ Password updated successfully!', 'success');
   } catch {
-    showToast('âŒ Failed to update password. Try again.', 'error');
+    showToast('❌ Failed to update password. Try again.', 'error');
   } finally {
     btn.textContent = 'Update Password'; btn.disabled = false;
   }
 });
 
-/* â”€â”€ 14. SETTINGS TOGGLES â”€â”€ */
+/* ── 14. SETTINGS TOGGLES ── */
 document.getElementById('setting-darkmode')?.addEventListener('change', e => {
   const next = e.target.checked ? 'dark' : 'light';
   html.setAttribute('data-theme', next);
   localStorage.setItem('ns-theme', next);
   updateThemeIcon();
 });
+
+/* ── 2FA TOGGLE HANDLER ── */
+(function () {
+  const toggle2fa   = document.getElementById('setting-2fa');
+  const backdrop    = document.getElementById('twofa-backdrop');
+  if (!toggle2fa || !backdrop) return;
+
+  // Load saved 2FA state
+  const saved2fa = localStorage.getItem('ns_2fa_enabled') === 'true';
+  toggle2fa.checked = saved2fa;
+
+  let generatedOTP   = null;
+  let otpTimer       = null;
+  let otpSecondsLeft = 120;
+
+  /* -- helpers -- */
+  function openModal(enabling) {
+    document.getElementById('twofa-modal-title').textContent =
+      enabling ? 'Enable Two-Factor Authentication' : 'Disable Two-Factor Authentication';
+    document.getElementById('twofa-modal-sub').textContent =
+      enabling
+        ? 'Verify your identity to add extra security to your account'
+        : 'Verify your identity to remove 2FA protection';
+    // reset to step 1
+    document.getElementById('twofa-step-1').classList.add('active');
+    document.getElementById('twofa-step-2').classList.remove('active');
+    document.getElementById('twofa-pwd-field').value = '';
+    document.getElementById('twofa-otp-field').value = '';
+    document.getElementById('twofa-error').textContent  = '';
+    document.getElementById('twofa-error-2').textContent = '';
+    backdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('twofa-pwd-field').focus(), 80);
+  }
+
+  function closeModal(revert) {
+    backdrop.hidden = true;
+    document.body.style.overflow = '';
+    clearInterval(otpTimer);
+    generatedOTP = null;
+    if (revert) toggle2fa.checked = !toggle2fa.checked;
+  }
+
+  function goToStep2(email) {
+    // Generate 6-digit OTP
+    generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+    // In production this would call an email API.  For now show it in toast (dev mode).
+    showToast(`📧 OTP sent to ${email || 'your email'}: ${generatedOTP}`, 'info');
+
+    document.getElementById('twofa-step-1').classList.remove('active');
+    document.getElementById('twofa-step-2').classList.add('active');
+    setTimeout(() => document.getElementById('twofa-otp-field').focus(), 80);
+
+    // countdown
+    otpSecondsLeft = 120;
+    clearInterval(otpTimer);
+    updateCountdown();
+    otpTimer = setInterval(() => {
+      otpSecondsLeft--;
+      updateCountdown();
+      if (otpSecondsLeft <= 0) {
+        clearInterval(otpTimer);
+        generatedOTP = null;
+        document.getElementById('twofa-error-2').textContent = '⏰ OTP expired. Please start again.';
+        document.getElementById('twofa-submit-btn').disabled = true;
+      }
+    }, 1000);
+  }
+
+  function updateCountdown() {
+    const m = Math.floor(otpSecondsLeft / 60).toString().padStart(2,'0');
+    const s = (otpSecondsLeft % 60).toString().padStart(2,'0');
+    const el = document.getElementById('twofa-countdown');
+    if (el) el.textContent = `${m}:${s}`;
+  }
+
+  /* -- eye toggle -- */
+  document.getElementById('twofa-pwd-eye')?.addEventListener('click', function() {
+    const f = document.getElementById('twofa-pwd-field');
+    const isPass = f.type === 'password';
+    f.type = isPass ? 'text' : 'password';
+    this.textContent = isPass ? '🙈' : '👁';
+  });
+
+  /* -- Step 1: verify password → send OTP -- */
+  document.getElementById('twofa-send-otp-btn')?.addEventListener('click', async function() {
+    const pwd = document.getElementById('twofa-pwd-field').value.trim();
+    const errEl = document.getElementById('twofa-error');
+    errEl.textContent = '';
+    if (!pwd) { errEl.textContent = '⚠️ Please enter your password.'; return; }
+
+    this.disabled = true;
+    this.textContent = 'Verifying…';
+
+    try {
+      // Verify against Supabase
+      let verified = false;
+      if (typeof NSStore !== 'undefined' && NSStore.supabase && user.email) {
+        const { error } = await NSStore.supabase.auth.signInWithPassword({
+          email: user.email,
+          password: pwd,
+        });
+        verified = !error;
+      } else {
+        // Fallback: compare against locally-stored hashed/plain password
+        const stored = JSON.parse(localStorage.getItem('ns_user') || '{}');
+        verified = stored.password === pwd;
+      }
+
+      if (!verified) {
+        errEl.textContent = '❌ Incorrect password. Please try again.';
+        this.disabled = false;
+        this.textContent = 'Send OTP to my Email →';
+        return;
+      }
+
+      // Password OK → generate & "send" OTP
+      goToStep2(user.email);
+    } catch(e) {
+      errEl.textContent = '❌ Verification failed. Try again.';
+    } finally {
+      this.disabled = false;
+      this.textContent = 'Send OTP to my Email →';
+    }
+  });
+
+  /* -- Step 2: verify OTP → toggle 2FA -- */
+  document.getElementById('twofa-submit-btn')?.addEventListener('click', function() {
+    const otp    = document.getElementById('twofa-otp-field').value.trim();
+    const errEl2 = document.getElementById('twofa-error-2');
+    errEl2.textContent = '';
+
+    if (!otp || otp.length !== 6) { errEl2.textContent = '⚠️ Please enter the 6-digit OTP.'; return; }
+    if (!generatedOTP)            { errEl2.textContent = '⏰ OTP expired. Please start again.'; return; }
+
+    if (otp !== generatedOTP) {
+      errEl2.textContent = '❌ Incorrect OTP. Please check and try again.';
+      document.getElementById('twofa-otp-field').value = '';
+      document.getElementById('twofa-otp-field').focus();
+      return;
+    }
+
+    // ✅ Success
+    const nowEnabled = toggle2fa.checked;
+    localStorage.setItem('ns_2fa_enabled', nowEnabled ? 'true' : 'false');
+    closeModal(false);
+    showToast(
+      nowEnabled
+        ? '🔐 Two-Factor Authentication enabled successfully!'
+        : '🔓 Two-Factor Authentication has been disabled.',
+      nowEnabled ? 'success' : 'error'
+    );
+  });
+
+  /* -- Cancel buttons -- */
+  document.getElementById('twofa-cancel-btn')  ?.addEventListener('click', () => closeModal(true));
+  document.getElementById('twofa-cancel-btn-2') ?.addEventListener('click', () => closeModal(true));
+
+  /* -- Close on backdrop click -- */
+  backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(true); });
+
+  /* -- Intercept the toggle -- */
+  toggle2fa.addEventListener('change', function() {
+    openModal(this.checked);
+  });
+})();
+
 document.getElementById('delete-account-btn')?.addEventListener('click', async () => {
   if (!confirm('Are you sure you want to permanently delete your account? This cannot be undone.')) return;
   try {
@@ -987,7 +1154,7 @@ document.getElementById('delete-account-btn')?.addEventListener('click', async (
     showToast('Account deleted. Redirecting…', 'error');
     setTimeout(() => { window.location.href = 'index.html'; }, 2000);
   } catch {
-    showToast('âŒ Could not delete account. Contact support.', 'error');
+    showToast('❌ Could not delete account. Contact support.', 'error');
   }
 });
 document.getElementById('export-data-btn')?.addEventListener('click', () => {

@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /* ============================================================
 
@@ -225,11 +225,13 @@ function goToStep(target, dir = 'forward') {
 
   el.classList.add('active');
 
-  if (typeof target === 'number') {
+  if (typeof target === 'number' || target === '2b') {
 
     CS.step = target;
 
-    updateIndicators(target);
+    // step-2b maps to indicator step 2
+    const indicatorStep = (target === '2b') ? 2 : target;
+    updateIndicators(indicatorStep);
 
     updatePill();
 
@@ -269,7 +271,8 @@ function updateIndicators(step) {
 
 function updatePill() {
 
-  const visible = CS.step > 1 && CS.step < 6;
+  const stepNum = (CS.step === '2b') ? 2.5 : CS.step;
+  const visible = stepNum > 1 && stepNum < 6;
 
   DOM.pill.style.display = visible ? 'flex' : 'none';
 
@@ -377,71 +380,148 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
 
 
 
+// â”€â”€ STEP 2: Select Category â”€â”€
 document.querySelectorAll('.svc-card').forEach(card => {
 
   const inner = card.querySelector('.svc-card-inner');
 
   inner.addEventListener('click', () => {
-
-    // toggle category open
-
-    const isAct = card.classList.contains('expanded');
-
-    document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('expanded'));
-
-    if (!isAct) card.classList.add('expanded');
-
-  });
-
-
-
-  // selecting an issue ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â clicking ANYWHERE on the label box selects it
-
-  card.querySelectorAll('.svc-issue-item').forEach(item => {
-
-    item.addEventListener('click', e => {
-
-      e.stopPropagation();
-
-
-
-      document.querySelectorAll('.svc-issue-item').forEach(x => x.classList.remove('selected'));
-
-      item.classList.add('selected');
-
-
-
-      const svc = SERVICES.find(s => s.id === card.dataset.sid);
-
-      CS.serviceId   = svc.id;
-
-      CS.serviceName = `${svc.icon} ${svc.name}`;
-
-      CS.serviceIcon = svc.icon;
-
-      CS.issueId     = item.dataset.iid;
-
-      CS.issueName   = item.dataset.iname;
-
-      CS.price       = parseInt(item.dataset.iprice, 10) || svc.price;
-
-      document.getElementById('s1-next').disabled = false;
-
-
-
-      document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
-
-      card.classList.add('selected');
-
-      setTimeout(() => goToStep(3), 300);
-
+    // Select this category
+    document.querySelectorAll('.svc-card').forEach(c => {
+      c.classList.remove('selected', 'expanded');
     });
+    card.classList.add('selected');
 
+    const svc = SERVICES.find(s => s.id === card.dataset.sid);
+    if (!svc) return;
+
+    CS.serviceId   = svc.id;
+    CS.serviceName = `${svc.icon} ${svc.name}`;
+    CS.serviceIcon = svc.icon;
+    CS.issueId     = null;
+    CS.issueName   = '';
+    CS.price       = svc.price;
+
+    document.getElementById('s1-next').disabled = false;
   });
 
 });
 
-document.getElementById('s1-next').addEventListener('click', () => goToStep(3));
+document.getElementById('s1-next').addEventListener('click', () => {
+  if (!CS.serviceId) return;
+  renderIssueStep();
+  goToStep('2b');
+});
+
+// â”€â”€ STEP 2B: Select Issue â”€â”€
+function renderIssueStep() {
+  const svc    = SERVICES.find(s => s.id === CS.serviceId);
+  const issues = RATE_CARD_ISSUES[svc ? svc.name : ''] || [];
+
+  // Update heading
+  const titleEl = document.getElementById('issue-step-title');
+  const subEl   = document.getElementById('issue-step-sub');
+  if (titleEl) titleEl.textContent = svc ? `${svc.icon} ${svc.name} â€” What's the issue?` : "What's the issue?";
+  if (subEl)   subEl.textContent   = svc ? `Select the specific problem with your ${svc.name.toLowerCase()} service.` : '';
+
+  // Show selected category badge
+  const catEl = document.getElementById('issue-selected-category');
+  if (catEl) {
+    catEl.innerHTML = `<div class="issue-cat-badge"><span>${svc ? svc.icon : ''}</span><strong>${svc ? svc.name : ''}</strong></div>`;
+  }
+
+  // Render issue items + Other option
+  const listEl = document.getElementById('issue-list');
+  if (!listEl) return;
+
+  const issueHtml = issues.map(iss => {
+    const priceText = iss.priceRange || ('\u20b9' + iss.defaultPrice);
+    return `<div class="issue-pick-item" data-iid="${iss.id}" data-price="${iss.defaultPrice}" data-title="${iss.title.replace(/"/g, '&quot;')}">
+      <div class="issue-pick-left">
+        <div class="issue-pick-check"></div>
+        <div>
+          <div class="issue-pick-name">${iss.title}</div>
+          ${iss.remark ? `<div class="issue-pick-remark">${iss.remark}</div>` : ''}
+        </div>
+      </div>
+      <div class="issue-pick-price">${priceText}</div>
+    </div>`;
+  }).join('');
+
+  const otherHtml = `<div class="issue-pick-item issue-pick-other" data-iid="other" data-price="0" data-title="Other">
+    <div class="issue-pick-left">
+      <div class="issue-pick-check"></div>
+      <div>
+        <div class="issue-pick-name">\u270f\ufe0f Other Issue</div>
+        <div class="issue-pick-remark">Describe your issue in the box below</div>
+      </div>
+    </div>
+    <div class="issue-pick-price" style="color:var(--text-m);">Custom</div>
+  </div>`;
+
+  listEl.innerHTML = issueHtml + otherHtml;
+
+  // Reset "other" textarea
+  const otherWrap = document.getElementById('other-issue-wrap');
+  const otherText = document.getElementById('other-issue-text');
+  if (otherWrap) otherWrap.style.display = 'none';
+  if (otherText) otherText.value = '';
+
+  // Reset next button
+  document.getElementById('s1b-next').disabled = true;
+
+  // Attach click handlers
+  listEl.querySelectorAll('.issue-pick-item').forEach(item => {
+    item.addEventListener('click', () => {
+      listEl.querySelectorAll('.issue-pick-item').forEach(x => x.classList.remove('selected'));
+      item.classList.add('selected');
+
+      const isOther = item.dataset.iid === 'other';
+
+      if (otherWrap) otherWrap.style.display = isOther ? 'block' : 'none';
+
+      if (!isOther) {
+        CS.issueId   = item.dataset.iid;
+        CS.issueName = item.dataset.title;
+        CS.price     = parseInt(item.dataset.price, 10) || (svc ? svc.price : 0);
+        document.getElementById('s1b-next').disabled = false;
+      } else {
+        CS.issueId   = 'other';
+        CS.issueName = '';
+        CS.price     = svc ? svc.price : 0;
+        // Only enable next if they've typed something
+        const checkOther = () => {
+          const val = otherText ? otherText.value.trim() : '';
+          CS.issueName = val ? ('Other: ' + val) : '';
+          document.getElementById('s1b-next').disabled = val.length < 3;
+        };
+        if (otherText) {
+          otherText.removeEventListener('input', checkOther);
+          otherText.addEventListener('input', checkOther);
+          otherText.focus();
+        }
+      }
+    });
+  });
+}
+
+// Issue step back: go back to service selection (step 2)
+const issueBackBtn = document.getElementById('issue-back-btn');
+if (issueBackBtn) {
+  issueBackBtn.addEventListener('click', () => goToStep(2, 'back'));
+}
+
+// Issue step next: go to location (step 3)
+const s1bNext = document.getElementById('s1b-next');
+if (s1bNext) {
+  s1bNext.addEventListener('click', () => goToStep(3));
+}
+
+// Location step back: go to issue step (step-2b)
+const locBackBtn = document.getElementById('loc-back-btn');
+if (locBackBtn) {
+  locBackBtn.addEventListener('click', () => goToStep('2b', 'back'));
+}
 
 
 
@@ -566,7 +646,17 @@ if (detectBtn) {
             // Auto-fill address
             setTimeout(() => {
               if (addrInput.value.trim().length < 5) {
-                addrInput.value = data.display_name || '';
+                // Build proper address from components (more accurate than display_name)
+                const addr = data.address;
+                const parts = [
+                  addr.house_number,
+                  addr.road || addr.pedestrian || addr.footway,
+                  addr.suburb || addr.neighbourhood || addr.quarter,
+                  addr.village || addr.town || addr.city_district
+                ].filter(Boolean);
+                const builtAddr = parts.join(', ') || data.display_name || '';
+                addrInput.value = builtAddr;
+                CS.address = addrInput.value;
                 CS.address = addrInput.value;
                 addrInput.dispatchEvent(new Event('input'));
               }
@@ -599,7 +689,15 @@ if (detectBtn) {
                         if (mp) { pinInput.value = mp; CS.pincode = mp; }
                         if (mc) { const el = document.getElementById('bk-city');  if(el) { el.value = mc; CS.city = mc; } }
                         if (ms) { const el = document.getElementById('bk-state'); if(el) { el.value = ms; CS.state = ms; } }
-                        addrInput.value = md.display_name || '';
+                        // Build proper address from components
+                        const maddr = md.address;
+                        const mparts = [
+                          maddr.house_number,
+                          maddr.road || maddr.pedestrian || maddr.footway,
+                          maddr.suburb || maddr.neighbourhood || maddr.quarter,
+                          maddr.village || maddr.town || maddr.city_district
+                        ].filter(Boolean);
+                        addrInput.value = mparts.join(', ') || md.display_name || '';
                         CS.address = addrInput.value;
                         if (pinArea && pinLabel && (mp || mc)) {
                           pinArea.className = 'pincode-area matched';
