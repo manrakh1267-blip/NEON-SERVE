@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
 
    NEONSERVE — ns-store.js (Supabase Real-Time DB)
 
@@ -487,6 +487,10 @@ const NSStore = (() => {
       area:         data.area         || '',
 
       address:      data.address      || '',
+      drop_address: data.dropAddress  || null,
+      drop_city:    data.dropCity     || null,
+      drop_state:   data.dropState    || null,
+      drop_pincode: data.dropPincode  || null,
 
       amount:       data.amount       || 0,
 

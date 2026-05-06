@@ -59,6 +59,9 @@ let CS = {
   area:        '',
 
   address:     '',
+  dropPincode: '',
+  dropState:   '',
+  dropCity:    '',
   dropAddress: '',
 
   date:        null,
@@ -249,18 +252,13 @@ function goToStep(target, dir = 'forward') {
 
     // Step 3 UI customization for Relocation
     if (target === 3) {
-      const dropWrap = document.getElementById('drop-address-wrap');
-      const dropInput = document.getElementById('bk-drop-address');
+      const dropSection = document.getElementById('drop-location-section');
       const pickupLabel = document.getElementById('pickup-address-label');
       if (CS.serviceId === 'reloc') {
-        if (dropWrap) dropWrap.style.display = 'block';
+        if (dropSection) dropSection.style.display = 'block';
         if (pickupLabel) pickupLabel.innerHTML = 'Initial Address (Pickup) <span class="req">*</span>';
-        if (dropInput) {
-            dropInput.removeEventListener('input', handleDropAddress);
-            dropInput.addEventListener('input', handleDropAddress);
-        }
       } else {
-        if (dropWrap) dropWrap.style.display = 'none';
+        if (dropSection) dropSection.style.display = 'none';
         if (pickupLabel) pickupLabel.innerHTML = 'Full Address <span class="req">*</span>';
       }
       checkS3();
@@ -533,6 +531,65 @@ function renderIssueStep() {
     });
   });
 }
+// --- DROP PINCODE LOGIC ---
+const dPinInput = document.getElementById('bk-drop-pincode');
+const dPinArea  = document.getElementById('drop-pincode-area');
+const dPinLabel = document.getElementById('drop-pincode-label');
+const dStateInp = document.getElementById('bk-drop-state');
+const dCityInp  = document.getElementById('bk-drop-city');
+const dAddrInp  = document.getElementById('bk-drop-address');
+
+if (dPinInput) {
+    dPinInput.addEventListener('input', async (e) => {
+      let val = e.target.value.replace(/\D/g, '');
+      e.target.value = val;
+      CS.dropPincode = val;
+      
+      if (val.length === 6) {
+        dPinArea.classList.add('loading');
+        dPinLabel.textContent = 'Verifying Drop location...';
+        
+        try {
+          const res = await fetch(https://api.postalpincode.in/pincode/);
+          const data = await res.json();
+          dPinArea.classList.remove('loading');
+          
+          if (data[0].Status === 'Success') {
+            const po = data[0].PostOffice[0];
+            dPinArea.classList.add('valid');
+            dPinArea.classList.remove('invalid');
+            dPinLabel.textContent = ${po.Name}, ;
+            
+            dStateInp.value = po.State;
+            dCityInp.value = po.District;
+            CS.dropState = po.State;
+            CS.dropCity = po.District;
+          } else {
+            dPinArea.classList.add('invalid');
+            dPinArea.classList.remove('valid');
+            dPinLabel.textContent = 'Invalid Drop PIN code';
+            dStateInp.value = ''; dCityInp.value = '';
+            CS.dropState = ''; CS.dropCity = '';
+          }
+        } catch (err) {
+          dPinArea.classList.remove('loading');
+          dPinLabel.textContent = 'Error checking pincode';
+        }
+      } else {
+        dPinArea.className = 'pincode-area';
+        dPinLabel.textContent = 'Enter drop pincode to detect area';
+        dStateInp.value = ''; dCityInp.value = '';
+        CS.dropState = ''; CS.dropCity = '';
+      }
+      checkS3();
+    });
+}
+
+if (dStateInp) dStateInp.addEventListener('input', e => { CS.dropState = e.target.value; checkS3(); });
+if (dCityInp)  dCityInp.addEventListener('input', e => { CS.dropCity = e.target.value; checkS3(); });
+if (dAddrInp) {
+    dAddrInp.addEventListener('input', e => { CS.dropAddress = e.target.value; checkS3(); });
+}
 
 // Issue step back: go back to service selection (step 2)
 const issueBackBtn = document.getElementById('issue-back-btn');
@@ -566,14 +623,18 @@ const addrInput = document.getElementById('bk-address');
 const s2Next    = document.getElementById('s2-next');
 
 function checkS3() {
-  const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
-  const addrOk = addrInput.value.trim().length > 5;
+  const pinOk  = CS.pincode && CS.pincode.length === 6 && !document.getElementById('pincode-area').classList.contains('invalid');
+  const addrOk = CS.address && CS.address.length > 5;
   const cityOk = !!CS.city;
+  
   let dropOk = true;
   if (CS.serviceId === 'reloc') {
-    const dropInput = document.getElementById('bk-drop-address');
-    dropOk = dropInput && dropInput.value.trim().length > 5;
+    const dPinOk = CS.dropPincode && CS.dropPincode.length === 6 && !document.getElementById('drop-pincode-area').classList.contains('invalid');
+    const dAddrOk = CS.dropAddress && CS.dropAddress.length > 5;
+    const dCityOk = !!CS.dropCity;
+    dropOk = dPinOk && dAddrOk && dCityOk;
   }
+  
   s2Next.disabled = !(pinOk && addrOk && cityOk && dropOk);
 }
 
@@ -636,28 +697,7 @@ document.querySelectorAll('.pchip').forEach(chip => {
   });
 });
 
-const detectBtn = document.getElementById('btn-detect-loc');
-if (detectBtn) {
-  detectBtn.addEventListener('click', () => {
-    if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
-      return;
-    }
 
-    detectBtn.innerHTML = '⏳ Detecting...';
-    detectBtn.disabled = true;
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          // Free reverse geocoding via Nominatim (with User-Agent for accuracy)
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`, {
-            headers: {
-              'Accept-Language': 'en-US,en;q=0.9',
-              'User-Agent': 'NeonServe/1.0 (neon-serve.vercel.app)'
-            }
-          });
           const data = await res.json();
 
           if (data && data.address) {
@@ -2107,6 +2147,10 @@ async function showConfirmation() {
         area:          CS.area,
 
         address:       CS.address,
+        dropAddress:   CS.dropAddress,
+        dropCity:      CS.dropCity,
+        dropState:     CS.dropState,
+        dropPincode:   CS.dropPincode,
 
         amount:        finalPrice,
 
