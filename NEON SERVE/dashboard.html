@@ -2609,43 +2609,7 @@
 
 
 
-          <div class="setting-row">
-
-
-
-            <div class="setting-info">
-
-
-
-              <span>Two-Factor Authentication</span>
-
-
-
-              <small>Add extra security to your account</small>
-
-
-
-            </div>
-
-
-
-            <label class="toggle-switch">
-
-
-
-              <input type="checkbox" id="setting-2fa" />
-
-
-
-              <span class="toggle-slider"></span>
-
-
-
-            </label>
-
-
-
-          </div>
+          
 
 
 
@@ -3553,78 +3517,7 @@
 
 
 
-<!-- ============================================================
-     2FA VERIFICATION MODAL
-     ============================================================ -->
-<div id="twofa-backdrop" hidden style="
-  position:fixed;inset:0;z-index:9000;
-  background:rgba(5,8,16,.82);backdrop-filter:blur(10px);
-  display:flex;align-items:center;justify-content:center;padding:20px;
-">
-  <div id="twofa-modal" style="
-    background:linear-gradient(180deg,#0f1523 0%,#06090e 100%);
-    border:1px solid rgba(0,245,255,.22);
-    border-radius:24px;width:100%;max-width:440px;
-    box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 32px 80px rgba(0,0,0,.7),0 0 40px rgba(0,245,255,.08);
-    overflow:hidden;animation:twofa-pop .5s cubic-bezier(.34,1.4,.64,1) both;
-    font-family:'Inter','Space Grotesk',sans-serif;
-  ">
-    <style>
-      @keyframes twofa-pop{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
-      #twofa-modal .tf-field{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;color:#fff;font-size:15px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
-      #twofa-modal .tf-field:focus{border-color:#00f5ff;box-shadow:0 0 0 4px rgba(0,245,255,.15)}
-      #twofa-modal .tf-field::placeholder{color:rgba(255,255,255,.28)}
-      #twofa-otp-field{letter-spacing:.35em;font-size:20px;font-weight:700;text-align:center}
-      #twofa-submit-btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#00f5ff,#00ff88);color:#050810;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 28px rgba(0,245,255,.3)}
-      #twofa-submit-btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(0,245,255,.45)}
-      #twofa-submit-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-      #twofa-cancel-btn{width:100%;padding:12px;border:1.5px solid rgba(255,255,255,.1);border-radius:12px;background:transparent;color:rgba(255,255,255,.5);font-family:inherit;font-size:14px;cursor:pointer;transition:border-color .2s,color .2s;margin-top:8px}
-      #twofa-cancel-btn:hover{border-color:rgba(255,100,100,.5);color:#ff6b6b}
-      #twofa-error{font-size:13px;color:#ff6b6b;text-align:center;min-height:18px;margin:0}
-      #twofa-otp-info{font-size:12.5px;color:rgba(0,245,255,.7);text-align:center;background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.18);border-radius:8px;padding:8px 12px;margin:0}
-      .twofa-step{display:none}.twofa-step.active{display:block}
-      #twofa-send-otp-btn{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .2s,opacity .2s}
-      #twofa-send-otp-btn:hover{transform:translateY(-2px);opacity:.9}
-      #twofa-send-otp-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-    </style>
 
-    <!-- header bar -->
-    <div style="height:3px;background:linear-gradient(90deg,#00f5ff,#00ff88,#7c3aed);background-size:300% 100%;animation:gradientShift 3s linear infinite"></div>
-
-    <div style="padding:32px 28px 28px">
-      <!-- icon + title -->
-      <div style="text-align:center;margin-bottom:24px">
-        <div style="width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#00f5ff22,#00ff8811);border:1.5px solid rgba(0,245,255,.25);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px">🔐</div>
-        <div style="font-size:20px;font-weight:800;color:#fff;letter-spacing:-.3px" id="twofa-modal-title">Enable Two-Factor Authentication</div>
-        <div style="font-size:13px;color:rgba(255,255,255,.45);margin-top:6px;line-height:1.5" id="twofa-modal-sub">Verify your identity to add extra security to your account</div>
-      </div>
-
-      <!-- STEP 1: password -->
-      <div class="twofa-step active" id="twofa-step-1">
-        <label style="display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:8px">🔑 Current Password</label>
-        <div style="position:relative;margin-bottom:16px">
-          <input class="tf-field" type="password" id="twofa-pwd-field" placeholder="Enter your account password" maxlength="60" autocomplete="current-password"/>
-          <button type="button" id="twofa-pwd-eye" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,.35);cursor:pointer;font-size:17px;padding:4px;transition:color .2s" title="Toggle visibility">👁</button>
-        </div>
-        <p id="twofa-error"></p>
-        <button id="twofa-send-otp-btn" type="button">Send OTP to my Email →</button>
-        <button id="twofa-cancel-btn" type="button">Cancel</button>
-      </div>
-
-      <!-- STEP 2: OTP -->
-      <div class="twofa-step" id="twofa-step-2">
-        <p id="twofa-otp-info" style="margin-bottom:16px">📧 A 6-digit OTP has been sent to your registered email address.</p>
-        <label style="display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:8px;margin-top:4px">🔢 Enter OTP</label>
-        <input class="tf-field" type="text" id="twofa-otp-field" placeholder="••••••" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code"/>
-        <p id="twofa-otp-timer" style="font-size:12px;color:rgba(255,255,255,.35);text-align:center;margin:10px 0 14px">OTP expires in <span id="twofa-countdown">02:00</span></p>
-        <p id="twofa-error-2" style="font-size:13px;color:#ff6b6b;text-align:center;min-height:18px;margin:0 0 14px"></p>
-        <button id="twofa-submit-btn" type="button">✅ Verify &amp; Enable 2FA</button>
-        <button id="twofa-cancel-btn-2" type="button" style="width:100%;padding:12px;border:1.5px solid rgba(255,255,255,.1);border-radius:12px;background:transparent;color:rgba(255,255,255,.5);font-family:inherit;font-size:14px;cursor:pointer;transition:border-color .2s,color .2s;margin-top:8px">Cancel</button>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- END 2FA MODAL -->
 
 <script src="lock.js"></script></body>
 
