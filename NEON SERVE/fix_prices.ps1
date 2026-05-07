@@ -3,11 +3,11 @@ $content = [System.IO.File]::ReadAllText('booking.js', [System.Text.Encoding]::U
 # Replace the entire RATE_CARD_ISSUES block (lines 95-187)
 # Find the start and end markers
 $start = $content.IndexOf('const RATE_CARD_ISSUES = {')
-$end   = $content.IndexOf('};', $start) + 2   # closing }; of the object
+$end = $content.IndexOf('};', $start) + 2   # closing }; of the object
 
 if ($start -lt 0 -or $end -lt 2) {
-    Write-Host "ERROR: could not find RATE_CARD_ISSUES block"
-    exit 1
+  Write-Host "ERROR: could not find RATE_CARD_ISSUES block"
+  exit 1
 }
 
 $rs = [char]0x20B9   # ₹ rupee sign
@@ -19,7 +19,7 @@ const RATE_CARD_ISSUES = {
 
   'Electrical': [
 
-    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: '${rs}300 ${endash} ${rs}450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
+    { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: '${rs}50 ${endash} ${rs}450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
 
     { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: '${rs}200 ${endash} ${rs}350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
 

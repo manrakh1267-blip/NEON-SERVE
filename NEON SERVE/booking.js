@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /* ============================================================
 
@@ -658,155 +658,63 @@ document.querySelectorAll('.pchip').forEach(chip => {
   });
 });
 
-const detectBtn = document.getElementById('btn-detect-loc');
-if (detectBtn) {
-  detectBtn.addEventListener('click', () => {
-    if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
-      return;
-    }
+// --- DROP PINCODE LOGIC ---
+const dPinInput = document.getElementById('bk-drop-pincode');
+const dPinArea  = document.getElementById('drop-pincode-area');
+const dPinLabel = document.getElementById('drop-pincode-label');
+const dStateInp = document.getElementById('bk-drop-state');
+const dCityInp  = document.getElementById('bk-drop-city');
+const dAddrInp  = document.getElementById('bk-drop-address');
 
-    detectBtn.innerHTML = '⏳ Detecting...';
-    detectBtn.disabled = true;
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
+if (dPinInput) {
+    dPinInput.addEventListener('input', async (e) => {
+      let val = e.target.value.replace(/\D/g, '');
+      e.target.value = val;
+      CS.dropPincode = val;
+      
+      if (val.length === 6) {
+        dPinArea.classList.add('loading');
+        dPinLabel.textContent = 'Verifying Drop location...';
+        
         try {
-          const { latitude, longitude } = position.coords;
-          // Free reverse geocoding via Nominatim (with User-Agent for accuracy)
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`, {
-            headers: {
-              'Accept-Language': 'en-US,en;q=0.9',
-              'User-Agent': 'NeonServe/1.0 (neon-serve.vercel.app)'
-            }
-          });
+          const res = await fetch('https://api.postalpincode.in/pincode/' + val);
           const data = await res.json();
-
-          if (data && data.address) {
-            const pin   = data.address.postcode || '';
-            const city  = data.address.city || data.address.state_district || data.address.town || data.address.county || '';
-            const state = data.address.state || '';
-
-            if (pin)   { pinInput.value = pin; CS.pincode = pin; }
-            if (city)  { const c = document.getElementById('bk-city');  if(c) { c.value = city;  CS.city = city; } }
-            if (state) { const s = document.getElementById('bk-state'); if(s) { s.value = state; CS.state = state; } }
-
-            // Update pincode area label
-            const pinArea  = document.getElementById('pincode-area');
-            const pinLabel = document.getElementById('pincode-label');
-            if (pinArea && pinLabel && (pin || city)) {
-              pinArea.className = 'pincode-area matched';
-              pinLabel.textContent = '\u2713 ' + (city || pin) + (state ? ', ' + state : '');
-            }
-
-            // Auto-fill address
-            setTimeout(() => {
-              if (addrInput.value.trim().length < 5) {
-                // Build proper address from components (more accurate than display_name)
-                const addr = data.address;
-                const parts = [
-                  addr.house_number,
-                  addr.road || addr.pedestrian || addr.footway,
-                  addr.suburb || addr.neighbourhood || addr.quarter,
-                  addr.village || addr.town || addr.city_district
-                ].filter(Boolean);
-                const builtAddr = parts.join(', ') || data.display_name || '';
-                addrInput.value = builtAddr;
-                CS.address = addrInput.value;
-                CS.address = addrInput.value;
-                addrInput.dispatchEvent(new Event('input'));
-              }
-            }, 900);
-
-            checkS3(); updatePill();
-
-            // Show Leaflet interactive map
-            const mapCont = document.getElementById('map-container');
-            if (mapCont) {
-              mapCont.style.display = 'block';
-              setTimeout(() => {
-                if (!window.nsMap) {
-                  window.nsMap = L.map('interactive-map').setView([latitude, longitude], 16);
-                  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                  }).addTo(window.nsMap);
-                  window.nsMarker = L.marker([latitude, longitude], { draggable: true }).addTo(window.nsMap);
-                  window.nsMarker.on('dragend', async function(ev) {
-                    const pos = ev.target.getLatLng();
-                    try {
-                      const mr = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + pos.lat + '&lon=' + pos.lng + '&zoom=18&addressdetails=1', {
-                        headers: { 'Accept-Language': 'en-US,en;q=0.9' }
-                      });
-                      const md = await mr.json();
-                      if (md && md.address) {
-                        const mp = md.address.postcode || '';
-                        const mc = md.address.city || md.address.state_district || md.address.town || md.address.county || '';
-                        const ms = md.address.state || '';
-                        if (mp) { pinInput.value = mp; CS.pincode = mp; }
-                        if (mc) { const el = document.getElementById('bk-city');  if(el) { el.value = mc; CS.city = mc; } }
-                        if (ms) { const el = document.getElementById('bk-state'); if(el) { el.value = ms; CS.state = ms; } }
-                        // Build proper address from components
-                        const maddr = md.address;
-                        const mparts = [
-                          maddr.house_number,
-                          maddr.road || maddr.pedestrian || maddr.footway,
-                          maddr.suburb || maddr.neighbourhood || maddr.quarter,
-                          maddr.village || maddr.town || maddr.city_district
-                        ].filter(Boolean);
-                        addrInput.value = mparts.join(', ') || md.display_name || '';
-                        CS.address = addrInput.value;
-                        if (pinArea && pinLabel && (mp || mc)) {
-                          pinArea.className = 'pincode-area matched';
-                          pinLabel.textContent = '\u2713 ' + (mc || mp) + (ms ? ', ' + ms : '');
-                        }
-                        checkS3(); updatePill();
-                      }
-                    } catch(e) { console.error('drag geocode failed', e); }
-                  });
-                } else {
-                  window.nsMap.setView([latitude, longitude], 16);
-                  window.nsMarker.setLatLng([latitude, longitude]);
-                }
-                window.nsMap.invalidateSize();
-              }, 200);
-            }
-
-            if (!pin && !city) {
-              alert('Could not detect postal code. Please enter it manually.');
-            }
+          dPinArea.classList.remove('loading');
+          
+          if (data && data.length > 0 && data[0].Status === 'Success') {
+            const po = data[0].PostOffice[0];
+            dPinArea.classList.add('valid');
+            dPinArea.classList.remove('invalid');
+            dPinLabel.textContent = po.Name + ', ' + po.District;
+            
+            dStateInp.value = po.State;
+            dCityInp.value = po.District;
+            CS.dropState = po.State;
+            CS.dropCity = po.District;
           } else {
-            alert('Could not resolve your location. Please enter manually.');
+            dPinArea.classList.add('invalid');
+            dPinArea.classList.remove('valid');
+            dPinLabel.textContent = 'Invalid Drop PIN code';
+            dStateInp.value = ''; dCityInp.value = '';
+            CS.dropState = ''; CS.dropCity = '';
           }
         } catch (err) {
-          console.error(err);
-          alert('Failed to detect location due to a network error.');
-        } finally {
-          detectBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-              <circle cx="12" cy="9" r="2.5"/>
-            </svg>
-            Detect Location Automatically
-          `;
-          detectBtn.disabled = false;
+          dPinArea.classList.remove('loading');
+          dPinLabel.textContent = 'Error checking pincode';
         }
-      },
-      (error) => {
-        console.error(error);
-        alert('Location access denied or unavailable. Please allow location access and try again.');
-        detectBtn.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
-            <circle cx="12" cy="9" r="2.5"/>
-          </svg>
-          Detect Location Automatically
-        `;
-        detectBtn.disabled = false;
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
-  });
+      } else {
+        dPinArea.className = 'pincode-area';
+        dPinLabel.textContent = 'Enter drop pincode to detect area';
+        dStateInp.value = ''; dCityInp.value = '';
+        CS.dropState = ''; CS.dropCity = '';
+      }
+      checkS3();
+    });
 }
+
+if (dStateInp) dStateInp.addEventListener('input', e => { CS.dropState = e.target.value; checkS3(); });
+if (dCityInp)  dCityInp.addEventListener('input', e => { CS.dropCity = e.target.value; checkS3(); });
+if (dAddrInp)  dAddrInp.addEventListener('input', e => { CS.dropAddress = e.target.value; checkS3(); });
 
 addrInput.addEventListener('input', e => { CS.address = e.target.value; checkS3(); });
 
