@@ -1141,10 +1141,19 @@ document.getElementById('setting-darkmode')?.addEventListener('change', e => {
   /* -- Close on backdrop click -- */
   backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(true); });
 
+  
   /* -- Intercept the toggle -- */
   toggle2fa.addEventListener('change', function() {
-    openModal(this.checked);
+    const nowEnabled = this.checked;
+    localStorage.setItem('ns_2fa_enabled_' + (user.email || ''), nowEnabled ? 'true' : 'false');
+    showToast(
+      nowEnabled
+        ? '🔐 Two-Factor Authentication enabled successfully!'
+        : '🔓 Two-Factor Authentication has been disabled.',
+      nowEnabled ? 'success' : 'error'
+    );
   });
+
 })();
 
 document.getElementById('delete-account-btn')?.addEventListener('click', async () => {
