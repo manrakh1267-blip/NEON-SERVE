@@ -61,7 +61,7 @@
   border-radius: 28px;
   padding: 48px 44px 44px;
   width: 100%;
-  max-width: 460px;
+  max-width: 500px;
   margin: 0 16px;
   box-shadow:
     0 0 0 1px rgba(99,0,255,.3),
@@ -127,12 +127,13 @@
 
 /* ---- headings ---- */
 #ns-lock-title {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 800;
   color: #fff;
   text-align: center;
   margin: 0 0 6px;
   letter-spacing: -.3px;
+  white-space: nowrap;
 }
 #ns-lock-sub {
   font-size: 14px;
@@ -293,7 +294,7 @@
     padding: 36px 24px 32px; 
     border-radius: 22px; 
   }
-  #ns-lock-title { font-size: 20px; }
+  #ns-lock-title { font-size: clamp(16px, 5.5vw, 20px); }
   #ns-lock-sub { font-size: 13px; margin-bottom: 24px; }
   #ns-lock-pass { padding: 12px 40px 12px 14px; font-size: 14px; }
   #ns-lock-btn { padding: 14px; font-size: 14px; }
