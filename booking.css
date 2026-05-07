@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
 
    NEONSERVE — BOOKING PAGE CSS
 
@@ -141,7 +141,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 .bk-main{flex:1;max-width:1000px;width:100%;margin:0 auto;padding:36px 20px 60px;position:relative;z-index:1;}
 
-.bk-step{display:none;animation:stepIn .4s cubic-bezier(.34,1.1,.64,1);}
+.bk-step{display:none;padding-bottom:90px;animation:stepIn .4s cubic-bezier(.34,1.1,.64,1);}
 
 .bk-step.active{display:block;}
 
