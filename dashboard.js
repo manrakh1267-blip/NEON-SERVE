@@ -905,9 +905,19 @@ window.addEventListener('storage', (e) => {
 document.getElementById('topbar-notif')?.addEventListener('click', () => switchPanel('notifications'));
 
 /* â”€â”€ 11. QUICK BOOK REDIRECT â”€â”€ */
+const qbMap = {
+  'Electrical': 'elec',
+  'Plumbing': 'plum',
+  'Deep Cleaning': 'clean',
+  'Painting': 'paint',
+  'AC Service': 'ac',
+  'Carpentry': 'carp'
+};
 document.querySelectorAll('.quick-book-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    window.location.href = 'booking.html';
+    let s = btn.dataset.service;
+    let qs = s && qbMap[s] ? '?service=' + qbMap[s] : '';
+    window.location.href = 'booking.html' + qs;
   });
 });
 ['mob-nav-book','sidebar-book-btn','new-booking-btn','bookings-new-btn'].forEach(id => {

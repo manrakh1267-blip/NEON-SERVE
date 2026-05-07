@@ -838,8 +838,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
   :root{--sw:200px;}
 
   .profile-layout{grid-template-columns:1fr;}
-
-  .profile-left-card{flex-direction:row;text-align:left;align-items:center;}
+  .profile-left-card{align-items:center;}
 
   .chat-layout{grid-template-columns:1fr;}
 
@@ -1093,18 +1092,16 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
   }
 
+  .chat-win-header { flex-wrap: wrap; gap: 10px; }
+  .chat-win-actions { width: 100%; justify-content: flex-end; }
+  .chat-win-actions .btn { font-size: 0.75rem; padding: 6px 12px; }
+
   .chat-messages{
-
     flex:1 !important;
-
     overflow-y:auto !important;
-
     padding:12px !important;
-
     gap:8px !important;
-
     -webkit-overflow-scrolling:touch;
-
   }
 
   .msg-bubble  { font-size:.8rem; padding:7px 10px; }
