@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Customer Login — NeonServe</title>
+  <title>Customer Login � NeonServe</title>
   <meta name="description" content="Log in to your NeonServe customer account to manage bookings." />
   <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* ── Reset & Base ── */
+    /* -- Reset & Base -- */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --cyan: #00f5ff;
@@ -44,7 +44,7 @@
     }
     a { color: inherit; text-decoration: none; }
 
-    /* ── Background Orbs ── */
+    /* -- Background Orbs -- */
     .bg-orbs {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       overflow: hidden;
@@ -57,7 +57,7 @@
     .orb-2 { width: 500px; height: 500px; bottom: -150px; right: -150px; background: var(--green); }
     .orb-3 { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); background: var(--purple); opacity: 0.07; }
 
-    /* ── Grid pattern overlay ── */
+    /* -- Grid pattern overlay -- */
     .bg-grid {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background-image:
@@ -66,7 +66,7 @@
       background-size: 48px 48px;
     }
 
-    /* ── Navbar ── */
+    /* -- Navbar -- */
     .navbar {
       position: relative; z-index: 10;
       padding: 20px 40px;
@@ -88,14 +88,14 @@
     }
     .nav-back:hover { color: var(--cyan); border-color: var(--border-accent); background: rgba(0,245,255,0.05); }
 
-    /* ── Main ── */
+    /* -- Main -- */
     main {
       flex: 1; display: flex; align-items: center; justify-content: center;
       padding: 40px 20px;
       position: relative; z-index: 1;
     }
 
-    /* ── Login Card ── */
+    /* -- Login Card -- */
     .login-card {
       width: 100%; max-width: 440px;
       background: rgba(13,17,23,0.85);
@@ -138,7 +138,7 @@
       margin-bottom: 32px; line-height: 1.6;
     }
 
-    /* ── Form ── */
+    /* -- Form -- */
     .login-form { display: flex; flex-direction: column; gap: 18px; }
 
     .form-group { display: flex; flex-direction: column; gap: 6px; }
@@ -285,8 +285,8 @@
     }
   </style>
   <link rel="stylesheet" href="mobile.css" />
-  <link rel="icon" type="image/jpeg" href="ns-logo.jpeg">
-  <link rel="apple-touch-icon" href="ns-logo.jpeg">
+  <link rel="icon" type="image/jpeg" href="assets/ns-logo.jpg">
+  <link rel="apple-touch-icon" href="assets/ns-logo.jpg">
 </head>
 <body>
 
@@ -301,7 +301,7 @@
   <!-- Navbar -->
   <nav class="navbar" aria-label="Page navigation">
     <a href="index.html" class="nav-logo">
-      <img src="ns-logo.jpeg" alt="NeonServe" style="width:32px;height:32px;object-fit:contain;">
+      <img src="assets/ns-logo.jpg" alt="NeonServe" style="width:32px;height:32px;object-fit:contain;">
       <span>NeonServe</span>
     </a>
     <a href="index.html" class="nav-back">
@@ -369,7 +369,7 @@
         <div class="divider">or</div>
 
         <div class="register-row">
-          New to NeonServe? <a href="#" id="register-link">Create an account →</a>
+          New to NeonServe? <a href="#" id="register-link">Create an account ?</a>
         </div>
 
       </form>
@@ -379,7 +379,7 @@
         <p class="switch-label">Are you a service professional?</p>
         <a href="serviceman-login.html" class="switch-btn">
           <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M14.7 6.3a1 1 0 010 1.4L7.4 15H5v-2.4l7.3-7.3a1 1 0 011.4 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          Serviceman Login →
+          Serviceman Login ?
         </a>
       </div>
 
@@ -404,7 +404,7 @@
       passToggle.setAttribute('aria-label', isPass ? 'Hide password' : 'Show password');
     });
 
-    /* ── Helpers ── */
+    /* -- Helpers -- */
     function showError(msg) {
       const errMsg  = document.getElementById('error-msg');
       const errText = document.getElementById('error-text');
@@ -423,7 +423,7 @@
       btn.style.animation = 'none';
     }
 
-    /* ── MODE: Login vs Register ── */
+    /* -- MODE: Login vs Register -- */
     let mode = 'login'; // 'login' | 'register'
 
     const loginSection    = document.getElementById('login-section');
@@ -476,7 +476,7 @@
           Create Account
         </button>
         <div class="register-row" style="margin-top:4px">
-          Already have an account? <a href="#" id="back-to-login-link">Sign in →</a>
+          Already have an account? <a href="#" id="back-to-login-link">Sign in ?</a>
         </div>
       </form>`;
     loginForm.insertAdjacentHTML('afterend', regHTML);
@@ -503,7 +503,7 @@
       if (e.target && e.target.id === 'back-to-login-link') { e.preventDefault(); switchMode('login'); }
     });
 
-    /* ── LOGIN SUBMIT ── */
+    /* -- LOGIN SUBMIT -- */
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const email = document.getElementById('cust-email').value.trim();
@@ -514,7 +514,7 @@
 
       hideError();
       const btn = document.getElementById('login-submit-btn');
-      animateBtn(btn, 'Signing in…');
+      animateBtn(btn, 'Signing in�');
 
       setTimeout(async () => {
         try {
@@ -545,7 +545,7 @@
       }, 800);
     });
 
-    /* ── REGISTER SUBMIT ── */
+    /* -- REGISTER SUBMIT -- */
     document.getElementById('register-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const name  = document.getElementById('reg-name').value.trim();
@@ -563,7 +563,7 @@
 
       regErr.style.display = 'none';
       const btn = document.getElementById('reg-submit-btn');
-      animateBtn(btn, 'Creating Account…');
+      animateBtn(btn, 'Creating Account�');
 
       setTimeout(async () => {
         try {

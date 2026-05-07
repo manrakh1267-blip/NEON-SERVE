@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 
 
@@ -90,8 +90,8 @@
 
 
 
-  <link rel="icon" type="image/jpeg" href="ns-logo.jpeg">
-  <link rel="apple-touch-icon" href="ns-logo.jpeg">
+  <link rel="icon" type="image/jpeg" href="assets/ns-logo.jpg">
+  <link rel="apple-touch-icon" href="assets/ns-logo.jpg">
 </head>
 
 
@@ -240,7 +240,7 @@
 
 
 
-        <div class="gate-err" id="gate-err">⚠️ Invalid credentials. Try admin / admin123</div>
+        <div class="gate-err" id="gate-err">?? Invalid credentials. Try admin / admin123</div>
 
 
 
@@ -308,7 +308,7 @@
 
 
 
-          <img src="ns-logo.jpeg" alt="NeonServe" style="width:32px;height:32px;object-fit:contain;border-radius:8px;">
+          <img src="assets/ns-logo.jpg" alt="NeonServe" style="width:32px;height:32px;object-fit:contain;border-radius:8px;">
 
 
 
@@ -1730,7 +1730,7 @@
 
 
 
-                    <input type="text" id="csm-email" class="adm-input" placeholder="e.g. rahul@gmail.com (optional — leave blank if not needed)" />
+                    <input type="text" id="csm-email" class="adm-input" placeholder="e.g. rahul@gmail.com (optional � leave blank if not needed)" />
 
 
 
@@ -1832,7 +1832,7 @@
 
 
 
-                      <button type="button" class="adm-gen-btn" id="gen-id-btn">🎲 Generate</button>
+                      <button type="button" class="adm-gen-btn" id="gen-id-btn">?? Generate</button>
 
 
 
@@ -1860,7 +1860,7 @@
 
 
 
-                      <button type="button" class="adm-gen-btn" id="gen-pass-btn">🎲 Generate</button>
+                      <button type="button" class="adm-gen-btn" id="gen-pass-btn">?? Generate</button>
 
 
 
@@ -1996,7 +1996,7 @@
 
 
 
-                  <div class="adm-cred-note">🔒 Share these credentials privately. Store them securely.</div>
+                  <div class="adm-cred-note">?? Share these credentials privately. Store them securely.</div>
 
 
 
@@ -2263,36 +2263,36 @@
         <section class="adm-panel" id="panel-chat-safety">
           <div class="adm-card" style="margin-bottom:20px;">
             <div class="adm-card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <h2 class="adm-card-title">🛡️ Chat Safety Monitor</h2>
+              <h2 class="adm-card-title">??? Chat Safety Monitor</h2>
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
                 <select id="chat-safety-filter" onchange="loadChatViolations()" style="background:var(--adm-bg-card);border:1px solid var(--adm-border);color:var(--adm-text-primary);padding:6px 12px;border-radius:8px;font-size:.8rem;outline:none;">
                   <option value="all">All Violations</option>
-                  <option value="phone_number">📞 Phone Numbers</option>
-                  <option value="forbidden_keyword">🚫 Forbidden Keywords</option>
-                  <option value="serviceman">👷 Serviceman</option>
-                  <option value="customer">👤 Customer</option>
-                  <option value="unreviewed">🔴 Unreviewed Only</option>
+                  <option value="phone_number">?? Phone Numbers</option>
+                  <option value="forbidden_keyword">?? Forbidden Keywords</option>
+                  <option value="serviceman">?? Serviceman</option>
+                  <option value="customer">?? Customer</option>
+                  <option value="unreviewed">?? Unreviewed Only</option>
                 </select>
-                <button onclick="loadChatViolations()" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-size:.8rem;font-weight:600;">🔄 Refresh</button>
+                <button onclick="loadChatViolations()" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-size:.8rem;font-weight:600;">?? Refresh</button>
               </div>
             </div>
 
             <!-- Stats bar -->
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:16px 24px 0;">
               <div style="background:rgba(255,77,77,0.06);border:1px solid rgba(255,77,77,0.2);border-radius:10px;padding:12px 16px;text-align:center;">
-                <div style="font-size:1.5rem;font-weight:800;color:#ff6b6b;font-family:'Space Grotesk',sans-serif;" id="csv-total">—</div>
+                <div style="font-size:1.5rem;font-weight:800;color:#ff6b6b;font-family:'Space Grotesk',sans-serif;" id="csv-total">�</div>
                 <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Total Flags</div>
               </div>
               <div style="background:rgba(255,179,71,0.06);border:1px solid rgba(255,179,71,0.2);border-radius:10px;padding:12px 16px;text-align:center;">
-                <div style="font-size:1.5rem;font-weight:800;color:#ffb347;font-family:'Space Grotesk',sans-serif;" id="csv-phones">—</div>
+                <div style="font-size:1.5rem;font-weight:800;color:#ffb347;font-family:'Space Grotesk',sans-serif;" id="csv-phones">�</div>
                 <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Phone Numbers</div>
               </div>
               <div style="background:rgba(123,97,255,0.06);border:1px solid rgba(123,97,255,0.2);border-radius:10px;padding:12px 16px;text-align:center;">
-                <div style="font-size:1.5rem;font-weight:800;color:#a78bfa;font-family:'Space Grotesk',sans-serif;" id="csv-keywords">—</div>
+                <div style="font-size:1.5rem;font-weight:800;color:#a78bfa;font-family:'Space Grotesk',sans-serif;" id="csv-keywords">�</div>
                 <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Keyword Flags</div>
               </div>
               <div style="background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.15);border-radius:10px;padding:12px 16px;text-align:center;">
-                <div style="font-size:1.5rem;font-weight:800;color:#00ff88;font-family:'Space Grotesk',sans-serif;" id="csv-reviewed">—</div>
+                <div style="font-size:1.5rem;font-weight:800;color:#00ff88;font-family:'Space Grotesk',sans-serif;" id="csv-reviewed">�</div>
                 <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Reviewed</div>
               </div>
             </div>
@@ -2321,7 +2321,7 @@
         <section class="adm-panel" id="panel-ai">
           <div class="adm-card" style="margin-bottom:20px;">
             <div class="adm-card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <h2 class="adm-card-title">🧠 AI Insights</h2>
+              <h2 class="adm-card-title">?? AI Insights</h2>
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
                 <select id="ai-range" style="background:var(--adm-bg-card);border:1px solid var(--adm-border);color:var(--adm-text-primary);padding:6px 12px;border-radius:8px;font-size:.8rem;outline:none;">
                   <option value="7">Last 7 days</option>
@@ -2329,7 +2329,7 @@
                   <option value="30" selected>Last 30 days</option>
                   <option value="90">Last 90 days</option>
                 </select>
-                <button id="ai-activate-btn" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-size:.8rem;font-weight:700;">⚡ Activate AI</button>
+                <button id="ai-activate-btn" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-size:.8rem;font-weight:700;">? Activate AI</button>
               </div>
             </div>
 
@@ -2337,15 +2337,15 @@
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:0 24px 16px;">
               <div style="background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.15);border-radius:12px;padding:14px 16px;text-align:center;">
-                <div style="font-size:1.6rem;font-weight:800;color:#00f5ff;font-family:'Space Grotesk',sans-serif;" id="ai-stat-orders">—</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#00f5ff;font-family:'Space Grotesk',sans-serif;" id="ai-stat-orders">�</div>
                 <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Orders (range)</div>
               </div>
               <div style="background:rgba(255,179,71,0.06);border:1px solid rgba(255,179,71,0.2);border-radius:12px;padding:14px 16px;text-align:center;">
-                <div style="font-size:1.6rem;font-weight:800;color:#ffb347;font-family:'Space Grotesk',sans-serif;" id="ai-stat-rejections">—</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#ffb347;font-family:'Space Grotesk',sans-serif;" id="ai-stat-rejections">�</div>
                 <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Rejections / Transfers</div>
               </div>
               <div style="background:rgba(255,77,77,0.06);border:1px solid rgba(255,77,77,0.2);border-radius:12px;padding:14px 16px;text-align:center;">
-                <div style="font-size:1.6rem;font-weight:800;color:#ff6b6b;font-family:'Space Grotesk',sans-serif;" id="ai-stat-violations">—</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#ff6b6b;font-family:'Space Grotesk',sans-serif;" id="ai-stat-violations">�</div>
                 <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Chat Violations</div>
               </div>
             </div>
@@ -2353,7 +2353,7 @@
             <div style="padding:0 24px 22px;">
               <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px;min-height:220px;">
                 <div style="font-size:.75rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">AI Summary</div>
-                <div id="ai-output" style="white-space:pre-wrap;line-height:1.55;color:var(--adm-text-primary);font-size:.88rem;">Click “Activate AI” to generate insights.</div>
+                <div id="ai-output" style="white-space:pre-wrap;line-height:1.55;color:var(--adm-text-primary);font-size:.88rem;">Click �Activate AI� to generate insights.</div>
               </div>
             </div>
           </div>
@@ -2390,7 +2390,7 @@
 
 
 
-      <button class="adm-sub-tab active" data-htab="pricing" id="htab-pricing" onclick="switchHTab('pricing')">🏷️ Pricing Settings</button>
+      <button class="adm-sub-tab active" data-htab="pricing" id="htab-pricing" onclick="switchHTab('pricing')">??? Pricing Settings</button>
 
 
 
@@ -2398,15 +2398,15 @@
 
 
 
-      <button class="adm-sub-tab" data-htab="list" id="htab-list" onclick="switchHTab('list')">🏢 All Hostels</button>
+      <button class="adm-sub-tab" data-htab="list" id="htab-list" onclick="switchHTab('list')">?? All Hostels</button>
 
 
 
-      <button class="adm-sub-tab" data-htab="bookings" id="htab-bookings" onclick="switchHTab('bookings')">📩 Hostel Requests</button>
+      <button class="adm-sub-tab" data-htab="bookings" id="htab-bookings" onclick="switchHTab('bookings')">?? Hostel Requests</button>
 
 
 
-      <button class="adm-sub-tab" data-htab="unlock" id="htab-unlock" onclick="switchHTab('unlock')">🔑 Unlock Requests</button>
+      <button class="adm-sub-tab" data-htab="unlock" id="htab-unlock" onclick="switchHTab('unlock')">?? Unlock Requests</button>
 
 
 
@@ -2574,7 +2574,7 @@
 
 
 
-              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Partner ID * <button type="button" onclick="genHostelId()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-family:inherit;font-weight:600;">🎲 Auto Generate</button></label>
+              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Partner ID * <button type="button" onclick="genHostelId()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-family:inherit;font-weight:600;">?? Auto Generate</button></label>
 
 
 
@@ -2702,7 +2702,7 @@
 
 
 
-              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Password * <button type="button" onclick="genHostelPass()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88;cursor:pointer;font-family:inherit;font-weight:600;">🪄 Auto Generate</button></label>
+              <label class="adm-label" style="display:flex;align-items:center;justify-content:space-between;">Password * <button type="button" onclick="genHostelPass()" style="font-size:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88;cursor:pointer;font-family:inherit;font-weight:600;">?? Auto Generate</button></label>
 
 
 
@@ -3452,8 +3452,8 @@
           <div id="chat-review-subtitle" style="font-size:.75rem;color:var(--adm-text-muted);margin-top:2px;"></div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button id="chat-review-mark-done" onclick="adminMarkReviewedFromModal()" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,255,136,.3);background:rgba(0,255,136,.08);color:var(--green);cursor:pointer;font-size:.78rem;font-weight:600;">✅ Mark Reviewed</button>
-          <button class="adm-modal-close" onclick="closeChatReviewModal()">✕</button>
+          <button id="chat-review-mark-done" onclick="adminMarkReviewedFromModal()" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,255,136,.3);background:rgba(0,255,136,.08);color:var(--green);cursor:pointer;font-size:.78rem;font-weight:600;">? Mark Reviewed</button>
+          <button class="adm-modal-close" onclick="closeChatReviewModal()">?</button>
         </div>
       </div>
       <!-- Violation banner -->
@@ -3463,7 +3463,7 @@
         <div style="text-align:center;color:var(--adm-text-muted);padding:32px;">Loading messages...</div>
       </div>
       <div style="flex-shrink:0;padding:14px 24px;border-top:1px solid var(--adm-border);text-align:center;">
-        <span style="font-size:.72rem;color:var(--adm-text-muted);">Read-only view · Admin cannot send messages</span>
+        <span style="font-size:.72rem;color:var(--adm-text-muted);">Read-only view � Admin cannot send messages</span>
       </div>
     </div>
   </div>
