@@ -371,8 +371,7 @@ document.getElementById('s0-next').addEventListener('click', () => goToStep(2));
 DOM.svGrid.innerHTML = SERVICES.map(s => {
   const issues = RATE_CARD_ISSUES[s.name] || [];
   const issueHtml = issues.map(iss => {
-    const price = iss.priceRange ? iss.priceRange : String.fromCodePoint(0x20B9) + iss.defaultPrice;
-    return '<div class="svc-issue-item" data-iid="' + iss.id + '" data-price="' + iss.defaultPrice + '" data-title="' + iss.title + '"><span class="issue-title">' + iss.title + '</span><span class="issue-price">' + price + '</span></div>';
+    return '<div class="svc-issue-item" data-iid="' + iss.id + '" data-price="' + iss.defaultPrice + '" data-title="' + iss.title + '"><span class="issue-title">' + iss.title + '</span></div>';
   }).join('');
 
   return `
@@ -388,8 +387,6 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
       <div class="svc-name">${s.name}</div>
 
       <div class="svc-desc">${s.desc}</div>
-
-      <div class="svc-price">Price Varies by Pro</div>
 
     </div>
 
@@ -462,7 +459,6 @@ function renderIssueStep() {
   if (!listEl) return;
 
   const issueHtml = issues.map(iss => {
-    const priceText = iss.priceRange || ('\u20b9' + iss.defaultPrice);
     return `<div class="issue-pick-item" data-iid="${iss.id}" data-price="${iss.defaultPrice}" data-title="${iss.title.replace(/"/g, '&quot;')}">
       <div class="issue-pick-left">
         <div class="issue-pick-check"></div>
@@ -471,7 +467,6 @@ function renderIssueStep() {
           ${iss.remark ? `<div class="issue-pick-remark">${iss.remark}</div>` : ''}
         </div>
       </div>
-      <div class="issue-pick-price">${priceText}</div>
     </div>`;
   }).join('');
 
@@ -483,7 +478,6 @@ function renderIssueStep() {
         <div class="issue-pick-remark">Describe your issue in the box below</div>
       </div>
     </div>
-    <div class="issue-pick-price" style="color:var(--text-m);">Custom</div>
   </div>`;
 
   listEl.innerHTML = issueHtml + otherHtml;
