@@ -74,7 +74,15 @@ setTimeout(() => {
   if (lnEl) lnEl.value = SM.lastName;
 
   const catEl = document.getElementById('pf-cat');
-  if (catEl && SM.spec) catEl.value = SM.spec;
+  if (catEl && SM.spec) {
+    let optionExists = Array.from(catEl.options).some(opt => opt.value === SM.spec);
+    if (!optionExists) {
+      const newOption = new Option(SM.spec, SM.spec);
+      catEl.add(newOption);
+    }
+    catEl.value = SM.spec;
+    catEl.disabled = true;
+  }
   
   const emEl = document.getElementById('pf-em');
   if (emEl) emEl.value = SM.email;
@@ -109,9 +117,11 @@ setTimeout(() => {
 }, 250);
 
 
-/* Populate avatar/name */
+/* Populate avatar/name/role */
 ['sm-avatar-sidebar','sm-topbar-avatar','prof-avatar'].forEach(id => setEl(id, SM.initials));
 ['sm-name-sidebar','ov-name','prof-name-disp','sp-name'].forEach(id => setEl(id, SM.name));
+setEl('sm-role-sidebar', (SM.spec || SM.role || 'Service Professional') + '  Elite');
+setEl('prof-role-disp', (SM.spec || SM.role || 'Service Professional') + '  Elite Member');
 
 function setEl(id, text) {
   const el = document.getElementById(id);
