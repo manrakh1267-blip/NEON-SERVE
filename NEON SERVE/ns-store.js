@@ -471,63 +471,76 @@ const NSStore = (() => {
   async function createBooking(data) {
 
     // Use caller-provided ID if present (from booking.js), else generate one
-
     const newId = data.id || ('NB-' + Math.floor(1000 + Math.random() * 9000));
+    const nowIso = new Date().toISOString();
 
-    const order  = {
-
-      
+    const fullOrder = {
       id:           newId,
       vehicleType:  data.vehicleType  || null,
-
-
       customerId:   data.customerId   || null,
-
       customerName: data.customerName || '',
-
       smId:         data.smId         || null,
-
       smName:       data.smName       || 'Pending',
-
       service:      data.service      || '',
-
       issue:        data.issue        || '',
-
       icon:         data.icon         || '🏠',
-
       type:         data.type         || 'Standard',
-
       date:         data.date         || '',
-
       time:         data.time         || '',
-
       pincode:      data.pincode      || '',
-
       area:         data.area         || '',
-
       address:      data.address      || '',
       drop_address: data.dropAddress  || null,
       drop_city:    data.dropCity     || null,
       drop_state:   data.dropState    || null,
       drop_pincode: data.dropPincode  || null,
-
       amount:       data.amount       || 0,
-
       status:       data.smId ? 'assigned' : 'pending',
-
-      createdAt:    new Date().toISOString(),
-
-      assignedAt:   data.smId ? new Date().toISOString() : null,
-
+      createdAt:    nowIso,
+      assignedAt:   data.smId ? nowIso : null,
       payment:      'Pending',
-
     };
 
+    // Fallbacks for older/partial schemas where some columns do not exist.
+    const baseOrder = {
+      id:           newId,
+      customerId:   data.customerId   || null,
+      customerName: data.customerName || '',
+      smId:         data.smId         || null,
+      smName:       data.smName       || 'Pending',
+      service:      data.service      || '',
+      issue:        data.issue        || '',
+      icon:         data.icon         || '🏠',
+      type:         data.type         || 'Standard',
+      date:         data.date         || '',
+      time:         data.time         || '',
+      pincode:      data.pincode      || '',
+      area:         data.area         || '',
+      address:      data.address      || '',
+      amount:       data.amount       || 0,
+      status:       data.smId ? 'assigned' : 'pending',
+      assignedAt:   data.smId ? nowIso : null,
+      payment:      'Pending',
+    };
 
+    const payloadAttempts = [
+      fullOrder,
+      { ...baseOrder, createdAt: nowIso },
+      { ...baseOrder, created_at: nowIso },
+      baseOrder,
+    ];
 
-    const { error } = await supabase.from('orders').insert([order]);
+    let lastError = null;
+    for (const payload of payloadAttempts) {
+      const { error } = await supabase.from('orders').insert([payload]);
+      if (!error) {
+        lastError = null;
+        break;
+      }
+      lastError = error;
+    }
 
-    if (error) throw new Error('Failed to create booking: ' + error.message);
+    if (lastError) throw new Error('Failed to create booking: ' + lastError.message);
 
 
 
@@ -551,7 +564,7 @@ const NSStore = (() => {
 
     }
 
-    return order;
+    return fullOrder;
 
   }
 
