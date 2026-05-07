@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — SERVICEMAN DASHBOARD JS
    ============================================================ */
@@ -2234,7 +2234,7 @@ async function payCommission(commissionId, amount) {
       "currency": "INR",
       "name": "NeonServe",
       "description": "Commission Dues Payment",
-      "image": "https://i.postimg.cc/mD8VpQ9q/logo.png",
+      "image": "/assets/ns-logo.jpeg",
       "handler": async function (response) {
           showToast('Processing payment verification...', 'info');
           try {

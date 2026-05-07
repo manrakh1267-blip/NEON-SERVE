@@ -11,9 +11,9 @@
   if (!mascot) return;
 
   const IMAGES = {
-    laugh: 'assets/mascot-laugh.png',
-    sleep: 'assets/mascot-sleep.png',
-    fly:   'assets/mascot-fly.png',
+    laugh: 'assets/moscot-laugh.jpeg',
+    sleep: 'assets/moscot-sleep.jpeg',
+    fly:   'assets/moscot-fly.jpeg',
   };
 
   // Preload images

@@ -742,7 +742,7 @@ window.processCustomerPayment = async function(orderId, amount, mode) {
       "currency": "INR",
       "name": "NeonServe",
       "description": "Service Payment - " + orderId,
-      "image": "https://i.postimg.cc/mD8VpQ9q/logo.png",
+      "image": "/assets/ns-logo.jpeg",
       "handler": async function (response) {
           showToast('Payment successful! Verifying...', 'info');
           try {
