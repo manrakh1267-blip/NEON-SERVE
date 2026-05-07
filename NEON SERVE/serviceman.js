@@ -1764,8 +1764,11 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   btn.textContent = 'Saving…'; btn.disabled = true;
 
   // Scrape modified data
+  
   const spec  = document.getElementById('pf-cat').value;
+  const vehicle = document.getElementById('pf-vehicle')?.value || '';
   const slots = [...document.querySelectorAll('#pf-slots-grid input[type="checkbox"]:checked')].map(cb => cb.value);
+
   const pincs = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => c.dataset.pin);
   const skills = document.getElementById('pf-skills')?.value?.trim() || '';
   const exp    = document.getElementById('pf-exp')?.value?.trim()    || '';

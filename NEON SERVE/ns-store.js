@@ -460,7 +460,10 @@ const NSStore = (() => {
 
     const order  = {
 
+      
       id:           newId,
+      vehicleType:  data.vehicleType  || null,
+
 
       customerId:   data.customerId   || null,
 
@@ -622,17 +625,15 @@ const NSStore = (() => {
 
     
 
+    
     const candidates = (activeSMs || []).filter(s => 
-
       s.spec === order.service && 
-
       (s.pincs.includes(order.pincode) || s.pincs.length === 0) &&
-
       (s.slots.includes(order.time) || order.time === '—' || s.slots.length === 0) &&
-
+      (order.service === 'Relocation' && order.vehicleType ? s.vehicle === order.vehicleType : true) &&
       s.id !== smId
-
     );
+
 
     
 
@@ -744,17 +745,15 @@ const NSStore = (() => {
 
       // Tier 1: spec + pincode + timeslot match
 
+      
       const pool = (activeSMs || []).filter(s =>
-
         (s.spec && (svcName.toLowerCase().includes(s.spec.toLowerCase()) ||
-
                     s.spec.toLowerCase().includes(svcName.toLowerCase().split(' ')[0]))) &&
-
         s.pincs && s.pincs.includes(order.pincode) &&
-
-        s.slots && s.slots.includes(order.time)
-
+        s.slots && s.slots.includes(order.time) &&
+        (order.service === 'Relocation' && order.vehicleType ? s.vehicle === order.vehicleType : true)
       );
+
 
 
 
