@@ -1188,7 +1188,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 }
 
 .issue-pick-item.selected .issue-pick-check::after {
-  content: 'âœ“'; font-size: .65rem; color: #050810; font-weight: 800;
+  content: '✓'; font-size: .65rem; color: #050810; font-weight: 800;
 }
 
 .issue-pick-name { font-size: .92rem; font-weight: 600; color: var(--text); }

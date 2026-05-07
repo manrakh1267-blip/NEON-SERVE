@@ -1328,7 +1328,7 @@ async function renderSummary() {
 
     <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">${(() => { const d = new Date(new Date().getFullYear(), new Date().getMonth(), CS.date); return isNaN(d) ? String(CS.date) : d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); })()} at ${CS.timeSlot}</span></div>
 
-    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â  ${CS.pincode}</span></span></div>
+    <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} — ${CS.pincode}</span></span></div>
 
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
 
