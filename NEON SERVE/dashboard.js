@@ -983,9 +983,11 @@ document.getElementById('setting-darkmode')?.addEventListener('change', e => {
   const backdrop    = document.getElementById('twofa-backdrop');
   if (!toggle2fa || !backdrop) return;
 
-  // Load saved 2FA state
-  const saved2fa = localStorage.getItem('ns_2fa_enabled') === 'true';
+  
+  // Load saved 2FA state per user
+  const saved2fa = localStorage.getItem('ns_2fa_enabled_' + (user.email || '')) === 'true';
   toggle2fa.checked = saved2fa;
+
 
   let generatedOTP   = null;
   let otpTimer       = null;
@@ -1118,9 +1120,11 @@ document.getElementById('setting-darkmode')?.addEventListener('change', e => {
       return;
     }
 
+    
     // ✅ Success
     const nowEnabled = toggle2fa.checked;
-    localStorage.setItem('ns_2fa_enabled', nowEnabled ? 'true' : 'false');
+    localStorage.setItem('ns_2fa_enabled_' + (user.email || ''), nowEnabled ? 'true' : 'false');
+
     closeModal(false);
     showToast(
       nowEnabled

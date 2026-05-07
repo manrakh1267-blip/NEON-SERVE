@@ -1772,19 +1772,25 @@ async function showConfirmation() {
 
 
 
-    // STEP 1: Base pool ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â spec + pincode + timeslot match
+    
+    // --- Determine vehicle type based on issue ---
+    let vType = null;
+    if (svc.spec === 'Relocation') {
+        if (CS.issueName.includes('Mini Truck')) vType = 'Tata Ace (Chota Hathi)';
+        else if (CS.issueName.includes('1 BHK')) vType = 'Pickup Truck';
+        else if (CS.issueName.includes('2 BHK') || CS.issueName.includes('3 BHK')) vType = 'Large Truck';
+        else if (CS.issueName.includes('Bike')) vType = 'Bike/Scooter';
+    }
 
+    // STEP 1: Base pool — spec + pincode + timeslot match
     let pool = SERVICEMEN.filter(sm =>
-
       sm.status === 'active' &&
-
       sm.spec === svc.spec &&
-
       sm.pincs.includes(CS.pincode) &&
-
-      sm.slots.includes(CS.timeSlot)
-
+      sm.slots.includes(CS.timeSlot) &&
+      (vType ? sm.vehicle === vType : true)
     );
+
 
 
 
@@ -2058,9 +2064,19 @@ async function showConfirmation() {
 
       const custPhone = currentUser?.phone || CS.user.phone || '';
 
-      await NSStore.createBooking({
+      
+      let vType = null;
+      if (CS.serviceId === 'move') {
+          if (CS.issueName.includes('Mini Truck')) vType = 'Tata Ace (Chota Hathi)';
+          else if (CS.issueName.includes('1 BHK')) vType = 'Pickup Truck';
+          else if (CS.issueName.includes('2 BHK') || CS.issueName.includes('3 BHK')) vType = 'Large Truck';
+          else if (CS.issueName.includes('Bike')) vType = 'Bike/Scooter';
+      }
 
+      await NSStore.createBooking({
         id:            bId,
+        vehicleType:   vType,
+
 
         customerId:    currentUser?.id   || null,
 
