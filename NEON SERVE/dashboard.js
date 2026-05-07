@@ -65,10 +65,8 @@ async function initDashboard() {
   // Load ALL bookings for this customer live from Supabase via NSStore
   if (typeof NSStore !== 'undefined') {
     try {
-      // Primary: fetch by email (covers logged-in customers)
-      const storeBookings = user.email
-        ? await NSStore.getBookingsForCustomer(user.email)
-        : [];
+      // Primary: fetch by full session context (id/email/name fallbacks in NSStore)
+      const storeBookings = await NSStore.getBookingsForCustomer(user);
 
       storeBookings.forEach(o => {
         if (BOOKINGS.find(b => b.id === o.id)) return; // dedupe

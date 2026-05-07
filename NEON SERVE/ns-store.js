@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
 
    NEONSERVE — ns-store.js (Supabase Real-Time DB)
 
@@ -386,36 +386,52 @@ const NSStore = (() => {
 
 
 
-  async function getBookingsForCustomer(emailOrId) {
+  async function getBookingsForCustomer(customerRef) {
+    // Supports string (email/id) and object ({ id, email, name, phone }).
+    if (!customerRef) return [];
 
-    // Find customer first
+    const refObj = (typeof customerRef === 'object' && customerRef !== null) ? customerRef : null;
+    const refStr = refObj ? '' : String(customerRef);
 
-    let c = await getCustomerByEmail(emailOrId);
-
-    if (!c) {
-
-      const { data } = await supabase.from('customers').select('*').eq('id', emailOrId).single();
-
-      c = data;
-
+    let c = null;
+    if (refObj?.email) {
+      c = await getCustomerByEmail(refObj.email);
+    } else if (refStr && refStr.includes('@')) {
+      c = await getCustomerByEmail(refStr);
     }
 
-    if (!c) return [];
+    if (!c) {
+      const idToFind = refObj?.id || refStr;
+      if (idToFind) {
+        const { data } = await supabase.from('customers').select('*').eq('id', idToFind).single();
+        c = data || null;
+      }
+    }
 
+    const customerId = c?.id || refObj?.id || null;
+    const customerName = c?.name || refObj?.name || [refObj?.firstName, refObj?.lastName].filter(Boolean).join(' ').trim() || null;
 
+    // Primary fetch by exact customerId (most reliable).
+    if (customerId) {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('customerId', customerId)
+        .order('createdAt', { ascending: false });
+      if (!error && Array.isArray(data)) return data;
+    }
 
-    const { data, error } = await supabase.from('orders')
+    // Fallback fetch by customerName for legacy/incomplete rows.
+    if (customerName) {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .ilike('customerName', customerName)
+        .order('createdAt', { ascending: false });
+      if (!error && Array.isArray(data)) return data;
+    }
 
-      .select('*')
-
-      .or(`customerId.eq.${c.id},customerName.eq."${c.name}"`)
-
-      .order('createdAt', { ascending: false });
-
-    if (error) return [];
-
-    return data || [];
-
+    return [];
   }
 
 
@@ -498,6 +514,8 @@ const NSStore = (() => {
       amount:       data.amount       || 0,
 
       status:       data.smId ? 'assigned' : 'pending',
+
+      createdAt:    new Date().toISOString(),
 
       assignedAt:   data.smId ? new Date().toISOString() : null,
 
