@@ -1,0 +1,784 @@
+/* ============================================================
+
+   NEONSERVE — app.js
+
+   Three.js 3D particles + all interactivity
+
+   ============================================================ */
+
+
+
+'use strict';
+
+
+
+/* ── 1. LOADING SCREEN ────────────────────────────────────── */
+
+const loader = document.getElementById('loader');
+
+window.addEventListener('load', () => {
+
+  setTimeout(() => {
+
+    loader.classList.add('hidden');
+
+    // Trigger hero animations
+
+    document.querySelectorAll('.animate-in').forEach(el => el.classList.add('visible'));
+
+    // Start counter
+
+    animateCounters();
+
+  }, 2000);
+
+});
+
+
+
+/* ── 2. THREE.JS PARTICLE FIELD ──────────────────────────── */
+
+(function initThree() {
+
+  const canvas = document.getElementById('three-canvas');
+
+  if (!canvas || typeof THREE === 'undefined') return;
+
+
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+
+
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+  camera.position.z = 5;
+
+
+
+  /* Particles */
+
+  const COUNT = 260;
+
+  const geometry = new THREE.BufferGeometry();
+
+  const positions = new Float32Array(COUNT * 3);
+
+  const colors = new Float32Array(COUNT * 3);
+
+  const sizes = new Float32Array(COUNT);
+
+
+
+  const palette = [
+
+    new THREE.Color('#00f5ff'),
+
+    new THREE.Color('#00ff88'),
+
+    new THREE.Color('#7b61ff'),
+
+  ];
+
+
+
+  for (let i = 0; i < COUNT; i++) {
+
+    positions[i * 3]     = (Math.random() - 0.5) * 18;
+
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
+
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
+
+
+
+    const c = palette[Math.floor(Math.random() * palette.length)];
+
+    colors[i * 3]     = c.r;
+
+    colors[i * 3 + 1] = c.g;
+
+    colors[i * 3 + 2] = c.b;
+
+
+
+    sizes[i] = Math.random() * 2 + 0.5;
+
+  }
+
+
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+
+
+  /* Custom shader material for circular glowing points */
+
+  const material = new THREE.ShaderMaterial({
+
+    uniforms: { time: { value: 0 } },
+
+    vertexShader: `
+
+      attribute float size;
+
+      attribute vec3 color;
+
+      varying vec3 vColor;
+
+      uniform float time;
+
+      void main() {
+
+        vColor = color;
+
+        vec3 p = position;
+
+        p.y += sin(time * 0.4 + position.x * 0.5) * 0.15;
+
+        p.x += cos(time * 0.3 + position.z * 0.4) * 0.1;
+
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+
+        gl_Position = projectionMatrix * mv;
+
+        gl_PointSize = size * (280.0 / -mv.z);
+
+      }
+
+    `,
+
+    fragmentShader: `
+
+      varying vec3 vColor;
+
+      void main() {
+
+        float d = length(gl_PointCoord - vec2(0.5));
+
+        if (d > 0.5) discard;
+
+        float alpha = smoothstep(0.5, 0.1, d) * 0.75;
+
+        gl_FragColor = vec4(vColor, alpha);
+
+      }
+
+    `,
+
+    transparent: true,
+
+    depthWrite: false,
+
+    blending: THREE.AdditiveBlending,
+
+    vertexColors: true,
+
+  });
+
+
+
+  const particles = new THREE.Points(geometry, material);
+
+  scene.add(particles);
+
+
+
+  /* Mouse parallax */
+
+  let mx = 0, my = 0;
+
+  document.addEventListener('mousemove', e => {
+
+    mx = (e.clientX / window.innerWidth - 0.5) * 2;
+
+    my = (e.clientY / window.innerHeight - 0.5) * 2;
+
+  });
+
+
+
+  /* Resize */
+
+  window.addEventListener('resize', () => {
+
+    camera.aspect = window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+  });
+
+
+
+  /* Render loop */
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+
+    // requestAnimationFrame(animate);
+
+    const t = clock.getElapsedTime();
+
+    material.uniforms.time.value = t;
+
+    particles.rotation.y = t * 0.025 + mx * 0.08;
+
+    particles.rotation.x = my * 0.04;
+
+    renderer.render(scene, camera);
+
+  }
+
+  animate();
+
+})();
+
+
+
+/* ── 3. NAVBAR SCROLL BEHAVIOUR ──────────────────────────── */
+
+const navbar = document.getElementById('navbar');
+
+const SCROLL_THRESHOLD = 60;
+
+
+
+const updateNavbar = () => {
+
+  if (window.scrollY > SCROLL_THRESHOLD) {
+
+    navbar.classList.add('scrolled');
+
+  } else {
+
+    navbar.classList.remove('scrolled');
+
+  }
+
+};
+
+window.addEventListener('scroll', updateNavbar, { passive: true });
+
+updateNavbar();
+
+
+
+/* ── 4. HAMBURGER MOBILE MENU ────────────────────────────── */
+
+const hamburger = document.getElementById('hamburger');
+
+const navLinks  = document.getElementById('nav-links');
+
+
+
+hamburger.addEventListener('click', () => {
+
+  const open = navLinks.classList.toggle('open');
+
+  hamburger.setAttribute('aria-expanded', String(open));
+
+  // Animate hamburger → X
+
+  const spans = hamburger.querySelectorAll('span');
+
+  if (open) {
+
+    spans[0].style.transform = 'rotate(45deg) translate(5px, 6px)';
+
+    spans[1].style.opacity   = '0';
+
+    spans[2].style.transform = 'rotate(-45deg) translate(5px, -6px)';
+
+  } else {
+
+    spans[0].style.transform = '';
+
+    spans[1].style.opacity   = '';
+
+    spans[2].style.transform = '';
+
+  }
+
+});
+
+
+
+// Close on link click
+
+navLinks.querySelectorAll('.nav-link').forEach(link => {
+
+  link.addEventListener('click', () => {
+
+    navLinks.classList.remove('open');
+
+    hamburger.setAttribute('aria-expanded', 'false');
+
+    const spans = hamburger.querySelectorAll('span');
+
+    spans[0].style.transform = '';
+
+    spans[1].style.opacity   = '';
+
+    spans[2].style.transform = '';
+
+  });
+
+});
+
+
+
+/* ── 4b. LOGIN DROPDOWN ──────────────────────────────────── */
+
+const loginDropdown = document.getElementById('login-dropdown');
+
+const loginToggle   = document.getElementById('login-toggle');
+
+const loginMenu     = document.getElementById('login-menu');
+
+
+
+if (loginToggle && loginDropdown) {
+
+  loginToggle.addEventListener('click', (e) => {
+
+    e.stopPropagation();
+
+    const isOpen = loginDropdown.classList.toggle('open');
+
+    loginToggle.setAttribute('aria-expanded', String(isOpen));
+
+  });
+
+
+
+  // Close when clicking outside
+
+  document.addEventListener('click', (e) => {
+
+    if (!loginDropdown.contains(e.target)) {
+
+      loginDropdown.classList.remove('open');
+
+      loginToggle.setAttribute('aria-expanded', 'false');
+
+    }
+
+  });
+
+
+
+  // Close on Escape
+
+  document.addEventListener('keydown', (e) => {
+
+    if (e.key === 'Escape') {
+
+      loginDropdown.classList.remove('open');
+
+      loginToggle.setAttribute('aria-expanded', 'false');
+
+    }
+
+  });
+
+}
+
+
+
+/* ── 5. DARK / LIGHT MODE TOGGLE ─────────────────────────── */
+
+const themeToggle = document.getElementById('theme-toggle');
+
+const html = document.documentElement;
+
+
+
+// Persist preference
+
+const savedTheme = localStorage.getItem('ns-theme') || 'dark';
+
+html.setAttribute('data-theme', savedTheme);
+
+
+
+themeToggle.addEventListener('click', () => {
+
+  const current = html.getAttribute('data-theme');
+
+  const next = current === 'dark' ? 'light' : 'dark';
+
+  html.setAttribute('data-theme', next);
+
+  localStorage.setItem('ns-theme', next);
+
+});
+
+
+
+/* ── 6. VIDEO PLAY / PAUSE CONTROL ───────────────────────── */
+
+const video    = document.getElementById('hero-video');
+
+const videoBtn = document.getElementById('video-ctrl');
+
+const videoIcon = document.getElementById('video-ctrl-icon');
+
+
+
+const pauseSVG = `<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>`;
+
+const playSVG  = `<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>`;
+
+
+
+if (video && videoBtn) {
+
+  videoBtn.addEventListener('click', () => {
+
+    if (video.paused) {
+
+      video.play();
+
+      videoIcon.innerHTML = pauseSVG;
+
+      videoBtn.setAttribute('aria-label', 'Pause video');
+
+    } else {
+
+      video.pause();
+
+      videoIcon.innerHTML = playSVG;
+
+      videoBtn.setAttribute('aria-label', 'Play video');
+
+    }
+
+  });
+
+}
+
+
+
+/* ── 7. MOUSE PARALLAX FOR FLOATING ICONS ────────────────── */
+
+const floatIcons = document.querySelectorAll('.float-icon');
+
+let rafParallax;
+
+
+
+document.addEventListener('mousemove', e => {
+
+  cancelAnimationFrame(rafParallax);
+
+  rafParallax = requestAnimationFrame(() => {
+
+    const cx = window.innerWidth  / 2;
+
+    const cy = window.innerHeight / 2;
+
+    const dx = (e.clientX - cx) / cx;
+
+    const dy = (e.clientY - cy) / cy;
+
+
+
+    floatIcons.forEach(icon => {
+
+      const depth = parseFloat(icon.dataset.depth || 0.3);
+
+      const tx = dx * depth * 28;
+
+      const ty = dy * depth * 16;
+
+      icon.style.transform = `translate(${tx}px, ${ty}px)`;
+
+    });
+
+  });
+
+});
+
+
+
+/* ── 8. 3D CARD TILT EFFECT ──────────────────────────────── */
+
+const tiltCards = document.querySelectorAll('.tilt-card');
+
+
+
+tiltCards.forEach(card => {
+
+  card.addEventListener('mousemove', e => {
+
+    const rect = card.getBoundingClientRect();
+
+    const x = e.clientX - rect.left - rect.width  / 2;
+
+    const y = e.clientY - rect.top  - rect.height / 2;
+
+    const rotY =  (x / (rect.width  / 2)) * 8;
+
+    const rotX = -(y / (rect.height / 2)) * 8;
+
+    card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(4px) translateY(-6px)`;
+
+  });
+
+
+
+  card.addEventListener('mouseleave', () => {
+
+    card.style.transform = '';
+
+    card.style.transition = 'transform 0.5s cubic-bezier(0.4,0,0.2,1)';
+
+    setTimeout(() => { card.style.transition = ''; }, 500);
+
+  });
+
+});
+
+
+
+/* ── 9. INTERSECTION OBSERVER — SCROLL REVEALS ───────────── */
+
+const revealItems = document.querySelectorAll('.reveal-card, .reveal-step, .service-card');
+
+
+
+const revealObserver = new IntersectionObserver(entries => {
+
+  entries.forEach((entry, i) => {
+
+    if (entry.isIntersecting) {
+
+      const delay = entry.target.dataset.revealDelay || 0;
+
+      setTimeout(() => {
+
+        entry.target.classList.add('revealed');
+
+      }, delay);
+
+      revealObserver.unobserve(entry.target);
+
+    }
+
+  });
+
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+
+
+// Stagger cards in grid
+
+document.querySelectorAll('.services-grid .service-card').forEach((card, i) => {
+
+  card.dataset.revealDelay = i * 80;
+
+});
+
+document.querySelectorAll('.testimonials-grid .reveal-card').forEach((card, i) => {
+
+  card.dataset.revealDelay = i * 100;
+
+});
+
+
+
+revealItems.forEach(el => revealObserver.observe(el));
+
+
+
+/* ── 10. HERO STAT COUNTER ANIMATION ─────────────────────── */
+
+function animateCounters() {
+
+  document.querySelectorAll('.stat-num').forEach(el => {
+
+    const target = parseInt(el.dataset.target, 10);
+
+    if (isNaN(target)) return;
+
+
+
+    let start = 0;
+
+    const duration = 1800;
+
+    const startTime = performance.now();
+
+
+
+    function tick(now) {
+
+      const progress = Math.min((now - startTime) / duration, 1);
+
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      el.textContent = Math.floor(eased * target);
+
+      if (progress < 1) requestAnimationFrame(tick);
+
+      else el.textContent = target;
+
+    }
+
+    requestAnimationFrame(tick);
+
+  });
+
+}
+
+
+
+/* ── 11. BOOKING FORM → AUTH GATE ────────────────────────── */
+
+
+
+// Store pending booking data
+
+let pendingBooking = null;
+
+
+
+
+
+/* ── 12. TOAST HELPER ────────────────────────────────────── */
+
+function showToast(message, type = 'success') {
+
+  const toast = document.getElementById('toast');
+
+  toast.textContent = message;
+
+  toast.className = `toast ${type}`;
+
+  toast.classList.add('show');
+
+  setTimeout(() => toast.classList.remove('show'), 4000);
+
+}
+
+
+
+/* ── 13. SMOOTH SCROLL FOR HASH LINKS ────────────────────── */
+
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+
+  anchor.addEventListener('click', e => {
+
+    const target = document.querySelector(anchor.getAttribute('href'));
+
+    if (target) {
+
+      e.preventDefault();
+
+      const top = target.getBoundingClientRect().top + window.scrollY - parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'), 10);
+
+      window.scrollTo({ top, behavior: 'smooth' });
+
+    }
+
+  });
+
+});
+
+
+
+/* ── 14. ACTIVE NAV LINK ON SCROLL ───────────────────────── */
+
+const sections = document.querySelectorAll('section[id]');
+
+const navAnchors = document.querySelectorAll('.nav-link');
+
+
+
+const activateNavLink = () => {
+
+  const scrollPos = window.scrollY + parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'), 10) + 40;
+
+  sections.forEach(section => {
+
+    if (scrollPos >= section.offsetTop && scrollPos < section.offsetTop + section.offsetHeight) {
+
+      navAnchors.forEach(a => {
+
+        a.classList.toggle('active', a.getAttribute('href') === `#${section.id}`);
+
+      });
+
+    }
+
+  });
+
+};
+
+window.addEventListener('scroll', activateNavLink, { passive: true });
+
+
+
+/* ── 15. SET MIN DATE FOR BOOKING INPUT ──────────────────── */
+
+const dateInput = document.getElementById('f-date');
+
+if (dateInput) {
+
+  const today = new Date();
+
+  const yyyy = today.getFullYear();
+
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+
+  const dd = String(today.getDate()).padStart(2, '0');
+
+  dateInput.min = `${yyyy}-${mm}-${dd}`;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ── 16. FAQ ACCORDION ───────────────────────────────────── */
+document.querySelectorAll('.faq-question').forEach(button => {
+  button.addEventListener('click', () => {
+    const item = button.parentElement;
+    const answer = item.querySelector('.faq-answer');
+    
+    document.querySelectorAll('.faq-item').forEach(otherItem => {
+      if (otherItem !== item) {
+        otherItem.classList.remove('active');
+        otherItem.querySelector('.faq-answer').style.maxHeight = null;
+      }
+    });
+    
+    item.classList.toggle('active');
+    if (item.classList.contains('active')) {
+      answer.style.maxHeight = answer.scrollHeight + "px";
+    } else {
+      answer.style.maxHeight = null;
+    }
+  });
+});
+
