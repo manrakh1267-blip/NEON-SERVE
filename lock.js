@@ -32,10 +32,10 @@
 
       <div id="ns-lock-icon">🔒</div>
 
-      <h1 id="ns-lock-title">Site is Under Construction</h1>
+      <h1 id="ns-lock-title">Something Extraordinary is Coming</h1>
       <p id="ns-lock-sub">
-        <strong>NEON SERVE</strong> will be online after 1yr.<br>
-        Till then stay tuned, we are building something amazing.
+        We are quietly building an experience that will change everything.<br>
+        <strong>NEON SERVE</strong> drops in exactly 1 year. The countdown has begun.
       </p>
 
       <div class="ns-divider"></div>
