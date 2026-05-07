@@ -47,6 +47,90 @@ body {
 }
 
 
+/* ============================================================
+
+   SERVICE DETAILS PAGE — MOBILE
+
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .service-hero {
+    padding-top: 96px !important;
+    padding-bottom: 40px !important;
+  }
+
+  .service-title {
+    font-size: clamp(1.8rem, 8vw, 2.4rem) !important;
+    line-height: 1.2 !important;
+  }
+
+  .service-subtitle {
+    font-size: 0.95rem !important;
+    padding: 0 8px !important;
+  }
+
+  .trust-section {
+    padding: 44px 14px !important;
+  }
+
+  .trust-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+    margin-top: 20px !important;
+  }
+
+  .trust-card {
+    padding: 18px !important;
+    border-radius: 12px !important;
+  }
+
+  .booking-cta-section {
+    padding: 36px 14px !important;
+  }
+
+  .cta-book-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 14px 16px !important;
+    font-size: 1rem !important;
+  }
+
+  #video-timer-indicator {
+    right: 14px !important;
+    bottom: calc(var(--safe-bottom) + 14px) !important;
+  }
+
+  .trust-video-modal {
+    width: calc(100% - 20px) !important;
+    padding: 16px !important;
+    border-radius: 14px !important;
+  }
+
+  .trust-video-modal-header h3 {
+    font-size: 1.08rem !important;
+  }
+
+  .trust-video-modal-header p {
+    font-size: 0.82rem !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .timer-ring-wrap {
+    width: 54px !important;
+    height: 54px !important;
+  }
+
+  .timer-ring-wrap svg {
+    width: 54px !important;
+    height: 54px !important;
+  }
+
+  .timer-ring-label {
+    font-size: 1.05rem !important;
+  }
+}
+
 
 /* ============================================================
 
