@@ -495,6 +495,11 @@
             <span class="adm-badge" id="badge-chat-safety" style="background:rgba(255,77,77,0.8);display:none;">0</span>
           </button>
 
+          <button class="adm-nav-item" data-panel="ai" id="anav-ai">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm4 5a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1zm1 3a1 1 0 100 2h.01a1 1 0 100-2H9.01z" clip-rule="evenodd"/></svg>
+            <span>AI Insights</span>
+          </button>
+
 
 
         </div>
@@ -2292,6 +2297,48 @@
                   <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--adm-text-muted);">Click Refresh to load violations</td></tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI INSIGHTS PANEL -->
+        <section class="adm-panel" id="panel-ai">
+          <div class="adm-card" style="margin-bottom:20px;">
+            <div class="adm-card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <h2 class="adm-card-title">🧠 AI Insights</h2>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <select id="ai-range" style="background:var(--adm-bg-card);border:1px solid var(--adm-border);color:var(--adm-text-primary);padding:6px 12px;border-radius:8px;font-size:.8rem;outline:none;">
+                  <option value="7">Last 7 days</option>
+                  <option value="14">Last 14 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                </select>
+                <button id="ai-activate-btn" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-size:.8rem;font-weight:700;">⚡ Activate AI</button>
+              </div>
+            </div>
+
+            <div id="ai-status" style="padding:0 24px 12px;color:var(--adm-text-muted);font-size:.82rem;">Generate a management summary from live Supabase data (bookings, rejections, chat violations).</div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:0 24px 16px;">
+              <div style="background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.15);border-radius:12px;padding:14px 16px;text-align:center;">
+                <div style="font-size:1.6rem;font-weight:800;color:#00f5ff;font-family:'Space Grotesk',sans-serif;" id="ai-stat-orders">—</div>
+                <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Orders (range)</div>
+              </div>
+              <div style="background:rgba(255,179,71,0.06);border:1px solid rgba(255,179,71,0.2);border-radius:12px;padding:14px 16px;text-align:center;">
+                <div style="font-size:1.6rem;font-weight:800;color:#ffb347;font-family:'Space Grotesk',sans-serif;" id="ai-stat-rejections">—</div>
+                <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Rejections / Transfers</div>
+              </div>
+              <div style="background:rgba(255,77,77,0.06);border:1px solid rgba(255,77,77,0.2);border-radius:12px;padding:14px 16px;text-align:center;">
+                <div style="font-size:1.6rem;font-weight:800;color:#ff6b6b;font-family:'Space Grotesk',sans-serif;" id="ai-stat-violations">—</div>
+                <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Chat Violations</div>
+              </div>
+            </div>
+
+            <div style="padding:0 24px 22px;">
+              <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px;min-height:220px;">
+                <div style="font-size:.75rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">AI Summary</div>
+                <div id="ai-output" style="white-space:pre-wrap;line-height:1.55;color:var(--adm-text-primary);font-size:.88rem;">Click “Activate AI” to generate insights.</div>
+              </div>
             </div>
           </div>
         </section>
