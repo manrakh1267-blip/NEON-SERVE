@@ -1,0 +1,725 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NeonServe — Professional Home Services at Your Doorstep</title>
+  <meta name="description" content="Fast, reliable, and affordable home services. Cleaning, plumbing, electrical, and more — book in seconds with NeonServe." />
+  <!-- PWA / APK Meta -->
+  <meta name="theme-color" content="#050810" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NeonServe" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1.2" />
+  <link rel="stylesheet" href="mobile.css" />
+  <script>
+    /* ── APK / Installed PWA: redirect to login if not logged in ── */
+    (function() {
+      var isInstalled = window.matchMedia('(display-mode: standalone)').matches
+                     || window.navigator.standalone === true;
+      if (isInstalled) {
+        var hasSession = localStorage.getItem('ns_user') || localStorage.getItem('ns_sm_user');
+        if (!hasSession) {
+          window.location.replace('customer-login.html');
+        }
+      }
+    })();
+  </script>
+  <link rel="icon" type="image/jpeg" href="ns-logo.jpg">
+  <link rel="apple-touch-icon" href="ns-logo.jpg">
+</head>
+<body>
+
+  <!-- ========== LOADING SCREEN ========== -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-logo">
+        <img src="ns-logo.jpg" alt="NeonServe Logo" style="width:52px;height:52px;object-fit:contain;">
+        <span class="loader-brand">NeonServe</span>
+      </div>
+      <div class="loader-bar-wrap">
+        <div class="loader-bar"></div>
+      </div>
+      <p class="loader-text">Initializing Experience…</p>
+    </div>
+  </div>
+
+  <!-- ========== NAVIGATION ========== -->
+  <nav id="navbar" class="navbar" aria-label="Main Navigation">
+    <div class="nav-container">
+      <a href="#" class="nav-logo" id="nav-logo-link" aria-label="NeonServe Home" style="flex-shrink:0;min-width:0;">
+        <img src="ns-logo.jpg" alt="NeonServe" style="width:32px;height:32px;object-fit:contain;">
+        <span>NeonServe</span>
+      </a>
+
+      <ul class="nav-links" id="nav-links" role="list">
+        <li><a href="#services" class="nav-link">Services</a></li>
+        <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+        <li><a href="#testimonials" class="nav-link">Reviews</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <span class="toggle-track">
+            <span class="toggle-thumb"></span>
+            <svg class="toggle-sun" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="4"/><g stroke="currentColor" stroke-width="1.5"><line x1="10" y1="1" x2="10" y2="3"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="1" y1="10" x2="3" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><line x1="3.5" y1="3.5" x2="5" y2="5"/><line x1="15" y1="15" x2="16.5" y2="16.5"/><line x1="16.5" y1="3.5" x2="15" y2="5"/><line x1="5" y1="15" x2="3.5" y2="16.5"/></g></svg>
+            <svg class="toggle-moon" viewBox="0 0 20 20" fill="currentColor"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+          </span>
+        </button>
+
+        <!-- Login Dropdown -->
+        <div class="login-dropdown" id="login-dropdown">
+          <button class="btn btn-sm btn-ghost login-toggle" id="login-toggle" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+            Login
+            <svg class="login-chevron" viewBox="0 0 20 20" fill="currentColor" width="13" height="13"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </button>
+          <div class="login-menu" id="login-menu" role="menu">
+            <div class="login-menu-label">Select your portal</div>
+            <a href="customer-login.html" class="login-menu-item" id="customer-login-btn" role="menuitem">
+              <span class="login-item-icon login-icon-customer">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              <span class="login-item-text">
+                <strong>Customer</strong>
+                <small>Book & manage services</small>
+              </span>
+              <svg class="login-arrow" viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </a>
+            <a href="serviceman-login.html" class="login-menu-item" id="serviceman-login-btn" role="menuitem">
+              <span class="login-item-icon login-icon-serviceman">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M14.7 6.3a1 1 0 010 1.4L7.4 15H5v-2.4l7.3-7.3a1 1 0 011.4 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              <span class="login-item-text">
+                <strong>Serviceman</strong>
+                <small>Manage your jobs & schedule</small>
+              </span>
+              <svg class="login-arrow" viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </a>
+            <div style="height:1px;background:rgba(255,255,255,0.07);margin:4px 0;"></div>
+            <a href="hostel-login.html" class="login-menu-item" id="hostel-portal-btn" role="menuitem">
+              <span class="login-item-icon" style="background:linear-gradient(135deg,rgba(255,179,0,0.2),rgba(255,111,0,0.15));border-color:rgba(255,179,0,0.3);color:#ffb300;"><svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 22V12h6v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="login-item-text"><strong>Hostel Portal</strong><small>Manage services &amp; plans</small></span>
+              <svg class="login-arrow" viewBox="0 0 20 20" fill="currentColor" width="14"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <a href="booking.html" class="btn btn-sm btn-primary" id="nav-book-btn">Book Now</a>
+        <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO SECTION ========== -->
+  <section class="hero" id="hero" aria-label="Hero Section">
+
+    <!-- Background video -->
+    <div class="hero-video-wrap">
+      <video id="hero-video" class="hero-video" autoplay muted loop playsinline>
+        <source src="https://cdn.coverr.co/videos/coverr-a-man-cleans-the-glass-facade-of-a-high-rise-building-3313/1080p.mp4" type="video/mp4" />
+      </video>
+      <div class="hero-overlay"></div>
+      <!-- Fog layers -->
+      <div class="fog-layer fog-left"></div>
+      <div class="fog-layer fog-right"></div>
+      <div class="fog-layer fog-left fog-left--2"></div>
+      <div class="fog-layer fog-right fog-right--2"></div>
+    </div>
+
+    <!-- Three.js canvas -->
+    <canvas id="three-canvas" class="three-canvas"></canvas>
+
+    <!-- Floating 3D Icons -->
+    <div class="floating-icons" id="floating-icons" aria-hidden="true">
+      <!-- House -->
+      <div class="float-icon float-icon--1" data-depth="0.3">
+        <svg viewBox="0 0 64 64" fill="none"><path d="M8 28L32 8l24 20v28H8V28z" stroke="url(#ic1)" stroke-width="2" fill="rgba(0,245,255,0.08)"/><rect x="22" y="36" width="20" height="20" rx="2" stroke="url(#ic1)" stroke-width="2" fill="rgba(0,245,255,0.05)"/><defs><linearGradient id="ic1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#00f5ff"/><stop offset="1" stop-color="#00ff88"/></linearGradient></defs></svg>
+      </div>
+      <!-- Electrician (Lightning) -->
+      <div class="float-icon float-icon--2" data-depth="0.4">
+        <svg viewBox="0 0 64 64" fill="none"><path d="M36 4L12 36h20L20 60l32-32H32L36 4z" stroke="url(#ic2)" stroke-width="2" fill="rgba(0,255,136,0.08)"/><defs><linearGradient id="ic2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#00ff88"/><stop offset="1" stop-color="#00f5ff"/></linearGradient></defs></svg>
+      </div>
+      <!-- Plumber (Water Drop) -->
+      <div class="float-icon float-icon--3" data-depth="0.6">
+        <svg viewBox="0 0 64 64" fill="none"><path d="M32 8C32 8 12 30 12 42a20 20 0 0040 0C52 30 32 8 32 8z" stroke="url(#ic3)" stroke-width="2" fill="rgba(0,245,255,0.08)"/><defs><linearGradient id="ic3" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#00f5ff"/><stop offset="1" stop-color="#7b61ff"/></linearGradient></defs></svg>
+      </div>
+      <!-- Carpenter (Hammer) -->
+      <div class="float-icon float-icon--4" data-depth="0.5">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g transform="rotate(45 32 32)">
+            <rect x="28" y="26" width="8" height="30" rx="2" stroke="url(#ic4)" stroke-width="2" fill="rgba(0,255,136,0.05)" />
+            <rect x="16" y="14" width="24" height="12" rx="2" stroke="url(#ic4)" stroke-width="2" fill="rgba(0,255,136,0.1)" />
+            <rect x="40" y="16" width="6" height="8" rx="1" stroke="url(#ic4)" stroke-width="2" fill="none" />
+          </g>
+          <defs><linearGradient id="ic4" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#00ff88"/><stop offset="1" stop-color="#00f5ff"/></linearGradient></defs>
+        </svg>
+      </div>
+      <!-- AC (Air Conditioner) -->
+      <div class="float-icon float-icon--5" data-depth="0.2">
+        <svg viewBox="0 0 64 64" fill="none">
+          <rect x="8" y="22" width="48" height="20" rx="4" stroke="url(#ic5)" stroke-width="2" fill="rgba(0,245,255,0.05)" />
+          <path d="M8 34 h48" stroke="url(#ic5)" stroke-width="2"/>
+          <path d="M16 28 h12" stroke="url(#ic5)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="48" cy="28" r="2" fill="url(#ic5)"/>
+          <circle cx="42" cy="28" r="2" fill="url(#ic5)"/>
+          <defs><linearGradient id="ic5" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#00f5ff"/><stop offset="1" stop-color="#00ff88"/></linearGradient></defs>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="hero-content" id="hero-content">
+      <div class="hero-badge animate-in" data-delay="0">
+        <span class="badge-dot"></span>
+        <span>Trusted by 50,000+ Homeowners</span>
+      </div>
+      <h1 class="hero-headline animate-in" data-delay="1">
+        Professional<br/>
+        <span class="gradient-text">Home Services</span><br/>
+        at Your Doorstep
+      </h1>
+      <p class="hero-sub animate-in" data-delay="2">
+        Fast, Reliable, and Affordable Solutions — <br class="hero-br"/>
+        booked in under 60 seconds.
+      </p>
+      <div class="hero-actions animate-in" data-delay="3">
+        <a href="booking.html" class="btn btn-primary btn-lg glow-btn" id="hero-book-btn">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"/></svg>
+          Book Now
+        </a>
+        <a href="#services" class="btn btn-ghost btn-lg" id="hero-explore-btn">
+          Explore Services
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </a>
+      </div>
+      <!-- Stats -->
+      <div class="hero-stats animate-in" data-delay="4">
+        <div class="stat-item">
+          <span class="stat-num" data-target="50">0</span><span class="stat-suffix">K+</span>
+          <span class="stat-label">Customers</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" data-target="98">0</span><span class="stat-suffix">%</span>
+          <span class="stat-label">Satisfaction</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" data-target="24">0</span><span class="stat-suffix">/7</span>
+          <span class="stat-label">Available</span>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Video controls -->
+    <button class="video-ctrl" id="video-ctrl" aria-label="Pause video" title="Play/Pause background video">
+      <svg id="video-ctrl-icon" viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+    </button>
+
+    <!-- Scroll indicator -->
+    <div class="scroll-indicator" aria-hidden="true">
+      <div class="scroll-mouse">
+        <div class="scroll-wheel"></div>
+      </div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ========== PHOTO MARQUEES ========== -->
+  <section class="photo-marquees-section" aria-hidden="true">
+    <div class="hero-marquees">
+      <div class="marquee-row marquee-right">
+        <div class="marquee-track">
+          <img src="assets/photo1.png" alt="" />
+          <img src="assets/photo2.png" alt="" />
+          <img src="assets/photo3.png" alt="" />
+          <img src="assets/photo4.png" alt="" />
+          <img src="assets/photo5.png" alt="" />
+          <img src="assets/photo6.png" alt="" />
+          <img src="assets/photo1.png" alt="" />
+          <img src="assets/photo2.png" alt="" />
+          <img src="assets/photo3.png" alt="" />
+          <img src="assets/photo4.png" alt="" />
+          <img src="assets/photo5.png" alt="" />
+          <img src="assets/photo6.png" alt="" />
+        </div>
+      </div>
+      <div class="marquee-row marquee-left">
+        <div class="marquee-track">
+          <img src="assets/photo7.png" alt="" />
+          <img src="assets/photo8.png" alt="" />
+          <img src="assets/photo9.png" alt="" />
+          <img src="assets/photo10.png" alt="" />
+          <img src="assets/photo11.png" alt="" />
+          <img src="assets/photo1.png" alt="" />
+          <img src="assets/photo7.png" alt="" />
+          <img src="assets/photo8.png" alt="" />
+          <img src="assets/photo9.png" alt="" />
+          <img src="assets/photo10.png" alt="" />
+          <img src="assets/photo11.png" alt="" />
+          <img src="assets/photo1.png" alt="" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SERVICES SECTION ========== -->
+  <section class="services" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-eyebrow">What We Offer</p>
+        <h2 class="section-title" id="services-title">Premium <span class="gradient-text">Services</span></h2>
+        <p class="section-desc">From routine maintenance to emergency repairs — our certified professionals handle it all.</p>
+      </div>
+
+      <div class="services-grid" id="services-grid">
+
+        <article class="service-card tilt-card" id="service-cleaning" tabindex="0" aria-label="Cleaning Service" onclick="window.location.href='service.html?type=cleaning'" style="cursor: pointer;">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-icon-wrap icon-cyan">
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                <path d="M12 36c0-6 4-10 12-10s12 4 12 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="24" cy="18" r="6" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M6 42h36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M38 10l2 6M42 8l-2 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="card-title">Deep Cleaning</h3>
+            <p class="card-desc">Complete home sanitization using eco-friendly products. From kitchens to carpets — spotless guaranteed.</p>
+            <div class="card-tags">
+              <span class="tag">Residential</span>
+              <span class="tag">Commercial</span>
+            </div>
+            <a href="service.html?type=cleaning" class="card-cta">View Details →</a>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card" id="service-plumbing" tabindex="0" aria-label="Plumbing Service" onclick="window.location.href='service.html?type=plumbing'" style="cursor: pointer;">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-icon-wrap icon-green">
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                <path d="M16 8v10M32 8v10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="10" y="18" width="28" height="8" rx="4" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M16 26v14M32 26v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M24 8v4M24 36v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2"/>
+              </svg>
+            </div>
+            <h3 class="card-title">Plumbing</h3>
+            <p class="card-desc">Leak detection, pipe repair, drain unclogging, and full bathroom fixture installations.</p>
+            <div class="card-tags">
+              <span class="tag">Repair</span>
+              <span class="tag">Emergency</span>
+            </div>
+            <a href="service.html?type=plumbing" class="card-cta">View Details →</a>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card" id="service-electrical" tabindex="0" aria-label="Electrical Service" onclick="window.location.href='service.html?type=electrical'" style="cursor: pointer;">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-icon-wrap icon-blue">
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                <path d="M28 6L14 26h14l-8 16L40 22H26L28 6z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="rgba(0,245,255,0.1)"/>
+              </svg>
+            </div>
+            <h3 class="card-title">Electrical</h3>
+            <p class="card-desc">Safe wiring, switch upgrades, panel inspections, and smart home device installations.</p>
+            <div class="card-tags">
+              <span class="tag">Wiring</span>
+              <span class="tag">Smart Home</span>
+            </div>
+            <a href="service.html?type=electrical" class="card-cta">View Details →</a>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card" id="service-painting" tabindex="0" aria-label="Painting Service" onclick="window.location.href='service.html?type=painting'" style="cursor: pointer;">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-icon-wrap icon-purple">
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                <path d="M10 38l4-4 18-18-4-4L10 30v8z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M28 12l4-4a2.83 2.83 0 014 4l-4 4-4-4z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M14 34l4 4M10 30l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="36" cy="40" r="4" stroke="currentColor" stroke-width="2.5"/>
+              </svg>
+            </div>
+            <h3 class="card-title">Painting</h3>
+            <p class="card-desc">Interior and exterior painting with premium finishes. Clean masking, zero mess, flawless results.</p>
+            <div class="card-tags">
+              <span class="tag">Interior</span>
+              <span class="tag">Exterior</span>
+            </div>
+            <a href="service.html?type=painting" class="card-cta">View Details →</a>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card" id="service-carpentry" tabindex="0" aria-label="Carpentry Service" onclick="window.location.href='service.html?type=carpentry'" style="cursor: pointer;">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-icon-wrap icon-amber">
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                <rect x="8" y="20" width="32" height="8" rx="2" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M16 20v-8a2 2 0 012-2h12a2 2 0 012 2v8" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M14 28v12M34 28v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M20 34h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="card-title">Carpentry</h3>
+            <p class="card-desc">Custom furniture, door repairs, cabinet installation, and precision woodwork at your home.</p>
+            <div class="card-tags">
+              <span class="tag">Custom</span>
+              <span class="tag">Repair</span>
+            </div>
+            <a href="service.html?type=carpentry" class="card-cta">View Details →</a>
+          </div>
+        </article>
+
+        <article class="service-card tilt-card" id="service-ac" tabindex="0" aria-label="AC Service" onclick="window.location.href='service.html?type=ac'" style="cursor: pointer;">
+          <div class="card-glow"></div>
+          <div class="card-inner">
+            <div class="card-icon-wrap icon-cyan">
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                <rect x="6" y="12" width="36" height="14" rx="3" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M16 26v10M32 26v10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M12 36h24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="24" cy="19" r="3" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <h3 class="card-title">AC Service</h3>
+            <p class="card-desc">Deep cleaning, gas refilling, filter replacement, and full HVAC system diagnostics.</p>
+            <div class="card-tags">
+              <span class="tag">Servicing</span>
+              <span class="tag">Repair</span>
+            </div>
+            <a href="service.html?type=ac" class="card-cta">View Details →</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HOW IT WORKS ========== -->
+  <section class="how-it-works" id="how-it-works" aria-labelledby="hiw-title">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-eyebrow">Simple Process</p>
+        <h2 class="section-title" id="hiw-title">How It <span class="gradient-text">Works</span></h2>
+        <p class="section-desc">Three steps from request to resolution — faster than ordering pizza.</p>
+      </div>
+      <div class="steps-wrap">
+        <div class="step-line" aria-hidden="true"></div>
+        <div class="steps">
+          <div class="step reveal-step" id="step-1">
+            <div class="step-app-mockup">
+              <img src="assets/step1.jpeg?v=3" alt="Choose a Service" />
+            </div>
+            <div class="step-num">01</div>
+            <div class="step-body">
+              <div class="step-icon-wrap">
+                <svg viewBox="0 0 40 40" fill="none" width="28" height="28">
+                  <rect x="4" y="8" width="32" height="26" rx="3" stroke="currentColor" stroke-width="2"/>
+                  <path d="M13 20h14M13 26h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="30" cy="12" r="5" fill="#00f5ff" fill-opacity=".2" stroke="#00f5ff" stroke-width="1.5"/>
+                  <path d="M28 12l1.5 1.5L32 10" stroke="#00f5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>Choose a Service</h3>
+              <p>Browse from 20+ home services and pick what you need.</p>
+            </div>
+          </div>
+          <div class="step reveal-step" id="step-2">
+            <div class="step-app-mockup">
+              <img src="assets/step2.jpeg?v=3" alt="Book in Seconds" />
+            </div>
+            <div class="step-num">02</div>
+            <div class="step-body">
+              <div class="step-icon-wrap">
+                <svg viewBox="0 0 40 40" fill="none" width="28" height="28">
+                  <rect x="8" y="4" width="24" height="32" rx="3" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="20" cy="28" r="2" fill="currentColor"/>
+                  <path d="M14 12h12M14 18h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>Book in Seconds</h3>
+              <p>Select your time slot and confirm with one tap — no calls needed.</p>
+            </div>
+          </div>
+          <div class="step reveal-step" id="step-3">
+            <div class="step-app-mockup">
+              <img src="assets/step3.jpeg?v=3" alt="Expert Arrives" />
+            </div>
+            <div class="step-num">03</div>
+            <div class="step-body">
+              <div class="step-icon-wrap">
+                <svg viewBox="0 0 40 40" fill="none" width="28" height="28">
+                  <circle cx="20" cy="20" r="14" stroke="currentColor" stroke-width="2"/>
+                  <path d="M14 20l4 4 8-9" stroke="#00ff88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>Expert Arrives</h3>
+              <p>A vetted professional arrives on time and gets the job done right.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TESTIMONIALS ========== -->
+  <section class="testimonials" id="testimonials" aria-labelledby="test-title">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-eyebrow">Testimonials</p>
+        <h2 class="section-title" id="test-title">What Customers <span class="gradient-text">Say</span></h2>
+      </div>
+      <div class="testimonials-grid">
+
+        <div class="testimonial-card reveal-card" id="test-1">
+          <div class="stars" aria-label="5 stars">★★★★★</div>
+          <p class="test-text">"Booked a plumber at midnight during an emergency — professional arrived in 45 minutes. Absolutely phenomenal service!"</p>
+          <div class="test-author">
+            <div class="test-avatar" style="background: linear-gradient(135deg, #00f5ff, #00ff88);">R</div>
+            <div><strong>Rohan Mehta</strong><span>Mumbai, Maharashtra</span></div>
+          </div>
+        </div>
+
+        <div class="testimonial-card reveal-card" id="test-2">
+          <div class="stars" aria-label="5 stars">★★★★★</div>
+          <p class="test-text">"The deep cleaning team was efficient and used great products. My apartment looks brand new. Highly recommend!"</p>
+          <div class="test-author">
+            <div class="test-avatar" style="background: linear-gradient(135deg, #7b61ff, #00f5ff);">P</div>
+            <div><strong>Priya Sharma</strong><span>Bengaluru, Karnataka</span></div>
+          </div>
+        </div>
+
+        <div class="testimonial-card reveal-card" id="test-3">
+          <div class="stars" aria-label="5 stars">★★★★★</div>
+          <p class="test-text">"Electrical work done safely and quickly. The technician explained everything clearly. Will use again for sure."</p>
+          <div class="test-author">
+            <div class="test-avatar" style="background: linear-gradient(135deg, #00ff88, #7b61ff);">A</div>
+            <div><strong>Arjun Patel</strong><span>Pune, Maharashtra</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FAQ ========== -->
+  <section class="faq-section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-eyebrow">Got Questions?</p>
+        <h2 class="section-title" id="faq-title">Frequently Asked <span class="gradient-text">Questions</span></h2>
+      </div>
+      <div class="faq-accordion">
+        <details class="faq-item">
+          <summary class="faq-question">How quickly will the expert arrive? <span class="faq-icon">+</span></summary>
+          <div class="faq-answer"><p>Depending on your location and chosen service type, an expert can arrive in as little as 10 minutes using our Instant Service option. Standard bookings usually arrive within the chosen 1-hour time slot.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Are the professionals verified and safe? <span class="faq-icon">+</span></summary>
+          <div class="faq-answer"><p>Yes! Every professional on NeonServe undergoes a strict 4-step background check, skill verification, and carries a verified ID card for your safety.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Do I have to pay upfront? <span class="faq-icon">+</span></summary>
+          <div class="faq-answer"><p>No upfront payment is required for standard bookings. You only pay the professional directly once the service is completed to your full satisfaction.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">What if I'm not satisfied with the service? <span class="faq-icon">+</span></summary>
+          <div class="faq-answer"><p>We offer a standard 7-day satisfaction guarantee. If anything goes wrong or isn't up to standard, we will send a professional to fix it completely free of charge. Additionally, we provide extended, service-specific guarantees (for example, a 90-day fix guarantee on all AC servicing and repairs).</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Can I request the same professional again? <span class="faq-icon">+</span></summary>
+          <div class="faq-answer"><p>Absolutely! You can use our "Preferred Serviceman" booking option and enter their specific ID to request them directly for your next service.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== BOTTOM PROMO BANNER ========== -->
+  <section class="promo-banner-section">
+    <img src="assets/promo-banner.png" alt="NeonServe Special" class="promo-banner-img reveal-step" />
+  </section>
+
+  <!-- ========== CONTACT / FOOTER ========== -->
+  <footer class="footer" id="contact" aria-label="Footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="nav-logo footer-logo">
+            <img src="ns-logo.jpg" alt="NeonServe" style="width:36px;height:36px;object-fit:contain;">
+            <span>NeonServe</span>
+          </a>
+          <p>Making home maintenance effortless for 50,000+ households across India.</p>
+          <div class="social-links">
+            <a href="#" class="social-link" aria-label="Twitter">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="footer-links-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="booking.html">Deep Cleaning</a></li>
+            <li><a href="booking.html">Plumbing</a></li>
+            <li><a href="booking.html">Electrical</a></li>
+            <li><a href="booking.html">Painting</a></li>
+            <li><a href="booking.html">Carpentry</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="tel:+918800000000">+91 88000 00000</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 NeonServe Technologies Pvt. Ltd. All rights reserved.</p>
+        <p>Made with ♥ in India</p>
+      </div>
+    </div>
+  </footer>
+
+
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="app.js"></script>
+
+  <!-- FAQ accordion: close others when one opens -->
+  <script>
+    document.querySelectorAll('.faq-item').forEach(function(details) {
+      details.addEventListener('toggle', function() {
+        if (details.open) {
+          document.querySelectorAll('.faq-item').forEach(function(other) {
+            if (other !== details && other.open) {
+              other.removeAttribute('open');
+            }
+          });
+        }
+      });
+    });
+  </script>
+
+  <script>
+    (function() {
+      const smRaw   = localStorage.getItem('ns_sm_user');
+      const userRaw = localStorage.getItem('ns_user');
+
+      // Clean up stale state: if ns_sm_user is gone but ns_user says role=serviceman,
+      // that's a leftover from a bug — clear it so the user isn't stuck
+      if (!smRaw && userRaw) {
+        try {
+          const u = JSON.parse(userRaw);
+          if (u.role === 'serviceman') {
+            localStorage.removeItem('ns_user');
+            return; // treat as logged out
+          }
+        } catch(e) {}
+      }
+
+      // Prefer SM session; fall back to customer session
+      const activeRaw = smRaw || userRaw;
+      if (!activeRaw) return;
+
+      try {
+        const parsed     = JSON.parse(activeRaw);
+        const isServiceman = !!smRaw; // SM session exists = serviceman
+        const dashUrl    = isServiceman ? 'serviceman.html' : 'dashboard.html';
+        const firstName  = parsed?.firstName || parsed?.name?.split(' ')[0] || 'You';
+
+        function applyUI(name, url) {
+          const toggle = document.getElementById('login-toggle');
+          if (toggle) {
+            toggle.innerHTML = `
+              <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+              Hi, ${name}
+              <svg class="login-chevron" viewBox="0 0 20 20" fill="currentColor" width="13" height="13"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`;
+            toggle.style.color = 'var(--cyan, #00f5ff)';
+          }
+          const menu = document.getElementById('login-menu');
+          if (menu) {
+            menu.innerHTML = `
+              <div class="login-menu-label">Welcome back, ${name}!</div>
+              <a href="${url}" class="login-menu-item" role="menuitem">
+                <span class="login-item-icon login-icon-customer">
+                  <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/></svg>
+                </span>
+                <span class="login-item-text"><strong>My Dashboard</strong><small>View your bookings</small></span>
+                <svg class="login-arrow" viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </a>
+              <div style="height:1px;background:rgba(255,255,255,0.07);margin:4px 0;"></div>
+              <button class="login-menu-item" role="menuitem" id="home-logout-btn" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;color:inherit;">
+                <span class="login-item-icon" style="color:#ff6b6b;">
+                  <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="login-item-text" style="color:#ff6b6b;"><strong>Logout</strong><small>Sign out of NeonServe</small></span>
+              </button>`;
+
+            document.getElementById('home-logout-btn')?.addEventListener('click', () => {
+              localStorage.removeItem('ns_user');
+              localStorage.removeItem('ns_sm_user');
+              location.reload();
+            });
+          }
+          const heroBook = document.querySelector('.hero-actions .btn-primary');
+          if (heroBook) heroBook.href = 'booking.html';
+        }
+
+        applyUI(firstName, dashUrl);
+
+        // Live cross-tab sync: if another tab changes auth, update this page
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'ns_sm_user' || e.key === 'ns_user') {
+            // Just reload the page to get a clean state
+            location.reload();
+          }
+        });
+
+      } catch(e) { /* silent fail */ }
+    })();
+  </script>
+
+<script src="lock.js"></script></body>
+</html>
+
+

@@ -1,0 +1,8 @@
+{
+  "name": "neonserve",
+  "version": "1.0.0",
+  "description": "NeonServe — Professional Home Services Platform",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  }
+}
