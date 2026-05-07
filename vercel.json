@@ -1,9 +1,7 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [
-    { "source": "/admin", "destination": "/", "permanent": false }
-  ],
+  "redirects": [],
   "headers": [
     {
       "source": "/(.*)",
