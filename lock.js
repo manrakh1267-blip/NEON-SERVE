@@ -34,14 +34,14 @@
 
       <h1 id="ns-lock-title">Site is Under Construction</h1>
       <p id="ns-lock-sub">
-        We're working hard to bring you something amazing.<br>
-        <strong>NEON SERVE</strong> will be live very soon!
+        <strong>NEON SERVE</strong> will be online after 1yr.<br>
+        Till then stay tuned, we are building something amazing.
       </p>
 
       <div class="ns-divider"></div>
 
       <form id="ns-lock-form" autocomplete="off">
-        <label for="ns-lock-pass">🔑 Enter Access Password</label>
+        <label for="ns-lock-pass">🔑 EARLY ACCESS PASSWORD</label>
         <div id="ns-lock-input-wrap">
           <input
             id="ns-lock-pass"
