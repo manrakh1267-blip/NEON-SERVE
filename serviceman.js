@@ -385,7 +385,7 @@ document.getElementById('sm-menu-btn').addEventListener('click', () => {
 /* ── 6. ONLINE / OFFLINE TOGGLE ── */
 const onlineToggle = document.getElementById('sm-online-toggle');
 let isOnline = true;
-onlineToggle.addEventListener('click', () => {
+onlineToggle.addEventListener('click', async () => {
   isOnline = !isOnline;
   onlineToggle.classList.toggle('offline', !isOnline);
   document.getElementById('sm-online-label').textContent = isOnline ? 'Online' : 'Offline';
@@ -394,6 +394,15 @@ onlineToggle.addEventListener('click', () => {
   const chk = document.getElementById('avail-toggle');
   if (txt) txt.textContent = isOnline ? 'Currently accepting new jobs' : 'Not accepting new jobs';
   if (chk) chk.checked = isOnline;
+  
+  if (typeof NSStore !== 'undefined' && NSStore.supabase && typeof SM_USER !== 'undefined' && SM_USER && SM_USER.id) {
+    try {
+      await NSStore.supabase.from('servicemen').update({ is_online: isOnline }).eq('id', SM_USER.id);
+    } catch (e) {
+      console.error('Failed to update availability in Supabase', e);
+    }
+  }
+
   showToast(isOnline ? '✅ You are now Online — accepting jobs' : '⏸ You are now Offline', isOnline ? 'success' : 'warn');
 });
 document.getElementById('sm-notif-btn').addEventListener('click', () => {
@@ -492,13 +501,7 @@ function jobCardHTML(j) {
       </div>
       <span class="badge-pill ${statusBadge(j.status)}">${statusLabel(j.status)}</span>
     </div>
-    <div class="job-meta-grid">
-      <div class="jmg-item"><div class="jmg-label">Customer</div><div class="jmg-val">👤 ${j.customer}</div></div>
-      <div class="jmg-item"><div class="jmg-label">Date & Time</div><div class="jmg-val">📅 ${j.date} ${j.time}</div></div>
-      <div class="jmg-item"><div class="jmg-label">Address</div><div class="jmg-val" title="${j.address}">📍 ${j.address.split(',')[0]}…</div></div>
-      <div class="jmg-item"><div class="jmg-label">Amount</div><div class="jmg-val" style="color:var(--green);font-weight:700">₹${j.amount}</div></div>
-      ${(j.status === 'ongoing' || j.status === 'completed' || j.status === 'upcoming') && j.payment ? `<div class="jmg-item" style="grid-column: span 2"><div class="jmg-label">Payment Mode</div><div class="jmg-val" style="color:${j.payment.includes('Paid (Online)') ? 'var(--green)' : 'var(--amber)'};font-weight:600">${j.payment.includes('Paid (Online)') ? '💳 Paid Online' : '💵 Collect Cash/Offline'}</div></div>` : ''}
-    </div>
+
     <div class="job-card-actions">${actions}</div>
   </div>`;
 }

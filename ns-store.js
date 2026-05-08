@@ -658,6 +658,7 @@ const NSStore = (() => {
 
     
     const candidates = (activeSMs || []).filter(s => 
+      s.is_online !== false &&
       s.spec === order.service && 
       (s.pincs.includes(order.pincode) || s.pincs.length === 0) &&
       (s.slots.includes(order.time) || order.time === '—' || s.slots.length === 0) &&
@@ -778,6 +779,7 @@ const NSStore = (() => {
 
       
       const pool = (activeSMs || []).filter(s =>
+        s.is_online !== false &&
         (s.spec && (svcName.toLowerCase().includes(s.spec.toLowerCase()) ||
                     s.spec.toLowerCase().includes(svcName.toLowerCase().split(' ')[0]))) &&
         s.pincs && s.pincs.includes(order.pincode) &&
@@ -1738,7 +1740,7 @@ const NSStore = (() => {
       // ── TIER 1: Spec + Pincode + Time Slot all match (within unlocked pool) ──
 
       const tier1Pool = unlockedSMs.filter(sm => {
-
+        if (sm.is_online === false) return false;
         const specOk = sm.spec && svcType.includes(sm.spec.toLowerCase());
 
         const pincOk = Array.isArray(sm.pincs) && sm.pincs.some(p =>

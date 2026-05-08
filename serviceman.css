@@ -1245,6 +1245,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
   .pincode-adder input { width: 100% !important; flex: none !important; }
   .pincode-adder button { width: 100%; }
   #snav-overview, #snav-jobs { display: flex !important; visibility: visible !important; }
+  .notif-dropdown { right: -16px !important; width: calc(100vw - 32px) !important; max-width: 360px !important; }
 
 }
 
