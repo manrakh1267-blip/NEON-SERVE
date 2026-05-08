@@ -2021,3 +2021,144 @@ window.adminMarkReviewedFromModal = async function() {
   }
 };
 
+// --- FINANCIAL SETTINGS PANEL ---
+(function initFinSettings() {
+  const CATEGORIES = ['Deep Cleaning', 'Bathroom Cleaning', 'Sofa Cleaning', 'Kitchen Cleaning', 'Pest Control', 'Plumbing', 'Electrical', 'Carpentry', 'AC Servicing', 'RO Water Purifier', 'Washing Machine', 'Refrigerator', 'Geyser', 'Painting', 'Relocation', 'Hostel Job', 'PG Job'];
+  
+  let currentCommissions = { default: 3 };
+  let currentDiscounts = {};
+
+  async function loadSettings() {
+    if (typeof NSStore === 'undefined' || !NSStore.getAdminSettings) return;
+    const s = await NSStore.getAdminSettings();
+    currentCommissions = s.commissions || { default: 3 };
+    currentDiscounts = s.discounts || {};
+    renderCommissions();
+    renderDiscounts();
+  }
+
+  function renderCommissions() {
+    const container = document.getElementById('fin-comm-rates-container');
+    if (!container) return;
+    
+    let html = 
+      <div style="background:rgba(255,255,255,0.05);padding:12px;border-radius:8px;">
+        <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Default Rate (%)</label>
+        <input type="number" id="fin-comm-default" class="adm-input" value="" style="width:100%;padding:8px;" min="0" max="100">
+      </div>
+    ;
+    
+    for (const cat of CATEGORIES) {
+      if (cat === 'Hostel Job' || cat === 'PG Job') continue; // Not needed
+      const val = currentCommissions[cat] !== undefined ? currentCommissions[cat] : '';
+      html += 
+        <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;">
+          <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;"> (%)</label>
+          <input type="number" class="adm-input fin-comm-input" data-cat="" value="" placeholder="Default" style="width:100%;padding:8px;" min="0" max="100">
+        </div>
+      ;
+    }
+    container.innerHTML = html;
+  }
+
+  function renderDiscounts() {
+    const tbody = document.getElementById('fin-discount-tbody');
+    if (!tbody) return;
+    
+    const codes = Object.keys(currentDiscounts);
+    if (!codes.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;">No discount codes found.</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = codes.map(code => {
+      let d = currentDiscounts[code];
+      // Backwards compatibility for old format
+      if (typeof d === 'number') d = { value: d, type: 'percentage', category: 'All' };
+      
+      const valStr = d.type === 'percentage' ? d.value + '%' : '₹' + d.value;
+      const typeStr = d.type === 'percentage' ? 'Percentage' : 'Flat Amount';
+      
+      return `
+      <tr>
+        <td style="font-weight:600;color:var(--cyan);">${code}</td>
+        <td>${valStr}</td>
+        <td>${typeStr}</td>
+        <td>${d.category || 'All'}</td>
+        <td>
+          <button class="adm-btn adm-btn-ghost fin-del-code" data-code="${code}" style="color:#ff6b6b;padding:4px 8px;">Delete</button>
+        </td>
+      </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('fin-save-comm-btn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('fin-save-comm-btn');
+    btn.textContent = 'Saving...'; btn.disabled = true;
+    
+    const newCommissions = { default: parseFloat(document.getElementById('fin-comm-default').value) || 3 };
+    document.querySelectorAll('.fin-comm-input').forEach(inp => {
+      const v = parseFloat(inp.value);
+      if (!isNaN(v)) newCommissions[inp.dataset.cat] = v;
+    });
+    
+    await NSStore.updateAdminSettings('commissions', newCommissions);
+    currentCommissions = newCommissions;
+    showToast('Commission rates saved!', 'success');
+    btn.textContent = 'Save Rates'; btn.disabled = false;
+  });
+
+  document.getElementById('fin-add-code-btn')?.addEventListener('click', async () => {
+    const codeInp = document.getElementById('fin-dc-code');
+    const valInp = document.getElementById('fin-dc-val');
+    const typeInp = document.getElementById('fin-dc-type');
+    const catInp = document.getElementById('fin-dc-cat');
+    
+    if (!codeInp || !valInp) return;
+    
+    const code = codeInp.value.trim().toUpperCase();
+    const val = parseFloat(valInp.value);
+    const type = typeInp.value;
+    const cat = catInp.value;
+    
+    if (!code) { showToast('Enter a code name', 'error'); return; }
+    if (isNaN(val) || val <= 0) { showToast('Enter a valid value', 'error'); return; }
+    if (type === 'percentage' && val > 100) { showToast('Percentage cannot exceed 100', 'error'); return; }
+    
+    currentDiscounts[code] = { value: val, type: type, category: cat };
+    
+    await NSStore.updateAdminSettings('discounts', currentDiscounts);
+    renderDiscounts();
+    showToast('Code added!', 'success');
+    
+    // Clear
+    codeInp.value = '';
+    valInp.value = '';
+  });
+
+  document.getElementById('fin-discount-tbody')?.addEventListener('click', async (e) => {
+    if (e.target.classList.contains('fin-del-code')) {
+      const code = e.target.dataset.code;
+      if (!confirm('Delete code ' + code + '?')) return;
+      delete currentDiscounts[code];
+      await NSStore.updateAdminSettings('discounts', currentDiscounts);
+      renderDiscounts();
+      showToast('Code deleted!', 'info');
+    }
+  });
+
+  // Populate Categories
+  const catSelect = document.getElementById('fin-dc-cat');
+  if (catSelect) {
+    CATEGORIES.forEach(c => {
+      if (c === 'Hostel Job' || c === 'PG Job') return;
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      catSelect.appendChild(opt);
+    });
+  }
+
+  // Load when panel is opened
+  document.getElementById('anav-fin-settings')?.addEventListener('click', loadSettings);
+})();

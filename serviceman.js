@@ -489,6 +489,16 @@ function renderJobs() {
 
 function jobCardHTML(j) {
   const actions = jobActions(j);
+  const isStandard = j.type !== 'Hostel Job' && j.type !== 'PG Job';
+  const freeJobs = SM_USER.free_commission_jobs || 0;
+  
+  let freeCommBadge = '';
+  if (isStandard && freeJobs > 0) {
+    freeCommBadge = `<div style="margin-top:10px;font-size:11px;color:var(--cyan);background:rgba(0,245,255,0.1);border:1px solid rgba(0,245,255,0.2);padding:4px 8px;border-radius:6px;display:inline-block;font-weight:600;">
+      ✨ 0% Commission Applied (${freeJobs} free jobs left)
+    </div>`;
+  }
+
   return `
   <div class="job-card" id="jcard-${j.id}">
     <div class="job-card-head">
@@ -501,7 +511,7 @@ function jobCardHTML(j) {
       </div>
       <span class="badge-pill ${statusBadge(j.status)}">${statusLabel(j.status)}</span>
     </div>
-
+    ${freeCommBadge}
     <div class="job-card-actions">${actions}</div>
   </div>`;
 }
@@ -1041,11 +1051,16 @@ function renderTransactions() {
   setEl('earn-month', '₹' + thisMonth.toLocaleString('en-IN'));
   setEl('earn-pending', '₹' + pendingPayoutAmount.toLocaleString('en-IN'));
 
-  // B2B Jobs Earnings (currently displayed as counts)
-  const hostelCount = completed.filter(j => j.type === 'Hostel Job').length;
-  const pgCount = completed.filter(j => j.type === 'PG Job').length;
-  setEl('earn-hostel', hostelCount + ' Jobs');
-  setEl('earn-pg', pgCount + ' Jobs');
+  // B2B Jobs Earnings & Commission Saved
+  if (typeof NSStore !== 'undefined') {
+    NSStore.getServicemanById(SM_USER.id).then(smData => {
+      if (smData) {
+        setEl('earn-comm-saved', '₹' + (smData.commission_saved || 0).toLocaleString('en-IN'));
+        setEl('earn-hostel-count', smData.hostel_jobs_completed || 0);
+        setEl('earn-pg-count', smData.pg_jobs_completed || 0);
+      }
+    });
+  }
   
   // Compute chart total
   const chartTotalEl = document.getElementById('chart-total-label');
@@ -2698,7 +2713,6 @@ document.addEventListener('click', (e) => {
 
   function showHostelSection() {
     const unlocked = SM.hostelUnlocked || false;
-    const unlockStatus = SM.hostelUnlockStatus || 'none';
 
     if (unlocked) {
       lockState.style.display = 'none';
@@ -2878,7 +2892,6 @@ document.addEventListener('click', (e) => {
 
   function showPgSection() {
     const unlocked = SM.pgUnlocked || false;
-    const unlockStatus = SM.pgUnlockStatus || 'none';
 
     if (unlocked) {
       if (lockState) lockState.style.display = 'none';
@@ -2887,20 +2900,29 @@ document.addEventListener('click', (e) => {
     } else {
       if (lockState) lockState.style.display = 'block';
       if (unlockedState) unlockedState.style.display = 'none';
-      if (unlockStatus === 'pending') {
-        if (statusMsg) {
-          statusMsg.style.display = 'block';
-          statusMsg.style.background = 'rgba(255,179,0,0.1)';
-          statusMsg.style.border = '1px solid rgba(255,179,0,0.25)';
-          statusMsg.style.color = '#ffb300';
-          statusMsg.textContent = '⏳ Your unlock request is pending admin approval. We\'ll notify you when activated.';
-        }
-        if (unlockBtn) {
-          unlockBtn.disabled = true;
-          unlockBtn.textContent = 'Request Pending…';
-        }
-      }
     }
+  }
+
+  // Bind new "Start First PG Job" button
+  const reqPgBtn = document.getElementById('req-pg-btn');
+  if (reqPgBtn) {
+    reqPgBtn.addEventListener('click', async () => {
+      reqPgBtn.disabled = true;
+      reqPgBtn.textContent = 'Unlocking...';
+      try {
+        if (typeof NSStore !== 'undefined') {
+          await NSStore.supabase.from('servicemen').update({ pgUnlocked: true }).eq('id', SM.id);
+        }
+        SM.pgUnlocked = true;
+        localStorage.setItem('ns_sm_user', JSON.stringify(SM));
+        showToast('🎉 PG Jobs Unlocked! Complete your first job to earn 4 free standard jobs!', 'success');
+        showPgSection();
+      } catch(e) {
+        showToast('Failed to unlock. Try again.', 'error');
+        reqPgBtn.disabled = false;
+        reqPgBtn.textContent = 'Start First PG Job (Unlock Rewards)';
+      }
+    });
   }
 
   async function loadPgJobs() {

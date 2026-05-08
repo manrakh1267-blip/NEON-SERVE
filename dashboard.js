@@ -577,13 +577,19 @@ function openBookingDetail(id) {
       const amt = parseFloat(amtStr) || 0;
       paymentSection = `
         <div style="margin-top:12px;padding:14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);">
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+             <input type="text" id="discount-code-${b.id}" placeholder="Discount Code (Online Only)" style="flex:1;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.2);color:#fff;text-transform:uppercase;font-size:0.8rem;">
+             <button onclick="applyDiscount('${b.id}', ${amt})" style="padding:8px 16px;border-radius:8px;background:rgba(123,97,255,0.2);color:var(--purple,#7b61ff);border:1px solid rgba(123,97,255,0.4);font-size:0.8rem;cursor:pointer;">Apply</button>
+          </div>
+          <div id="discount-msg-${b.id}" style="font-size:0.75rem;margin-bottom:10px;text-align:center;"></div>
+          
           <div style="font-size:.8rem;color:var(--text-primary);margin-bottom:10px;font-weight:600;text-align:center;">Select Payment Mode</div>
           <div style="display:flex;gap:10px;">
-            <button onclick="processCustomerPayment('${b.id}', ${amt}, 'online')" style="flex:1;padding:10px;border-radius:8px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.3);color:var(--cyan);font-weight:600;font-size:.8rem;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(0,245,255,.2)'" onmouseout="this.style.background='rgba(0,245,255,.1)'">
-              💳 Pay Online
+            <button id="btn-pay-online-${b.id}" onclick="processCustomerPayment('${b.id}', ${amt}, 'online')" style="flex:1;padding:10px;border-radius:8px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.3);color:var(--cyan);font-weight:600;font-size:.8rem;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(0,245,255,.2)'" onmouseout="this.style.background='rgba(0,245,255,.1)'">
+              💳 Pay Online (₹<span id="amt-online-${b.id}">${amt}</span>)
             </button>
             <button onclick="processCustomerPayment('${b.id}', ${amt}, 'offline')" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:var(--text-primary);font-weight:600;font-size:.8rem;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='rgba(255,255,255,.05)'">
-              💵 Pay Offline
+              💵 Pay Offline (₹${amt})
             </button>
           </div>
         </div>`;
@@ -1675,3 +1681,71 @@ setTimeout(() => {
 
 
 
+
+
+/* --- Discount Code Application --- */
+window.applyDiscount = async function(orderId, originalAmt) {
+  const codeInp = document.getElementById('discount-code-' + orderId);
+  const msgEl = document.getElementById('discount-msg-' + orderId);
+  if (!codeInp || !msgEl) return;
+  
+  const code = codeInp.value.trim().toUpperCase();
+  if (!code) { msgEl.textContent = 'Please enter a code.'; msgEl.style.color = '#ff6b6b'; return; }
+  
+  msgEl.textContent = 'Checking code...';
+  msgEl.style.color = 'var(--text-muted)';
+  
+  if (typeof NSStore !== 'undefined' && NSStore.getAdminSettings) {
+    const settings = await NSStore.getAdminSettings();
+    const discounts = settings.discounts || {};
+    
+    if (discounts[code]) {
+      let d = discounts[code];
+      if (typeof d === 'number') d = { value: d, type: 'percentage', category: 'All' };
+      
+      const b = BOOKINGS.find(x => x.id === orderId);
+      const serviceCat = b ? b.service : '';
+      
+      if (d.category !== 'All' && d.category !== serviceCat) {
+        msgEl.textContent = `❌ Code only applicable for ${d.category}.`;
+        msgEl.style.color = '#ffb300';
+        return;
+      }
+      
+      let discountVal = 0;
+      let label = '';
+      if (d.type === 'percentage') {
+        discountVal = Math.round(originalAmt * (d.value / 100));
+        label = `${d.value}% discount applied!`;
+      } else {
+        discountVal = d.value;
+        label = `₹${d.value} flat discount applied!`;
+      }
+      
+      // Ensure discount doesn't exceed amount
+      if (discountVal > originalAmt) discountVal = originalAmt;
+      
+      const newAmt = originalAmt - discountVal;
+      
+      msgEl.innerHTML = `<span style="color:var(--green);">✅ ${label} (-₹${discountVal})</span>`;
+      
+      // Update the "Pay Online" button to use the new amount
+      const btn = document.getElementById('btn-pay-online-' + orderId);
+      if (btn) {
+        btn.setAttribute('onclick', `processCustomerPayment('${orderId}', ${newAmt}, 'online')`);
+      }
+      const span = document.getElementById('amt-online-' + orderId);
+      if (span) span.textContent = newAmt;
+      
+    } else {
+      msgEl.textContent = '❌ Invalid or expired code.';
+      msgEl.style.color = '#ff6b6b';
+      
+      // Reset
+      const btn = document.getElementById('btn-pay-online-' + orderId);
+      if (btn) btn.setAttribute('onclick', `processCustomerPayment('${orderId}', ${originalAmt}, 'online')`);
+      const span = document.getElementById('amt-online-' + orderId);
+      if (span) span.textContent = originalAmt;
+    }
+  }
+};

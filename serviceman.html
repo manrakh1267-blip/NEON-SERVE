@@ -1247,6 +1247,33 @@
 
 
 
+      <div class="earn-card glass-card">
+
+        <p class="earn-card-label">Commission Saved</p>
+
+        <p class="earn-card-amount earn-card-amount--sm" style="color:var(--cyan);" id="earn-comm-saved">₹0</p>
+
+        <p class="earn-card-sub" style="color:var(--cyan);opacity:0.8;">via 0% Commission Rewards</p>
+
+      </div>
+
+      <div class="earn-card glass-card">
+
+        <p class="earn-card-label">Hostel & PG Jobs</p>
+
+        <div style="display:flex; gap:12px; margin-top:8px;">
+          <div style="flex:1;">
+             <p style="font-size:18px; font-weight:700; color:var(--text-primary);" id="earn-hostel-count">0</p>
+             <p style="font-size:11px; color:var(--text-muted);">Hostel</p>
+          </div>
+          <div style="flex:1;">
+             <p style="font-size:18px; font-weight:700; color:var(--text-primary);" id="earn-pg-count">0</p>
+             <p style="font-size:11px; color:var(--text-muted);">PG</p>
+          </div>
+        </div>
+
+      </div>
+
       <div class="earn-card glass-card" style="border-top: 3px solid var(--purple, #7b61ff);">
 
 
@@ -2574,79 +2601,39 @@
 
 
 
-  <!-- LOCKED STATE -->
-
-
-
   <div id="hostel-lock-state" style="display:none;">
-
-
 
     <div style="text-align:center;padding:48px 24px;max-width:520px;margin:0 auto;">
 
+      <div style="font-size:64px;margin-bottom:20px;">🏢</div>
 
-
-      <div style="font-size:64px;margin-bottom:20px;"></div>
-
-
-
-      <h3 style="font-size:20px;font-weight:700;margin-bottom:10px;">Unlock Hostel Jobs</h3>
-
-
+      <h3 style="font-size:20px;font-weight:700;margin-bottom:10px;">Unlock Hostel Jobs & Rewards</h3>
 
       <p style="color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:28px;">
-
-
-
-        Pay a one-time fee of <strong style="color:var(--purple,#7b61ff);">₹6,000</strong> to access premium hostel contract jobs in your area.<br>
-
-
-
-        Get stable, recurring work from hostels matched to your specialization and pincode.
-
-
-
+        Complete your first Hostel Job to unlock premium contracts and <strong style="color:var(--cyan);">0% Commission on your next 7 Home-based jobs!</strong>
       </p>
 
+      <div style="background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.25);border-radius:14px;padding:20px 24px;margin-bottom:24px;text-align:left;">
 
-
-      <div style="background:rgba(123,97,255,0.08);border:1px solid rgba(123,97,255,0.25);border-radius:14px;padding:20px 24px;margin-bottom:24px;text-align:left;">
-
-
-
-        <div style="font-size:13px;font-weight:600;color:var(--purple,#7b61ff);margin-bottom:12px;">What you get:</div>
-
-
+        <div style="font-size:13px;font-weight:600;color:var(--cyan);margin-bottom:12px;">What you get:</div>
 
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary);">
-
-
-
-          <span>✅ Access to all hostel service requests in your pincode</span>
-
-
-
-          <span>✅ Matched by specialization, pincode &amp; time slot</span>
-
-
-
-          <span>✅ Accept jobs directly  no bidding</span>
-
-
-
+          <span>✅ 0% Commission on your next 7 standard jobs</span>
+          <span>✅ Extra ₹25 Travel Cost added for every hostel job</span>
           <span>✅ Steady income from hostel contracts</span>
-
-
-
+          <span>✅ Accept jobs directly — no bidding</span>
         </div>
-
-
-
       </div>
 
-
-
       <div id="hostel-unlock-status-msg" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;"></div>
+
+      <button id="req-hostel-btn" class="btn btn-primary" style="width:100%;font-size:15px;padding:12px;background:var(--cyan);color:#050810;">
+        Start First Hostel Job (Unlock Rewards)
+      </button>
+
+    </div>
+
+  </div>
 
 
 
@@ -2784,97 +2771,31 @@
 
   <!-- LOCKED STATE -->
 
-
-
   <div id="pg-lock-state" style="display:none;">
-
-
 
     <div style="text-align:center;padding:48px 24px;max-width:520px;margin:0 auto;">
 
+      <div style="font-size:64px;margin-bottom:20px;">🏠</div>
 
-
-      <div style="font-size:64px;margin-bottom:20px;"></div>
-
-
-
-      <h3 style="font-size:20px;font-weight:700;margin-bottom:10px;">Unlock PG Jobs</h3>
-
-
+      <h3 style="font-size:20px;font-weight:700;margin-bottom:10px;">Unlock PG Jobs & Rewards</h3>
 
       <p style="color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:28px;">
-
-
-
-        Pay a one-time fee of <strong style="color:var(--cyan,#00f5ff);">₹3,000</strong> to access premium PG contract jobs in your area.<br>
-
-
-
-        Get stable, recurring work from PGs matched to your specialization and pincode.
-
-
-
+        Complete your first PG Job to unlock premium PG contracts and <strong style="color:var(--cyan);">0% Commission on your next 4 Home-based jobs!</strong>
       </p>
-
-
 
       <div style="background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.25);border-radius:14px;padding:20px 24px;margin-bottom:24px;text-align:left;">
 
-
-
-        <div style="font-size:13px;font-weight:600;color:var(--cyan,#00f5ff);margin-bottom:12px;">What you get:</div>
-
-
+        <div style="font-size:13px;font-weight:600;color:var(--cyan);margin-bottom:12px;">What you get:</div>
 
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary);">
-
-
-
-          <span>✅ Access to all PG service requests in your pincode</span>
-
-
-
-          <span>✅ Matched by specialization, pincode &amp; time slot</span>
-
-
-
-          <span>✅ Accept jobs directly  no bidding</span>
-
-
-
+          <span>✅ 0% Commission on your next 4 standard jobs</span>
+          <span>✅ Extra ₹25 Travel Cost added for every PG job</span>
           <span>✅ Steady income from PG contracts</span>
-
-
-
+          <span>✅ Accept jobs directly — no bidding</span>
         </div>
-
-
-
       </div>
 
-
-
       <div id="pg-unlock-status-msg" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;"></div>
-
-
-
-      <button class="sm-action-btn" id="request-pg-unlock-btn" style="background:linear-gradient(135deg,#00f5ff,#00b8ff);color:#050810;font-weight:700;border:none;box-shadow:0 4px 20px rgba(0,245,255,0.4);">
-
-
-
-        Request Unlock  ₹3,000
-
-
-
-      </button>
-
-
-
-      <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">Admin will activate after payment confirmation.</p>
-
-
-
-    </div>
 
 
 

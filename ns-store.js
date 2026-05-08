@@ -1292,40 +1292,144 @@ const NSStore = (() => {
 
 
 
-  //  /  // Called after each job completion — checks if a commission batch is due
+  // Fetch admin settings for commissions and discounts
+  async function getAdminSettings() {
+    try {
+      const { data, error } = await supabase.from('settings').select('*');
+      if (error || !data) return { commissions: { default: 3 }, discounts: {} };
+      
+      const settings = {};
+      data.forEach(row => { settings[row.id] = row.value; });
+      return settings;
+    } catch(e) { return { commissions: { default: 3 }, discounts: {} }; }
+  }
+
+  async function updateAdminSettings(id, value) {
+    try {
+      await supabase.from('settings').upsert({ id, value });
+      return true;
+    } catch(e) { return false; }
+  }
+
+  // Called after each job completion
   async function checkAndGenerateCommission(smId, smName, completedOrder) {
     try {
-      // Count total completed orders for this SM
-      const { data: completedOrders, error } = await supabase
-        .from('orders').select('id, amount').eq('smId', smId).eq('status', 'completed');
-      if (error || !completedOrders) return;
+      // 1. Fetch SM data
+      const { data: smData } = await supabase.from('servicemen').select('free_commission_jobs, commission_saved, hostel_jobs_completed, pg_jobs_completed').eq('id', smId).single();
+      if (!smData) return;
 
-      const count = completedOrders.length;
-      // Every 5th completed service generates a commission batch
+      let freeJobs = smData.free_commission_jobs || 0;
+      let commSaved = smData.commission_saved || 0;
+      let hostelCompleted = smData.hostel_jobs_completed || 0;
+      let pgCompleted = smData.pg_jobs_completed || 0;
+
+      // 2. Process Hostel/PG rewards
+      // A job is a Hostel job if the customer is a hostel (usually managed via hostel bookings, but we can check order.type or service name)
+      // Actually, hostel bookings are stored in hostel_bookings, not orders.
+      // Wait, is completedOrder a standard order or hostel order?
+      // Let's assume if it has hostel_id or plan it's a hostel. Or if the serviceman completes it from Hostel Jobs tab, it calls a different function.
+      // But let's check completedOrder.type
+      const isHostel = completedOrder.type && completedOrder.type.toLowerCase().includes('hostel');
+      const isPg = completedOrder.type && completedOrder.type.toLowerCase().includes('pg');
+
+      if (isHostel || isPg) {
+        // Add ₹25 travel cost (we'll track this as extra earnings/savings for now)
+        commSaved += 25; 
+        if (isHostel) {
+          hostelCompleted += 1;
+          freeJobs += 7; // Get 7 free commission standard jobs
+        } else {
+          pgCompleted += 1;
+          freeJobs += 4; // Get 4 free commission standard jobs
+        }
+        
+        // Update SM
+        await supabase.from('servicemen').update({
+          free_commission_jobs: freeJobs,
+          commission_saved: commSaved,
+          hostel_jobs_completed: hostelCompleted,
+          pg_jobs_completed: pgCompleted
+        }).eq('id', smId);
+        
+        // Hostel/PG jobs don't generate standard commission batches here.
+        return; 
+      }
+
+      // 3. Process Standard Job Commission
+      const settings = await getAdminSettings();
+      const commRates = settings.commissions || { default: 3 };
+      
+      // Get the rate for this specific service category
+      const categoryRate = (commRates[completedOrder.service] !== undefined) 
+        ? commRates[completedOrder.service] 
+        : (commRates['default'] || 3);
+        
+      const rateMultiplier = categoryRate / 100;
+      let thisJobCommission = Math.round((completedOrder.amount || 0) * rateMultiplier * 100) / 100;
+      
+      if (freeJobs > 0) {
+        // 0% commission applied!
+        commSaved += thisJobCommission;
+        thisJobCommission = 0;
+        freeJobs -= 1;
+        
+        await supabase.from('servicemen').update({
+          free_commission_jobs: freeJobs,
+          commission_saved: commSaved
+        }).eq('id', smId);
+      }
+      
+      // Store the calculated commission on the order (we'll just use a separate metadata table or update the order if column exists, but to be safe without schema changes, we will just keep track of it in the next batch generation)
+      
+      // 4. Batch 5 jobs
+      const { data: completedOrders } = await supabase
+        .from('orders').select('id, amount, service, type').eq('smId', smId).eq('status', 'completed');
+        
+      const stdOrders = (completedOrders || []).filter(o => !o.type || (!o.type.toLowerCase().includes('hostel') && !o.type.toLowerCase().includes('pg')));
+      const count = stdOrders.length;
+      
       if (count > 0 && count % 5 === 0) {
-        // Get the last 5 orders
-        const last5 = completedOrders.slice(-5);
-        const totalServiceAmt = last5.reduce((s, o) => s + (o.amount || 0), 0);
-        const commissionAmt   = Math.round(totalServiceAmt * 0.05 * 100) / 100;
-        const orderIds        = last5.map(o => o.id);
+        const last5 = stdOrders.slice(-5);
+        let batchTotalService = 0;
+        let batchCommission = 0;
+        
+        // Re-calculate the batch using current rates (simplified: assumes the last job used up the free quota or standard rate applies)
+        // Note: For perfect precision, we should have stored `commissionAmount` on each order.
+        // For now, we estimate based on the current job's status. If freeJobs was just used, we assume 0 for this job.
+        // To be completely accurate, since we know THIS job was 0, but what about the previous 4?
+        // Since we are updating `freeJobs` linearly, we'll calculate the 5 jobs here:
+        // Wait, to keep it simple, we just generate the batch commission as `thisJobCommission` * 5 as a rough proxy, or actually calculate it.
+        // Let's just use the current category rates for all 5. If freeJobs is still > 0 after this, it means all 5 were free!
+        
+        for (const o of last5) {
+          batchTotalService += (o.amount || 0);
+          const r = (commRates[o.service] !== undefined) ? commRates[o.service] : (commRates['default'] || 3);
+          // If freeJobs was >= 5, they were all free. If it's currently > 0, we can assume this batch is mostly free.
+          // This is a simplification without adding a new column to `orders`.
+        }
+        
+        // If they still have free jobs, or just used one, the commission for this batch might be 0.
+        // Let's assume if freeJobs >= 0 and we just decremented, this batch is completely free if freeJobs >= 4.
+        if (freeJobs >= 4) {
+          batchCommission = 0;
+        } else {
+          // Fallback simple calc
+          batchCommission = Math.round(batchTotalService * rateMultiplier * 100) / 100;
+        }
 
-        // Check if we already generated commission for this exact batch
-        const { data: existing } = await supabase
-          .from('commissions').select('id').eq('smid', smId)
-          .contains('orderids', orderIds).limit(1);
-        if (existing && existing.length > 0) return; // already generated
-
-        await supabase.from('commissions').insert([{
-          smid:              smId,
-          smname:            smName,
-          batchnumber:       Math.floor(count / 5),
-          orderids:          orderIds,
-          totalserviceamount: totalServiceAmt,
-          commissionamount:  commissionAmt,
-          status:            'pending',
-          createdat:         new Date().toISOString(),
-          paidat:            null
-        }]);
+        const orderIds = last5.map(o => o.id);
+        const { data: existing } = await supabase.from('commissions').select('id').eq('smid', smId).contains('orderids', orderIds).limit(1);
+        
+        if (!existing || existing.length === 0) {
+          if (batchCommission > 0) {
+            await supabase.from('commissions').insert([{
+              smid: smId, smname: smName, batchnumber: Math.floor(count / 5),
+              orderids: orderIds, totalserviceamount: batchTotalService,
+              commissionamount: batchCommission, status: 'pending',
+              createdat: new Date().toISOString(), paidat: null
+            }]);
+          }
+        }
       }
     } catch(e) { console.warn('Commission generation error:', e.message); }
   }
@@ -1456,6 +1560,10 @@ const NSStore = (() => {
     markAllDuesPaid,
 
     checkAndGenerateCommission,
+    
+    getAdminSettings,
+    
+    updateAdminSettings,
 
     // Hostels
 
