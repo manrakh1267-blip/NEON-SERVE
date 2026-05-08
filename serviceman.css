@@ -866,9 +866,9 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
   body        { height: 100% !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; }
 
-  .sm-main    { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; height: 100% !important; min-height: 0 !important; overflow: hidden !important; }
+  .sm-main    { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; height: 100% !important; min-height: 0 !important; overflow: hidden !important; width: 100% !important; max-width: 100vw !important; }
 
-  .sm-panel   { display: none; flex: 1 1 auto !important; height: 100% !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; padding: 16px 16px 90px !important; -webkit-overflow-scrolling: touch !important; overscroll-behavior-y: contain; }
+  .sm-panel   { display: none; flex: 1 1 auto !important; height: 100% !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; padding: 16px 16px 90px !important; -webkit-overflow-scrolling: touch !important; overscroll-behavior-y: contain; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
 
   .sm-panel.active { display: block !important; }
 
@@ -1028,6 +1028,9 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
   /* ═══ CHAT — mobile stacked layout ═══ */
 
+  /* Hide the inline desktop chat-window — we use the full-screen modal instead */
+  .chat-window { display: none !important; }
+
   /* Kill the fixed-height box completely */
 
   .chat-layout{
@@ -1118,15 +1121,24 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
   /* ═══ Profile ═══ */
 
-  .profile-layout    { grid-template-columns:1fr; gap:14px; }
+  .profile-layout    { grid-template-columns:1fr; gap:14px; width:100%; max-width:100%; }
 
-  .profile-left-card { flex-direction:column; text-align:center; width:100%; min-width:0; overflow:hidden; }
+  .profile-left-card { flex-direction:column; text-align:center; width:100%; max-width:100%; min-width:0; overflow:hidden; box-sizing:border-box; }
 
-  .prof-stats-mini   { width:100%; min-width:0; }
+  .prof-stats-mini   { width:100%; min-width:0; max-width:100%; }
 
-  .avail-toggle-wrap { flex-wrap:wrap; justify-content:center; width:100%; min-width:0; }
+  .prof-badges       { max-width:100%; overflow:hidden; }
 
-  .prof-name, .prof-role, .avail-label, .avail-status-txt, .prof-since { width:100%; word-break:break-word; }
+  .avail-toggle-wrap { flex-wrap:wrap; justify-content:center; width:100%; min-width:0; max-width:100%; }
+
+  .prof-name, .prof-role, .avail-label, .avail-status-txt, .prof-since { width:100%; max-width:100%; word-break:break-word; overflow:hidden; text-overflow:ellipsis; }
+
+  /* ═══ Global mobile overflow guard ═══ */
+  .glass-card { max-width:100%; box-sizing:border-box; overflow:hidden; }
+
+  /* Inline grids (dues panel etc.) — prevent 3-col overflow on narrow screens */
+  [style*="grid-template-columns"] { max-width:100% !important; }
+  [style*="display:grid"], [style*="display: grid"] { max-width:100% !important; overflow:hidden !important; }
 
   .prof-avatar{ width:70px; height:70px; font-size:1.8rem; }
 
@@ -1241,6 +1253,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
     overflow: hidden !important;
     position: fixed !important;
     width: 100% !important;
+    max-width: 100vw !important;
     top: 0; left: 0;
   }
   .sm-main {
@@ -1250,13 +1263,18 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
     display: flex !important;
     flex-direction: column !important;
     width: 100% !important;
+    max-width: 100vw !important;
   }
   .sm-panel {
     flex: 1 !important;
     height: 100% !important;
-    overflow-y: scroll !important; /* Force scrollbar */
+    overflow-y: scroll !important;
+    overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    padding-bottom: 120px !important; /* ensure bottom content is reachable */
+    padding-bottom: 120px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
     display: none;
   }
   .sm-panel.active {
