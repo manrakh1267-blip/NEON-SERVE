@@ -2041,22 +2041,22 @@ window.adminMarkReviewedFromModal = async function() {
     const container = document.getElementById('fin-comm-rates-container');
     if (!container) return;
     
-    let html = 
+    let html = `
       <div style="background:rgba(255,255,255,0.05);padding:12px;border-radius:8px;">
         <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Default Rate (%)</label>
-        <input type="number" id="fin-comm-default" class="adm-input" value="" style="width:100%;padding:8px;" min="0" max="100">
+        <input type="number" id="fin-comm-default" class="adm-input" value="${currentCommissions['default'] || 3}" style="width:100%;padding:8px;" min="0" max="100">
       </div>
-    ;
+    `;
     
     for (const cat of CATEGORIES) {
       if (cat === 'Hostel Job' || cat === 'PG Job') continue; // Not needed
       const val = currentCommissions[cat] !== undefined ? currentCommissions[cat] : '';
-      html += 
+      html += `
         <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;">
-          <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;"> (%)</label>
-          <input type="number" class="adm-input fin-comm-input" data-cat="" value="" placeholder="Default" style="width:100%;padding:8px;" min="0" max="100">
+          <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">${cat} (%)</label>
+          <input type="number" class="adm-input fin-comm-input" data-cat="${cat}" value="${val}" placeholder="Default" style="width:100%;padding:8px;" min="0" max="100">
         </div>
-      ;
+      `;
     }
     container.innerHTML = html;
   }
