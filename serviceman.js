@@ -376,6 +376,10 @@ document.getElementById('sm-menu-btn').addEventListener('click', () => {
   sidebar.classList.toggle('mobile-open');
   const overlay = document.getElementById('sm-sidebar-overlay');
   if (overlay) overlay.classList.toggle('show', sidebar.classList.contains('mobile-open'));
+  if (sidebar.classList.contains('mobile-open')) {
+    const nav = document.querySelector('.sm-nav');
+    if (nav) nav.scrollTop = 0;
+  }
 });
 
 /* ── 6. ONLINE / OFFLINE TOGGLE ── */
