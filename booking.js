@@ -2276,6 +2276,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (card) {
       card.querySelector('.svc-card-inner')?.click();
       setTimeout(() => {
+        renderIssueStep(); // populate the issue list before showing step 2b
         goToStep('2b');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }, 50);

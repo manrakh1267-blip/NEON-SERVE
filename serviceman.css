@@ -1119,26 +1119,37 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
 
 
-  /* ═══ Profile ═══ */
+  /* ═══ Profile — nuclear fix: no grid on mobile ═══ */
 
-  .profile-layout    { grid-template-columns:1fr; gap:14px; width:100%; max-width:100%; }
+  .profile-layout    { display:block !important; width:100% !important; max-width:100% !important; }
 
-  .profile-left-card { flex-direction:column; text-align:center; width:100%; max-width:100%; min-width:0; overflow:hidden; box-sizing:border-box; }
+  .profile-left-card {
+    display:flex !important; flex-direction:column !important; align-items:center !important;
+    text-align:center !important; width:100% !important; max-width:100% !important;
+    min-width:0 !important; overflow:hidden !important; box-sizing:border-box !important;
+    margin-bottom:14px !important;
+  }
 
-  .prof-stats-mini   { width:100%; min-width:0; max-width:100%; }
+  .profile-right     { width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important; }
 
-  .prof-badges       { max-width:100%; overflow:hidden; }
+  .prof-stats-mini   { width:100% !important; min-width:0 !important; max-width:100% !important; box-sizing:border-box !important; }
 
-  .avail-toggle-wrap { flex-wrap:wrap; justify-content:center; width:100%; min-width:0; max-width:100%; }
+  .prof-badges       { max-width:100% !important; overflow:hidden !important; flex-wrap:wrap !important; justify-content:center !important; }
 
-  .prof-name, .prof-role, .avail-label, .avail-status-txt, .prof-since { width:100%; max-width:100%; word-break:break-word; overflow:hidden; text-overflow:ellipsis; }
+  .avail-toggle-wrap { flex-wrap:wrap !important; justify-content:center !important; width:100% !important; max-width:100% !important; gap:8px !important; }
+
+  .prof-name, .prof-role, .avail-label, .avail-status-txt, .prof-since {
+    width:100% !important; max-width:100% !important;
+    word-break:break-word !important; overflow-wrap:break-word !important;
+    white-space:normal !important;
+  }
 
   /* ═══ Global mobile overflow guard ═══ */
-  .glass-card { max-width:100%; box-sizing:border-box; overflow:hidden; }
+  .glass-card { max-width:100% !important; box-sizing:border-box !important; }
 
-  /* Inline grids (dues panel etc.) — prevent 3-col overflow on narrow screens */
-  [style*="grid-template-columns"] { max-width:100% !important; }
-  [style*="display:grid"], [style*="display: grid"] { max-width:100% !important; overflow:hidden !important; }
+  /* Inline grids (dues panel etc.) */
+  [style*="grid-template-columns"] { max-width:100% !important; box-sizing:border-box !important; }
+
 
   .prof-avatar{ width:70px; height:70px; font-size:1.8rem; }
 
@@ -1388,12 +1399,19 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
     gap: 6px;
     align-items: center;
     flex-shrink: 0;
+    max-width: 110px;
+    overflow: hidden;
   }
 
   .mcm-actions .btn {
-    font-size: .72rem;
-    padding: .35rem .7rem;
+    font-size: .62rem;
+    padding: .25rem .5rem;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 110px;
+    flex-shrink: 1;
+    line-height: 1.2;
   }
 
   /* Messages area */

@@ -3122,16 +3122,6 @@
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-
-
-<script src="ns-store.js"></script>
-
-
-
-<script src="serviceman.js?v=3"></script>
-
 <!-- ── MOBILE FULL-SCREEN CHAT MODAL ── -->
 <div id="mobile-chat-modal" class="mobile-chat-modal" aria-hidden="true">
   <div class="mcm-header">
@@ -3140,7 +3130,7 @@
     </button>
     <div class="mcm-user">
       <div class="mcm-avatar" id="mcm-avatar">?</div>
-      <div>
+      <div style="flex:1;min-width:0;overflow:hidden;">
         <div class="mcm-name" id="mcm-name">Customer</div>
         <div class="mcm-status" id="mcm-status">Active Job</div>
       </div>
@@ -3161,6 +3151,11 @@
 </div>
 <input type="file" id="mcm-file-input" accept="image/*" multiple style="display:none">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="ns-store.js"></script>
+
+<script src="serviceman.js?v=3"></script>
 
     </body>
 

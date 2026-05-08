@@ -1360,6 +1360,36 @@ input, select, textarea { font-family: inherit; }
 
 .animate-in[data-delay="5"] { animation-delay: 0.75s; }
 
+/* Mobile: edge-to-edge marquee, faster speed */
+@media (max-width: 768px) {
+  .photo-marquees-section {
+    padding: 40px 0 10px;
+    overflow: hidden;
+  }
+
+  .hero-marquees {
+    width: 100vw;
+    left: 0;
+    transform: none;
+    border-radius: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .marquee-track img {
+    width: 160px;
+    height: 100px;
+  }
+
+  .marquee-right .marquee-track {
+    animation-duration: 18s;
+  }
+
+  .marquee-left .marquee-track {
+    animation-duration: 18s;
+  }
+}
+
 
 
 
