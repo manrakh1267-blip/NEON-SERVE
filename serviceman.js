@@ -343,7 +343,20 @@ function switchPanel(name) {
   if (target) target.classList.add('active');
   if (nav)    nav.classList.add('active');
   topbarTitle.textContent = PANEL_TITLES[name] || name;
+
+  // Close sidebar + remove overlay + reset scroll lock
   document.getElementById('sm-sidebar').classList.remove('mobile-open');
+  const overlay = document.getElementById('sm-sidebar-overlay');
+  if (overlay) overlay.classList.remove('show');
+  document.body.style.overflow = '';
+
+  // Close mobile chat modal if open
+  const mcModal = document.getElementById('mobile-chat-modal');
+  if (mcModal && mcModal.classList.contains('open')) {
+    mcModal.classList.remove('open');
+    mcModal.setAttribute('aria-hidden', 'true');
+  }
+
   if (name === 'earnings' && !window.__chartBuilt) buildChart();
   if (name === 'schedule') renderCalendar();
   if (name === 'pg-jobs' && typeof window.__showPgSection === 'function') window.__showPgSection();
