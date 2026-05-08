@@ -85,6 +85,7 @@ async function initDashboard() {
           counterBargain: o.counterBargain,
           cancelReason:   o.cancelReason || null,
           assignedAt:     o.assignedAt || null,
+          feedback:       o.feedback || null,
         });
       });
 
@@ -110,6 +111,7 @@ async function initDashboard() {
             counterBargain: o.counterBargain,
             cancelReason:   o.cancelReason || null,
             assignedAt:     o.assignedAt || null,
+            feedback:       o.feedback || null,
           });
         }
       });
@@ -911,7 +913,8 @@ const qbMap = {
   'Deep Cleaning': 'clean',
   'Painting': 'paint',
   'AC Service': 'ac',
-  'Carpentry': 'carp'
+  'Carpentry': 'carp',
+  'Relocation': 'move'
 };
 document.querySelectorAll('.quick-book-btn').forEach(btn => {
   btn.addEventListener('click', () => {

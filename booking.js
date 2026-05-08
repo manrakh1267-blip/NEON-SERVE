@@ -1111,19 +1111,13 @@ function checkS5() {
 // Show preferred SM field only for 'preferred' booking type
 
 function updateDetailsStep() {
+  // Always show preferred SM group now, since it's optional for all
+  if (prefSmGroup) prefSmGroup.style.display = 'block';
 
-  if (CS.bookingType === 'preferred') {
-
-    prefSmGroup.style.display = 'block';
-
-  } else {
-
-    prefSmGroup.style.display = 'none';
-
-    CS.prefSmId  = '';
-
-    CS.prefSmObj = null;
-
+  // Check if instant service was selected in step 1, sync the checkbox
+  const instantCb = document.getElementById('bk-instant-service');
+  if (instantCb && CS.bookingType === 'instant') {
+    instantCb.checked = true;
   }
 
   // Pre-fill from localStorage if logged in
@@ -1269,6 +1263,16 @@ s4Next.addEventListener('click', () => {
   CS.user.email = document.getElementById('bk-email').value.trim();
 
   CS.user.note  = document.getElementById('bk-note').value.trim();
+
+  // Dynamic booking type override
+  const isInstant = document.getElementById('bk-instant-service')?.checked;
+  if (isInstant) {
+    CS.bookingType = 'instant';
+  } else if (CS.prefSmObj) {
+    CS.bookingType = 'preferred';
+  } else {
+    CS.bookingType = 'standard';
+  }
 
   goToStep(6);
 
