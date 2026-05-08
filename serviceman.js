@@ -1388,6 +1388,161 @@ async function initMessages() {
   });
 }
 
+/* ── MOBILE CHAT MODAL LOGIC ── */
+let mcmPendingPhotos = [];
+
+function isMobileView() { return window.innerWidth <= 768; }
+
+function openMobileChatModal(orderId, customerName, initials, orderStatus) {
+  const modal = document.getElementById('mobile-chat-modal');
+  if (!modal) return;
+
+  // Set header info
+  document.getElementById('mcm-avatar').textContent = (initials || '?').slice(0,2);
+  document.getElementById('mcm-name').textContent = customerName || 'Customer';
+  const isCompleted = orderStatus === 'completed' || orderStatus === 'cancelled';
+  document.getElementById('mcm-status').textContent = isCompleted ? '🔒 Chat closed' : '🟢 Active Job';
+
+  // Job action buttons in header
+  const actEl = document.getElementById('mcm-actions');
+  const job = JOBS.find(j => j.id === orderId);
+  if (actEl && job) {
+    actEl.innerHTML = jobActions(job);
+  }
+
+  // Input state
+  const mcmInput = document.getElementById('mcm-input');
+  const mcmSend  = document.getElementById('mcm-send-btn');
+  const mcmPhoto = document.getElementById('mcm-photo-btn');
+  if (isCompleted) {
+    mcmInput.disabled = true;
+    mcmInput.placeholder = '🔒 Chat closed after service.';
+    mcmSend.disabled = true;
+    if (mcmPhoto) mcmPhoto.disabled = true;
+  } else {
+    mcmInput.disabled = false;
+    mcmInput.placeholder = 'Type a message…';
+    mcmSend.disabled = false;
+    if (mcmPhoto) mcmPhoto.disabled = false;
+  }
+
+  // Clear & render messages
+  mcmPendingPhotos = [];
+  renderMcmPhotoPreview();
+  const mcmMsgsEl = document.getElementById('mcm-messages');
+  mcmMsgsEl.innerHTML = '<p style="color:var(--text-m);font-size:.8rem;text-align:center;padding:20px">Loading messages…</p>';
+
+  // Slide in
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+
+  // Load messages into modal
+  NSStore.getMessages(orderId).then(msgs => {
+    const myId = SM_USER?.id || '';
+    mcmMsgsEl.innerHTML = msgs.map(m => buildMsgRow(m, myId, initials)).join('');
+    mcmMsgsEl.scrollTop = mcmMsgsEl.scrollHeight;
+  }).catch(() => {
+    mcmMsgsEl.innerHTML = '<p style="color:#ff6b6b;font-size:.8rem;text-align:center;padding:20px">Could not load messages.</p>';
+  });
+}
+
+function closeMobileChatModal() {
+  const modal = document.getElementById('mobile-chat-modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+function renderMcmPhotoPreview() {
+  const prev = document.getElementById('mcm-photo-preview');
+  if (!prev) return;
+  prev.innerHTML = mcmPendingPhotos.map((p, i) => `
+    <div style="position:relative;display:inline-block">
+      <img src="${p}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--cyan)">
+      <button onclick="mcmRemovePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#ff4757;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1">✕</button>
+    </div>`).join('');
+}
+
+window.mcmRemovePhoto = (i) => { mcmPendingPhotos.splice(i, 1); renderMcmPhotoPreview(); };
+
+// Back button
+document.getElementById('mcm-back-btn')?.addEventListener('click', closeMobileChatModal);
+
+// Photo button
+const mcmFileInput = document.getElementById('mcm-file-input');
+document.getElementById('mcm-photo-btn')?.addEventListener('click', () => mcmFileInput?.click());
+mcmFileInput?.addEventListener('change', () => {
+  const files = Array.from(mcmFileInput.files);
+  mcmFileInput.value = '';
+  if (mcmPendingPhotos.length >= 2) { showToast('Max 2 photos per message.', 'error'); return; }
+  const allowed = files.slice(0, 2 - mcmPendingPhotos.length);
+  allowed.forEach(file => {
+    if (file.size > 100 * 1024) { showToast(`"${file.name}" exceeds 100KB limit.`, 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = e => { mcmPendingPhotos.push(e.target.result); renderMcmPhotoPreview(); };
+    reader.readAsDataURL(file);
+  });
+});
+
+// Send from modal
+async function mcmSendMsg() {
+  if (!activeOrder) return;
+  const input = document.getElementById('mcm-input');
+  const text = input.value.trim();
+  if (!text && mcmPendingPhotos.length === 0) return;
+  if (activeOrder.status === 'completed' || activeOrder.status === 'cancelled') return;
+
+  const btn = document.getElementById('mcm-send-btn');
+
+  // Safety check
+  if (text && !isSMInB2BChat()) {
+    const vt = checkMessageViolation(text);
+    if (vt) {
+      input.value = '';
+      const msgs = { phone_number:'🚫 Phone number blocked.', email_address:'🚫 Email blocked.', upi_id:'🚫 UPI ID blocked.', external_link:'🚫 External link blocked.', social_handle:'🚫 Social handle blocked.', forbidden_keyword:'⚠️ Message blocked — contact exchange not allowed.' };
+      showToast(msgs[vt] || '🚫 Message blocked.', 'error');
+      logChatViolationSM({ smId: SM_USER?.id||'unknown', smName: SM.name||'Unknown SM', orderId: activeOrder.orderId, messageText: text, violationType: vt });
+      input.focus();
+      return;
+    }
+  }
+
+  btn.disabled = true;
+  try {
+    const sent = await NSStore.sendMessage({ orderId: activeOrder.orderId, senderId: SM_USER?.id||'sm', senderRole:'serviceman', text, photos:[...mcmPendingPhotos] });
+    if (sent) {
+      const mcmMsgsEl = document.getElementById('mcm-messages');
+      const myId = SM_USER?.id||'';
+      mcmMsgsEl.insertAdjacentHTML('beforeend', buildMsgRow(sent, myId, activeOrder.initials));
+      mcmMsgsEl.scrollTop = mcmMsgsEl.scrollHeight;
+      // Also sync to desktop chat if visible
+      appendMessage(sent, activeOrder.initials);
+    }
+    input.value = '';
+    mcmPendingPhotos = [];
+    renderMcmPhotoPreview();
+  } catch(e) {
+    showToast('Send failed: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+}
+
+document.getElementById('mcm-send-btn')?.addEventListener('click', mcmSendMsg);
+document.getElementById('mcm-input')?.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) mcmSendMsg(); });
+
+// Patch openChat to also open the mobile full-screen modal on small screens
+const _origOpenChat = openChat;
+window.openChat = function(orderId, customerName, initials, orderStatus) {
+  _origOpenChat(orderId, customerName, initials, orderStatus);
+  if (isMobileView()) {
+    openMobileChatModal(orderId, customerName, initials, orderStatus);
+  }
+}; // end window.openChat wrapper
+
 async function openChat(orderId, customerName, initials, orderStatus) {
   // Unsubscribe from previous
   if (msgChannel) { msgChannel.unsubscribe(); msgChannel = null; }

@@ -3132,7 +3132,34 @@
 
 <script src="serviceman.js?v=2"></script>
 
-
+<!-- ── MOBILE FULL-SCREEN CHAT MODAL ── -->
+<div id="mobile-chat-modal" class="mobile-chat-modal" aria-hidden="true">
+  <div class="mcm-header">
+    <button class="mcm-back-btn" id="mcm-back-btn" aria-label="Back">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+    </button>
+    <div class="mcm-user">
+      <div class="mcm-avatar" id="mcm-avatar">?</div>
+      <div>
+        <div class="mcm-name" id="mcm-name">Customer</div>
+        <div class="mcm-status" id="mcm-status">Active Job</div>
+      </div>
+    </div>
+    <div class="mcm-actions" id="mcm-actions"></div>
+  </div>
+  <div class="mcm-messages" id="mcm-messages"></div>
+  <div id="mcm-photo-preview" class="mcm-photo-preview"></div>
+  <div class="mcm-input-row" id="mcm-input-row">
+    <button class="mcm-photo-btn" id="mcm-photo-btn" title="Attach photo">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/></svg>
+    </button>
+    <input type="text" class="mcm-input" id="mcm-input" placeholder="Type a message…"/>
+    <button class="mcm-send-btn" id="mcm-send-btn">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+    </button>
+  </div>
+</div>
+<input type="file" id="mcm-file-input" accept="image/*" multiple style="display:none">
 
 
     <script src="lock.js"></script></body>
