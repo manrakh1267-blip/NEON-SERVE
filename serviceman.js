@@ -335,12 +335,22 @@ const navItems = document.querySelectorAll('.sm-nav-item[data-panel]');
 const topbarTitle = document.getElementById('sm-topbar-title');
 const PANEL_TITLES = { overview:'Dashboard', jobs:'My Jobs', schedule:'Schedule', earnings:'Earnings', messages:'Messages', profile:'Profile Settings', 'pg-jobs':'PG Jobs', 'hostel-jobs':'Hostel Jobs' };
 
+// On load: force-hide every panel that doesn't have the active class
+panels.forEach(p => { if (!p.classList.contains('active')) p.style.display = 'none'; });
+
 function switchPanel(name) {
-  panels.forEach(p => p.classList.remove('active'));
+  // Force-hide every panel with inline style (overrides any CSS)
+  panels.forEach(p => {
+    p.classList.remove('active');
+    p.style.display = 'none';
+  });
   navItems.forEach(n => n.classList.remove('active'));
   const target = document.getElementById('panel-' + name);
   const nav    = document.getElementById('snav-' + name);
-  if (target) target.classList.add('active');
+  if (target) {
+    target.classList.add('active');
+    target.style.display = ''; // Let CSS (.sm-panel.active) take over
+  }
   if (nav)    nav.classList.add('active');
   topbarTitle.textContent = PANEL_TITLES[name] || name;
 
