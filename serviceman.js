@@ -1051,7 +1051,7 @@ function renderTransactions() {
   setEl('earn-month', '₹' + thisMonth.toLocaleString('en-IN'));
   setEl('earn-pending', '₹' + pendingPayoutAmount.toLocaleString('en-IN'));
 
-  // B2B Jobs Earnings & Commission Saved
+  // B2B Jobs Earnings & Commission Saved + Commission Rate
   if (typeof NSStore !== 'undefined') {
     NSStore.getServicemanById(SM_USER.id).then(smData => {
       if (smData) {
@@ -1060,6 +1060,17 @@ function renderTransactions() {
         setEl('earn-pg-count', smData.pg_jobs_completed || 0);
       }
     });
+    // Fetch commission rate for this serviceman's category
+    if (NSStore.getAdminSettings) {
+      NSStore.getAdminSettings().then(settings => {
+        const commissions = settings.commissions || {};
+        const mySpec = SM_USER.spec || '';
+        // Try exact category match, then default
+        const myRate = commissions[mySpec] !== undefined ? commissions[mySpec] : (commissions['default'] || 3);
+        const rateEl = document.getElementById('earn-my-comm-rate');
+        if (rateEl) rateEl.textContent = myRate + '%';
+      });
+    }
   }
   
   // Compute chart total

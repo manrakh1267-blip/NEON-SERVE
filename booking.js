@@ -174,11 +174,35 @@ const RATE_CARD_ISSUES = {
 
     { id: 'clean_1', title: '1 BHK Full Deep Clean',     priceRange: '₹1299 – ₹1699', defaultPrice: 1499 },
     { id: 'clean_2', title: '2 BHK Full Deep Clean',     priceRange: '₹1999 – ₹2399', defaultPrice: 2199 },
-    { id: 'clean_3', title: '3 BHK Full Deep Clean',     priceRange: '₹2699 – ₹3099', defaultPrice: 2899 },
-    { id: 'clean_4', title: 'Sofa/Carpet Dry Clean',     priceRange: '₹599 – ₹999',  defaultPrice: 799 },
-    { id: 'clean_5', title: 'Bathroom Deep Clean',       priceRange: '₹499 – ₹699',  defaultPrice: 599 },
-    { id: 'clean_6', title: 'Kitchen Deep Clean',        priceRange: '₹699 – ₹1099', defaultPrice: 899 },
-    { id: 'clean_7', title: 'Pest Control Services',     priceRange: '₹899 – ₹1299', defaultPrice: 1100 }
+    { id: 'clean_3', title: '3 BHK Full Deep Clean',     priceRange: '₹2699 – ₹3099', defaultPrice: 2899 }
+  ],
+
+  'Refrigerator Repair': [
+    { id: 'ref_1', title: 'General Inspection & Service', priceRange: '₹300 – ₹500', defaultPrice: 400 },
+    { id: 'ref_2', title: 'Compressor Repair/Replacement', priceRange: '₹1500 – ₹3500', defaultPrice: 2000 },
+    { id: 'ref_3', title: 'Gas Refill', priceRange: '₹1200 – ₹2000', defaultPrice: 1500 },
+    { id: 'ref_4', title: 'Thermostat Issue', priceRange: '₹500 – ₹1000', defaultPrice: 800 }
+  ],
+
+  'Geyser Repair': [
+    { id: 'gey_1', title: 'Not Heating Water', priceRange: '₹400 – ₹800', defaultPrice: 600 },
+    { id: 'gey_2', title: 'Water Leakage', priceRange: '₹300 – ₹700', defaultPrice: 500 },
+    { id: 'gey_3', title: 'Thermostat/Coil Replacement', priceRange: '₹800 – ₹1500', defaultPrice: 1000 },
+    { id: 'gey_4', title: 'General Servicing', priceRange: '₹300 – ₹500', defaultPrice: 400 }
+  ],
+
+  'Water Purifier Repair': [
+    { id: 'ro_1', title: 'Filter Replacement', priceRange: '₹500 – ₹1500', defaultPrice: 1000 },
+    { id: 'ro_2', title: 'Membrane Change', priceRange: '₹1200 – ₹2500', defaultPrice: 1800 },
+    { id: 'ro_3', title: 'Water Leakage/Motor Issue', priceRange: '₹600 – ₹1200', defaultPrice: 800 },
+    { id: 'ro_4', title: 'General RO Servicing', priceRange: '₹350 – ₹600', defaultPrice: 450 }
+  ],
+
+  'Washing Machine Repair': [
+    { id: 'wash_1', title: 'Not Spinning/Draining', priceRange: '₹500 – ₹1000', defaultPrice: 800 },
+    { id: 'wash_2', title: 'Drum/Motor Repair', priceRange: '₹1500 – ₹3000', defaultPrice: 2000 },
+    { id: 'wash_3', title: 'Panel/PCB Repair', priceRange: '₹1000 – ₹2500', defaultPrice: 1500 },
+    { id: 'wash_4', title: 'General Inspection', priceRange: '₹300 – ₹500', defaultPrice: 400 }
 
   ],
 
@@ -212,9 +236,13 @@ const SERVICES = [
   { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',     icon:'\uD83D\uDD27', price:499,  spec:'Plumbing'     },
   { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair', icon:'\u2744\uFE0F', price:899,  spec:'AC Servicing' },
   { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'\uD83E\uDEDA', price:699,  spec:'Carpentry'    },
-  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'\u2728', price:1499, spec:'Cleaning'     },
-  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'\uD83C\uDFA8', price:2499, spec:'Painting'     },
-  { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'\uD83D\uDE9A', price:1000, spec:'Relocation' },
+  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'✨', price:1499, spec:'Deep Cleaning'     },
+  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'🎨', price:2499, spec:'Painting'     },
+  { id:'ref',   name:'Refrigerator Repair', desc:'Cooling issue, gas refill, compressor', icon:'❄️', price:400, spec:'Refrigerator Repair' },
+  { id:'gey',   name:'Geyser Repair', desc:'Not heating, leakage, thermostat', icon:'♨️', price:400, spec:'Geyser Repair' },
+  { id:'ro',    name:'Water Purifier Repair', desc:'Filter change, RO service, leak', icon:'💧', price:450, spec:'Water Purifier Repair' },
+  { id:'wash',  name:'Washing Machine Repair', desc:'Not spinning, motor, drum issue', icon:'👕', price:400, spec:'Washing Machine Repair' },
+  { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'🚚', price:1000, spec:'Relocation' },
 ];
 
 

@@ -2023,7 +2023,7 @@ window.adminMarkReviewedFromModal = async function() {
 
 // --- FINANCIAL SETTINGS PANEL ---
 (function initFinSettings() {
-  const CATEGORIES = ['Deep Cleaning', 'Bathroom Cleaning', 'Sofa Cleaning', 'Kitchen Cleaning', 'Pest Control', 'Plumbing', 'Electrical', 'Carpentry', 'AC Servicing', 'RO Water Purifier', 'Washing Machine', 'Refrigerator', 'Geyser', 'Painting', 'Relocation', 'Hostel Job', 'PG Job'];
+  const CATEGORIES = ['Deep Cleaning', 'Plumbing', 'Electrical', 'Carpentry', 'AC Servicing', 'Refrigerator Repair', 'Geyser Repair', 'Water Purifier Repair', 'Washing Machine Repair', 'Painting', 'Relocation', 'Hostel Job', 'PG Job'];
   
   let currentCommissions = { default: 3 };
   let currentDiscounts = {};
