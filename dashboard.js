@@ -128,7 +128,14 @@ async function initDashboard() {
   setEl('stat-total',     String(BOOKINGS.length));
   setEl('stat-upcoming',  String(upcoming));
   setEl('stat-completed', String(completed));
+  setEl('stat-cancelled', String(cancelled));
   setEl('bookings-badge', String(upcoming + ongoing));
+
+  // Update cancelled trend label
+  const cancelledTrend = document.getElementById('stat-cancelled-trend');
+  if (cancelledTrend) {
+    cancelledTrend.textContent = cancelled === 0 ? 'None yet' : cancelled === 1 ? '1 cancelled' : `${cancelled} cancelled`;
+  }
   
   // Update filter tab counts
   const allTabCount = document.querySelector('.filter-tab[data-filter="all"] .filter-count');
