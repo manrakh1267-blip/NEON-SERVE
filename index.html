@@ -18,16 +18,32 @@
   <link rel="stylesheet" href="styles.css?v=1.2" />
   <link rel="stylesheet" href="mobile.css" />
   <script>
-    /* ── APK / Installed PWA: redirect to login if not logged in ── */
+    /* ── APK / Installed PWA: redirect based on session state ── */
     (function() {
       var isInstalled = window.matchMedia('(display-mode: standalone)').matches
                      || window.navigator.standalone === true;
-      if (isInstalled) {
-        var hasSession = localStorage.getItem('ns_user') || localStorage.getItem('ns_sm_user');
-        if (!hasSession) {
-          window.location.replace('customer-login.html');
-        }
+      if (!isInstalled) return;
+
+      var smRaw   = localStorage.getItem('ns_sm_user');
+      var userRaw = localStorage.getItem('ns_user');
+
+      if (smRaw) {
+        // Serviceman is logged in → go to serviceman dashboard
+        window.location.replace('serviceman.html');
+        return;
       }
+      if (userRaw) {
+        try {
+          var u = JSON.parse(userRaw);
+          if (u && u.role !== 'serviceman') {
+            // Customer is logged in → go to customer dashboard
+            window.location.replace('dashboard.html');
+            return;
+          }
+        } catch(e) {}
+      }
+      // No session → go to login
+      window.location.replace('customer-login.html');
     })();
   </script>
   <link rel="icon" type="image/jpeg" href="assets/ns-logo.jpeg">
@@ -291,7 +307,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-blue">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">❄️</span>
+              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🧊</span>
             </div>
             <h3 class="card-title">Refrigerator Repair</h3>
             <p class="card-desc">Cooling issues, gas refilling, compressor repair, and thermostat changes.</p>
@@ -307,7 +323,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-amber">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">♨️</span>
+              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🚿</span>
             </div>
             <h3 class="card-title">Geyser Repair</h3>
             <p class="card-desc">Heating element replacements, thermostat fixes, and leakage resolutions.</p>
@@ -339,7 +355,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-purple">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">👕</span>
+              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🫧</span>
             </div>
             <h3 class="card-title">Washing Machine Repair</h3>
             <p class="card-desc">Fixing spin issues, motor repairs, drum replacements, and panel logic errors.</p>

@@ -3,7 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Customer Login � NeonServe</title>
+  <title>Customer Login — NeonServe</title>
+  <!-- ── Auto-redirect if already logged in ── -->
+  <script>
+    (function() {
+      try {
+        var u = localStorage.getItem('ns_user');
+        if (u) {
+          var parsed = JSON.parse(u);
+          // Make sure it's a customer (not a serviceman leftover)
+          if (parsed && parsed.role !== 'serviceman') {
+            window.location.replace('dashboard.html');
+          }
+        }
+      } catch(e) {}
+    })();
+  </script>
   <meta name="description" content="Log in to your NeonServe customer account to manage bookings." />
   <meta name="theme-color" content="#050810" />
   <meta name="mobile-web-app-capable" content="yes" />

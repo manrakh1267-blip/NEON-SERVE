@@ -2255,22 +2255,24 @@
 
 
 
-      <div class="chat-layout">
-
-        <!-- Contact / booking list -->
-        <div class="chat-contacts glass-card">
-          <div style="padding:12px;border-bottom:1px solid rgba(255,255,255,.07);">
+      <!-- Contact / booking list only (chat opens as fullscreen overlay) -->
+        <div class="chat-contacts-full glass-card" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+          <div style="padding:12px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;">
             <input type="text" id="cust-chat-search" placeholder="Search by name or ID"
               style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:8px 12px;font-size:.82rem;outline:none;box-sizing:border-box;"/>
           </div>
           <div id="cust-contact-list" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
         </div>
 
-        <!-- Chat panel -->
-        <div class="chat-main glass-card">
-
-          <!-- Header -->
-          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;">
+        <!-- Full-screen chat overlay (hidden by default, slides in on mobile) -->
+        <div id="cust-chat-overlay" style="display:none;position:fixed;inset:0;z-index:600;background:var(--bg-base,#050810);flex-direction:column;">
+          <!-- Chat header with back button -->
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(13,17,23,0.98);backdrop-filter:blur(20px);">
+            <button id="cust-chat-back" title="Back to messages"
+              style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:.82rem;flex-shrink:0;">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+              Back
+            </button>
             <div id="cust-chat-avatar" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#00f5ff,#00ff88);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0a0f;flex-shrink:0;">S</div>
             <div style="flex:1;min-width:0;">
               <div id="cust-chat-name" style="font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Select a booking</div>
@@ -2290,7 +2292,7 @@
           <div id="cust-photo-preview" style="display:flex;gap:6px;padding:0 12px;flex-wrap:wrap;"></div>
 
           <!-- Input row -->
-          <div id="cust-chat-input-row" style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;">
+          <div id="cust-chat-input-row" style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));">
             <button id="cust-photo-btn" title="Attach photos (max 3, 5 MB each)"
               style="background:rgba(0,245,255,.12);border:1px solid rgba(0,245,255,.2);color:#00f5ff;border-radius:10px;padding:8px 9px;cursor:pointer;flex-shrink:0;">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/></svg>
@@ -2303,7 +2305,6 @@
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
             </button>
           </div>
-
         </div>
       </div>
 

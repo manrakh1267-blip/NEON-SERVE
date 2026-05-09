@@ -1115,10 +1115,19 @@ async function initCustMessages() {
       el.addEventListener('click', () => {
         document.querySelectorAll('#cust-contact-list .contact-item').forEach(x => x.style.background = '');
         el.style.background = 'rgba(0,245,255,.07)';
+        // Open the fullscreen overlay
+        const overlay = document.getElementById('cust-chat-overlay');
+        if (overlay) { overlay.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
         custOpenChat(el.dataset.orderid, el.dataset.smname, el.dataset.sminit, el.dataset.status);
       });
       el.addEventListener('mouseenter', () => { el.style.background = 'rgba(255,255,255,.04)'; });
       el.addEventListener('mouseleave', () => {});
+    });
+
+    // Wire up back button
+    document.getElementById('cust-chat-back')?.addEventListener('click', () => {
+      const overlay = document.getElementById('cust-chat-overlay');
+      if (overlay) { overlay.style.display = 'none'; document.body.style.overflow = ''; }
     });
   } catch(e) {
     listEl.innerHTML = '<p style="color:#ff6b6b;font-size:.8rem;padding:12px">Error loading chats.</p>';

@@ -504,7 +504,7 @@ body {
 
     overflow-y: auto;
 
-    padding: 14px 12px 80px !important; /* bottom padding for nav */
+    padding: 14px 12px 100px !important; /* extra bottom padding to clear mobile nav + safe area */
 
     -webkit-overflow-scrolling: touch;
 
@@ -716,7 +716,7 @@ body {
 
 
 
-  /* Messages panel — fixed-height flex; bottom pad clears the mobile nav bar */
+  /* Messages panel — full-height contact list, chat is a fullscreen overlay */
 
   #panel-messages.active {
 
@@ -726,13 +726,11 @@ body {
 
     overflow: hidden !important;
 
-    /* top 10 + bottom = nav-height(60) + 8 safety = 68 */
-
     padding: 10px 10px calc(var(--mob-nav-h) + 8px) !important;
 
   }
 
-  .chat-layout {
+  .chat-contacts-full {
 
     flex: 1 !important;
 
@@ -740,37 +738,17 @@ body {
 
     flex-direction: column !important;
 
-    gap: 6px !important;
-
     min-height: 0 !important;
 
     overflow: hidden !important;
 
   }
 
-  .chat-contacts {
+  /* Fullscreen chat overlay styling */
 
-    width: 100% !important;
+  #cust-chat-overlay {
 
-    min-width: 0 !important;
-
-    max-height: 150px !important;
-
-    flex-shrink: 0 !important;
-
-  }
-
-  .chat-main {
-
-    flex: 1 !important;
-
-    min-height: 0 !important;
-
-    display: flex !important;
-
-    flex-direction: column !important;
-
-    overflow: hidden !important;
+    padding-top: var(--safe-top, 0px);
 
   }
 
@@ -830,7 +808,7 @@ body {
 
   .quick-book-grid { grid-template-columns: repeat(2,1fr) !important; }
 
-  .panel { padding: 12px 10px 80px !important; }
+  .panel { padding: 12px 10px 100px !important; }
 
   .nav-logo span { display: none; }
 
