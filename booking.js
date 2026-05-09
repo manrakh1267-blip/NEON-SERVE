@@ -238,10 +238,10 @@ const SERVICES = [
   { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'\uD83E\uDEDA', price:699,  spec:'Carpentry'    },
   { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'✨', price:1499, spec:'Deep Cleaning'     },
   { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'🎨', price:2499, spec:'Painting'     },
-  { id:'ref',   name:'Refrigerator Repair', desc:'Cooling issue, gas refill, compressor', icon:'❄️', price:400, spec:'Refrigerator Repair' },
-  { id:'gey',   name:'Geyser Repair', desc:'Not heating, leakage, thermostat', icon:'♨️', price:400, spec:'Geyser Repair' },
+  { id:'ref',   name:'Refrigerator Repair', desc:'Cooling issue, gas refill, compressor', icon:'🧊', price:400, spec:'Refrigerator Repair' },
+  { id:'gey',   name:'Geyser Repair', desc:'Not heating, leakage, thermostat', icon:'🚿', price:400, spec:'Geyser Repair' },
   { id:'ro',    name:'Water Purifier Repair', desc:'Filter change, RO service, leak', icon:'💧', price:450, spec:'Water Purifier Repair' },
-  { id:'wash',  name:'Washing Machine Repair', desc:'Not spinning, motor, drum issue', icon:'👕', price:400, spec:'Washing Machine Repair' },
+  { id:'wash',  name:'Washing Machine Repair', desc:'Not spinning, motor, drum issue', icon:'🫧', price:400, spec:'Washing Machine Repair' },
   { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'🚚', price:1000, spec:'Relocation' },
 ];
 

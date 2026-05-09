@@ -921,10 +921,10 @@ const qbMap = {
   'AC Service': 'ac',
   'Carpentry': 'carp',
   'Relocation': 'move',
-  'Refrigerator Repair': 'fridge',
-  'Geyser Repair': 'geyser',
-  'Water Purifier Repair': 'purifier',
-  'Washing Machine Repair': 'washer'
+  'Refrigerator Repair': 'ref',
+  'Geyser Repair': 'gey',
+  'Water Purifier Repair': 'ro',
+  'Washing Machine Repair': 'wash'
 };
 document.querySelectorAll('.quick-book-btn').forEach(btn => {
   btn.addEventListener('click', () => {
