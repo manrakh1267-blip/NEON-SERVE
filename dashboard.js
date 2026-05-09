@@ -920,7 +920,11 @@ const qbMap = {
   'Painting': 'paint',
   'AC Service': 'ac',
   'Carpentry': 'carp',
-  'Relocation': 'move'
+  'Relocation': 'move',
+  'Refrigerator Repair': 'fridge',
+  'Geyser Repair': 'geyser',
+  'Water Purifier Repair': 'purifier',
+  'Washing Machine Repair': 'washer'
 };
 document.querySelectorAll('.quick-book-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1045,6 +1049,8 @@ function serviceIcon(s) {
   const map = {
     'Deep Cleaning':'🧹','Plumbing':'🔧','Electrical':'⚡',
     'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️',
+    'Refrigerator Repair':'🧊','Geyser Repair':'🚿',
+    'Water Purifier Repair':'💧','Washing Machine Repair':'🫧',
   };
   return map[s] || '🏠';
 }
@@ -1053,6 +1059,8 @@ function servicePrice(s) {
   const map = {
     'Deep Cleaning':749,'Plumbing':499,'Electrical':599,
     'Painting':999,'Carpentry':799,'AC Service':899,
+    'Refrigerator Repair':699,'Geyser Repair':599,
+    'Water Purifier Repair':499,'Washing Machine Repair':699,
   };
   return map[s] || 599;
 }
