@@ -1,9 +1,8 @@
 /* ============================================================
    NeonServe — AI Insights (Vercel Serverless Function)
 
-   - Keeps GEMINI_API_KEY out of frontend
    - Pulls data from Supabase and computes metrics
-   - Uses Gemini to write an admin-friendly summary
+   - Generates an admin-friendly summary using deterministic rules (NO API REQUIRED)
    ============================================================ */
 
 'use strict';
@@ -50,36 +49,63 @@ async function supabaseSelectMaybe(table, select, opts) {
   try { return await supabaseSelect(table, select, opts); } catch { return null; }
 }
 
-async function geminiGenerate({ apiKey, prompt }) {
-  const endpoint = new URL('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent');
-  endpoint.searchParams.set('key', apiKey);
+function generateLocalInsights(data) {
+  const { rangeDays, metrics, citySummaryTop, topServicesOverall, bottomServicesOverall, servicemenRiskTop } = data;
+  let report = `# 📊 Admin Analytics Report (Last ${rangeDays} Days)\n\n`;
 
-  const r = await fetch(endpoint.toString(), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.25, maxOutputTokens: 900 },
-    }),
-  });
-  const data = await r.json().catch(() => null);
-  if (!r.ok) {
-    const msg = data?.error?.message || `Gemini request failed (${r.status})`;
-    throw new Error(msg);
+  // 1. Bookings & Cities
+  report += `## 1. Bookings Overview\n`;
+  report += `- **Total Orders:** ${metrics.ordersCount} bookings.\n`;
+  if (citySummaryTop.length > 0) {
+    report += `- **Top Regions:**\n`;
+    citySummaryTop.slice(0, 3).forEach(c => {
+      report += `  - **${c.city}**: ${c.total} bookings. Top service: ${c.topServices[0]?.name || 'N/A'}\n`;
+    });
+  } else {
+    report += `- No booking data available for this timeframe.\n`;
   }
-  const text = data?.candidates?.[0]?.content?.parts?.map(p => p?.text).filter(Boolean).join('') || '';
-  return text.trim();
+  report += `\n`;
+
+  // 2. Serviceman Risks
+  report += `## 2. Risk & Performance Monitoring\n`;
+  report += `- **Total Job Rejections/Transfers:** ${metrics.rejectionEventsCount}\n`;
+  report += `- **Total Chat Safety Violations:** ${metrics.chatViolationsCount}\n\n`;
+  
+  if (servicemenRiskTop.length > 0) {
+    report += `**High-Risk Servicemen (Action Required):**\n`;
+    servicemenRiskTop.slice(0, 3).forEach(sm => {
+      report += `- **${sm.smName || sm.smId}** (Risk Score: ${sm.score})\n`;
+      report += `  - Rejections: ${sm.rejectionEvents} | Violations: ${sm.chatViolations}\n`;
+      if (sm.reasons.length > 0) {
+        report += `  - *Flags:* ${sm.reasons.map(r => r.reason.replace(/_/g, ' ')).join(', ')}\n`;
+      }
+    });
+  } else {
+    report += `- ✅ **No high-risk servicemen detected.** Chat safety and rejection rates are nominal.\n`;
+  }
+  report += `\n`;
+
+  // 3. Service Popularity
+  report += `## 3. Service Popularity\n`;
+  if (topServicesOverall.length > 0) {
+    report += `**🔥 High Demand (Focus Marketing Here):**\n`;
+    topServicesOverall.slice(0, 4).forEach(s => {
+      report += `- ${s.name}: ${s.count} bookings\n`;
+    });
+    report += `\n**📉 Low Demand (Consider Promotions or Removing):**\n`;
+    bottomServicesOverall.slice(0, 4).forEach(s => {
+      report += `- ${s.name}: ${s.count} bookings\n`;
+    });
+  } else {
+    report += `- Insufficient data to determine service popularity.\n`;
+  }
+
+  report += `\n---\n*This report was generated instantly by the NeonServe Smart Engine.*`;
+  return report;
 }
 
 module.exports = async (req, res) => {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return json(res, 500, {
-        error: 'Missing GEMINI_API_KEY on server. Add it to your deployment environment variables (do not put it in admin.js).',
-      });
-    }
-
     const days = Math.max(1, Math.min(365, parseInt(req.query?.days || '30', 10) || 30));
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
     const sinceISO = since.toISOString();
@@ -218,43 +244,25 @@ module.exports = async (req, res) => {
       .slice(0, 8)
       .map(([name, count]) => ({ name, count }));
 
-    // --- Gemini prompt ---
-    const prompt = [
-      `You are an operations analyst for a service booking platform (NeonServe).`,
-      `Write a concise admin dashboard report for the last ${days} days.`,
-      ``,
-      `Must include:`,
-      `1) Bookings history: top cities and daily trend highlights`,
-      `2) Servicemen rejections/transfers: total and top servicemen`,
-      `3) Servicemen who used blacklisted/forbidden words in chat (if any)`,
-      `4) Off-deal risk: identify risky servicemen and why (contact attempts, keyword violations, repeated rejections)`,
-      `5) Service popularity: top services by location and which services are weak/low-demand`,
-      ``,
-      `Use bullet points and actionable recommendations. Avoid mentioning "Supabase" or "Gemini".`,
-      ``,
-      `DATA (JSON):`,
-      JSON.stringify({
-        rangeDays: days,
-        metrics: { ordersCount, rejectionEventsCount, chatViolationsCount },
-        citySummaryTop: citySummary.slice(0, 8),
-        topServicesOverall,
-        bottomServicesOverall,
-        servicemenRiskTop: smRisks,
-      }),
-    ].join('\n');
-
-    const summaryText = await geminiGenerate({ apiKey, prompt });
+    // Generate deterministic report without API
+    const summaryText = generateLocalInsights({
+      rangeDays: days,
+      metrics: { ordersCount, rejectionEventsCount, chatViolationsCount },
+      citySummaryTop: citySummary.slice(0, 8),
+      topServicesOverall,
+      bottomServicesOverall,
+      servicemenRiskTop: smRisks,
+    });
 
     return json(res, 200, {
       metrics: { ordersCount, rejectionEventsCount, chatViolationsCount },
       summaryText,
       debug: {
         rangeDays: days,
-        note: 'If some sections look empty, your database may not store city/violations in expected columns.',
+        note: 'Generated using deterministic rules. No external API used.',
       },
     });
   } catch (e) {
     return json(res, 500, { error: e?.message || String(e) });
   }
 };
-
