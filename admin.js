@@ -214,7 +214,7 @@ function renderAdvancedAnalytics() {
     .map(sm => {
       let ratingStar = '⭐'.repeat(Math.round(sm.rating)) + (sm.rating === 0 ? 'No rating' : ` (${sm.rating})`);
       let rejectColor = sm.rejected > 2 ? 'color:#ff6b6b;' : '';
-      return `<tr>
+      return `<tr style="cursor:pointer;transition:background 0.15s;" onclick="openAnalyticsDetailModal('serviceman', '${sm.id}')" onmouseenter="this.style.background='rgba(0,245,255,0.04)'" onmouseleave="this.style.background=''">
         <td style="font-weight:600;color:#fff;">${sm.name}</td>
         <td style="color:#00f5ff;">${sm.completed}</td>
         <td style="${rejectColor}">${sm.rejected}</td>
@@ -227,7 +227,7 @@ function renderAdvancedAnalytics() {
   // 4. Customer Detailed Ledger
   const custMap = {};
   customers.forEach(c => {
-    custMap[c.id] = { name: c.name, area: c.city || c.area || 'Unknown', bookings: 0, spent: 0, services: new Set() };
+    custMap[c.id] = { id: c.id, name: c.name, area: c.city || c.area || 'Unknown', bookings: 0, spent: 0, services: new Set() };
   });
 
   orders.forEach(o => {
@@ -255,7 +255,7 @@ function renderAdvancedAnalytics() {
     .sort((a, b) => b.spent - a.spent)
     .map(c => {
       const svcs = Array.from(c.services).join(', ');
-      return `<tr>
+      return `<tr style="cursor:pointer;transition:background 0.15s;" onclick="openAnalyticsDetailModal('customer', '${c.id || c.name}')" onmouseenter="this.style.background='rgba(0,245,255,0.04)'" onmouseleave="this.style.background=''">
         <td style="font-weight:600;color:#fff;">${c.name}</td>
         <td>${c.area}</td>
         <td>${c.bookings}</td>
@@ -2250,3 +2250,62 @@ window.adminMarkReviewedFromModal = async function() {
   // Load when panel is opened
   document.getElementById('anav-fin-settings')?.addEventListener('click', loadSettings);
 })();
+
+function closeAnalyticsDetailModal() {
+  document.getElementById('analytics-detail-modal').classList.add('hidden');
+}
+
+function openAnalyticsDetailModal(type, targetId) {
+  const orders = filteredOrders || [];
+  let matchingOrders = [];
+  let title = "Detailed Bookings";
+
+  if (type === 'pincode') {
+    title = `Bookings in ${targetId}`;
+    matchingOrders = orders.filter(o => {
+      const pin = (o.area || o.pincode || 'Unknown').toString().trim();
+      return pin === targetId;
+    });
+  } else if (type === 'serviceman') {
+    const sm = filteredSM.find(s => s.id === targetId);
+    title = `Bookings fulfilled by ${sm ? sm.name : targetId}`;
+    matchingOrders = orders.filter(o => o.smId === targetId);
+  } else if (type === 'customer') {
+    const cust = filteredCustomers.find(c => c.id === targetId || c.name === targetId);
+    title = `Bookings by ${cust ? cust.name : targetId}`;
+    matchingOrders = orders.filter(o => o.customerId === targetId || o.customerName === targetId);
+  }
+
+  document.getElementById('analytics-detail-title').textContent = title;
+  
+  const tbody = document.getElementById('analytics-detail-tbody');
+  
+  if (matchingOrders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:rgba(255,255,255,0.5);">No specific bookings found.</td></tr>';
+  } else {
+    // Sort by most recent
+    matchingOrders.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    
+    tbody.innerHTML = matchingOrders.map(o => {
+      // Find rating for this order
+      let rStar = '—';
+      if (o.rating) {
+        rStar = '⭐'.repeat(Math.round(o.rating));
+      }
+      return `<tr style="cursor:pointer;transition:background 0.15s;"
+            onclick="openOrderModal('${o.id}')"
+            onmouseenter="this.style.background='rgba(0,245,255,0.04)'"
+            onmouseleave="this.style.background=''">
+        <td style="font-family:monospace;font-size:0.82rem;color:var(--cyan)">${o.id}</td>
+        <td>${o.service || '—'}<br><small style="color:var(--adm-text-muted);">${o.date || '—'}</small></td>
+        <td>${o.smName || o.sm || '<span style="color:var(--amber)">Pending</span>'}</td>
+        <td>${rStar}</td>
+        <td>${o.area || o.pincode || '—'}</td>
+        <td style="font-weight:600;color:var(--text-p)">₹${o.amount || 0}</td>
+        <td><span class="adm-status adm-status-${o.status}">${cap(o.status)}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('analytics-detail-modal').classList.remove('hidden');
+}

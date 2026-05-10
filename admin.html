@@ -3528,6 +3528,36 @@
 
   </div>
 
+  <!-- ANALYTICS DETAIL MODAL -->
+  <div class="adm-modal-backdrop hidden" id="analytics-detail-modal">
+    <div class="adm-modal adm-modal-wide">
+      <div class="adm-modal-header">
+        <h3 class="adm-modal-title" id="analytics-detail-title">Detailed Bookings</h3>
+        <button class="adm-modal-close" onclick="closeAnalyticsDetailModal()">×</button>
+      </div>
+      <div class="adm-modal-body" style="padding:0;">
+        <div class="adm-table-wrapper" style="margin:0; border:none; border-radius:0; max-height:60vh; overflow-y:auto;">
+          <table class="adm-table">
+            <thead style="position:sticky; top:0; background:var(--adm-bg-card); z-index:1;">
+              <tr>
+                <th>ORDER ID</th>
+                <th>SERVICE & DATE</th>
+                <th>FULFILLED BY</th>
+                <th>RATING</th>
+                <th>PINCODE</th>
+                <th>AMOUNT</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="analytics-detail-tbody">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CHAT REVIEW MODAL (Chat Safety Monitor) -->
   <div class="adm-modal-backdrop hidden" id="chat-review-modal" onclick="if(event.target===this)closeChatReviewModal()">
     <div class="adm-modal adm-modal-wide" style="max-width:580px;display:flex;flex-direction:column;max-height:88vh;">
