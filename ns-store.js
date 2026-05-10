@@ -1460,6 +1460,41 @@ const NSStore = (() => {
 
 
 
+  
+  /* ═══════════════════════════════════════════════════════════
+     SUPPORT TEAM EMPLOYEES
+  ═══════════════════════════════════════════════════════════ */
+  async function getEmployees() {
+    const { data, error } = await supabase.from('employees').select('*');
+    if (error) { console.error('Error fetching employees:', error); return []; }
+    return data || [];
+  }
+
+  async function createEmployee(empData) {
+    const { data, error } = await supabase.from('employees').insert([empData]).select();
+    if (error) { console.error('Error creating employee:', error); return null; }
+    return data[0];
+  }
+
+  async function authenticateEmployee(username, password) {
+    const { data, error } = await supabase.from('employees')
+      .select('*')
+      .eq('username', username)
+      .eq('password', password)
+      .single();
+    if (error) return null;
+    return data;
+  }
+
+  async function markOrderFeedbackDone(orderId) {
+    const { data, error } = await supabase.from('orders')
+      .update({ support_feedback_done: true })
+      .eq('id', orderId)
+      .select();
+    if (error) return null;
+    return data[0];
+  }
+
   window.NSStore = {
 
     // Servicemen
@@ -1614,6 +1649,13 @@ const NSStore = (() => {
     // Notifications
 
     pushSmNotification,
+
+
+    // Support Team
+    getEmployees,
+    createEmployee,
+    authenticateEmployee,
+    markOrderFeedbackDone,
 
     // Client Instance
 
