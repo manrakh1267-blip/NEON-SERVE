@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeonServe Support Portal</title>
+  <link rel="stylesheet" href="admin.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Load Store & Logic -->
+  <script src="ns-store.js"></script>
+</head>
+<body style="background:var(--adm-bg); color:var(--adm-text); font-family:'Space Grotesk', sans-serif;">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" style="display:flex; height:100vh; align-items:center; justify-content:center; flex-direction:column;">
+    <div class="adm-card" style="width:100%; max-width:400px; padding:30px; text-align:center;">
+      <h2 style="color:var(--cyan); margin-bottom:10px;">Supporter Portal</h2>
+      <p style="color:var(--text-s); margin-bottom:20px;">Sign in with your employee credentials.</p>
+      
+      <input type="text" id="login-username" placeholder="Username" style="width:100%; padding:12px; margin-bottom:12px; border-radius:8px; border:1px solid var(--border); background:var(--bg-elevated); color:#fff;">
+      
+      <input type="password" id="login-password" placeholder="Password" style="width:100%; padding:12px; margin-bottom:20px; border-radius:8px; border:1px solid var(--border); background:var(--bg-elevated); color:#fff;">
+      
+      <button class="adm-btn adm-btn-primary" onclick="loginEmployee()" style="width:100%;">Login</button>
+      <div id="login-error" style="color:var(--red); margin-top:10px; font-size:0.9rem; display:none;">Invalid credentials</div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-view" style="display:none; height:100vh; display:flex;">
+    <!-- Sidebar -->
+    <aside class="adm-sidebar" style="width:250px; background:var(--bg-elevated); border-right:1px solid var(--border); display:flex; flex-direction:column;">
+      <div style="padding:20px; border-bottom:1px solid var(--border);">
+        <h2 style="color:var(--cyan); font-size:1.2rem; margin:0;">Support Portal</h2>
+        <div id="emp-info" style="font-size:0.8rem; color:var(--green); margin-top:5px; font-weight:600;"></div>
+      </div>
+      
+      <ul class="adm-nav" id="nav-cs" style="display:none; padding:20px 0; margin:0; list-style:none;">
+        <li class="adm-nav-item active" data-tab="cs-feedback" onclick="switchSupportTab('cs-feedback', this)">📞 Post-Booking Feedback</li>
+        <li class="adm-nav-item" data-tab="cs-cancellations" onclick="switchSupportTab('cs-cancellations', this)">❌ Cancellations</li>
+        <li class="adm-nav-item" data-tab="cs-violations" onclick="switchSupportTab('cs-violations', this)">⚠️ Chat Violations</li>
+      </ul>
+      
+      <ul class="adm-nav" id="nav-ss" style="display:none; padding:20px 0; margin:0; list-style:none;">
+        <li class="adm-nav-item active" data-tab="ss-offdeal" onclick="switchSupportTab('ss-offdeal', this)">🕵️ Off-Deal Tracking</li>
+        <li class="adm-nav-item" data-tab="ss-rejections" onclick="switchSupportTab('ss-rejections', this)">📉 Job Rejections</li>
+        <li class="adm-nav-item" data-tab="ss-issues" onclick="switchSupportTab('ss-issues', this)">📞 Serviceman Issues</li>
+      </ul>
+
+      <div style="margin-top:auto; padding:20px; border-top:1px solid var(--border);">
+        <button class="adm-btn" onclick="logoutEmployee()" style="width:100%; border:1px solid var(--red); color:var(--red); background:transparent;">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="adm-main" style="flex:1; padding:30px; overflow-y:auto; background:var(--bg);">
+      
+      <div class="adm-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h1 id="page-title" style="margin:0; color:#fff;">Welcome</h1>
+        <button class="adm-btn adm-btn-primary" onclick="loadDashboardData()">↻ Refresh Data</button>
+      </div>
+
+      <!-- CUSTOMER SUPPORT TABS -->
+      <div id="cs-feedback" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title">Pending Feedback Calls</h2></div>
+          <div class="adm-card-body">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:15px;">Call these customers to ensure they are satisfied with their completed bookings.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>SERVICE</th><th>DATE</th><th>ACTION</th></tr></thead>
+                <tbody id="tbody-cs-feedback"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cs-cancellations" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title">Customer Cancellations</h2></div>
+          <div class="adm-card-body">
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>REASON</th><th>DATE</th></tr></thead>
+                <tbody id="tbody-cs-cancellations"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cs-violations" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title">Chat Violations (Blocked Words)</h2></div>
+          <div class="adm-card-body">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:15px;">Customers attempting to use inappropriate language or bypass the system.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>FLAGGED CHAT</th><th>DATE</th></tr></thead>
+                <tbody id="tbody-cs-violations"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICEMAN SUPPORT TABS -->
+      <div id="ss-offdeal" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title">Off-Deal Attempts</h2></div>
+          <div class="adm-card-body">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:15px;">Servicemen attempting to take jobs outside the platform.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>SERVICEMAN</th><th>ORDER ID</th><th>SUSPICIOUS BEHAVIOR</th><th>DATE</th></tr></thead>
+                <tbody id="tbody-ss-offdeal"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ss-rejections" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title">Job Rejections</h2></div>
+          <div class="adm-card-body">
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>SERVICEMAN</th><th>ORDER ID</th><th>REASON</th><th>DATE</th></tr></thead>
+                <tbody id="tbody-ss-rejections"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ss-issues" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title">Call Team Member (Serviceman Issues)</h2></div>
+          <div class="adm-card-body">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:15px;">Servicemen requiring assistance or having account issues.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>SERVICEMAN</th><th>ISSUE</th><th>ACTION</th></tr></thead>
+                <tbody id="tbody-ss-issues"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="support.js"></script>
+</body>
+</html>

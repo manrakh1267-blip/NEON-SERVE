@@ -3558,6 +3558,37 @@
     </div>
   </div>
 
+  
+  <!-- Employee Create Modal -->
+  <div class="adm-modal-backdrop hidden" id="employee-modal">
+    <div class="adm-modal" style="max-width:400px;">
+      <div class="adm-modal-header">
+        <h3 class="adm-modal-title">Create Employee</h3>
+        <button class="adm-modal-close" onclick="closeEmployeeModal()">×</button>
+      </div>
+      <div class="adm-modal-body">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-s);margin-bottom:4px;display:block;">Username</label>
+            <input type="text" id="emp-username" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elevated);color:#fff;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-s);margin-bottom:4px;display:block;">Password</label>
+            <input type="text" id="emp-password" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elevated);color:#fff;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-s);margin-bottom:4px;display:block;">Role</label>
+            <select id="emp-role" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elevated);color:#fff;">
+              <option value="customer_support">Customer Support</option>
+              <option value="serviceman_support">Serviceman Support</option>
+            </select>
+          </div>
+          <button class="adm-btn adm-btn-primary" onclick="saveEmployee()" style="margin-top:10px;width:100%;">Create Employee</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CHAT REVIEW MODAL (Chat Safety Monitor) -->
   <div class="adm-modal-backdrop hidden" id="chat-review-modal" onclick="if(event.target===this)closeChatReviewModal()">
     <div class="adm-modal adm-modal-wide" style="max-width:580px;display:flex;flex-direction:column;max-height:88vh;">

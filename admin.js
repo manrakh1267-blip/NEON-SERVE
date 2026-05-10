@@ -2309,3 +2309,57 @@ function openAnalyticsDetailModal(type, targetId) {
 
   document.getElementById('analytics-detail-modal').classList.remove('hidden');
 }
+
+
+
+/* ── SUPPORT TEAM / EMPLOYEES ────────────────────────────── */
+let employeesCache = [];
+
+async function renderSupportTeam() {
+  employeesCache = await NSStore.getEmployees();
+  const tbody = document.getElementById('tbody-employees');
+  
+  if (employeesCache.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No employees found</td></tr>';
+  } else {
+    tbody.innerHTML = employeesCache.map(emp => {
+      const date = emp.created_at ? new Date(emp.created_at).toLocaleString() : 'N/A';
+      return `<tr>
+        <td style="font-weight:600;color:#fff;">${emp.username}</td>
+        <td><span class="adm-badge">${emp.role === 'customer_support' ? 'Customer Support' : 'Serviceman Support'}</span></td>
+        <td style="color:var(--adm-text-muted);font-size:0.85rem;">${date}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+function openEmployeeModal() {
+  document.getElementById('emp-username').value = '';
+  document.getElementById('emp-password').value = '';
+  document.getElementById('emp-role').value = 'customer_support';
+  document.getElementById('employee-modal').classList.remove('hidden');
+}
+
+function closeEmployeeModal() {
+  document.getElementById('employee-modal').classList.add('hidden');
+}
+
+async function saveEmployee() {
+  const username = document.getElementById('emp-username').value.trim();
+  const password = document.getElementById('emp-password').value.trim();
+  const role = document.getElementById('emp-role').value;
+  
+  if (!username || !password) {
+    showToast('Username and password are required', 'error');
+    return;
+  }
+  
+  const res = await NSStore.createEmployee({ username, password, role });
+  if (res) {
+    showToast('Employee created successfully', 'success');
+    closeEmployeeModal();
+    renderSupportTeam();
+  } else {
+    showToast('Failed to create employee (Username may exist)', 'error');
+  }
+}
