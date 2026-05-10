@@ -3517,6 +3517,279 @@
 
 
 
+
+
+  <!-- ====================================================
+       AI ASSISTANT PANEL
+       ==================================================== -->
+  <section class="adm-panel" id="panel-ai" style="height:100%;padding:0;">
+    <div style="display:flex;flex-direction:column;height:100%;max-height:calc(100vh - 64px);background:var(--adm-bg, #050810);">
+
+      <!-- Panel Header -->
+      <div style="flex-shrink:0;padding:20px 24px 16px;border-bottom:1px solid rgba(0,245,255,0.1);background:rgba(0,245,255,0.02);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00f5ff,#00ff88);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg viewBox="0 0 24 24" fill="white" width="18" height="18"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2zm0 7a5 5 0 0 0-5 5v3a5 5 0 0 0 10 0v-3a5 5 0 0 0-5-5zm-2 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+          </div>
+          <div>
+            <h2 style="margin:0;font-size:1.1rem;font-weight:700;color:#fff;font-family:'Space Grotesk',sans-serif;">NeonServe AI Assistant</h2>
+            <p style="margin:0;font-size:.75rem;color:rgba(0,245,255,0.7);">Powered by GPT-4o &bull; Knows your live data &bull; Reduces admin workload</p>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;">
+            <div id="ai-status-dot" style="width:8px;height:8px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88;margin-top:4px;flex-shrink:0;"></div>
+            <button onclick="clearAIChat()" title="Clear chat" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);border-radius:8px;padding:4px 10px;font-size:.72rem;cursor:pointer;transition:all .2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.5)'">
+              Clear Chat
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick action chips -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;" id="ai-quick-chips">
+          <button class="ai-chip" onclick="sendAIChip(this)" data-msg="Give me a summary of today's bookings and pending tasks.">📊 Today's Summary</button>
+          <button class="ai-chip" onclick="sendAIChip(this)" data-msg="Which servicemen are underperforming or risky? What should I do?">⚠️ Risky Servicemen</button>
+          <button class="ai-chip" onclick="sendAIChip(this)" data-msg="What are our top performing services and cities? Where should we focus growth?">📈 Top Performance</button>
+          <button class="ai-chip" onclick="sendAIChip(this)" data-msg="Are there any pending orders that have been waiting too long? What action should I take?">⏰ Pending Orders</button>
+          <button class="ai-chip" onclick="sendAIChip(this)" data-msg="How can I reduce my daily admin workload? Give me specific automation or process suggestions for NeonServe.">🤖 Reduce My Workload</button>
+          <button class="ai-chip" onclick="sendAIChip(this)" data-msg="Write a warning message I can send to a serviceman who rejected 3 jobs.">✉️ Draft Warning Message</button>
+        </div>
+      </div>
+
+      <!-- Chat Messages Area -->
+      <div id="ai-chat-messages" style="flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth;">
+        <!-- Welcome message -->
+        <div class="ai-msg ai-msg-bot">
+          <div class="ai-msg-avatar">🤖</div>
+          <div class="ai-msg-bubble">
+            <p style="margin:0 0 8px;font-weight:600;color:#00f5ff;">Hello! I'm your NeonServe AI Assistant 👋</p>
+            <p style="margin:0 0 6px;">I'm loaded with your live platform data and can help you:</p>
+            <ul style="margin:4px 0 0 0;padding-left:18px;line-height:1.8;">
+              <li>📊 Analyze bookings, revenue & performance</li>
+              <li>⚠️ Flag risky servicemen & chat violations</li>
+              <li>📝 Draft messages for customers or servicemen</li>
+              <li>🔧 Suggest automation to save your time</li>
+              <li>💡 Give business growth recommendations</li>
+            </ul>
+            <p style="margin:10px 0 0;font-size:.8rem;color:rgba(255,255,255,0.5);">Use the quick chips above or type any question below!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div style="flex-shrink:0;padding:16px 24px;border-top:1px solid rgba(0,245,255,0.1);background:rgba(0,0,0,0.3);">
+        <div style="display:flex;gap:10px;align-items:flex-end;">
+          <textarea id="ai-chat-input"
+            placeholder="Ask me anything... e.g. 'Who are my best performing servicemen?' or 'How do I handle a customer complaint?'"
+            rows="1"
+            style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(0,245,255,0.2);border-radius:12px;padding:12px 16px;color:#fff;font-family:'Inter',sans-serif;font-size:.9rem;resize:none;outline:none;line-height:1.5;max-height:120px;overflow-y:auto;transition:border .2s;"
+            onkeydown="handleAIChatKey(event)"
+            oninput="autoResizeAIInput(this)"
+            onfocus="this.style.borderColor='rgba(0,245,255,0.5)'"
+            onblur="this.style.borderColor='rgba(0,245,255,0.2)'"
+          ></textarea>
+          <button id="ai-send-btn" onclick="sendAIMessage()" style="flex-shrink:0;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#00f5ff,#00ff88);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            <svg viewBox="0 0 24 24" fill="#000" width="18" height="18"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+          </button>
+        </div>
+        <div style="margin-top:8px;font-size:.7rem;color:rgba(255,255,255,0.3);text-align:center;">
+          AI responses are generated from live NeonServe data &bull; Always verify critical actions before executing
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .ai-chip {
+      background: rgba(0,245,255,0.06);
+      border: 1px solid rgba(0,245,255,0.2);
+      color: rgba(0,245,255,0.85);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: .75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: 'Inter', sans-serif;
+      white-space: nowrap;
+    }
+    .ai-chip:hover {
+      background: rgba(0,245,255,0.15);
+      border-color: rgba(0,245,255,0.5);
+      color: #00f5ff;
+      transform: translateY(-1px);
+    }
+    .ai-msg { display: flex; gap: 10px; align-items: flex-start; }
+    .ai-msg-bot .ai-msg-bubble {
+      background: rgba(0,245,255,0.05);
+      border: 1px solid rgba(0,245,255,0.12);
+      border-radius: 4px 14px 14px 14px;
+    }
+    .ai-msg-user { flex-direction: row-reverse; }
+    .ai-msg-user .ai-msg-bubble {
+      background: rgba(0,255,136,0.08);
+      border: 1px solid rgba(0,255,136,0.15);
+      border-radius: 14px 4px 14px 14px;
+    }
+    .ai-msg-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(0,245,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0; margin-top: 2px;
+    }
+    .ai-msg-user .ai-msg-avatar { background: rgba(0,255,136,0.1); }
+    .ai-msg-bubble {
+      padding: 12px 16px;
+      color: rgba(255,255,255,0.9);
+      font-size: .88rem;
+      line-height: 1.65;
+      max-width: 75%;
+    }
+    .ai-typing-dots span {
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(0,245,255,0.6);
+      margin: 0 2px;
+      animation: aiDot 1.2s infinite ease-in-out;
+    }
+    .ai-typing-dots span:nth-child(2) { animation-delay: .2s; }
+    .ai-typing-dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes aiDot {
+      0%, 60%, 100% { transform: translateY(0); opacity: .4; }
+      30% { transform: translateY(-6px); opacity: 1; }
+    }
+    #ai-chat-messages::-webkit-scrollbar { width: 4px; }
+    #ai-chat-messages::-webkit-scrollbar-track { background: transparent; }
+    #ai-chat-messages::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.2); border-radius: 4px; }
+    .ai-msg-bubble p { margin: 0 0 6px; }
+    .ai-msg-bubble p:last-child { margin: 0; }
+    .ai-msg-bubble ul, .ai-msg-bubble ol { margin: 6px 0; padding-left: 18px; }
+    .ai-msg-bubble li { margin-bottom: 3px; }
+    .ai-msg-bubble strong { color: #00f5ff; font-weight: 600; }
+    .ai-msg-bubble code { background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 4px; font-size: .82rem; }
+  </style>
+
+  <script>
+    // ====================================================
+    //   NeonServe AI Assistant (admin panel)
+    // ====================================================
+    const NS_AI_HISTORY = [];
+
+    function renderAIMarkdown(text) {
+      return text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code>$1</code>')
+        .replace(/^### (.+)$/gm, '<strong style="font-size:.95rem;display:block;margin:8px 0 4px;color:#00f5ff;">$1</strong>')
+        .replace(/^## (.+)$/gm, '<strong style="font-size:1rem;display:block;margin:10px 0 4px;color:#00f5ff;">$1</strong>')
+        .replace(/^# (.+)$/gm, '<strong style="font-size:1.05rem;display:block;margin:10px 0 6px;color:#00f5ff;">$1</strong>')
+        .replace(/^[-•]\s(.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function appendAIMessage(role, text, isTyping = false) {
+      const container = document.getElementById('ai-chat-messages');
+      const div = document.createElement('div');
+      div.className = `ai-msg ${role === 'user' ? 'ai-msg-user' : 'ai-msg-bot'}`;
+      div.id = isTyping ? 'ai-typing-indicator' : '';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'ai-msg-avatar';
+      avatar.textContent = role === 'user' ? '👤' : '🤖';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'ai-msg-bubble';
+
+      if (isTyping) {
+        bubble.innerHTML = '<div class="ai-typing-dots"><span></span><span></span><span></span></div>';
+      } else {
+        bubble.innerHTML = renderAIMarkdown(text);
+      }
+
+      div.appendChild(avatar);
+      div.appendChild(bubble);
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return div;
+    }
+
+    async function sendAIMessage() {
+      const input = document.getElementById('ai-chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      input.value = '';
+      input.style.height = 'auto';
+      const sendBtn = document.getElementById('ai-send-btn');
+      sendBtn.disabled = true;
+      sendBtn.style.opacity = '0.5';
+
+      // Add user message
+      appendAIMessage('user', msg);
+      NS_AI_HISTORY.push({ role: 'user', content: msg });
+
+      // Typing indicator
+      appendAIMessage('assistant', '', true);
+
+      try {
+        const resp = await fetch('/api/ai-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: NS_AI_HISTORY }),
+        });
+
+        const data = await resp.json();
+
+        // Remove typing indicator
+        const indicator = document.getElementById('ai-typing-indicator');
+        if (indicator) indicator.remove();
+
+        if (data.error) {
+          appendAIMessage('assistant', `⚠️ Error: ${data.error}\n\nMake sure OPENAI_API_KEY is set in your Vercel environment variables.`);
+        } else {
+          const reply = data.reply || 'No response generated.';
+          NS_AI_HISTORY.push({ role: 'assistant', content: reply });
+          appendAIMessage('assistant', reply);
+        }
+      } catch (e) {
+        const indicator = document.getElementById('ai-typing-indicator');
+        if (indicator) indicator.remove();
+        appendAIMessage('assistant', `⚠️ Network error: ${e.message}`);
+      }
+
+      sendBtn.disabled = false;
+      sendBtn.style.opacity = '1';
+      input.focus();
+    }
+
+    function sendAIChip(btn) {
+      const msg = btn.dataset.msg;
+      if (!msg) return;
+      document.getElementById('ai-chat-input').value = msg;
+      sendAIMessage();
+    }
+
+    function handleAIChatKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendAIMessage();
+      }
+    }
+
+    function autoResizeAIInput(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    function clearAIChat() {
+      NS_AI_HISTORY.length = 0;
+      const container = document.getElementById('ai-chat-messages');
+      container.innerHTML = '';
+      appendAIMessage('assistant', 'Chat cleared! How can I help you?');
+    }
+  </script>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 
