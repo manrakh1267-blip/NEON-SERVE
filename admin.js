@@ -48,7 +48,7 @@ async function initApp() {
   setupCreateSM();
   setupModals();
   setupLogout();
-  setupAIInsights();
+  renderAdvancedAnalytics();
   // update live badges
   document.getElementById('badge-customers').textContent  = filteredCustomers.length;
   document.getElementById('badge-servicemen').textContent = filteredSM.length;
@@ -95,6 +95,7 @@ const PAGE_TITLES = {
   hostels:       ['Hostel Management', 'Create hostel accounts and manage service requests'],
   'b2b-history': ['B2B Service History', 'All PG and Hostel job requests and completions'],
   'chat-safety': ['Chat Safety Monitor', 'Logs of flagged phone numbers and forbidden keywords in chats'],
+  analytics:     ['Advanced Analytics & Reports', 'Detailed Pincode, Serviceman, and Customer Statistics (Exportable)'],
   ai:            ['AI Insights', 'Bookings trends, rejection analysis, chat risk and off-deal signals'],
 };
 function setupNavigation() {
@@ -131,51 +132,138 @@ function switchPanel(name) {
   if (name === 'chat-safety') loadChatViolations();
 }
 
-/* ── AI INSIGHTS ─────────────────────────────────────────── */
-function setupAIInsights() {
-  const btn = document.getElementById('ai-activate-btn');
-  const rangeSel = document.getElementById('ai-range');
-  const out = document.getElementById('ai-output');
-  const status = document.getElementById('ai-status');
-  if (!btn || btn.dataset.bound === '1') return;
-  btn.dataset.bound = '1';
+/* ── ADVANCED ANALYTICS & REPORTS ───────────────────────── */
+function switchAnalyticsTab(tabId) {
+  document.querySelectorAll('#panel-analytics .adm-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`#panel-analytics .adm-tab[data-atab="${tabId}"]`)?.classList.add('active');
+  
+  document.getElementById('atab-pincode').style.display = tabId === 'pincode' ? 'block' : 'none';
+  document.getElementById('atab-serviceman').style.display = tabId === 'serviceman' ? 'block' : 'none';
+  document.getElementById('atab-customer').style.display = tabId === 'customer' ? 'block' : 'none';
+}
 
-  async function run() {
-    const days = parseInt(rangeSel?.value || '30', 10) || 30;
-    btn.disabled = true;
-    const old = btn.textContent;
-    btn.textContent = 'Generating…';
-    status.textContent = 'Fetching data and generating AI insights…';
-    out.textContent = 'Working…';
+function renderAdvancedAnalytics() {
+  const orders = filteredOrders || [];
+  const servicemen = filteredSM || [];
+  const customers = filteredCustomers || [];
+  
+  // 1. General Stats
+  const completedOrders = orders.filter(o => (o.status || '').toLowerCase() === 'completed');
+  const revenue = completedOrders.reduce((acc, o) => acc + (parseFloat(o.commission) || 0), 0);
+  
+  let totalRejections = 0;
+  orders.forEach(o => {
+    if (Array.isArray(o.rejectionLog)) totalRejections += o.rejectionLog.length;
+  });
 
-    try {
-      const res = await fetch(`/api/ai-insights?days=${encodeURIComponent(String(days))}`, {
-        method: 'GET',
-        headers: { 'Accept': 'application/json' },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+  setTxt('analytics-stat-orders', orders.length);
+  setTxt('analytics-stat-revenue', '₹' + revenue.toFixed(2));
+  setTxt('analytics-stat-transfers', totalRejections);
 
-      // Stats
-      setTxt('ai-stat-orders', data?.metrics?.ordersCount ?? '—');
-      setTxt('ai-stat-rejections', data?.metrics?.rejectionEventsCount ?? '—');
-      setTxt('ai-stat-violations', data?.metrics?.chatViolationsCount ?? '—');
-
-      // Output
-      out.textContent = (data?.summaryText || '').trim() || 'No summary returned.';
-      status.textContent = `Generated for last ${days} days · ${new Date().toLocaleString('en-IN')}`;
-      showToast('AI insights generated.', 'success');
-    } catch (e) {
-      out.textContent = `❌ Failed to generate AI insights.\n\n${e?.message || String(e)}`;
-      status.textContent = 'Error. Check server logs / environment variables.';
-      showToast('AI insights failed.', 'error');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = old;
+  // 2. Pincode Analysis
+  const pincodeMap = {};
+  orders.forEach(o => {
+    const pin = (o.area || o.pincode || 'Unknown').toString().trim();
+    if (!pincodeMap[pin]) pincodeMap[pin] = { bookings: 0, revenue: 0, services: {} };
+    pincodeMap[pin].bookings++;
+    if ((o.status || '').toLowerCase() === 'completed') {
+      pincodeMap[pin].revenue += (parseFloat(o.commission) || 0);
     }
-  }
+    const svc = o.service || 'Unknown';
+    pincodeMap[pin].services[svc] = (pincodeMap[pin].services[svc] || 0) + 1;
+  });
 
-  btn.addEventListener('click', run);
+  const pinHtml = Object.entries(pincodeMap)
+    .sort((a, b) => b[1].bookings - a[1].bookings)
+    .map(([pin, data]) => {
+      const topSvcs = Object.entries(data.services)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(s => `${s[0]} (${s[1]})`)
+        .join(', ');
+      return `<tr>
+        <td style="font-weight:600;color:#fff;">${pin}</td>
+        <td>${data.bookings}</td>
+        <td>${topSvcs || '-'}</td>
+        <td style="color:#00ff88;font-weight:600;">₹${data.revenue.toFixed(2)}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="4" style="text-align:center;">No data available</td></tr>`;
+  document.getElementById('analytics-pincode-tbody').innerHTML = pinHtml;
+
+  // 3. Serviceman Performance
+  const smMap = {};
+  servicemen.forEach(sm => {
+    smMap[sm.id] = { name: sm.name, completed: 0, rejected: 0, rating: sm.rating || 0, revenue: 0 };
+  });
+  
+  orders.forEach(o => {
+    if ((o.status || '').toLowerCase() === 'completed' && o.smId && smMap[o.smId]) {
+      smMap[o.smId].completed++;
+      smMap[o.smId].revenue += (parseFloat(o.amount) || 0);
+    }
+    // Rejections tracking
+    if (Array.isArray(o.rejectionLog)) {
+      o.rejectionLog.forEach(r => {
+        if (r.smId && smMap[r.smId]) smMap[r.smId].rejected++;
+      });
+    }
+  });
+
+  const smHtml = Object.values(smMap)
+    .sort((a, b) => b.completed - a.completed)
+    .map(sm => {
+      let ratingStar = '⭐'.repeat(Math.round(sm.rating)) + (sm.rating === 0 ? 'No rating' : ` (${sm.rating})`);
+      let rejectColor = sm.rejected > 2 ? 'color:#ff6b6b;' : '';
+      return `<tr>
+        <td style="font-weight:600;color:#fff;">${sm.name}</td>
+        <td style="color:#00f5ff;">${sm.completed}</td>
+        <td style="${rejectColor}">${sm.rejected}</td>
+        <td>${ratingStar}</td>
+        <td style="color:#00ff88;">₹${sm.revenue.toFixed(2)}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="5" style="text-align:center;">No serviceman data available</td></tr>`;
+  document.getElementById('analytics-serviceman-tbody').innerHTML = smHtml;
+
+  // 4. Customer Detailed Ledger
+  const custMap = {};
+  customers.forEach(c => {
+    custMap[c.id] = { name: c.name, area: c.city || c.area || 'Unknown', bookings: 0, spent: 0, services: new Set() };
+  });
+
+  orders.forEach(o => {
+    const cid = o.customerId;
+    if (cid && custMap[cid]) {
+      custMap[cid].bookings++;
+      if (o.service) custMap[cid].services.add(o.service);
+      if ((o.status || '').toLowerCase() === 'completed') {
+        custMap[cid].spent += (parseFloat(o.amount) || 0);
+      }
+    } else if (!cid) {
+      // Guest orders
+      const guestKey = o.customerName || 'Guest';
+      if (!custMap[guestKey]) custMap[guestKey] = { name: guestKey, area: o.area || o.pincode || 'Unknown', bookings: 0, spent: 0, services: new Set() };
+      custMap[guestKey].bookings++;
+      if (o.service) custMap[guestKey].services.add(o.service);
+      if ((o.status || '').toLowerCase() === 'completed') {
+        custMap[guestKey].spent += (parseFloat(o.amount) || 0);
+      }
+    }
+  });
+
+  const custHtml = Object.values(custMap)
+    .filter(c => c.bookings > 0)
+    .sort((a, b) => b.spent - a.spent)
+    .map(c => {
+      const svcs = Array.from(c.services).join(', ');
+      return `<tr>
+        <td style="font-weight:600;color:#fff;">${c.name}</td>
+        <td>${c.area}</td>
+        <td>${c.bookings}</td>
+        <td style="font-size:0.8rem;color:rgba(255,255,255,0.7);">${svcs}</td>
+        <td style="color:#00ff88;font-weight:600;">₹${c.spent.toFixed(2)}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="5" style="text-align:center;">No customer orders found</td></tr>`;
+  document.getElementById('analytics-customer-tbody').innerHTML = custHtml;
 }
 /* ── OVERVIEW ────────────────────────────────────────────── */
 async function renderOverview() {
