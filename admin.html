@@ -513,6 +513,11 @@
             <span class="adm-badge" id="badge-chat-safety" style="background:rgba(255,77,77,0.8);display:none;">0</span>
           </button>
 
+          
+          <button class="adm-nav-item" data-panel="support" id="anav-support" style="position:relative;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Support Team</span>
+          </button>
           <button class="adm-nav-item" data-panel="analytics" id="anav-analytics">
             <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
             <span>Analytics & Reports</span>
@@ -2363,6 +2368,37 @@
         </section>
 
         <!-- ANALYTICS & REPORTS PANEL -->
+        
+        <!-- SUPPORT TEAM PANEL -->
+        <section class="adm-panel" id="panel-support" style="display:none;">
+          <div class="adm-card">
+            <div class="adm-card-header">
+              <h2 class="adm-card-title">👥 Employee Management</h2>
+              <button class="adm-btn adm-btn-primary" onclick="openEmployeeModal()">+ Create Employee</button>
+            </div>
+            <div class="adm-card-body">
+              <div class="adm-table-wrapper">
+                <table class="adm-table" id="table-employees">
+                  <thead>
+                    <tr>
+                      <th>USERNAME</th>
+                      <th>ROLE</th>
+                      <th>CREATED AT</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-employees">
+                    <!-- JS populated -->
+                  </tbody>
+                </table>
+              </div>
+              
+              <div style="margin-top:20px; padding:15px; background:rgba(0,255,136,0.1); border:1px solid rgba(0,255,136,0.3); border-radius:8px; color:var(--text-p);">
+                <strong>💡 Supporter Portal Link:</strong> Employees should log in at <a href="/support.html" target="_blank" style="color:var(--green);text-decoration:underline;">/support.html</a>
+              </div>
+            </div>
+          </div>
+        </section>
+  
         <section class="adm-panel" id="panel-analytics">
           <div class="adm-card" style="margin-bottom:20px;">
             <div class="adm-card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
