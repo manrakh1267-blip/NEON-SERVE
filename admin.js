@@ -2041,17 +2041,26 @@ window.adminViewViolationChat = async function(orderId, violationId) {
 
     if (error) throw error;
 
+    // Fetch all violations for this order to display them chronologically
+    const { data: viols } = await NSStore.supabase
+      .from('chat_violations').select('*')
+      .eq('order_id', orderId);
+
     // Filter real chat messages — skip system/automated warnings
     const realMsgs = (msgs || []).filter(m => m.senderrole !== 'system' && m.senderid !== 'system');
 
-    // Chronologically inject the blocked message if found
-    if (viol && viol.message_text) {
-      realMsgs.push({
-        isBlockedPlaceholder: true,
-        createdat: viol.violated_at,
-        senderrole: viol.sender_role,
-        text: viol.message_text,
-        photos: []
+    // Chronologically inject all blocked messages found for this order
+    if (viols && viols.length > 0) {
+      viols.forEach(v => {
+        if (v.message_text) {
+          realMsgs.push({
+            isBlockedPlaceholder: true,
+            createdat: v.violated_at,
+            senderrole: v.sender_role,
+            text: v.message_text,
+            photos: []
+          });
+        }
       });
     }
 
