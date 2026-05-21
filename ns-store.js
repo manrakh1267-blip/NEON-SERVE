@@ -1669,9 +1669,7 @@ const NSStore = (() => {
   }
 
   async function createEmployee(empData) {
-    // Always inject created_at so the insert works even without a DB default
-    const payload = { ...empData, created_at: new Date().toISOString() };
-    const { data, error } = await supabase.from('employees').insert([payload]).select();
+    const { data, error } = await supabase.from('employees').insert([empData]).select();
     if (error) { console.error('Error creating employee:', error); return null; }
     return data[0];
   }
@@ -1980,7 +1978,21 @@ const NSStore = (() => {
 
 
 
+    const completionPin = String(Math.floor(1000 + Math.random() * 9000));
+
+
+
+
+
+
     const { data, error } = await supabase.from('hostel_bookings').insert([{
+
+
+
+
+
+
+          completion_pin:   completionPin,
 
       hostel_id:        bookingData.hostel_id,
 
@@ -2183,6 +2195,75 @@ const NSStore = (() => {
   }
 
 
+
+
+  async function getHostelPricing() {
+    const { data, error } = await supabase.from('hostel_pricing').select('*').eq('id', 1).single();
+    if (error) {
+      return { monthly_per_room: 299, yearly_per_room: 249, unlock_fee: 6000 };
+    }
+    return data;
+  }
+
+  async function updateHostelPricing(monthly, yearly, unlockFee) {
+    const { error } = await supabase.from('hostel_pricing').update({
+      monthly_per_room: monthly,
+      yearly_per_room: yearly,
+      unlock_fee: unlockFee,
+      updated_at: new Date().toISOString()
+    }).eq('id', 1);
+    return !error;
+  }
+
+  async function getHostels() {
+    const { data, error } = await supabase.from('hostels').select('*').order('created_at', { ascending: false });
+    if (error) return [];
+    return (data || []).filter(h => !h.id.includes('-R'));
+  }
+
+  async function getHostelById(id) {
+    const { data, error } = await supabase.from('hostels').select('*').eq('id', id).single();
+    if (error) return null;
+    return data;
+  }
+
+  async function authenticateHostel(id, password) {
+    const { data, error } = await supabase.from('hostels').select('*').eq('id', id).eq('password', password).single();
+    if (error || !data) return null;
+    return data;
+  }
+
+  async function createHostel(data) {
+    const { error } = await supabase.from('hostels').insert(data);
+    return !error;
+  }
+
+  async function updateHostel(id, updates) {
+    const { error } = await supabase.from('hostels').update(updates).eq('id', id);
+    return !error;
+  }
+
+  async function deleteHostel(id) {
+    const { error: err1 } = await supabase.from('hostels').delete().like('id', id + '-%');
+    const { error: err2 } = await supabase.from('hostels').delete().eq('id', id);
+    return !err1 && !err2;
+  }
+
+  async function updateHostelPlan(hostelId, plan, rooms, planStart, planEnd) {
+    const { error } = await supabase.from('hostels').update({
+      plan: plan,
+      rooms: rooms,
+      plan_start: planStart,
+      plan_end: planEnd
+    }).eq('id', hostelId);
+    return !error;
+  }
+
+  async function getHostelRooms(hostelId) {
+    const { data, error } = await supabase.from('hostels').select('*').like('id', hostelId + '-%').order('id', { ascending: true });
+    if (error) return [];
+    return data || [];
+  }
 
   return window.NSStore;
 
