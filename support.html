@@ -332,7 +332,7 @@
             <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">Customers attempting to use inappropriate language or bypass the system.</p>
             <div class="adm-table-wrapper">
               <table class="adm-table">
-                <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>FLAGGED CHAT</th><th>DATE</th></tr></thead>
+                <thead><tr><th>TIME</th><th>SENDER</th><th>ROLE</th><th>TYPE</th><th>BLOCKED MESSAGE</th><th>ORDER ID</th><th>STATUS</th><th>ACTION</th></tr></thead>
                 <tbody id="tbody-cs-violations"></tbody>
               </table>
             </div>
@@ -348,7 +348,7 @@
             <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">Servicemen attempting to take jobs outside the platform.</p>
             <div class="adm-table-wrapper">
               <table class="adm-table">
-                <thead><tr><th>SERVICEMAN</th><th>ORDER ID</th><th>SUSPICIOUS BEHAVIOR</th><th>DATE</th></tr></thead>
+                <thead><tr><th>TIME</th><th>SENDER</th><th>ROLE</th><th>TYPE</th><th>SUSPICIOUS BEHAVIOR</th><th>ORDER ID</th><th>STATUS</th><th>ACTION</th></tr></thead>
                 <tbody id="tbody-ss-offdeal"></tbody>
               </table>
             </div>
@@ -396,6 +396,31 @@
         <button class="adm-modal-close" onclick="closeOrderModal()">✕</button>
       </div>
       <div class="adm-modal-body" id="order-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- CHAT REVIEW MODAL (Chat Safety Monitor) -->
+  <div class="adm-modal-backdrop hidden" id="chat-review-modal" onclick="if(event.target===this)closeChatReviewModal()">
+    <div class="adm-modal adm-modal-wide" style="max-width:580px;display:flex;flex-direction:column;max-height:88vh;">
+      <div class="adm-modal-header" style="flex-shrink:0;">
+        <div>
+          <h3 class="adm-modal-title" id="chat-review-title">Chat Review</h3>
+          <div id="chat-review-subtitle" style="font-size:.75rem;color:var(--text-s);margin-top:2px;"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="chat-review-mark-done" onclick="supportMarkReviewedFromModal()" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,255,136,.3);background:rgba(0,255,136,.08);color:var(--green);cursor:pointer;font-size:.78rem;font-weight:600;">✓ Mark Reviewed</button>
+          <button class="adm-modal-close" onclick="closeChatReviewModal()">✕</button>
+        </div>
+      </div>
+      <!-- Violation banner -->
+      <div id="chat-review-violation-banner" style="flex-shrink:0;margin:0 24px 12px;padding:10px 14px;border-radius:10px;background:rgba(255,77,77,0.08);border:1px solid rgba(255,77,77,0.25);color:#ff9999;font-size:.8rem;display:none;"></div>
+      <!-- Chat messages area -->
+      <div id="chat-review-messages" style="flex:1;overflow-y:auto;padding:16px 24px;display:flex;flex-direction:column;gap:10px;min-height:200px;">
+        <div style="text-align:center;color:var(--text-s);padding:32px;">Loading messages...</div>
+      </div>
+      <div style="flex-shrink:0;padding:14px 24px;border-top:1px solid rgba(255,255,255,0.06);text-align:center;">
+        <span style="font-size:.72rem;color:var(--text-s);">Read-only view • Support cannot send messages</span>
+      </div>
     </div>
   </div>
 
