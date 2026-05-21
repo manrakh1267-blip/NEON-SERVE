@@ -421,6 +421,201 @@ const NSStore = (() => {
       if (!error && Array.isArray(data)) return data;
     }
 
+    if (error) return false;
+
+    return true;
+
+  }
+
+
+
+  /* ═══════════════════════════════════════════════════════════
+
+     CUSTOMERS
+
+  ═══════════════════════════════════════════════════════════ */
+
+  async function getCustomers() {
+
+    const { data, error } = await supabase.from('customers').select('*');
+
+    if (error) return [];
+
+    return data || [];
+
+  }
+
+
+
+  async function getCustomerByEmail(email) {
+
+    const { data, error } = await supabase.from('customers').select('*').ilike('email', email).single();
+
+    if (error) return null;
+
+    return data;
+
+  }
+
+
+
+  async function authenticateCustomer(email, password) {
+
+    const c = await getCustomerByEmail(email);
+
+    if (!c || c.password !== password) return null;
+
+    return c;
+
+  }
+
+
+
+  async function createCustomer(data) {
+
+    const existing = await getCustomerByEmail(data.email);
+
+    if (existing) throw new Error('An account with this email already exists.');
+
+
+
+    const names  = (data.name || data.firstName + ' ' + (data.lastName || '')).trim();
+
+    // Get count to generate ID
+
+    const { count } = await supabase.from('customers').select('*', { count: 'exact', head: true });
+
+    const nextId = 'CU' + String((count || 0) + 1).padStart(3, '0');
+
+
+
+    const newC = {
+
+      id:       nextId,
+
+      name:     names,
+
+      email:    data.email,
+
+      password: data.password,
+
+      phone:    data.phone || '',
+
+      city:     data.city  || 'Mumbai',
+
+      joined:   new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
+
+      status:   'active',
+
+      avatar:   (names[0] || 'U').toUpperCase(),
+
+      orders:   0,
+
+      spent:    0,
+
+    };
+
+
+
+    const { error } = await supabase.from('customers').insert([newC]);
+
+    if (error) throw new Error('Failed to create customer: ' + error.message);
+
+    return newC;
+
+  }
+
+
+
+  async function updateCustomer(email, updates) {
+
+    const { error } = await supabase.from('customers').update(updates).ilike('email', email);
+
+    if (error) return false;
+
+    return true;
+
+  }
+
+
+
+  async function updatePassword(email, newPassword) {
+
+    const { error } = await supabase.from('customers').update({ password: newPassword }).ilike('email', email);
+
+    if (error) return false;
+
+    return true;
+
+  }
+
+
+
+  async function deleteCustomer(email) {
+
+    const { error } = await supabase.from('customers').delete().ilike('email', email);
+
+    if (error) return false;
+
+    return true;
+
+  }
+
+
+
+  /* ═══════════════════════════════════════════════════════════
+
+     ORDERS / BOOKINGS
+
+  ═══════════════════════════════════════════════════════════ */
+
+  async function getOrders() {
+
+    const { data, error } = await supabase.from('orders').select('*').order('createdAt', { ascending: false });
+
+    if (error) return [];
+
+    return data || [];
+
+  }
+
+
+
+  async function getBookingsForCustomer(customerRef) {
+    // Supports string (email/id) and object ({ id, email, name, phone }).
+    if (!customerRef) return [];
+
+    const refObj = (typeof customerRef === 'object' && customerRef !== null) ? customerRef : null;
+    const refStr = refObj ? '' : String(customerRef);
+
+    let c = null;
+    if (refObj?.email) {
+      c = await getCustomerByEmail(refObj.email);
+    } else if (refStr && refStr.includes('@')) {
+      c = await getCustomerByEmail(refStr);
+    }
+
+    if (!c) {
+      const idToFind = refObj?.id || refStr;
+      if (idToFind) {
+        const { data } = await supabase.from('customers').select('*').eq('id', idToFind).single();
+        c = data || null;
+      }
+    }
+
+    const customerId = c?.id || refObj?.id || null;
+    const customerName = c?.name || refObj?.name || [refObj?.firstName, refObj?.lastName].filter(Boolean).join(' ').trim() || null;
+
+    // Primary fetch by exact customerId (most reliable).
+    if (customerId) {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('customerId', customerId)
+        .order('createdAt', { ascending: false });
+      if (!error && Array.isArray(data)) return data;
+    }
+
     // Fallback fetch by customerName for legacy/incomplete rows.
     if (customerName) {
       const { data, error } = await supabase
@@ -473,6 +668,7 @@ const NSStore = (() => {
     // Use caller-provided ID if present (from booking.js), else generate one
     const newId = data.id || ('NB-' + Math.floor(1000 + Math.random() * 9000));
     const nowIso = new Date().toISOString();
+    const completionPin = String(Math.floor(1000 + Math.random() * 9000));
 
     const fullOrder = {
       id:           newId,
@@ -499,6 +695,7 @@ const NSStore = (() => {
       createdAt:    nowIso,
       assignedAt:   data.smId ? nowIso : null,
       payment:      'Pending',
+      completion_pin: completionPin,
     };
 
     // Fallbacks for older/partial schemas where some columns do not exist.
@@ -521,6 +718,7 @@ const NSStore = (() => {
       status:       data.smId ? 'assigned' : 'pending',
       assignedAt:   data.smId ? nowIso : null,
       payment:      'Pending',
+      completion_pin: completionPin,
     };
 
     const payloadAttempts = [
@@ -1682,338 +1880,45 @@ const NSStore = (() => {
     authenticateEmployee,
     markOrderFeedbackDone,
     approveOrderFeedback,
-
-    // Client Instance
-
-    supabase,
-
   };
 
 
-
-
-
-  /* ============================================================
-
-     HOSTELS
-
-  ============================================================ */
-
-
-
-  async function getHostelPricing() {
-
-    const { data, error } = await supabase.from('hostel_pricing').select('*').eq('id', 1).single();
-
-    if (error) return { monthly_per_room: 299, yearly_per_room: 249, unlock_fee: 6000 };
-
-    return data;
-
-  }
-
-
-
-  async function updateHostelPricing(monthly, yearly, unlockFee) {
-
-    const { error } = await supabase.from('hostel_pricing').update({
-
-      monthly_per_room: monthly,
-
-      yearly_per_room: yearly,
-
-      unlock_fee: unlockFee,
-
-      updated_at: new Date().toISOString()
-
-    }).eq('id', 1);
-
-    return !error;
-
-  }
-
-
-
-  async function getHostels() {
-
-    const { data, error } = await supabase.from('hostels').select('*').neq('owner_name', 'STUDENT').order('created_at', { ascending: false });
-
-    if (error) return [];
-
-    return data || [];
-
-  }
-
-
-
-  async function getHostelById(id) {
-
-    const { data, error } = await supabase.from('hostels').select('*').eq('id', id).single();
-
-    if (error) return null;
-
-    return data;
-
-  }
-
-
-
-  async function authenticateHostel(id, password) {
-
-    const { data, error } = await supabase.from('hostels').select('*').eq('id', id).eq('password', password).single();
-
-    if (error || !data) return null;
-
-    return data;
-
-  }
-
-
-
-  async function createHostel(hostelData) {
-
-    const existing = await getHostelById(hostelData.id);
-
-    if (existing) throw new Error(`Hostel ID "${hostelData.id}" already exists.`);
-
-    const { data, error } = await supabase.from('hostels').insert([{
-
-      id:         hostelData.id,
-
-      name:       hostelData.name,
-
-      password:   hostelData.password,
-
-      owner_name: hostelData.owner_name || '',
-
-      phone:      hostelData.phone || '',
-
-      email:      hostelData.email || '',
-
-      city:       hostelData.city || '',
-
-      address:    hostelData.address || '',
-
-      pincode:    hostelData.pincode || '',
-
-      rooms:      parseInt(hostelData.rooms) || 1,
-
-      plan:       'none',
-
-      status:     'active',
-
-    }]).select();
-
-    if (error) throw new Error('Failed to create hostel: ' + error.message);
-
-    return data[0];
-
-  }
-
-
-
-  async function updateHostelPlan(id, plan, rooms, planStart, planEnd) {
-
-    const { error } = await supabase.from('hostels').update({
-
-      plan, rooms: parseInt(rooms) || 1, plan_start: planStart, plan_end: planEnd
-
-    }).eq('id', id);
-
-    return !error;
-
-  }
-
-
-
-  async function updateHostel(id, updates) {
-
-    const { error } = await supabase.from('hostels').update(updates).eq('id', id);
-
-    return !error;
-
-  }
-
-
-
-  async function deleteHostel(id) {
-
-    // First delete all sub-rooms (IDs like HOSTELID-R1)
-
-    await supabase.from('hostels').delete().like('id', `${id}-R%`);
-
-    // Then delete the main hostel account
-
-    const { error } = await supabase.from('hostels').delete().eq('id', id);
-
-    return !error;
-
-  }
-
-
-
-  async function getHostelRooms(parentHostelId) {
-
-    const { data, error } = await supabase.from('hostels').select('id, name, password, status').like('id', `${parentHostelId}-R%`);
-
-    if (error) return [];
-
-    return data || [];
-
-  }
-
-
-
-  /* Hostel Bookings */
-
   async function createHostelBooking(bookingData) {
+    const isPgJob = (bookingData.hostel_name || '').toLowerCase().includes('pg');
+    const unlockCol = isPgJob ? 'pg_unlocked' : 'hostel_unlocked';
+
+    const { data: activeSMs, error: smErr } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    if (smErr) throw smErr;
+
+    const { data: allOrds } = await supabase.from('orders').select('*');
+    const { data: allHst } = await supabase.from('hostel_bookings').select('*');
+
+    const smStats = {};
+    (activeSMs || []).forEach(s => {
+      const smOrds = (allOrds || []).filter(o => o.smId === s.id);
+      const smHst = (allHst || []).filter(h => h.assigned_sm_id === s.id);
+
+      smStats[s.id] = {
+        completed: smOrds.filter(o => o.status === 'completed').length + smHst.filter(h => h.status === 'completed').length,
+        stdActive: smOrds.filter(o => (o.type || '').includes('Standard') && ['pending', 'assigned', 'accepted_by_sm', 'ongoing', 'upcoming'].includes(o.status)).length,
+        hstActive: smHst.filter(h => ['pending', 'assigned', 'accepted_by_sm', 'ongoing', 'upcoming'].includes(h.status)).length
+      };
+    });
+
+    const candidatePool = (activeSMs || []).filter(s => {
+      const specMatch = s.spec && (
+        bookingData.service_type.toLowerCase().includes(s.spec.toLowerCase()) ||
+        s.spec.toLowerCase().includes(bookingData.service_type.toLowerCase().split(' ')[0])
+      );
+      const unlocked = s[unlockCol] === true;
+      return specMatch && unlocked;
+    });
 
     let status = 'pending';
-
     let assigned_sm_id = null;
-
     let assigned_sm_name = null;
 
-
-
-    const isPgJob = bookingData.hostel_id && bookingData.hostel_id.startsWith('PG-');
-
-
-
-    // ── TIER 0 (PRE-FILTER): Only servicemen who PAID to unlock Hostel/PG access ──
-
-    const unlockField = isPgJob ? 'pg_unlocked' : 'hostel_unlocked';
-
-    const { data: unlockedSMs } = await supabase
-
-      .from('servicemen')
-
-      .select('*')
-
-      .eq(unlockField, true)
-
-      .eq('status', 'active');
-
-
-
-    if (unlockedSMs && unlockedSMs.length > 0) {
-
-      // Fetch all orders to compute per-SM load stats
-
-      const { data: allOrds } = await supabase.from('orders').select('id, smId, type, status');
-
-      const { data: allHostelOrds } = await supabase.from('hostel_bookings').select('id, assigned_sm_id, status');
-
-
-
-      const svcType = (bookingData.service_type || '').toLowerCase();
-
-      const jobPin  = (bookingData.hostel_pincode || '').toString().trim();
-
-      const jobTime = (bookingData.preferred_time || '').trim();
-
-
-
-      // ── TIER 1: Spec + Pincode + Time Slot all match (within unlocked pool) ──
-
-      const tier1Pool = unlockedSMs.filter(sm => {
-        if (sm.is_online === false) return false;
-        const specOk = sm.spec && svcType.includes(sm.spec.toLowerCase());
-
-        const pincOk = Array.isArray(sm.pincs) && sm.pincs.some(p =>
-
-          p.toString().trim() === jobPin ||
-
-          jobPin.startsWith(p.toString().trim().slice(0,3))
-
-        );
-
-        const timeOk = !jobTime ||
-
-          (Array.isArray(sm.slots) && sm.slots.some(s => s.includes(jobTime.split(':')[0])));
-
-        return specOk && pincOk && timeOk;
-
-      });
-
-
-
-      // Fallback pools for Tier 1 relaxation
-
-      const tier1FallbackPin = unlockedSMs.filter(sm => {
-
-        const specOk = sm.spec && svcType.includes(sm.spec.toLowerCase());
-
-        const pincOk = Array.isArray(sm.pincs) && sm.pincs.some(p =>
-
-          p.toString().trim() === jobPin ||
-
-          jobPin.startsWith(p.toString().trim().slice(0,3))
-
-        );
-
-        return specOk && pincOk;
-
-      });
-
-
-
-      const tier1FallbackSpec = unlockedSMs.filter(sm =>
-
-        sm.spec && svcType.includes(sm.spec.toLowerCase())
-
-      );
-
-
-
-      // Use the best available pool
-
-      const candidatePool =
-
-        tier1Pool.length > 0          ? tier1Pool :
-
-        tier1FallbackPin.length > 0   ? tier1FallbackPin :
-
-        tier1FallbackSpec.length > 0  ? tier1FallbackSpec :
-
-        unlockedSMs; // last resort: any unlocked SM
-
-
-
-      // ── TIER 2-5: Sort by load, completions, IP jobs, rating ──
-
-      const smStats = {};
-
-      candidatePool.forEach(sm => {
-
-        const stdOrds = (allOrds || []).filter(o => o.smId === sm.id);
-
-        const hstOrds = (allHostelOrds || []).filter(o => o.assigned_sm_id === sm.id);
-
-        smStats[sm.id] = {
-
-          completed:  stdOrds.filter(o => o.status === 'completed').length
-
-                    + hstOrds.filter(o => o.status === 'completed').length,
-
-          stdActive:  stdOrds.filter(o => ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
-
-          hstActive:  hstOrds.filter(o => ['pending','assigned'].includes(o.status)).length,
-
-          ipActive:   stdOrds.filter(o =>
-
-            ((o.type||'').includes('Instant') || (o.type||'').includes('Priority')) &&
-
-            ['pending','assigned','accepted_by_sm'].includes(o.status)
-
-          ).length,
-
-        };
-
-      });
-
-
-
-      // Tier 2: max 2 active standard + max 3 active hostel jobs
+    if (candidatePool.length > 0) {
 
       const eligible = candidatePool.filter(sm =>
 

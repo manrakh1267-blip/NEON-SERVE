@@ -1360,7 +1360,7 @@ async function loadRequests() {
 
     tbody.innerHTML = BOOKINGS.map((b, i) => {
 
-      const otp = String((parseInt(b.id) * 73 + 1234) % 10000).padStart(4, '0');
+      const otp = b.completion_pin || String((parseInt(b.id) * 73 + 1234) % 10000).padStart(4, '0');
 
       const otpBadge = ['assigned','pending','upcoming','ongoing'].includes(b.status)
 
@@ -1548,7 +1548,7 @@ function openBookingDetail(id) {
 
     const num = parseInt(b.id) || 0;
 
-    const otp = String((num * 73 + 1234) % 10000).padStart(4, '0');
+    const otp = b.completion_pin || String((num * 73 + 1234) % 10000).padStart(4, '0');
 
     extraActions.style.display = 'block';
 

@@ -1,6 +1,6 @@
 let currentEmployee = null;
 let allOrders = [];
-let allMessages = [];
+let allViolations = [];
 let allServicemen = [];
 let allCustomers = [];
 
@@ -104,12 +104,12 @@ async function loadDashboardData(silent = false) {
   allServicemen = await NSStore.getServicemen() || [];
   allCustomers = await NSStore.getCustomers() || [];
   
-  // Try fetching messages for chat analysis
+  // Try fetching chat violations for safety panel
   try {
-    const { data } = await NSStore.supabase.from('messages').select('*').limit(500);
-    allMessages = data || [];
+    const { data } = await NSStore.supabase.from('chat_violations').select('*').order('violated_at', { ascending: false }).limit(200);
+    allViolations = data || [];
   } catch (e) {
-    console.error('Failed to fetch messages', e);
+    console.error('Failed to fetch chat violations', e);
   }
 
   if (currentEmployee.role === 'customer_support') {
@@ -200,26 +200,20 @@ function renderCSCancellations() {
 
 function renderCSViolations() {
   const tbody = document.getElementById('tbody-cs-violations');
-  const badWords = ['abuse', 'scam', 'fake', 'police', 'complain'];
   
-  const violations = allMessages.filter(m => {
-    if (m.senderrole !== 'customer') return false;
-    const txt = (m.text || '').toLowerCase();
-    return badWords.some(bw => txt.includes(bw));
-  });
+  const violations = allViolations.filter(v => v.sender_role === 'customer');
   
   if (violations.length === 0) {
     tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-s);">No chat violations detected</td></tr>';
     return;
   }
   
-  tbody.innerHTML = violations.map(m => {
-    const order = allOrders.find(o => o.id === m.orderid) || {};
-    return `<tr style="cursor:pointer;" onclick="openOrderModal('${m.orderid}')">
-      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${m.orderid}</td>
-      <td style="font-weight:600;color:#fff;">${order.customerName || 'Unknown'}</td>
-      <td style="color:var(--red);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${m.text}">${m.text}</td>
-      <td style="font-size:0.8rem;color:var(--text-s);">${new Date(m.createdat || Date.now()).toLocaleDateString()}</td>
+  tbody.innerHTML = violations.map(v => {
+    return `<tr style="cursor:pointer;" onclick="openOrderModal('${v.order_id}')">
+      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${v.order_id}</td>
+      <td style="font-weight:600;color:#fff;">${v.customer_name || 'Unknown'}</td>
+      <td style="color:var(--red);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${v.message_text}">${v.message_text}</td>
+      <td style="font-size:0.8rem;color:var(--text-s);">${new Date(v.violated_at || Date.now()).toLocaleDateString()}</td>
     </tr>`;
   }).join('');
 }
@@ -229,26 +223,20 @@ function renderCSViolations() {
 // -----------------------------------------
 function renderSSOffdeal() {
   const tbody = document.getElementById('tbody-ss-offdeal');
-  const badWords = ['gpay', 'phonepe', 'whatsapp', 'paytm', 'cash', 'number'];
   
-  const offdeals = allMessages.filter(m => {
-    if (m.senderrole !== 'serviceman') return false;
-    const txt = (m.text || '').toLowerCase();
-    return badWords.some(bw => txt.includes(bw));
-  });
+  const offdeals = allViolations.filter(v => v.sender_role === 'serviceman');
   
   if (offdeals.length === 0) {
     tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-s);">No off-deal attempts detected</td></tr>';
     return;
   }
   
-  tbody.innerHTML = offdeals.map(m => {
-    const order = allOrders.find(o => o.id === m.orderid) || {};
-    return `<tr style="cursor:pointer;" onclick="openOrderModal('${m.orderid}')">
-      <td style="font-weight:600;color:#fff;">${order.smName || m.senderid}</td>
-      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${m.orderid}</td>
-      <td style="color:var(--amber);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${m.text}">${m.text}</td>
-      <td style="font-size:0.8rem;color:var(--text-s);">${new Date(m.createdat || Date.now()).toLocaleDateString()}</td>
+  tbody.innerHTML = offdeals.map(v => {
+    return `<tr style="cursor:pointer;" onclick="openOrderModal('${v.order_id}')">
+      <td style="font-weight:600;color:#fff;">${v.sm_name || 'Unknown SM'}</td>
+      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${v.order_id}</td>
+      <td style="color:var(--amber);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${v.message_text}">${v.message_text}</td>
+      <td style="font-size:0.8rem;color:var(--text-s);">${new Date(v.violated_at || Date.now()).toLocaleDateString()}</td>
     </tr>`;
   }).join('');
 }

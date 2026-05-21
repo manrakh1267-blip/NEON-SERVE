@@ -86,6 +86,7 @@ async function initDashboard() {
           cancelReason:   o.cancelReason || null,
           assignedAt:     o.assignedAt || null,
           feedback:       o.feedback || null,
+          completion_pin: o.completion_pin || null,
         });
       });
 
@@ -112,6 +113,7 @@ async function initDashboard() {
             cancelReason:   o.cancelReason || null,
             assignedAt:     o.assignedAt || null,
             feedback:       o.feedback || null,
+            completion_pin: o.completion_pin || null,
           });
         }
       });
@@ -188,6 +190,7 @@ async function initDashboard() {
             counterBargain: payload.new.counterBargain,
             assignedAt: payload.new.assignedAt,
             payment: payload.new.payment,
+            completion_pin: payload.new.completion_pin || null,
           };
 
           const existingIdx = BOOKINGS.findIndex(b => b.id === mapped.id);
@@ -564,9 +567,9 @@ function openBookingDetail(id) {
         ⏳ Your offer of <strong>₹${b.bargainAmount}</strong> has been sent to the pro. Waiting for their response…
       </div>`;
   } else if (b.status === 'upcoming' || b.status === 'ongoing') {
-    // Generate deterministic OTP based on booking ID
-    const num = parseInt(b.id.replace(/\D/g, '')) || 0;
-    const otp = String((num * 73 + 1234) % 10000).padStart(4, '0');
+    // Use DB-stored completion_pin; fall back to deterministic formula for legacy bookings
+    const num = parseInt((b.id || '').replace(/\D/g, '')) || 0;
+    const otp = b.completion_pin || String((num * 73 + 1234) % 10000).padStart(4, '0');
     
     let paymentSection = '';
     if (b.payment === 'Paid (Online)') {

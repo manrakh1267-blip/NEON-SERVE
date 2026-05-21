@@ -161,7 +161,8 @@ async function initServicemanDashboard() {
              amount: 0,
              issue: b.description,
              type: isPg ? 'PG Job' : 'Hostel Job',
-             assignedAt: b.created_at
+             assignedAt: b.created_at,
+             completion_pin: b.completion_pin || null,
            };
          });
       }
@@ -188,6 +189,7 @@ async function initServicemanDashboard() {
           rejectionLog:   o.rejectionLog || [],
           cancelReason:   o.cancelReason || null,
           assignedAt:     o.assignedAt || null,
+          completion_pin: o.completion_pin || null,
         });
       });
       
@@ -251,6 +253,7 @@ async function initServicemanDashboard() {
             cancelReason:   o.cancelReason || null,
             assignedAt:     o.assignedAt || null,
             payment:        o.payment || 'Pending',
+            completion_pin: o.completion_pin || null,
           };
 
           const existingIdx = JOBS.findIndex(j => j.id === mapped.id);
@@ -292,7 +295,7 @@ function calcJobPin(id) {
   });
 });
 
-function showCompletionPinModal(jobId, onConfirmed) {
+function showCompletionPinModal(jobId, onConfirmed, dbPin) {
   const modal   = document.getElementById('completion-pin-modal');
   const errMsg  = document.getElementById('pin-error-msg');
   const confirm = document.getElementById('pin-confirm-btn');
@@ -308,13 +311,16 @@ function showCompletionPinModal(jobId, onConfirmed) {
   modal.style.display = 'flex';
   document.getElementById('pin-d1').focus();
 
+  // Use DB-stored pin if available, fall back to deterministic formula for legacy
+  const expected = dbPin || window._pendingJobPin || calcJobPin(jobId);
+  window._pendingJobPin = null; // clear after reading
+
   const close = () => { modal.style.display = 'none'; };
   cancel.onclick = close;
   modal.onclick = (e) => { if (e.target === modal) close(); };
 
   confirm.onclick = () => {
-    const entered  = ['pin-d1','pin-d2','pin-d3','pin-d4'].map(i => document.getElementById(i).value).join('');
-    const expected = calcJobPin(jobId);
+    const entered = ['pin-d1','pin-d2','pin-d3','pin-d4'].map(i => document.getElementById(i).value).join('');
     if (entered !== expected) {
       if (errMsg) errMsg.style.display = 'block';
       ['pin-d1','pin-d2','pin-d3','pin-d4'].forEach(id => {
@@ -613,7 +619,7 @@ function attachJobActions() {
         showToast(`▶ Hostel Job started! Status is now ongoing.`, 'info');
         renderJobs(); renderTodayJobs();
       } else if (action === 'complete-hostel') {
-        const expectedOTP = String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+        const expectedOTP = job.completion_pin || String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
         const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
         
         if (!inputOTP) return;
@@ -644,7 +650,7 @@ function attachJobActions() {
         showToast(`▶ Job started! Status is now ongoing.`, 'info');
         renderJobs(); renderTodayJobs();
       } else if (action === 'complete') {
-        const expectedOTP = String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+        const expectedOTP = job.completion_pin || String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
         const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
         
         if (!inputOTP) return;
@@ -759,7 +765,7 @@ window.openJobModal = function(id) {
     } else if (j.status === 'ongoing') {
       const c = makeBtn('btn-complete','✔ Mark Complete'); 
       c.onclick = async () => { 
-        const expectedOTP = String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+        const expectedOTP = j.completion_pin || String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
         const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
         if (!inputOTP) return;
         if (inputOTP !== expectedOTP) {
@@ -860,7 +866,7 @@ window.openJobModal = function(id) {
   } else if (j.status === 'ongoing') {
     const c = makeBtn('btn-complete','✔ Mark Complete'); 
     c.onclick = async () => { 
-      const expectedOTP = String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+      const expectedOTP = j.completion_pin || String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
       const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
       
       if (!inputOTP) return;
@@ -2786,7 +2792,7 @@ document.addEventListener('click', (e) => {
                   <span>🕐 ${b.preferred_time||'Flexible'}</span>
                 </div>
               </div>
-              <button class="sm-action-btn complete-hostel-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
+              <button class="sm-action-btn complete-hostel-job-btn" data-id="${b.id}" data-pin="${b.completion_pin||''}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
                 ✓ Complete
               </button>
             </div>
@@ -2796,7 +2802,9 @@ document.addEventListener('click', (e) => {
         document.querySelectorAll('.complete-hostel-job-btn').forEach(btn => {
           btn.addEventListener('click', async (e) => {
             const btnEl = e.currentTarget;
-            const id = btnEl.getAttribute('data-id');
+            const id  = btnEl.getAttribute('data-id');
+            const pin = btnEl.getAttribute('data-pin') || null;
+            window._pendingJobPin = pin || '';
             showCompletionPinModal(id, async () => {
               btnEl.disabled = true;
               btnEl.textContent = 'Completing...';
@@ -2983,7 +2991,7 @@ document.addEventListener('click', (e) => {
                   <span>🕐 ${b.preferred_time||'Flexible'}</span>
                 </div>
               </div>
-              <button class="sm-action-btn complete-pg-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
+              <button class="sm-action-btn complete-pg-job-btn" data-id="${b.id}" data-pin="${b.completion_pin||''}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
                 ✓ Complete
               </button>
             </div>
@@ -2993,7 +3001,9 @@ document.addEventListener('click', (e) => {
         document.querySelectorAll('.complete-pg-job-btn').forEach(btn => {
           btn.addEventListener('click', async (e) => {
             const btnEl = e.currentTarget;
-            const id = btnEl.getAttribute('data-id');
+            const id  = btnEl.getAttribute('data-id');
+            const pin = btnEl.getAttribute('data-pin') || null;
+            window._pendingJobPin = pin || '';
             showCompletionPinModal(id, async () => {
               btnEl.disabled = true;
               btnEl.textContent = 'Completing...';
@@ -3178,7 +3188,7 @@ document.addEventListener('click', (e) => {
                   <span>🕐 ${b.preferred_time||'Flexible'}</span>
                 </div>
               </div>
-              <button class="sm-action-btn complete-pg-job-btn" data-id="${b.id}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
+              <button class="sm-action-btn complete-pg-job-btn" data-id="${b.id}" data-pin="${b.completion_pin||''}" style="padding:9px 18px;font-size:13px;flex-shrink:0;background:var(--green);color:#fff;border:none;">
                 ✓ Complete
               </button>
             </div>
@@ -3188,7 +3198,9 @@ document.addEventListener('click', (e) => {
         document.querySelectorAll('.complete-pg-job-btn').forEach(btn => {
           btn.addEventListener('click', async (e) => {
             const btnEl = e.currentTarget;
-            const id = btnEl.getAttribute('data-id');
+            const id  = btnEl.getAttribute('data-id');
+            const pin = btnEl.getAttribute('data-pin') || null;
+            window._pendingJobPin = pin || '';
             showCompletionPinModal(id, async () => {
               btnEl.disabled = true;
               btnEl.textContent = 'Completing...';
