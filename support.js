@@ -104,12 +104,24 @@ async function loadDashboardData(silent = false) {
   allServicemen = await NSStore.getServicemen() || [];
   allCustomers = await NSStore.getCustomers() || [];
   
-  // Try fetching chat violations for safety panel
+  // Fetch chat violations for safety panel
   try {
-    const { data } = await NSStore.supabase.from('chat_violations').select('*').order('violated_at', { ascending: false }).limit(200);
-    allViolations = data || [];
+    if (typeof NSStore !== 'undefined' && NSStore.supabase) {
+      const { data, error } = await NSStore.supabase
+        .from('chat_violations')
+        .select('*')
+        .order('violated_at', { ascending: false })
+        .limit(200);
+      if (error) {
+        console.error('chat_violations fetch error:', error);
+        allViolations = [];
+      } else {
+        allViolations = data || [];
+      }
+    }
   } catch (e) {
     console.error('Failed to fetch chat violations', e);
+    allViolations = [];
   }
 
   if (currentEmployee.role === 'customer_support') {

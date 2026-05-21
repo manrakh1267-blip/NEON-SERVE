@@ -2327,7 +2327,7 @@ async function renderSupportTeam() {
   } else {
     tbody.innerHTML = employeesCache.map(emp => {
       const date = emp.created_at ? new Date(emp.created_at).toLocaleString() : 'N/A';
-      return `<tr>
+      return `<tr style="cursor:pointer;" onclick="openEmployeeDetail('${emp.id}')">
         <td style="font-weight:600;color:#fff;">${emp.username}</td>
         <td><span class="adm-badge">${emp.role === 'customer_support' ? 'Customer Support' : 'Serviceman Support'}</span></td>
         <td style="color:var(--adm-text-muted);font-size:0.85rem;">${date}</td>
@@ -2389,13 +2389,65 @@ async function saveEmployee() {
     showToast('Username and password are required', 'error');
     return;
   }
+
+  const btn = document.querySelector('#employee-modal .adm-btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
   
   const res = await NSStore.createEmployee({ username, password, role });
+
+  if (btn) { btn.disabled = false; btn.textContent = 'Create Employee'; }
+
   if (res) {
-    showToast('Employee created successfully', 'success');
+    showToast('✅ Employee created successfully!', 'success');
     closeEmployeeModal();
     renderSupportTeam();
   } else {
-    showToast('Failed to create employee (Username may exist)', 'error');
+    showToast('❌ Failed to create employee. Check console for DB error — username may already exist or table permissions may be missing.', 'error');
   }
 }
+
+window.openEmployeeDetail = function(empId) {
+  const emp = employeesCache.find(e => e.id === empId);
+  if (!emp) return;
+  const date = emp.created_at ? new Date(emp.created_at).toLocaleString() : 'N/A';
+  const roleLabel = emp.role === 'customer_support' ? 'Customer Support' : 'Serviceman Support';
+
+  // Build or reuse detail modal
+  let modal = document.getElementById('emp-detail-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'emp-detail-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:9999;';
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div style="background:var(--bg-card,#1a1a2e);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:28px;min-width:340px;max-width:420px;width:90%;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;margin:0;">👤 Employee Details</h3>
+        <button onclick="document.getElementById('emp-detail-modal').remove()" style="background:none;border:none;color:var(--adm-text-muted,#888);font-size:1.4rem;cursor:pointer;line-height:1;">×</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="padding:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--adm-text-muted,#888);margin-bottom:4px;">Username</div>
+          <div style="font-weight:700;color:#fff;font-size:1rem;">${emp.username}</div>
+        </div>
+        <div style="padding:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--adm-text-muted,#888);margin-bottom:4px;">Password</div>
+          <div style="font-family:monospace;font-weight:700;font-size:1.1rem;color:var(--cyan,#00f5ff);letter-spacing:0.1em;">${emp.password || '(hidden)'}</div>
+        </div>
+        <div style="padding:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--adm-text-muted,#888);margin-bottom:4px;">Role</div>
+          <div style="font-weight:600;color:#fff;">${roleLabel}</div>
+        </div>
+        <div style="padding:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--adm-text-muted,#888);margin-bottom:4px;">Created At</div>
+          <div style="font-size:0.9rem;color:var(--adm-text-muted,#888);">${date}</div>
+        </div>
+      </div>
+      <button onclick="document.getElementById('emp-detail-modal').remove()" style="margin-top:20px;width:100%;padding:10px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#fff;font-weight:600;cursor:pointer;font-size:0.9rem;">Close</button>
+    </div>
+  `;
+  modal.style.display = 'flex';
+};

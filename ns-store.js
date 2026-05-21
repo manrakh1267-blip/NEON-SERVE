@@ -1669,7 +1669,9 @@ const NSStore = (() => {
   }
 
   async function createEmployee(empData) {
-    const { data, error } = await supabase.from('employees').insert([empData]).select();
+    // Always inject created_at so the insert works even without a DB default
+    const payload = { ...empData, created_at: new Date().toISOString() };
+    const { data, error } = await supabase.from('employees').insert([payload]).select();
     if (error) { console.error('Error creating employee:', error); return null; }
     return data[0];
   }
