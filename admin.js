@@ -2005,9 +2005,11 @@ window.adminViewViolationChat = async function(orderId, violationId) {
   modal.classList.remove('hidden');
 
   try {
+    let viol = null;
     // Fetch violation details for the banner
     if (violationId) {
-      const { data: viol } = await NSStore.supabase.from('chat_violations').select('*').eq('id', violationId).single();
+      const { data } = await NSStore.supabase.from('chat_violations').select('*').eq('id', violationId).single();
+      viol = data;
       if (viol) {
         const typeLabel   = viol.violation_type === 'phone_number' ? '📞 Phone Number Detected' : '🚫 Forbidden Keyword Detected';
         const senderName  = viol.sender_role === 'serviceman'
@@ -2039,16 +2041,29 @@ window.adminViewViolationChat = async function(orderId, violationId) {
 
     if (error) throw error;
 
-    if (!msgs || msgs.length === 0) {
-      msgsEl.innerHTML = '<div style="text-align:center;color:var(--adm-text-muted);padding:32px;">No messages found for this order.</div>';
-      return;
+    // Filter real chat messages — skip system/automated warnings
+    const realMsgs = (msgs || []).filter(m => m.senderrole !== 'system' && m.senderid !== 'system');
+
+    // Chronologically inject the blocked message if found
+    if (viol && viol.message_text) {
+      realMsgs.push({
+        isBlockedPlaceholder: true,
+        createdat: viol.violated_at,
+        senderrole: viol.sender_role,
+        text: viol.message_text,
+        photos: []
+      });
     }
 
-    // Render real chat messages — skip system/automated warnings
-    const realMsgs = msgs.filter(m => m.senderrole !== 'system' && m.senderid !== 'system');
+    // Sort the combined array chronologically
+    realMsgs.sort((a, b) => {
+      const timeA = a.createdat ? new Date(a.createdat).getTime() : 0;
+      const timeB = b.createdat ? new Date(b.createdat).getTime() : 0;
+      return timeA - timeB;
+    });
 
     if (realMsgs.length === 0) {
-      msgsEl.innerHTML = '<div style="text-align:center;color:var(--adm-text-muted);padding:32px;">No real user messages found for this order.</div>';
+      msgsEl.innerHTML = '<div style="text-align:center;color:var(--adm-text-muted);padding:32px;">No messages found for this order.</div>';
       return;
     }
 
@@ -2057,20 +2072,32 @@ window.adminViewViolationChat = async function(orderId, violationId) {
       const time      = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
       const dateStr   = m.createdat ? new Date(m.createdat).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '';
       const align     = isSM ? 'flex-end' : 'flex-start';
-      const label     = isSM ? '👷 Serviceman' : '👤 Customer';
-      const labelColor = isSM ? 'color:var(--cyan)' : 'color:var(--amber)';
-      const bgGrad    = isSM
+      
+      let label = isSM ? '👷 Serviceman' : '👤 Customer';
+      let labelColor = isSM ? 'color:var(--cyan)' : 'color:var(--amber)';
+      let bgGrad = isSM
         ? 'background:linear-gradient(135deg,rgba(0,245,255,.18),rgba(0,255,136,.12));border:1px solid rgba(0,245,255,.2);'
         : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
+
+      if (m.isBlockedPlaceholder) {
+        label = isSM ? '🚫 Blocked (Serviceman)' : '🚫 Blocked (Customer)';
+        labelColor = 'color:#ff4d4d;font-weight:700;';
+        bgGrad = 'background:rgba(255,77,77,0.11);border:1px dashed rgba(255,77,77,0.55);';
+      }
 
       const photosHtml = (m.photos || []).map(p =>
         `<img src="${p}" style="max-width:160px;border-radius:8px;margin-top:6px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`
       ).join('');
 
-      return `<div style="display:flex;flex-direction:column;align-items:${align};gap:2px;margin-bottom:4px;">
+      const textHtml = m.isBlockedPlaceholder
+        ? `<div style="color:#ff6666;font-size:.65rem;font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">⚠️ Blocked message (never sent)</div>
+           <span style="font-family:monospace;background:rgba(255,77,77,0.18);padding:3px 6px;border-radius:4px;display:inline-block;word-break:break-all;color:#ffcccc;">"${m.text}"</span>`
+        : (m.text ? m.text : '');
+
+      return `<div style="display:flex;flex-direction:column;align-items:${align};gap:2px;margin-bottom:12px;">
         <div style="font-size:.65rem;${labelColor};margin-bottom:1px;font-weight:600;">${label}</div>
         <div style="${bgGrad}border-radius:12px;padding:9px 13px;font-size:.85rem;color:#fff;max-width:82%;word-break:break-word;line-height:1.45;">
-          ${m.text ? m.text : ''}${photosHtml}
+          ${textHtml}${photosHtml}
         </div>
         <div style="font-size:.62rem;color:var(--adm-text-muted);">${dateStr} · ${time}</div>
       </div>`;
