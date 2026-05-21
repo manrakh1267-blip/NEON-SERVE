@@ -67,6 +67,7 @@ async function initApp() {
       showToast('New customer registration! Refreshing...', 'info');
       setTimeout(() => initApp(), 1000);
     });
+    
     channel.on('postgres_changes', { event: '*', schema: 'public', table: 'servicemen' }, payload => {
       showToast('Serviceman profile updated! Refreshing...', 'info');
       setTimeout(() => initApp(), 1000);
@@ -97,6 +98,7 @@ const PAGE_TITLES = {
   'chat-safety': ['Chat Safety Monitor', 'Logs of flagged phone numbers and forbidden keywords in chats'],
   analytics:     ['Advanced Analytics & Reports', 'Detailed Pincode, Serviceman, and Customer Statistics (Exportable)'],
   ai:            ['AI Insights', 'Bookings trends, rejection analysis, chat risk and off-deal signals'],
+  support:       ['Support Team', 'Manage support team employee accounts'],
 };
 function setupNavigation() {
   document.querySelectorAll('.adm-nav-item[data-panel]').forEach(btn => {
@@ -130,8 +132,9 @@ function switchPanel(name) {
   if (name === 'b2b-history') loadB2BHistory();
   // Load Chat Safety when panel is opened
   if (name === 'chat-safety') loadChatViolations();
+  // Load Support Team when panel is opened
+  if (name === 'support') renderSupportTeam();
 }
-
 /* ── ADVANCED ANALYTICS & REPORTS ───────────────────────── */
 function switchAnalyticsTab(tabId) {
   document.querySelectorAll('#panel-analytics .adm-tab').forEach(t => t.classList.remove('active'));
