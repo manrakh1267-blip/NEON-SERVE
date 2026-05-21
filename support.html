@@ -230,6 +230,31 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    @keyframes rowSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+        background: rgba(0, 245, 255, 0.15) !important;
+      }
+      50% {
+        background: rgba(0, 245, 255, 0.08) !important;
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .animate-row {
+      animation: rowSlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseSLA {
+      0% { text-shadow: 0 0 4px rgba(255,77,77,0); color: var(--red); }
+      100% { text-shadow: 0 0 8px rgba(255,77,77,0.6); color: #ff6b6b; }
+    }
+    .sla-pulse-text {
+      animation: pulseSLA 2s infinite alternate;
+    }
   </style>
 </head>
 <body>
@@ -264,6 +289,7 @@
         <li class="adm-nav-item active" data-tab="cs-feedback" onclick="switchSupportTab('cs-feedback', this)">📞 Post-Booking Feedback</li>
         <li class="adm-nav-item" data-tab="cs-cancellations" onclick="switchSupportTab('cs-cancellations', this)">❌ Cancellations</li>
         <li class="adm-nav-item" data-tab="cs-violations" onclick="switchSupportTab('cs-violations', this)">⚠️ Chat Violations</li>
+        <li class="adm-nav-item" data-tab="cs-escalations" onclick="switchSupportTab('cs-escalations', this)">🚨 Abandoned SLA <span id="badge-cs-escalations" class="adm-badge" style="display:none; background:var(--red); color:#fff; font-size:0.68rem; font-weight:700; padding:2px 6px; border-radius:10px; margin-left:6px; vertical-align:middle;">0</span></li>
         <li class="adm-nav-item" data-tab="ss-lookup" onclick="switchSupportTab('ss-lookup', this)">🔍 Serviceman Lookup</li>
       </ul>
       
@@ -339,6 +365,32 @@
               <table class="adm-table">
                 <thead><tr><th>TIME</th><th>SENDER</th><th>ROLE</th><th>TYPE</th><th>BLOCKED MESSAGE</th><th>ORDER ID</th><th>STATUS</th><th>ACTION</th></tr></thead>
                 <tbody id="tbody-cs-violations"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cs-escalations" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title" style="color:var(--red) !important;">🚨 Abandoned Booking Escalations (>15m Pending)</h2></div>
+          <div class="adm-card-body" style="padding: 24px;">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">These bookings have been stuck in <strong>PENDING</strong> status for over 15 minutes because no matching servicemen accepted or were available in their pincode. Support agents should call the customer immediately or manually assign any active serviceman using the override below.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>ORDER ID</th>
+                    <th>CUSTOMER</th>
+                    <th>SERVICE TYPE</th>
+                    <th>PINCODE</th>
+                    <th>CREATED AT</th>
+                    <th>PENDING TIME</th>
+                    <th>MANUAL OVERRIDE ASSIGNMENT</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-cs-escalations"></tbody>
               </table>
             </div>
           </div>

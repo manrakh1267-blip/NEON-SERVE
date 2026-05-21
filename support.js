@@ -3,6 +3,9 @@ let allOrders = [];
 let allViolations = [];
 let allServicemen = [];
 let allCustomers = [];
+let ordersChannel = null;
+let violationsChannel = null;
+let recentlyUpdatedIds = new Set();
 
 window.onload = initSupport;
 
@@ -63,6 +66,11 @@ async function loginEmployee() {
 }
 
 function logoutEmployee() {
+  cleanupRealtimeListeners();
+  if (window.csEscalationInterval) {
+    clearInterval(window.csEscalationInterval);
+    window.csEscalationInterval = null;
+  }
   localStorage.removeItem('neon_employee');
   currentEmployee = null;
   showToast('Logged out successfully', 'info');
@@ -81,9 +89,18 @@ function setupDashboard() {
   // Default tab
   if (isCS) {
     switchSupportTab('cs-feedback', document.querySelector('[data-tab="cs-feedback"]'));
+    if (window.csEscalationInterval) clearInterval(window.csEscalationInterval);
+    window.csEscalationInterval = setInterval(() => {
+      if (currentEmployee && currentEmployee.role === 'customer_support') {
+        renderCSEscalations();
+      }
+    }, 30000);
   } else {
     switchSupportTab('ss-offdeal', document.querySelector('[data-tab="ss-offdeal"]'));
   }
+  
+  // Set up Supabase Realtime WebSockets
+  setupRealtimeListeners();
   
   loadDashboardData(true);
 }
@@ -128,6 +145,7 @@ async function loadDashboardData(silent = false) {
     renderCSFeedback();
     renderCSCancellations();
     renderCSViolations();
+    renderCSEscalations();
   } else {
     renderSSOffdeal();
     renderSSRejections();
@@ -255,6 +273,127 @@ function renderCSViolations() {
     </tr>`;
   }).join('');
 }
+
+// -----------------------------------------
+// ABANDONED BOOKING ESCALATION (SLA)
+// -----------------------------------------
+function renderCSEscalations() {
+  const tbody = document.getElementById('tbody-cs-escalations');
+  const badge = document.getElementById('badge-cs-escalations');
+  if (!tbody) return;
+
+  const now = Date.now();
+  const fifteenMins = 15 * 60 * 1000;
+  
+  // Filter orders stuck in pending for more than 15 minutes
+  const escalated = allOrders.filter(o => {
+    if (o.status !== 'pending') return false;
+    const rawCreated = o.createdAt || o.created_at;
+    if (!rawCreated) return false;
+    const elapsed = now - new Date(rawCreated).getTime();
+    return elapsed > fifteenMins;
+  });
+
+  // Update Badge
+  if (badge) {
+    if (escalated.length > 0) {
+      badge.textContent = escalated.length;
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  if (escalated.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 32px; color: var(--text-s);">✅ No bookings breaching 15-minute SLA</td></tr>';
+    return;
+  }
+
+  // Active servicemen for the dropdown
+  const activeSMs = allServicemen.filter(s => s.status === 'active');
+  // Sort alphabetically by name
+  activeSMs.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+  tbody.innerHTML = escalated.map(o => {
+    const rawCreated = o.createdAt || o.created_at;
+    const elapsedMs = now - new Date(rawCreated).getTime();
+    const elapsedMins = Math.floor(elapsedMs / 60000);
+    const createdTimeStr = new Date(rawCreated).toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    // Generate dropdown options
+    const optionsHtml = activeSMs.map(sm => {
+      const coversPincode = sm.pincs && sm.pincs.includes(o.pincode);
+      const coverageLabel = coversPincode ? '✓ Covers pincode' : '❌ Out of pincode';
+      return `<option value="${sm.id}">${sm.name} (${sm.id}) — ${coverageLabel}</option>`;
+    }).join('');
+
+    const dropdown = `
+      <div style="display:flex; align-items:center; gap:6px;">
+        <select id="override-sm-${o.id}" style="padding: 6px 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; font-family: inherit; font-size: 0.8rem; outline: none; max-width: 180px;">
+          <option value="">-- Select Serviceman --</option>
+          ${optionsHtml}
+        </select>
+        <button class="adm-btn adm-btn-primary" style="padding:6px 12px; font-size:0.75rem; margin-top:0;" onclick="overrideAssignment('${o.id}')">Assign</button>
+      </div>
+    `;
+
+    const isRecent = recentlyUpdatedIds.has(o.id);
+    const animClass = isRecent ? 'class="animate-row"' : '';
+
+    return `
+      <tr ${animClass} style="border-bottom:1px solid rgba(255,255,255,.04);">
+        <td style="color:var(--cyan);font-family:monospace;font-weight:600; cursor:pointer;" onclick="openOrderModal('${o.id}')">${o.id}</td>
+        <td style="font-weight:600;color:#fff;">${o.customerName || 'Unknown'}</td>
+        <td>${o.service || '—'}</td>
+        <td><span style="font-family:monospace;color:var(--text-m);">${o.pincode || '—'}</span></td>
+        <td style="font-size:0.8rem;color:var(--text-s);">${createdTimeStr}</td>
+        <td style="color:var(--red); font-weight:700;" class="sla-pulse-text">${elapsedMins} mins ago</td>
+        <td>${dropdown}</td>
+        <td>
+          <button class="adm-btn" style="padding:6px 12px; font-size:0.75rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:#fff;" onclick="openOrderModal('${o.id}')">Details</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.overrideAssignment = async function(orderId) {
+  const selectEl = document.getElementById(`override-sm-${orderId}`);
+  if (!selectEl) return;
+  const smId = selectEl.value;
+  if (!smId) {
+    showToast('Please select a serviceman to assign', 'warning');
+    return;
+  }
+  
+  const sm = allServicemen.find(s => s.id === smId);
+  if (!sm) return;
+  
+  if (confirm(`Are you sure you want to manually assign ${sm.name} (${sm.id}) to Order ${orderId}?`)) {
+    try {
+      const nowIso = new Date().toISOString();
+      const success = await NSStore.updateOrderStatus(orderId, {
+        smId: sm.id,
+        smName: sm.name,
+        status: 'assigned',
+        assignedAt: nowIso
+      });
+      if (success) {
+        showToast(`Manually assigned ${sm.name} to order ${orderId}`, 'success');
+        await loadDashboardData(true);
+      } else {
+        showToast('Failed to assign serviceman', 'error');
+      }
+    } catch (e) {
+      showToast('Error: ' + e.message, 'error');
+    }
+  }
+};
 
 // -----------------------------------------
 // SERVICEMAN SUPPORT RENDERING
@@ -1058,5 +1197,128 @@ function formatRejectionReason(reason) {
   }
   
   return cleanReason;
+}
+
+// -----------------------------------------
+// SUPABASE REALTIME WEB-SOCKET LISTENERS
+// -----------------------------------------
+function setupRealtimeListeners() {
+  if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
+  
+  // Unsubscribe first to avoid duplicate listeners
+  cleanupRealtimeListeners();
+  
+  ordersChannel = NSStore.supabase
+    .channel('support-orders-channel')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
+      handleRealtimeOrderChange(payload);
+    })
+    .subscribe();
+    
+  violationsChannel = NSStore.supabase
+    .channel('support-violations-channel')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_violations' }, payload => {
+      handleRealtimeViolationChange(payload);
+    })
+    .subscribe();
+}
+
+function cleanupRealtimeListeners() {
+  if (typeof NSStore !== 'undefined' && NSStore.supabase) {
+    if (ordersChannel) {
+      NSStore.supabase.removeChannel(ordersChannel);
+      ordersChannel = null;
+    }
+    if (violationsChannel) {
+      NSStore.supabase.removeChannel(violationsChannel);
+      violationsChannel = null;
+    }
+  }
+}
+
+async function handleRealtimeOrderChange(payload) {
+  const { eventType, new: newRow, old: oldRow } = payload;
+  
+  if (eventType === 'INSERT') {
+    const idx = allOrders.findIndex(o => o.id === newRow.id);
+    if (idx === -1) {
+      allOrders.unshift(newRow);
+      recentlyUpdatedIds.add(newRow.id);
+      setTimeout(() => { recentlyUpdatedIds.delete(newRow.id); }, 3000);
+    }
+  } else if (eventType === 'UPDATE') {
+    const idx = allOrders.findIndex(o => o.id === newRow.id);
+    if (idx !== -1) {
+      allOrders[idx] = newRow;
+    } else {
+      allOrders.unshift(newRow);
+    }
+    recentlyUpdatedIds.add(newRow.id);
+    setTimeout(() => { recentlyUpdatedIds.delete(newRow.id); }, 3000);
+    
+    // Auto-update order details modal if currently open for this order
+    const modal = document.getElementById('order-modal');
+    if (modal && !modal.classList.contains('hidden')) {
+      const modalTitle = document.getElementById('order-modal-title').textContent;
+      if (modalTitle.includes(newRow.id)) {
+        openOrderModal(newRow.id);
+      }
+    }
+  } else if (eventType === 'DELETE') {
+    allOrders = allOrders.filter(o => o.id !== oldRow.id);
+  }
+  
+  // Re-render UI
+  if (currentEmployee) {
+    if (currentEmployee.role === 'customer_support') {
+      renderCSFeedback();
+      renderCSCancellations();
+      renderCSViolations();
+      renderCSEscalations();
+    } else if (currentEmployee.role === 'serviceman_support') {
+      renderSSOffdeal();
+      renderSSRejections();
+      renderSSIssues();
+    }
+    populateLookupDropdown();
+    // Re-render lookup details if currently viewing an SM
+    const select = document.getElementById('lookup-sm-select');
+    if (select && select.value) {
+      window.renderLookupDetails(select.value);
+    }
+  }
+}
+
+function handleRealtimeViolationChange(payload) {
+  const { eventType, new: newRow, old: oldRow } = payload;
+  
+  if (eventType === 'INSERT') {
+    const idx = allViolations.findIndex(v => v.id === newRow.id);
+    if (idx === -1) {
+      allViolations.unshift(newRow);
+      recentlyUpdatedIds.add(newRow.id);
+      setTimeout(() => { recentlyUpdatedIds.delete(newRow.id); }, 3000);
+    }
+  } else if (eventType === 'UPDATE') {
+    const idx = allViolations.findIndex(v => v.id === newRow.id);
+    if (idx !== -1) {
+      allViolations[idx] = newRow;
+    } else {
+      allViolations.unshift(newRow);
+    }
+    recentlyUpdatedIds.add(newRow.id);
+    setTimeout(() => { recentlyUpdatedIds.delete(newRow.id); }, 3000);
+  } else if (eventType === 'DELETE') {
+    allViolations = allViolations.filter(v => v.id !== oldRow.id);
+  }
+  
+  // Re-render safety components
+  if (currentEmployee) {
+    if (currentEmployee.role === 'customer_support') {
+      renderCSViolations();
+    } else if (currentEmployee.role === 'serviceman_support') {
+      renderSSOffdeal();
+    }
+  }
 }
 
