@@ -312,17 +312,50 @@ function renderSSRejections() {
     return;
   }
   
+  // Sort orders descending by the timestamp of their latest rejection log
+  rejectedOrders.sort((a, b) => {
+    const timeA = new Date(a.rejectionLog[a.rejectionLog.length - 1].timestamp || 0).getTime();
+    const timeB = new Date(b.rejectionLog[b.rejectionLog.length - 1].timestamp || 0).getTime();
+    return timeB - timeA;
+  });
+  
   let html = '';
   rejectedOrders.forEach(o => {
-    o.rejectionLog.forEach(r => {
+    const latestRejection = o.rejectionLog[o.rejectionLog.length - 1];
+    const latestSm = allServicemen.find(s => s.id === latestRejection.smId);
+    const latestName = latestSm ? latestSm.name : latestRejection.smId;
+    
+    // Build transfer chain names
+    const chainNames = o.rejectionLog.map(r => {
       const sm = allServicemen.find(s => s.id === r.smId);
-      html += `<tr style="cursor:pointer;" onclick="openOrderModal('${o.id}')">
-        <td style="font-weight:600;color:#fff;">${sm ? sm.name : r.smId}</td>
-        <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
-        <td style="color:var(--red);">${formatRejectionReason(r.reason)}</td>
-        <td style="font-size:0.8rem;color:var(--text-s);">${new Date(r.timestamp || Date.now()).toLocaleDateString()}</td>
-      </tr>`;
+      return sm ? sm.name.split(' ')[0] : r.smId;
     });
+    
+    let chainStr = chainNames.join(' ➔ ');
+    if (chainNames.length > 4) {
+      chainStr = `${chainNames[0]} ➔ ${chainNames[1]} ➔ ... ➔ ${chainNames[chainNames.length - 1]}`;
+    }
+    
+    let smDisplay = `<div style="font-weight:600;color:#fff;">${latestName}</div>`;
+    if (chainNames.length > 1) {
+      smDisplay += `<div style="font-size:0.72rem;color:var(--text-s);margin-top:2px;" title="${chainNames.join(' ➔ ')}">Chain: ${chainStr}</div>`;
+    }
+    
+    // Latest reason and total attempts badge
+    const attemptsCount = o.rejectionLog.length;
+    const badgeMarkup = attemptsCount > 1 
+      ? `<span class="adm-badge" style="padding: 2px 7px; border-radius: 99px; background: rgba(255,77,77,0.12); border: 1px solid rgba(255,77,77,0.25); color: #ff4d4d; font-size: 0.65rem; margin-left: 6px; font-weight: bold;">${attemptsCount} Attempts</span>`
+      : '';
+      
+    html += `<tr style="cursor:pointer;border-bottom:1px solid rgba(255,255,255,.04);" onclick="openOrderModal('${o.id}')" onmouseenter="this.style.background='rgba(0,245,255,0.04)'" onmouseleave="this.style.background=''">
+      <td>${smDisplay}</td>
+      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
+      <td style="color:var(--red);font-weight:500;display:flex;align-items:center;gap:4px;">
+        <span>${formatRejectionReason(latestRejection.reason)}</span>
+        ${badgeMarkup}
+      </td>
+      <td style="font-size:0.8rem;color:var(--text-s);">${new Date(latestRejection.timestamp || Date.now()).toLocaleDateString()}</td>
+    </tr>`;
   });
   
   tbody.innerHTML = html;
@@ -444,6 +477,46 @@ window.openOrderModal = async function(id) {
         ${o.feedback.comment ? `<strong>Customer Comment:</strong> "${o.feedback.comment}"` : ''}
       </div>
     </div>` : ''}
+    
+    <!-- Reassignment Rejection Timeline -->
+    ${(o.rejectionLog && o.rejectionLog.length > 0) ? (() => {
+      const timelineItems = o.rejectionLog.map((r, idx) => {
+        const sm = allServicemen.find(s => s.id === r.smId);
+        const smName = sm ? sm.name : r.smId;
+        const formattedDate = r.timestamp 
+          ? new Date(r.timestamp).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', hour12:true})
+          : '—';
+        
+        return `
+          <div style="display:flex;gap:12px;position:relative;padding-bottom:12px;">
+            <!-- Timeline Line -->
+            ${idx < o.rejectionLog.length - 1 ? `<div style="position:absolute;left:9px;top:20px;bottom:0;width:2px;background:rgba(255,255,255,0.06);"></div>` : ''}
+            <!-- Timeline Dot -->
+            <div style="width:20px;height:20px;border-radius:50%;background:rgba(255,77,77,0.12);border:2px solid #ff4d4d;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:bold;color:#ff4d4d;flex-shrink:0;z-index:2">${idx + 1}</div>
+            <!-- Timeline Content -->
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+                <span style="font-size:0.82rem;font-weight:600;color:#fff;">${smName}</span>
+                <span style="font-size:0.7rem;color:var(--text-s);margin-left:auto">${formattedDate}</span>
+              </div>
+              <div style="font-size:0.77rem;color:var(--text-m);">${formatRejectionReason(r.reason)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      return `
+        <div style="margin-top:20px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:14px;">
+          <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--red);margin-bottom:12px;font-weight:bold;display:flex;align-items:center;gap:6px;">
+            <span>🚫 Reassignment & Rejection Timeline</span>
+            <span style="padding:2px 8px;border-radius:99px;font-size:.65rem;background:rgba(255,77,77,0.12);border:1px solid rgba(255,77,77,0.25);color:#ff4d4d;font-weight:bold;margin-left:auto;">${o.rejectionLog.length} Attempts</span>
+          </div>
+          <div style="max-height:220px;overflow-y:auto;padding-right:4px;">
+            ${timelineItems}
+          </div>
+        </div>
+      `;
+    })() : ''}
   `;
   document.getElementById('order-modal').classList.remove('hidden');
 };
