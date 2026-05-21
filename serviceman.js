@@ -1680,6 +1680,13 @@ function buildMsgRow(m, myId, initials) {
     const t = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '';
     return `<div style="width:100%;margin:6px 0;padding:10px 14px;border-radius:10px;background:rgba(255,77,77,0.10);border:1.5px solid rgba(255,77,77,0.3);color:#ff9999;font-size:.8rem;line-height:1.5;display:flex;align-items:flex-start;gap:8px;"><span style="font-size:1rem;flex-shrink:0;">🛡️</span><div style="flex:1;"><div>${m.text||''}</div><div style="font-size:.65rem;color:rgba(255,153,153,0.6);margin-top:4px;">${t} · NeonServe Safety</div></div></div>`;
   }
+  const isSupport = m.senderrole === 'support' || m.senderrole === 'admin';
+  if (isSupport) {
+    const time = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+    const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
+    const bubbleStyle = 'background:rgba(255,51,102,0.15); border:1px solid rgba(255,51,102,0.3);';
+    return `<div style="display:flex;gap:8px;align-items:flex-end;flex-direction:row;margin:8px 0;"><div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff3366,#ff0055);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:#fff;flex-shrink:0;">🛡️</div><div style="max-width:65%;display:flex;flex-direction:column;gap:2px;">${m.text ? `<div style="${bubbleStyle}border-radius:12px;padding:8px 12px;font-size:.87rem;color:#fff;box-shadow: 0 4px 12px rgba(255,51,102,0.15);"><strong style="color:#ff3366;font-size:.72rem;display:block;margin-bottom:2px;letter-spacing:0.5px;">🛡️ SUPPORT TEAM</strong>${m.text}</div>` : ''}${photosHtml}<div style="font-size:.68rem;color:#ff99bb;margin-left:4px;">${time}</div></div></div>`;
+  }
   const isMe = m.senderid === myId || m.senderrole === 'serviceman';
   const side = isMe ? 'me' : 'them';
   const avatar = isMe ? (SM_USER?.firstName?.[0] || 'S') : (initials?.[0] || 'C');

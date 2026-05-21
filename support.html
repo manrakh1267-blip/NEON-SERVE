@@ -290,6 +290,7 @@
         <li class="adm-nav-item" data-tab="cs-cancellations" onclick="switchSupportTab('cs-cancellations', this)">❌ Cancellations</li>
         <li class="adm-nav-item" data-tab="cs-violations" onclick="switchSupportTab('cs-violations', this)">⚠️ Chat Violations</li>
         <li class="adm-nav-item" data-tab="cs-escalations" onclick="switchSupportTab('cs-escalations', this)">🚨 Abandoned SLA <span id="badge-cs-escalations" class="adm-badge" style="display:none; background:var(--red); color:#fff; font-size:0.68rem; font-weight:700; padding:2px 6px; border-radius:10px; margin-left:6px; vertical-align:middle;">0</span></li>
+        <li class="adm-nav-item" data-tab="cs-support-requests" onclick="switchSupportTab('cs-support-requests', this)">🛡️ Active Support Requests <span id="badge-cs-support-requests" class="adm-badge" style="display:none; background:var(--red); color:#fff; font-size:0.68rem; font-weight:700; padding:2px 6px; border-radius:10px; margin-left:6px; vertical-align:middle;">0</span></li>
         <li class="adm-nav-item" data-tab="ss-lookup" onclick="switchSupportTab('ss-lookup', this)">🔍 Serviceman Lookup</li>
       </ul>
       
@@ -365,6 +366,21 @@
               <table class="adm-table">
                 <thead><tr><th>TIME</th><th>SENDER</th><th>ROLE</th><th>TYPE</th><th>BLOCKED MESSAGE</th><th>ORDER ID</th><th>STATUS</th><th>ACTION</th></tr></thead>
                 <tbody id="tbody-cs-violations"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cs-support-requests" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header" style="border-bottom:1px solid rgba(255, 51, 102, 0.2); background:rgba(255, 51, 102, 0.03);"><h2 class="adm-card-title" style="color:#ff3366 !important; display:flex; align-items:center; gap:8px;">🛡️ Active Support Requests (via @support)</h2></div>
+          <div class="adm-card-body" style="padding: 24px;">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">These are active bookings where the customer has explicitly typed <strong style="color:#ff3366; background:rgba(255,51,102,0.1); padding:2px 6px; border-radius:4px; font-family:monospace;">@support</strong> to summon assistance. Support agents can enter their live chat directly.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>TIME SUMMONED</th><th>ORDER ID</th><th>CUSTOMER</th><th>SERVICEMAN</th><th>SUMMON MESSAGE</th><th>ORDER STATUS</th><th>ACTION</th></tr></thead>
+                <tbody id="tbody-cs-support-requests"></tbody>
               </table>
             </div>
           </div>
@@ -624,8 +640,15 @@
       <div id="chat-review-messages" style="flex:1;overflow-y:auto;padding:16px 24px;display:flex;flex-direction:column;gap:10px;min-height:200px;">
         <div style="text-align:center;color:var(--text-s);padding:32px;">Loading messages...</div>
       </div>
-      <div style="flex-shrink:0;padding:14px 24px;border-top:1px solid rgba(255,255,255,0.06);text-align:center;">
-        <span style="font-size:.72rem;color:var(--text-s);">Read-only view • Support cannot send messages</span>
+      <div style="flex-shrink:0;padding:12px 20px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(10,12,18,0.9);display:flex;align-items:center;gap:10px;">
+        <input type="text" id="chat-review-input" placeholder="Type a message as Support Team..." 
+          style="flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,51,102,.2);color:#fff;border-radius:10px;padding:10px 14px;font-size:.85rem;outline:none;transition:border-color 0.2s;"
+          onfocus="this.style.borderColor='rgba(255,51,102,.6)'" onblur="this.style.borderColor='rgba(255,51,102,.2)'" />
+        <button id="chat-review-send" onclick="sendSupportChatMessage()"
+          style="background:linear-gradient(135deg,#ff3366,#ff0055);border:none;border-radius:10px;padding:10px 16px;cursor:pointer;color:#fff;font-weight:700;font-size:.82rem;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(255,51,102,0.3);transition:transform 0.1s;"
+          onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
+          Send 🛡️
+        </button>
       </div>
     </div>
   </div>

@@ -5,6 +5,7 @@ let allServicemen = [];
 let allCustomers = [];
 let ordersChannel = null;
 let violationsChannel = null;
+let messagesChannel = null;
 let recentlyUpdatedIds = new Set();
 
 window.onload = initSupport;
@@ -146,6 +147,7 @@ async function loadDashboardData(silent = false) {
     renderCSCancellations();
     renderCSViolations();
     renderCSEscalations();
+    renderCSSupportRequests();
   } else {
     renderSSOffdeal();
     renderSSRejections();
@@ -207,6 +209,92 @@ async function markFeedbackDone(orderId) {
     showToast('Failed to update feedback status', 'error');
   }
   loadDashboardData(true); // refresh UI silently
+}
+
+async function renderCSSupportRequests() {
+  const tbody = document.getElementById('tbody-cs-support-requests');
+  const badge = document.getElementById('badge-cs-support-requests');
+  if (!tbody) return;
+
+  try {
+    if (!NSStore.supabase) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 24px; color: var(--text-s);">Supabase not initialized</td></tr>';
+      return;
+    }
+
+    // Fetch messages containing "@support"
+    const { data: msgs, error } = await NSStore.supabase
+      .from('messages')
+      .select('*')
+      .ilike('text', '%@support%')
+      .order('createdat', { ascending: false });
+
+    if (error) throw error;
+
+    // Filter to active bookings only (status is not completed and not cancelled)
+    const activeOrdersMap = new Map();
+    allOrders.forEach(o => {
+      if (o.status !== 'completed' && o.status !== 'cancelled') {
+        activeOrdersMap.set(o.id, o);
+      }
+    });
+
+    // Group / de-duplicate by orderId to show the latest summon for each active order
+    const activeRequests = [];
+    const seenOrders = new Set();
+
+    (msgs || []).forEach(m => {
+      if (activeOrdersMap.has(m.orderid) && !seenOrders.has(m.orderid)) {
+        seenOrders.add(m.orderid);
+        const order = activeOrdersMap.get(m.orderid);
+        activeRequests.push({
+          msg: m,
+          order: order
+        });
+      }
+    });
+
+    // Update the sidebar badge count
+    if (badge) {
+      if (activeRequests.length > 0) {
+        badge.textContent = activeRequests.length;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    if (activeRequests.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 24px; color: var(--text-s);">No active support requests</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = activeRequests.map(req => {
+      const o = req.order;
+      const m = req.msg;
+      const time = m.createdat ? new Date(m.createdat).toLocaleString('en-IN') : '—';
+      const orderStatus = o.status || 'Active';
+      const custName = o.customerName || 'Unknown Customer';
+      const smName = o.smName || 'Not Assigned';
+      const msgText = m.text || '';
+
+      return `<tr>
+        <td style="font-size:0.8rem;color:var(--text-s);">${time}</td>
+        <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
+        <td style="font-weight:600;color:#fff;">${custName}</td>
+        <td style="color:var(--cyan);">${smName}</td>
+        <td style="font-family:monospace;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${msgText.replace(/"/g, '&quot;')}">${msgText}</td>
+        <td><span class="adm-badge adm-badge-cyan" style="padding:4px 10px; border-radius:99px; font-size:0.72rem; font-weight:600; text-transform:uppercase;">${orderStatus}</span></td>
+        <td>
+          <button class="adm-btn adm-btn-primary" style="padding:6px 12px;font-size:0.75rem;background:linear-gradient(135deg,#ff3366,#ff0055) !important;box-shadow: 0 2px 12px rgba(255, 51, 102, 0.25) !important;" onclick="supportViewViolationChat('${o.id}')">🛡️ Enter Chat</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+  } catch(e) {
+    console.error('Failed to render support requests:', e);
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 24px; color: var(--red);">Error: ${e.message}</td></tr>`;
+  }
 }
 
 function renderCSCancellations() {
@@ -750,6 +838,49 @@ window.closeOrderModal = function() {
   document.getElementById('order-modal').classList.add('hidden');
 };
 
+function buildReviewMsgRow(m) {
+  const isSM      = m.senderrole === 'serviceman';
+  const isSupport = m.senderrole === 'support' || m.senderrole === 'admin';
+  const time      = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+  const dateStr   = m.createdat ? new Date(m.createdat).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '';
+  const align     = isSM ? 'flex-end' : 'flex-start';
+  
+  let label = isSM ? '👷 Serviceman' : '👤 Customer';
+  let labelColor = isSM ? 'color:var(--cyan)' : 'color:var(--amber)';
+  let bgGrad = isSM
+    ? 'background:linear-gradient(135deg,rgba(0,245,255,.18),rgba(0,255,136,.12));border:1px solid rgba(0,245,255,.2);'
+    : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
+
+  if (isSupport) {
+    label = m.senderrole === 'admin' ? '🛡️ Admin' : '🛡️ Support Team';
+    labelColor = 'color:#ff3366;font-weight:700;';
+    bgGrad = 'background:rgba(255,51,102,0.15); border:1px solid rgba(255,51,102,0.3);';
+  }
+
+  if (m.isBlockedPlaceholder) {
+    label = isSM ? '🚫 Blocked (Serviceman)' : '🚫 Blocked (Customer)';
+    labelColor = 'color:#ff4d4d;font-weight:700;';
+    bgGrad = 'background:rgba(255,77,77,0.11);border:1px dashed rgba(255,77,77,0.55);';
+  }
+
+  const photosHtml = (m.photos || []).map(p =>
+    `<img src="${p}" style="max-width:160px;border-radius:8px;margin-top:6px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`
+  ).join('');
+
+  const textHtml = m.isBlockedPlaceholder
+    ? `<div style="color:#ff6666;font-size:.65rem;font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">⚠️ Blocked message (never sent)</div>
+       <span style="font-family:monospace;background:rgba(255,77,77,0.18);padding:3px 6px;border-radius:4px;display:inline-block;word-break:break-all;color:#ffcccc;">"${m.text}"</span>`
+    : (m.text ? m.text : '');
+
+  return `<div style="display:flex;flex-direction:column;align-items:${align};gap:2px;margin-bottom:12px;">
+    <div style="font-size:.65rem;${labelColor};margin-bottom:1px;font-weight:600;">${label}</div>
+    <div style="${bgGrad}border-radius:12px;padding:9px 13px;font-size:.85rem;color:#fff;max-width:82%;word-break:break-word;line-height:1.45;">
+      ${textHtml}${photosHtml}
+    </div>
+    <div style="font-size:.62rem;color:var(--text-s);">${dateStr} · ${time}</div>
+  </div>`;
+}
+
 window.supportViewViolationChat = async function(orderId, violationId) {
   if (!orderId || orderId === 'undefined' || orderId === 'null') {
     showToast('No order ID linked to this violation.', 'error');
@@ -842,47 +973,42 @@ window.supportViewViolationChat = async function(orderId, violationId) {
 
     if (realMsgs.length === 0) {
       msgsEl.innerHTML = '<div style="text-align:center;color:var(--text-s);padding:32px;">No messages found for this order.</div>';
-      return;
+    } else {
+      msgsEl.innerHTML = realMsgs.map(m => buildReviewMsgRow(m)).join('');
     }
-
-    msgsEl.innerHTML = realMsgs.map(m => {
-      const isSM      = m.senderrole === 'serviceman';
-      const time      = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
-      const dateStr   = m.createdat ? new Date(m.createdat).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '';
-      const align     = isSM ? 'flex-end' : 'flex-start';
-      
-      let label = isSM ? '👷 Serviceman' : '👤 Customer';
-      let labelColor = isSM ? 'color:var(--cyan)' : 'color:var(--amber)';
-      let bgGrad = isSM
-        ? 'background:linear-gradient(135deg,rgba(0,245,255,.18),rgba(0,255,136,.12));border:1px solid rgba(0,245,255,.2);'
-        : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
-
-      if (m.isBlockedPlaceholder) {
-        label = isSM ? '🚫 Blocked (Serviceman)' : '🚫 Blocked (Customer)';
-        labelColor = 'color:#ff4d4d;font-weight:700;';
-        bgGrad = 'background:rgba(255,77,77,0.11);border:1px dashed rgba(255,77,77,0.55);';
-      }
-
-      const photosHtml = (m.photos || []).map(p =>
-        `<img src="${p}" style="max-width:160px;border-radius:8px;margin-top:6px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`
-      ).join('');
-
-      const textHtml = m.isBlockedPlaceholder
-        ? `<div style="color:#ff6666;font-size:.65rem;font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">⚠️ Blocked message (never sent)</div>
-           <span style="font-family:monospace;background:rgba(255,77,77,0.18);padding:3px 6px;border-radius:4px;display:inline-block;word-break:break-all;color:#ffcccc;">"${m.text}"</span>`
-        : (m.text ? m.text : '');
-
-      return `<div style="display:flex;flex-direction:column;align-items:${align};gap:2px;margin-bottom:12px;">
-        <div style="font-size:.65rem;${labelColor};margin-bottom:1px;font-weight:600;">${label}</div>
-        <div style="${bgGrad}border-radius:12px;padding:9px 13px;font-size:.85rem;color:#fff;max-width:82%;word-break:break-word;line-height:1.45;">
-          ${textHtml}${photosHtml}
-        </div>
-        <div style="font-size:.62rem;color:var(--text-s);">${dateStr} · ${time}</div>
-      </div>`;
-    }).join('');
 
     // Scroll to bottom
     msgsEl.scrollTop = msgsEl.scrollHeight;
+
+    // Setup active realtime websocket channels for active review modal
+    if (window._chatReviewActiveChannel) {
+      window._chatReviewActiveChannel.unsubscribe();
+      window._chatReviewActiveChannel = null;
+    }
+
+    window._chatReviewActiveOrderId = orderId;
+    window._chatReviewActiveChannel = NSStore.subscribeToMessages(orderId, (newMsg) => {
+      const el = document.getElementById('chat-review-messages');
+      if (el) {
+        if (el.innerHTML.includes('No messages found')) {
+          el.innerHTML = '';
+        }
+        el.insertAdjacentHTML('beforeend', buildReviewMsgRow(newMsg));
+        el.scrollTop = el.scrollHeight;
+      }
+    });
+
+    const chatInput = document.getElementById('chat-review-input');
+    if (chatInput) {
+      chatInput.value = '';
+      chatInput.onkeydown = (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          window.sendSupportChatMessage();
+        }
+      };
+      setTimeout(() => chatInput.focus(), 150);
+    }
 
     // Auto-mark as reviewed
     if (violationId) {
@@ -901,6 +1027,47 @@ window.supportViewViolationChat = async function(orderId, violationId) {
 window.closeChatReviewModal = function() {
   document.getElementById('chat-review-modal').classList.add('hidden');
   window._chatReviewViolationId = null;
+  if (window._chatReviewActiveChannel) {
+    window._chatReviewActiveChannel.unsubscribe();
+    window._chatReviewActiveChannel = null;
+  }
+  window._chatReviewActiveOrderId = null;
+};
+
+window.sendSupportChatMessage = async function() {
+  const input = document.getElementById('chat-review-input');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  const orderId = window._chatReviewActiveOrderId;
+  if (!orderId) {
+    showToast('No active chat session found.', 'error');
+    return;
+  }
+
+  const sendBtn = document.getElementById('chat-review-send');
+  if (sendBtn) sendBtn.disabled = true;
+
+  try {
+    // Send standard support team message
+    const sent = await NSStore.sendMessage({
+      orderId: orderId,
+      senderId: 'support',
+      senderRole: 'support',
+      text: text,
+      photos: []
+    });
+
+    if (sent) {
+      input.value = '';
+      // Locally append is already handled by supabase channel callback subscription!
+    }
+  } catch(e) {
+    showToast('Failed to send message: ' + e.message, 'error');
+  } finally {
+    if (sendBtn) sendBtn.disabled = false;
+    input.focus();
+  }
 };
 
 window.supportMarkViolationReviewed = async function(violationId) {
@@ -1257,6 +1424,13 @@ function setupRealtimeListeners() {
       handleRealtimeViolationChange(payload);
     })
     .subscribe();
+
+  messagesChannel = NSStore.supabase
+    .channel('support-messages-channel')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+      handleRealtimeMessageChange(payload);
+    })
+    .subscribe();
 }
 
 function cleanupRealtimeListeners() {
@@ -1268,6 +1442,10 @@ function cleanupRealtimeListeners() {
     if (violationsChannel) {
       NSStore.supabase.removeChannel(violationsChannel);
       violationsChannel = null;
+    }
+    if (messagesChannel) {
+      NSStore.supabase.removeChannel(messagesChannel);
+      messagesChannel = null;
     }
   }
 }
@@ -1355,6 +1533,13 @@ function handleRealtimeViolationChange(payload) {
     } else if (currentEmployee.role === 'serviceman_support') {
       renderSSOffdeal();
     }
+  }
+}
+
+async function handleRealtimeMessageChange(payload) {
+  const { new: newRow } = payload;
+  if (newRow && newRow.text && newRow.text.toLowerCase().includes('@support')) {
+    loadDashboardData(true);
   }
 }
 
