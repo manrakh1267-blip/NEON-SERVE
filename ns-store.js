@@ -1720,6 +1720,8 @@ const NSStore = (() => {
 
   window.NSStore = {
 
+    supabase,
+
     // Servicemen
 
     getServicemen,
