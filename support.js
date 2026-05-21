@@ -558,7 +558,7 @@ window.openOrderModal = async function(id) {
       const timerBadgeEl = document.getElementById('modal-timer-badge');
       
       if (diff <= 0) {
-        if (timerTextEl) timerTextEl.textContent = '00:00';
+        if (timerTextEl) timerTextEl.textContent = '00:00 (Auto-Transferring...)';
         if (timerBadgeEl) {
           timerBadgeEl.style.background = 'rgba(255,77,77,0.12)';
           timerBadgeEl.style.color = '#ff4d4d';
