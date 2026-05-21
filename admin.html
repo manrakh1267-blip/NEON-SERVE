@@ -2370,6 +2370,7 @@
                 <table class="adm-table" id="table-employees">
                   <thead>
                     <tr>
+                      <th>EMPLOYEE ID</th>
                       <th>USERNAME</th>
                       <th>ROLE</th>
                       <th>CREATED AT</th>
@@ -3620,6 +3621,10 @@
       <div class="adm-modal-body">
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div>
+            <label style="font-size:0.8rem;color:var(--text-s);margin-bottom:4px;display:block;">Employee ID (Auto-Generated)</label>
+            <input type="text" id="emp-code" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--cyan);font-family:monospace;font-weight:700;" readonly>
+          </div>
+          <div>
             <label style="font-size:0.8rem;color:var(--text-s);margin-bottom:4px;display:block;">Username</label>
             <input type="text" id="emp-username" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-elevated);color:#fff;">
           </div>
@@ -3658,6 +3663,26 @@
       <!-- Chat messages area -->
       <div id="chat-review-messages" style="flex:1;overflow-y:auto;padding:16px 24px;display:flex;flex-direction:column;gap:10px;min-height:200px;">
         <div style="text-align:center;color:var(--adm-text-muted);padding:32px;">Loading messages...</div>
+      </div>
+      <!-- Direct Case Transfer Section -->
+      <div id="chat-review-transfer-section" style="flex-shrink:0;margin:0 24px 12px;padding:12px 16px;border-radius:12px;background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.15);display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.8rem;font-weight:600;color:var(--cyan,#00f5ff);display:flex;align-items:center;gap:6px;">
+            🔄 Direct Case Transfer
+          </span>
+          <span id="chat-review-active-owner" style="font-size:0.75rem;color:var(--adm-text-muted,#888);font-family:monospace;">
+            Current Owner: None
+          </span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="chat-transfer-id-input" placeholder="Enter 8-digit Support Member ID..." 
+            style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(0,245,255,0.25);color:#fff;border-radius:8px;padding:8px 12px;font-size:0.8rem;outline:none;font-family:monospace;letter-spacing:0.05em;" />
+          <button onclick="transferActiveCase()" 
+            style="background:rgba(0,245,255,0.15);border:1px solid rgba(0,245,255,0.3);color:var(--cyan,#00f5ff);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:0.8rem;font-weight:700;transition:all 0.2s;"
+            onmouseover="this.style.background='rgba(0,245,255,0.25)'" onmouseout="this.style.background='rgba(0,245,255,0.15)'">
+            Transfer
+          </button>
+        </div>
       </div>
       <div style="flex-shrink:0;padding:12px 20px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(10,12,18,0.9);display:flex;align-items:center;gap:10px;">
         <input type="text" id="chat-review-input" placeholder="Type a message as Admin..." 

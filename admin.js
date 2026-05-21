@@ -2047,7 +2047,27 @@ window.adminViewViolationChat = async function(orderId, violationId) {
   msgsEl.innerHTML    = '<div style="text-align:center;color:var(--adm-text-muted);padding:32px;">Loading messages...</div>';
   modal.classList.remove('hidden');
 
+  // Initialize transfer input and display owner
+  const transferInput = document.getElementById('chat-transfer-id-input');
+  if (transferInput) {
+    transferInput.value = '';
+  }
+  const ownerEl = document.getElementById('chat-review-active-owner');
+  if (ownerEl) {
+    ownerEl.textContent = 'Current Owner: Fetching...';
+  }
+
   try {
+    // Fetch active order details for owner code
+    const { data: orderData } = await NSStore.supabase
+      .from('orders').select('support_owner_code')
+      .eq('id', orderId).single();
+    
+    const ownerCode = orderData ? (orderData.support_owner_code || 'None') : 'None';
+    if (ownerEl) {
+      ownerEl.textContent = `Current Owner: ${ownerCode}`;
+    }
+
     let viol = null;
     // Fetch violation details for the banner
     if (violationId) {
@@ -2175,6 +2195,78 @@ window.closeChatReviewModal = function() {
     window._chatReviewActiveChannel = null;
   }
   window._chatReviewActiveOrderId = null;
+};
+
+window.transferActiveCase = async function() {
+  const orderId = window._chatReviewActiveOrderId;
+  if (!orderId) {
+    showToast('No active order context found for transfer.', 'error');
+    return;
+  }
+  
+  const inputEl = document.getElementById('chat-transfer-id-input');
+  if (!inputEl) return;
+  const targetId = inputEl.value.trim();
+  
+  if (!/^\d{8}$/.test(targetId)) {
+    showToast('Invalid Employee ID. Must be exactly 8 digits.', 'error');
+    return;
+  }
+  
+  const btn = document.querySelector('#chat-review-transfer-section button');
+  if (btn) { btn.disabled = true; btn.textContent = 'Transferring...'; }
+  
+  try {
+    // 1. Verify target employee exists
+    const { data: emp, error: empErr } = await NSStore.supabase
+      .from('employees')
+      .select('username, role')
+      .eq('employee_code', targetId)
+      .maybeSingle();
+      
+    if (empErr || !emp) {
+      showToast('No support member found with this 8-digit ID.', 'error');
+      if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+      return;
+    }
+    
+    // 2. Update order support owner code
+    const { error: updateErr } = await NSStore.supabase
+      .from('orders')
+      .update({ support_owner_code: targetId })
+      .eq('id', orderId);
+      
+    if (updateErr) {
+      showToast('Failed to update case owner in database.', 'error');
+      if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+      return;
+    }
+    
+    // 3. Post system message to log the transfer in the chat
+    const roleLabel = emp.role === 'customer_support' ? 'Customer Support' : 'Serviceman Support';
+    const textMsg = `🔄 Case directly transferred to ${roleLabel} Member ID [${targetId}] (${emp.username})`;
+    await NSStore.sendMessage({
+      orderId: orderId,
+      senderId: 'system',
+      senderRole: 'system',
+      text: textMsg,
+      photos: []
+    });
+    
+    // 4. Update UI
+    const ownerEl = document.getElementById('chat-review-active-owner');
+    if (ownerEl) {
+      ownerEl.textContent = `Current Owner: ${targetId}`;
+    }
+    inputEl.value = '';
+    showToast('Case successfully transferred!', 'success');
+    
+  } catch (e) {
+    console.error('[CaseTransferError]', e);
+    showToast('Error transferring case: ' + e.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+  }
 };
 
 window.sendAdminChatMessage = async function() {
@@ -2436,11 +2528,12 @@ async function renderSupportTeam() {
   const tbody = document.getElementById('tbody-employees');
   
   if (employeesCache.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No employees found</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No employees found</td></tr>';
   } else {
     tbody.innerHTML = employeesCache.map(emp => {
       const date = emp.created_at ? new Date(emp.created_at).toLocaleString() : 'N/A';
       return `<tr style="cursor:pointer;" onclick="openEmployeeDetail('${emp.id}')">
+        <td style="font-family:monospace;font-weight:700;color:var(--cyan);">${emp.employee_code || '—'}</td>
         <td style="font-weight:600;color:#fff;">${emp.username}</td>
         <td><span class="adm-badge">${emp.role === 'customer_support' ? 'Customer Support' : 'Serviceman Support'}</span></td>
         <td style="color:var(--adm-text-muted);font-size:0.85rem;">${date}</td>
@@ -2486,6 +2579,11 @@ function openEmployeeModal() {
   document.getElementById('emp-username').value = '';
   document.getElementById('emp-password').value = '';
   document.getElementById('emp-role').value = 'customer_support';
+  
+  // Generate random 8-digit support member ID
+  const empCode = Math.floor(10000000 + Math.random() * 90000000).toString();
+  document.getElementById('emp-code').value = empCode;
+  
   document.getElementById('employee-modal').classList.remove('hidden');
 }
 
@@ -2497,6 +2595,7 @@ async function saveEmployee() {
   const username = document.getElementById('emp-username').value.trim();
   const password = document.getElementById('emp-password').value.trim();
   const role = document.getElementById('emp-role').value;
+  const employee_code = document.getElementById('emp-code').value;
   
   if (!username || !password) {
     showToast('Username and password are required', 'error');
@@ -2506,7 +2605,7 @@ async function saveEmployee() {
   const btn = document.querySelector('#employee-modal .adm-btn-primary');
   if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
   
-  const res = await NSStore.createEmployee({ username, password, role });
+  const res = await NSStore.createEmployee({ username, password, role, employee_code });
 
   if (btn) { btn.disabled = false; btn.textContent = 'Create Employee'; }
 
@@ -2542,6 +2641,10 @@ window.openEmployeeDetail = function(empId) {
         <button onclick="document.getElementById('emp-detail-modal').remove()" style="background:none;border:none;color:var(--adm-text-muted,#888);font-size:1.4rem;cursor:pointer;line-height:1;">×</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="padding:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--adm-text-muted,#888);margin-bottom:4px;">Employee ID</div>
+          <div style="font-family:monospace;font-weight:700;color:var(--cyan,#00f5ff);font-size:1.1rem;letter-spacing:0.05em;">${emp.employee_code || 'N/A'}</div>
+        </div>
         <div style="padding:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
           <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--adm-text-muted,#888);margin-bottom:4px;">Username</div>
           <div style="font-weight:700;color:#fff;font-size:1rem;">${emp.username}</div>

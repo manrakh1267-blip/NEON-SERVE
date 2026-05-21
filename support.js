@@ -82,7 +82,7 @@ function setupDashboard() {
   const isCS = currentEmployee.role === 'customer_support';
   const isSS = currentEmployee.role === 'serviceman_support';
   
-  document.getElementById('emp-info').textContent = currentEmployee.username + ' • ' + (isCS ? 'Customer Support' : 'Serviceman Support');
+  document.getElementById('emp-info').textContent = currentEmployee.username + ' (ID: ' + (currentEmployee.employee_code || '—') + ') • ' + (isCS ? 'Customer Support' : 'Serviceman Support');
   
   document.getElementById('nav-cs').style.display = isCS ? 'block' : 'none';
   document.getElementById('nav-ss').style.display = isSS ? 'block' : 'none';
@@ -153,6 +153,8 @@ async function loadDashboardData(silent = false) {
     renderSSRejections();
     renderSSIssues();
   }
+  
+  renderMyCases();
 
   populateLookupDropdown();
 
@@ -904,7 +906,27 @@ window.supportViewViolationChat = async function(orderId, violationId) {
   msgsEl.innerHTML    = '<div style="text-align:center;color:var(--text-s);padding:32px;">Loading messages...</div>';
   modal.classList.remove('hidden');
 
+  // Initialize transfer input and display owner
+  const transferInput = document.getElementById('chat-transfer-id-input');
+  if (transferInput) {
+    transferInput.value = '';
+  }
+  const ownerEl = document.getElementById('chat-review-active-owner');
+  if (ownerEl) {
+    ownerEl.textContent = 'Current Owner: Fetching...';
+  }
+
   try {
+    // Fetch active order details for owner code
+    const { data: orderData } = await NSStore.supabase
+      .from('orders').select('support_owner_code')
+      .eq('id', orderId).single();
+    
+    const ownerCode = orderData ? (orderData.support_owner_code || 'None') : 'None';
+    if (ownerEl) {
+      ownerEl.textContent = `Current Owner: ${ownerCode}`;
+    }
+
     let viol = null;
     // Fetch violation details for the banner
     if (violationId) {
@@ -1032,6 +1054,83 @@ window.closeChatReviewModal = function() {
     window._chatReviewActiveChannel = null;
   }
   window._chatReviewActiveOrderId = null;
+};
+
+window.transferActiveCase = async function() {
+  const orderId = window._chatReviewActiveOrderId;
+  if (!orderId) {
+    showToast('No active order context found for transfer.', 'error');
+    return;
+  }
+  
+  const inputEl = document.getElementById('chat-transfer-id-input');
+  if (!inputEl) return;
+  const targetId = inputEl.value.trim();
+  
+  if (!/^\d{8}$/.test(targetId)) {
+    showToast('Invalid Employee ID. Must be exactly 8 digits.', 'error');
+    return;
+  }
+  
+  const btn = document.querySelector('#chat-review-transfer-section button');
+  if (btn) { btn.disabled = true; btn.textContent = 'Transferring...'; }
+  
+  try {
+    // 1. Verify target employee exists
+    const { data: emp, error: empErr } = await NSStore.supabase
+      .from('employees')
+      .select('username, role')
+      .eq('employee_code', targetId)
+      .maybeSingle();
+      
+    if (empErr || !emp) {
+      showToast('No support member found with this 8-digit ID.', 'error');
+      if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+      return;
+    }
+    
+    // 2. Update order support owner code
+    const { error: updateErr } = await NSStore.supabase
+      .from('orders')
+      .update({ support_owner_code: targetId })
+      .eq('id', orderId);
+      
+    if (updateErr) {
+      showToast('Failed to update case owner in database.', 'error');
+      if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+      return;
+    }
+    
+    // 3. Post system message to log the transfer in the chat
+    const roleLabel = emp.role === 'customer_support' ? 'Customer Support' : 'Serviceman Support';
+    const textMsg = `🔄 Case directly transferred to ${roleLabel} Member ID [${targetId}] (${emp.username})`;
+    await NSStore.sendMessage({
+      orderId: orderId,
+      senderId: 'system',
+      senderRole: 'system',
+      text: textMsg,
+      photos: []
+    });
+    
+    // 4. Update UI
+    const ownerEl = document.getElementById('chat-review-active-owner');
+    if (ownerEl) {
+      ownerEl.textContent = `Current Owner: ${targetId}`;
+    }
+    inputEl.value = '';
+    showToast('Case successfully transferred!', 'success');
+    
+    // Trigger refreshing Transferred Cases tab if applicable
+    if (window.renderMyCases) {
+      window.renderMyCases();
+    }
+    
+  } catch (e) {
+    console.error('[CaseTransferError]', e);
+    showToast('Error transferring case: ' + e.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+  }
 };
 
 window.sendSupportChatMessage = async function() {
@@ -1494,6 +1593,7 @@ async function handleRealtimeOrderChange(payload) {
       renderSSRejections();
       renderSSIssues();
     }
+    renderMyCases();
     populateLookupDropdown();
     // Re-render lookup details if currently viewing an SM
     const select = document.getElementById('lookup-sm-select');
@@ -1542,4 +1642,55 @@ async function handleRealtimeMessageChange(payload) {
     loadDashboardData(true);
   }
 }
+
+window.renderMyCases = function() {
+  if (!currentEmployee || !currentEmployee.employee_code) return;
+  
+  const isCS = currentEmployee.role === 'customer_support';
+  const myCases = allOrders.filter(o => o.support_owner_code === currentEmployee.employee_code);
+  
+  // Update Badge
+  const badgeId = isCS ? 'badge-cs-my-cases' : 'badge-ss-my-cases';
+  const badgeEl = document.getElementById(badgeId);
+  if (badgeEl) {
+    if (myCases.length > 0) {
+      badgeEl.textContent = myCases.length;
+      badgeEl.style.display = 'inline-block';
+    } else {
+      badgeEl.style.display = 'none';
+    }
+  }
+  
+  const tbodyId = isCS ? 'tbody-cs-my-cases' : 'tbody-ss-my-cases';
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  
+  if (myCases.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-s);">No transferred cases assigned to you.</td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = myCases.map(o => {
+    let statusBadgeColor = 'var(--text-s)';
+    if (o.status === 'pending') statusBadgeColor = 'var(--amber)';
+    else if (o.status === 'accepted' || o.status === 'in_progress') statusBadgeColor = 'var(--cyan)';
+    else if (o.status === 'completed') statusBadgeColor = 'var(--green)';
+    else if (o.status === 'cancelled') statusBadgeColor = 'var(--red)';
+    
+    return `<tr style="cursor:pointer;" onclick="openOrderModal('${o.id}')">
+      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
+      <td style="font-weight:600;color:#fff;">${o.customerName || 'Unknown'}</td>
+      <td>${o.servicemanName || o.servicemanId || 'Unassigned'}</td>
+      <td>${o.service || '—'}</td>
+      <td style="font-family:monospace;">${o.pincode || '—'}</td>
+      <td><span class="adm-badge" style="background:rgba(255,255,255,0.05);color:${statusBadgeColor};border:1px solid rgba(255,255,255,0.08);">${o.status.toUpperCase()}</span></td>
+      <td>
+        <button class="adm-btn adm-btn-primary" style="padding:6px 12px;font-size:0.75rem;background:linear-gradient(135deg,#00f5ff,#00b2fe) !important;color:#050810 !important;box-shadow:none !important;" 
+          onclick="event.stopPropagation(); supportViewViolationChat('${o.id}')">
+          💬 Enter Chat
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+};
 
