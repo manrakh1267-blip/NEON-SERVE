@@ -40,6 +40,8 @@ let CS = {
 
   prefSmObj:   null,        // resolved SM object
 
+  fromCategory: false,      // true if landed via serviceParam query string
+
   serviceId:   null,
 
   serviceName: '',
@@ -1136,36 +1138,58 @@ function checkS5() {
 
 
 
-// Show preferred SM field only for 'preferred' booking type
-
 function updateDetailsStep() {
-  // Always show preferred SM group now, since it's optional for all
-  if (prefSmGroup) prefSmGroup.style.display = 'block';
+  const prefSmGroup = document.getElementById('pref-sm-group');
+  const instantSmGroup = document.getElementById('instant-sm-group');
+  const instantCb = document.getElementById('bk-instant-service');
+
+  if (CS.fromCategory) {
+    // Show both options in Step 5 when landed directly from a category page
+    if (prefSmGroup) prefSmGroup.style.display = 'block';
+    if (instantSmGroup) instantSmGroup.style.display = 'block';
+  } else {
+    // Hide the Instant checkbox (since they already selected their booking type in Step 1)
+    if (instantSmGroup) instantSmGroup.style.display = 'none';
+
+    // Show Preferred SM input only if they selected "preferred" in Step 1
+    if (prefSmGroup) {
+      if (CS.bookingType === 'preferred') {
+        prefSmGroup.style.display = 'block';
+      } else {
+        prefSmGroup.style.display = 'none';
+        // Clear preferred SM state since they chose standard or instant in Step 1
+        CS.prefSmObj = null;
+        CS.prefSmId = '';
+        if (prefSmInput) prefSmInput.value = '';
+        if (prefSmResult) {
+          prefSmResult.textContent = '';
+          prefSmResult.className = 'pref-sm-result';
+        }
+      }
+    }
+
+    // Sync instant checkbox to false if they didn't choose instant in Step 1
+    if (instantCb && CS.bookingType !== 'instant') {
+      instantCb.checked = false;
+    }
+  }
 
   // Check if instant service was selected in step 1, sync the checkbox
-  const instantCb = document.getElementById('bk-instant-service');
   if (instantCb && CS.bookingType === 'instant') {
     instantCb.checked = true;
   }
 
   // Pre-fill from localStorage if logged in
-
   const stored = localStorage.getItem('ns_user');
 
   if (stored) {
-
     const u = JSON.parse(stored);
-
     if (u.firstName && !fnIn.value) fnIn.value = u.firstName;
-
     if (u.lastName  && !lnIn.value) lnIn.value = u.lastName;
-
     if (u.phone     && !phIn.value) phIn.value = u.phone;
-
   }
 
   checkS5(); // Re-evaluate button state after auto-fill
-
 }
 
 
@@ -2300,6 +2324,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const serviceParam = urlParams.get('service');
   if (serviceParam) {
+    CS.fromCategory = true;
     CS.bookingType = 'standard';
     const btypeStandard = document.querySelector('.btype-card[data-type="standard"]');
     if (btypeStandard) btypeStandard.classList.add('selected');
