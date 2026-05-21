@@ -284,7 +284,7 @@
 
       <!-- CUSTOMER SUPPORT TABS -->
       <div id="cs-feedback" class="support-tab" style="display:none;">
-        <div class="adm-card">
+        <div class="adm-card" style="margin-bottom: 24px;">
           <div class="adm-card-header"><h2 class="adm-card-title">Pending Feedback Calls</h2></div>
           <div class="adm-card-body" style="padding: 24px;">
             <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">Call these customers to ensure they are satisfied with their completed bookings.</p>
@@ -292,6 +292,19 @@
               <table class="adm-table">
                 <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>SERVICE</th><th>DATE</th><th>ACTION</th></tr></thead>
                 <tbody id="tbody-cs-feedback"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title" style="color:var(--amber) !important;">Awaiting Admin Verification</h2></div>
+          <div class="adm-card-body" style="padding: 24px;">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">These feedback calls have been completed and are waiting for administrator approval.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>SERVICE</th><th>DATE</th><th>STATUS</th></tr></thead>
+                <tbody id="tbody-cs-awaiting"></tbody>
               </table>
             </div>
           </div>
@@ -373,6 +386,17 @@
       </div>
 
     </main>
+  </div>
+
+  <!-- Booking Details Modal -->
+  <div class="adm-modal-backdrop hidden" id="order-modal">
+    <div class="adm-modal">
+      <div class="adm-modal-header">
+        <h3 class="adm-modal-title" id="order-modal-title">Booking Details</h3>
+        <button class="adm-modal-close" onclick="closeOrderModal()">✕</button>
+      </div>
+      <div class="adm-modal-body" id="order-modal-body"></div>
+    </div>
   </div>
 
   <script src="support.js"></script>

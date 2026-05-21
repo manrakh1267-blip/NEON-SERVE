@@ -1486,14 +1486,39 @@ const NSStore = (() => {
     return data;
   }
 
-  async function markOrderFeedbackDone(orderId) {
-    const { data, error } = await supabase.from('orders')
-      .update({ support_feedback_done: true })
+  async function markOrderFeedbackDone(orderId, username) {
+    const { data: order, error: fetchError } = await supabase.from('orders')
+      .select('feedback')
       .eq('id', orderId)
-      .select();
-    if (error) return null;
-    return data[0];
+      .single();
+    if (fetchError) return false;
+    const currentFeedback = order && order.feedback && typeof order.feedback === 'object' ? order.feedback : {};
+    currentFeedback.support_feedback_status = 'pending_approval';
+    currentFeedback.support_feedback_by = username || 'support_team';
+    currentFeedback.support_feedback_at = new Date().toISOString();
+    
+    const { error } = await supabase.from('orders')
+      .update({ feedback: currentFeedback })
+      .eq('id', orderId);
+    return !error;
   }
+
+  async function approveOrderFeedback(orderId) {
+    const { data: order, error: fetchError } = await supabase.from('orders')
+      .select('feedback')
+      .eq('id', orderId)
+      .single();
+    if (fetchError) return false;
+    const currentFeedback = order && order.feedback && typeof order.feedback === 'object' ? order.feedback : {};
+    currentFeedback.support_feedback_status = 'approved';
+    currentFeedback.support_feedback_approved_at = new Date().toISOString();
+    
+    const { error } = await supabase.from('orders')
+      .update({ feedback: currentFeedback })
+      .eq('id', orderId);
+    return !error;
+  }
+
 
   window.NSStore = {
 
@@ -1656,6 +1681,7 @@ const NSStore = (() => {
     createEmployee,
     authenticateEmployee,
     markOrderFeedbackDone,
+    approveOrderFeedback,
 
     // Client Instance
 

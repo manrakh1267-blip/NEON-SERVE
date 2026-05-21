@@ -2334,7 +2334,40 @@ async function renderSupportTeam() {
       </tr>`;
     }).join('');
   }
+
+  // Populate support feedback approvals
+  const orders = await getAllOrders();
+  const pendingApprovals = orders.filter(o => o.feedback && o.feedback.support_feedback_status === 'pending_approval');
+  const approvalsTbody = document.getElementById('tbody-support-approvals');
+  
+  if (pendingApprovals.length === 0) {
+    approvalsTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 18px; color: var(--text-s);">No feedback calls pending approval</td></tr>';
+  } else {
+    approvalsTbody.innerHTML = pendingApprovals.map(o => {
+      const dateStr = o.feedback.support_feedback_at ? new Date(o.feedback.support_feedback_at).toLocaleString() : '—';
+      return `<tr class="adm-order-row" style="cursor:pointer" onclick="openOrderModal('${o.id}')">
+        <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
+        <td style="font-weight:600;color:#fff;">${o.feedback.support_feedback_by || 'Unknown'}</td>
+        <td>${o.customerName || 'Unknown'}</td>
+        <td style="font-size:0.85rem;color:var(--text-s);">${dateStr}</td>
+        <td>
+          <button class="adm-btn adm-btn-primary" style="padding:6px 12px;font-size:0.75rem;" onclick="event.stopPropagation(); approveSupportFeedback('${o.id}')">Approve</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
 }
+
+window.approveSupportFeedback = async function(orderId) {
+  const success = await NSStore.approveOrderFeedback(orderId);
+  if (success) {
+    showToast('Support feedback call approved!', 'success');
+    renderSupportTeam();
+  } else {
+    showToast('Failed to approve support feedback', 'error');
+  }
+};
+
 
 function openEmployeeModal() {
   document.getElementById('emp-username').value = '';
