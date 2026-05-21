@@ -1810,7 +1810,11 @@ function checkMessageViolation(text) {
   if (EMAIL_REGEX_SM.test(text))                               return 'email_address';
   if (UPI_REGEX_SM.test(text))                                 return 'upi_id';
   if (URL_REGEX_SM.test(text))                                 return 'external_link';
-  if (SOCIAL_HANDLE_REGEX_SM.test(text))                       return 'social_handle';
+  if (SOCIAL_HANDLE_REGEX_SM.test(text)) {
+    // Whitelist "@support" (case-insensitive) so summon command isn't blocked as a social handle
+    const cleanText = text.replace(/@support\b/gi, '').trim();
+    if (SOCIAL_HANDLE_REGEX_SM.test(cleanText)) return 'social_handle';
+  }
   if (CHAT_FORBIDDEN_KEYWORDS_SM.some(kw => kw.test(text)))   return 'forbidden_keyword';
   return null;
 }
