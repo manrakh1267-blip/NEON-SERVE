@@ -319,7 +319,7 @@ function renderSSRejections() {
       html += `<tr style="cursor:pointer;" onclick="openOrderModal('${o.id}')">
         <td style="font-weight:600;color:#fff;">${sm ? sm.name : r.smId}</td>
         <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
-        <td style="color:var(--red);">${r.reason || 'No reason provided'}</td>
+        <td style="color:var(--red);">${formatRejectionReason(r.reason)}</td>
         <td style="font-size:0.8rem;color:var(--text-s);">${new Date(r.timestamp || Date.now()).toLocaleDateString()}</td>
       </tr>`;
     });
@@ -769,7 +769,7 @@ window.renderLookupDetails = async function(smId) {
           `<tr style="cursor:pointer;" onclick="openOrderModal('${r.orderId}')">
             <td style="font-size:0.8rem;color:var(--text-s);">${r.date}</td>
             <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${r.orderId}</td>
-            <td style="color:#ff4d4d;">${r.reason}</td>
+            <td style="color:#ff4d4d;font-weight:500;">${formatRejectionReason(r.reason)}</td>
           </tr>`
         ).join('');
       }
@@ -860,3 +860,44 @@ window.renderLookupDetails = async function(smId) {
     if (placeholder) placeholder.style.display = 'block';
   }
 };
+
+function formatRejectionReason(reason) {
+  if (!reason) return 'No reason provided';
+  
+  // Normalize string
+  const cleanReason = reason.trim();
+  
+  // Check if it's a 10-min timeout
+  if (cleanReason.includes('10-min acceptance timeout') || cleanReason.includes('acceptance window expired')) {
+    let positionStr = '';
+    // Match e.g. "Position 1/2" or "position 1/2"
+    const posMatch = cleanReason.match(/Position\s+(\d+)\/(\d+)/i) || cleanReason.match(/position\s+(\d+)\/(\d+)/i);
+    const roundMatch = cleanReason.match(/Round\s+(\d+)/i) || cleanReason.match(/Cycle\s+(\d+)/i);
+    
+    let label = '🕒 10-Min Auto-Timeout';
+    if (posMatch) {
+      label += ` (Queue Pos: ${posMatch[1]}/${posMatch[2]})`;
+    }
+    if (roundMatch) {
+      label += ` [Cycle ${roundMatch[1]}]`;
+    }
+    
+    // Add gear icon if it specifies server-side or backup cron
+    if (cleanReason.includes('server-side') || cleanReason.includes('backup cron')) {
+      label += ' ⚙️';
+    }
+    return label;
+  }
+  
+  if (cleanReason.includes('all') && cleanReason.includes('timed out') && (cleanReason.includes('Restarting') || cleanReason.includes('restarting') || cleanReason.includes('complete'))) {
+    const roundMatch = cleanReason.match(/Round\s+(\d+)/i) || cleanReason.match(/Cycle\s+(\d+)/i);
+    let label = '🔄 Queue Rollover: All servicemen timed out';
+    if (roundMatch) {
+      label += ` [Restarting Cycle ${roundMatch[1]}]`;
+    }
+    return label;
+  }
+  
+  return cleanReason;
+}
+

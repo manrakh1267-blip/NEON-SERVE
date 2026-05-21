@@ -1132,9 +1132,9 @@ const NSStore = (() => {
 
       reason: wrapAround
 
-        ? `Round ${cycle} complete — all ${totalInQueue} servicemen timed out. Restarting from #1.`
+        ? `System Auto-Timeout: All servicemen in queue timed out. Restarting assignment (Cycle ${cycle}).`
 
-        : `Round ${cycle + 1}, Position ${position}/${totalInQueue} — 10-min acceptance timeout.`,
+        : `System Auto-Timeout: 10-minute acceptance window expired (Queue position ${position}/${totalInQueue}).`,
 
       date: new Date().toISOString(),
 
