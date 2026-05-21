@@ -178,18 +178,22 @@ async function initDashboard() {
           showToast('Live Update Received ⚡', 'success');
           
           const mapped = {
-            id: payload.new.id,
-            service: payload.new.service + (payload.new.issue ? ' — ' + payload.new.issue : ''),
-            icon: payload.new.icon || '🏠 ',
-            tech: payload.new.smName || 'Pending',
-            date: payload.new.date + ' - ' + (payload.new.time || '—'),
-            status: payload.new.status,
-            amount: payload.new.amount,
-            estimate: payload.new.estimate,
-            bargainAmount: payload.new.bargainAmount,
+            id:             payload.new.id,
+            service:        payload.new.service + (payload.new.issue ? ' — ' + payload.new.issue : ''),
+            icon:           payload.new.icon || '🏠 ',
+            tech:           payload.new.smName || 'Pending',
+            date:           payload.new.date + (payload.new.time && payload.new.time !== '—' ? ' · ' + payload.new.time : ''),
+            status:         payload.new.status,
+            amount:         '₹' + (payload.new.amount || 0),
+            rawAmount:      payload.new.amount || 0,
+            type:           payload.new.type || 'Standard',
+            estimate:       payload.new.estimate,
+            bargainAmount:  payload.new.bargainAmount,
             counterBargain: payload.new.counterBargain,
-            assignedAt: payload.new.assignedAt,
-            payment: payload.new.payment,
+            cancelReason:   payload.new.cancelReason || null,
+            assignedAt:     payload.new.assignedAt || null,
+            payment:        payload.new.payment,
+            feedback:       payload.new.feedback || null,
             completion_pin: payload.new.completion_pin || null,
           };
 
@@ -205,7 +209,7 @@ async function initDashboard() {
           renderBookingsTable(currentFilter);
           
           // If modal is open for this booking, update it
-          if (!document.getElementById('bd-backdrop').hidden && document.getElementById('bd-booking-id').textContent === mapped.id) {
+          if (!document.getElementById('bd-backdrop').hidden && document.getElementById('bd-booking-id').textContent.includes(mapped.id)) {
             openBookingDetail(mapped.id);
           }
         }
