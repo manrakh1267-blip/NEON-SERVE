@@ -2047,6 +2047,25 @@ window.adminViewViolationChat = async function(orderId, violationId) {
   msgsEl.innerHTML    = '<div style="text-align:center;color:var(--adm-text-muted);padding:32px;">Loading messages...</div>';
   modal.classList.remove('hidden');
 
+  // Initialize tabs to Public mode
+  window._activeReviewTab = 'public';
+  const tabPublic = document.getElementById('tab-btn-public');
+  const tabInternal = document.getElementById('tab-btn-internal');
+  const badgeInternal = document.getElementById('internal-chat-badge');
+  if (tabPublic) {
+    tabPublic.style.borderBottom = '2px solid var(--cyan,#00f5ff)';
+    tabPublic.style.color = '#fff';
+    tabPublic.style.fontWeight = '700';
+  }
+  if (tabInternal) {
+    tabInternal.style.borderBottom = '2px solid transparent';
+    tabInternal.style.color = 'var(--text-s,#888)';
+    tabInternal.style.fontWeight = '600';
+  }
+  if (badgeInternal) {
+    badgeInternal.style.display = 'none';
+  }
+
   // Initialize transfer input and display owner
   const transferInput = document.getElementById('chat-transfer-id-input');
   if (transferInput) {
@@ -2151,15 +2170,33 @@ window.adminViewViolationChat = async function(orderId, violationId) {
 
     window._chatReviewActiveOrderId = orderId;
     window._chatReviewActiveChannel = NSStore.subscribeToMessages(orderId, (newMsg) => {
-      const el = document.getElementById('chat-review-messages');
-      if (el) {
-        if (el.innerHTML.includes('No messages found')) {
-          el.innerHTML = '';
+      if (window._activeReviewTab === 'public') {
+        const el = document.getElementById('chat-review-messages');
+        if (el) {
+          if (el.innerHTML.includes('No messages found') || el.innerHTML.includes('Loading messages')) {
+            el.innerHTML = '';
+          }
+          el.insertAdjacentHTML('beforeend', buildReviewMsgRow(newMsg));
+          el.scrollTop = el.scrollHeight;
         }
-        el.insertAdjacentHTML('beforeend', buildReviewMsgRow(newMsg));
-        el.scrollTop = el.scrollHeight;
       }
     });
+
+    // Also set up internal coordination realtime stream subscription
+    if (window._internalReviewActiveChannel) {
+      window._internalReviewActiveChannel.unsubscribe();
+      window._internalReviewActiveChannel = null;
+    }
+
+    window._internalReviewActiveChannel = NSStore.supabase.channel('internal-msgs-' + orderId)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'internal_coordination_messages', filter: `order_id=eq.${orderId}` }, p => {
+        if (p.eventType === 'INSERT') {
+          handleIncomingInternalMessage(p.new);
+        } else if (p.eventType === 'UPDATE') {
+          handleIncomingInternalMessageUpdate(p.new);
+        }
+      })
+      .subscribe();
 
     const chatInput = document.getElementById('chat-review-input');
     if (chatInput) {
@@ -2167,7 +2204,11 @@ window.adminViewViolationChat = async function(orderId, violationId) {
       chatInput.onkeydown = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
-          window.sendAdminChatMessage();
+          if (window._activeReviewTab === 'internal') {
+            window.sendInternalChatMessage();
+          } else {
+            window.sendAdminChatMessage();
+          }
         }
       };
       setTimeout(() => chatInput.focus(), 150);
@@ -2180,6 +2221,9 @@ window.adminViewViolationChat = async function(orderId, violationId) {
       subEl.textContent = '✅ Marked as reviewed';
       loadChatViolations(); // refresh the table in background
     }
+
+    // Pre-cache/load the coordination state
+    await loadInternalCoordinationState();
 
   } catch(e) {
     msgsEl.innerHTML = `<div style="text-align:center;color:#ff6b6b;padding:32px;">Error loading chat: ${e.message}</div>`;
@@ -2194,13 +2238,222 @@ window.closeChatReviewModal = function() {
     window._chatReviewActiveChannel.unsubscribe();
     window._chatReviewActiveChannel = null;
   }
+  if (window._internalReviewActiveChannel) {
+    window._internalReviewActiveChannel.unsubscribe();
+    window._internalReviewActiveChannel = null;
+  }
   window._chatReviewActiveOrderId = null;
 };
 
-window.transferActiveCase = async function() {
+// --- PRIVATE COORDINATION & MESSAGING LOGIC ---
+window.switchReviewTab = async function(tab) {
+  if (tab === window._activeReviewTab) return;
+  window._activeReviewTab = tab;
+
+  const tabPublic = document.getElementById('tab-btn-public');
+  const tabInternal = document.getElementById('tab-btn-internal');
+  const badgeInternal = document.getElementById('internal-chat-badge');
+  const bannerEl = document.getElementById('chat-review-violation-banner');
+  const msgsEl = document.getElementById('chat-review-messages');
+  const sendBtn = document.getElementById('chat-review-send');
+  const chatInput = document.getElementById('chat-review-input');
+
+  if (tab === 'public') {
+    // Style tabs
+    if (tabPublic) {
+      tabPublic.style.borderBottom = '2px solid var(--cyan,#00f5ff)';
+      tabPublic.style.color = '#fff';
+      tabPublic.style.fontWeight = '700';
+    }
+    if (tabInternal) {
+      tabInternal.style.borderBottom = '2px solid transparent';
+      tabInternal.style.color = 'var(--text-s,#888)';
+      tabInternal.style.fontWeight = '600';
+    }
+
+    // Controls
+    if (sendBtn) {
+      sendBtn.innerHTML = 'Send 🛡️';
+      sendBtn.onclick = window.sendAdminChatMessage;
+    }
+    if (chatInput) {
+      chatInput.placeholder = 'Type a message as Support Team...';
+    }
+
+    // Restore banner if there was a violation banner
+    if (window._chatReviewViolationId) {
+      bannerEl.style.display = 'block';
+    } else {
+      bannerEl.style.display = 'none';
+    }
+
+    // Reload public messages
+    msgsEl.innerHTML = '<div style="text-align:center;color:var(--text-s);padding:32px;">Loading messages...</div>';
+    const orderId = window._chatReviewActiveOrderId;
+    const { data: msgs } = await NSStore.supabase.from('messages').select('*').eq('orderid', orderId).order('createdat', { ascending: true });
+    const { data: viols } = await NSStore.supabase.from('chat_violations').select('*').eq('order_id', orderId);
+    
+    const realMsgs = (msgs || []).filter(m => m.senderrole !== 'system' && m.senderid !== 'system');
+    if (viols && viols.length > 0) {
+      viols.forEach(v => {
+        if (v.message_text) {
+          realMsgs.push({ isBlockedPlaceholder: true, createdat: v.violated_at, senderrole: v.sender_role, text: v.message_text, photos: [] });
+        }
+      });
+    }
+    realMsgs.sort((a, b) => new Date(a.createdat || 0) - new Date(b.createdat || 0));
+
+    if (realMsgs.length === 0) {
+      msgsEl.innerHTML = '<div style="text-align:center;color:var(--text-s);padding:32px;">No messages found for this order.</div>';
+    } else {
+      msgsEl.innerHTML = realMsgs.map(m => buildReviewMsgRow(m)).join('');
+    }
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+
+  } else {
+    // Switch to Internal
+    if (tabPublic) {
+      tabPublic.style.borderBottom = '2px solid transparent';
+      tabPublic.style.color = 'var(--text-s,#888)';
+      tabPublic.style.fontWeight = '600';
+    }
+    if (tabInternal) {
+      tabInternal.style.borderBottom = '2px solid var(--cyan,#00f5ff)';
+      tabInternal.style.color = '#fff';
+      tabInternal.style.fontWeight = '700';
+    }
+    if (badgeInternal) {
+      badgeInternal.style.display = 'none';
+    }
+
+    // Controls
+    if (sendBtn) {
+      sendBtn.innerHTML = 'Send 🤝';
+      sendBtn.onclick = window.sendInternalChatMessage;
+    }
+    if (chatInput) {
+      chatInput.placeholder = 'Type a private coordination message...';
+    }
+
+    // Hide violation banner (private chats are exempt)
+    bannerEl.style.display = 'none';
+
+    // Load and render internal messages
+    await loadInternalReviewMessages();
+  }
+  if (chatInput) chatInput.focus();
+};
+
+async function resolvePartnerInfo(orderId, ownerCode) {
+  if (!ownerCode) return { code: null, name: 'None' };
+  
+  const { data: emp } = await NSStore.supabase
+    .from('employees')
+    .select('username')
+    .eq('employee_code', ownerCode)
+    .maybeSingle();
+  return { code: ownerCode, name: emp ? emp.username : 'Support Agent' };
+}
+
+window.loadInternalCoordinationState = async function() {
+  const orderId = window._chatReviewActiveOrderId;
+  if (!orderId) return;
+
+  const ownerEl = document.getElementById('chat-review-active-owner');
+  const inputArea = document.getElementById('coordination-input-area');
+  const activeArea = document.getElementById('coordination-active-area');
+  const partnerInfo = document.getElementById('coordination-partner-info');
+
+  try {
+    const { data: orderData } = await NSStore.supabase
+      .from('orders').select('support_owner_code')
+      .eq('id', orderId).single();
+    
+    const ownerCode = orderData ? orderData.support_owner_code : null;
+
+    if (!ownerCode) {
+      if (ownerEl) ownerEl.textContent = 'Partner: None';
+      if (inputArea) inputArea.style.display = 'flex';
+      if (activeArea) activeArea.style.display = 'none';
+    } else {
+      const partner = await resolvePartnerInfo(orderId, ownerCode);
+      if (ownerEl) ownerEl.textContent = `Partner: ${partner.code}`;
+      if (partnerInfo) partnerInfo.textContent = `Connected: ${partner.name} (ID: ${partner.code})`;
+      if (inputArea) inputArea.style.display = 'none';
+      if (activeArea) activeArea.style.display = 'flex';
+    }
+  } catch (e) {
+    console.error('[LoadCoordinationStateError]', e);
+  }
+};
+
+window.loadInternalReviewMessages = async function() {
+  const orderId = window._chatReviewActiveOrderId;
+  if (!orderId) return;
+  
+  const msgsEl = document.getElementById('chat-review-messages');
+  if (!msgsEl) return;
+  
+  try {
+    const { data: msgs, error } = await NSStore.supabase
+      .from('internal_coordination_messages')
+      .select('*')
+      .eq('order_id', orderId)
+      .order('created_at', { ascending: true });
+      
+    if (error) throw error;
+    
+    window._internalMessages = msgs || [];
+    
+    if (window._internalMessages.length === 0) {
+      msgsEl.innerHTML = '<div style="text-align:center;color:var(--text-s);padding:32px;">No coordination messages yet. Connect above or send a message to start!</div>';
+    } else {
+      msgsEl.innerHTML = window._internalMessages.map(m => buildInternalMsgRow(m)).join('');
+    }
+    
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  } catch (e) {
+    console.error('[LoadInternalMessagesError]', e);
+    msgsEl.innerHTML = `<div style="text-align:center;color:#ff6b6b;padding:32px;">Error loading messages: ${e.message}</div>`;
+  }
+};
+
+function buildInternalMsgRow(m) {
+  const isMe = (m.sender_code === '00000000');
+  const isSystem = m.sender_code === 'system' || m.sender_name === 'System' || m.message_text.startsWith('🤝') || m.message_text.startsWith('✅');
+  
+  const time = m.created_at ? new Date(m.created_at).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
+  const dateStr = m.created_at ? new Date(m.created_at).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '';
+  
+  if (isSystem) {
+    return `<div style="display:flex;justify-content:center;margin-bottom:12px;width:100%;">
+      <div style="background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.18);border-radius:20px;padding:6px 16px;font-size:0.75rem;color:var(--cyan,#00f5ff);text-align:center;max-width:90%;box-shadow:0 2px 8px rgba(0,245,255,0.04);">
+        ${m.message_text}
+      </div>
+    </div>`;
+  }
+  
+  const align = isMe ? 'flex-end' : 'flex-start';
+  const label = m.sender_name + ` (ID: ${m.sender_code})`;
+  const labelColor = isMe ? 'color:var(--cyan,#00f5ff)' : 'color:var(--text-s,#888)';
+  
+  const bgGrad = isMe 
+    ? 'background:linear-gradient(135deg,rgba(0,245,255,0.18),rgba(0,178,254,0.12));border:1px solid rgba(0,245,255,0.25);'
+    : 'background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);';
+    
+  return `<div style="display:flex;flex-direction:column;align-items:${align};gap:2px;margin-bottom:12px;width:100%;">
+    <div style="font-size:0.65rem;${labelColor};margin-bottom:1px;font-weight:600;">${label}</div>
+    <div style="${bgGrad}border-radius:12px;padding:9px 13px;font-size:0.82rem;color:#fff;max-width:82%;word-break:break-word;line-height:1.45;box-shadow:0 4px 12px rgba(0,0,0,0.15);">
+      ${m.message_text}
+    </div>
+    <div style="font-size:0.6rem;color:var(--text-s,#888);margin-top:2px;">${dateStr} · ${time}</div>
+  </div>`;
+}
+
+window.initiateInternalCoordination = async function() {
   const orderId = window._chatReviewActiveOrderId;
   if (!orderId) {
-    showToast('No active order context found for transfer.', 'error');
+    showToast('No active order context found for coordination.', 'error');
     return;
   }
   
@@ -2213,20 +2466,20 @@ window.transferActiveCase = async function() {
     return;
   }
   
-  const btn = document.querySelector('#chat-review-transfer-section button');
-  if (btn) { btn.disabled = true; btn.textContent = 'Transferring...'; }
+  const btn = document.getElementById('coordination-connect-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Connecting...'; }
   
   try {
     // 1. Verify target employee exists
     const { data: emp, error: empErr } = await NSStore.supabase
       .from('employees')
-      .select('username, role')
+      .select('username, role, id')
       .eq('employee_code', targetId)
       .maybeSingle();
       
     if (empErr || !emp) {
       showToast('No support member found with this 8-digit ID.', 'error');
-      if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Connect'; }
       return;
     }
     
@@ -2237,14 +2490,16 @@ window.transferActiveCase = async function() {
       .eq('id', orderId);
       
     if (updateErr) {
-      showToast('Failed to update case owner in database.', 'error');
-      if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+      showToast('Failed to assign support owner in database.', 'error');
+      if (btn) { btn.disabled = false; btn.textContent = 'Connect'; }
       return;
     }
     
     // 3. Post system message to log the transfer in the chat
+    const initiatorName = 'Admin';
+    const initiatorCode = '00000000';
     const roleLabel = emp.role === 'customer_support' ? 'Customer Support' : 'Serviceman Support';
-    const textMsg = `🔄 Case directly transferred to ${roleLabel} Member ID [${targetId}] (${emp.username})`;
+    const textMsg = `🔄 Case assigned to ${roleLabel} Member ID [${targetId}] (${emp.username}) for private staff coordination.`;
     await NSStore.sendMessage({
       orderId: orderId,
       senderId: 'system',
@@ -2253,21 +2508,178 @@ window.transferActiveCase = async function() {
       photos: []
     });
     
-    // 4. Update UI
-    const ownerEl = document.getElementById('chat-review-active-owner');
-    if (ownerEl) {
-      ownerEl.textContent = `Current Owner: ${targetId}`;
-    }
+    // 4. Post greeting to internal_coordination_messages
+    const internalGreeting = `🤝 Private coordination chat started by ${initiatorName} (ID: ${initiatorCode}) with ${emp.username} (ID: ${targetId}).`;
+    await NSStore.supabase.from('internal_coordination_messages').insert({
+      order_id: orderId,
+      sender_id: null,
+      sender_name: initiatorName,
+      sender_code: initiatorCode,
+      recipient_code: targetId,
+      message_text: internalGreeting,
+      is_resolved: false
+    });
+    
     inputEl.value = '';
-    showToast('Case successfully transferred!', 'success');
+    showToast('Coordination channel established!', 'success');
+    
+    // Refresh modal review messages and coordination state
+    await loadInternalReviewMessages();
+    await loadInternalCoordinationState();
     
   } catch (e) {
     console.error('[CaseTransferError]', e);
-    showToast('Error transferring case: ' + e.message, 'error');
+    showToast('Error establishing coordination: ' + e.message, 'error');
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Transfer'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Connect'; }
   }
 };
+
+window.resolveInternalCoordination = async function() {
+  const orderId = window._chatReviewActiveOrderId;
+  if (!orderId) return;
+  
+  if (!confirm('Are you sure you want to mark this coordination issue as resolved? This will clear the active assignment and remove the chat from your active chats list.')) {
+    return;
+  }
+  
+  try {
+    const resolverName = 'Admin';
+    const resolverCode = '00000000';
+    
+    // 1. Post resolution message to standard messages log
+    await NSStore.sendMessage({
+      orderId: orderId,
+      senderId: 'system',
+      senderRole: 'system',
+      text: `✅ Case coordination successfully resolved by ${resolverName} (ID: ${resolverCode}). Case owner unassigned.`,
+      photos: []
+    });
+    
+    // 2. Post resolution message to internal coordination messages
+    await NSStore.supabase.from('internal_coordination_messages').insert({
+      order_id: orderId,
+      sender_id: null,
+      sender_name: resolverName,
+      sender_code: resolverCode,
+      recipient_code: 'system',
+      message_text: `✅ Coordination chat marked as RESOLVED by ${resolverName} (ID: ${resolverCode}).`,
+      is_resolved: true
+    });
+    
+    // 3. Mark all coordination messages for this order as resolved
+    await NSStore.supabase
+      .from('internal_coordination_messages')
+      .update({ is_resolved: true })
+      .eq('order_id', orderId);
+      
+    // 4. Clear order support owner code
+    await NSStore.supabase
+      .from('orders')
+      .update({ support_owner_code: null })
+      .eq('id', orderId);
+      
+    showToast('Coordination issue resolved successfully!', 'success');
+    
+    // Refresh coordination state (will hide active area and show connect input)
+    await loadInternalCoordinationState();
+    
+    // If we are on internal tab, reload the messages to show the resolution log
+    if (window._activeReviewTab === 'internal') {
+      await loadInternalReviewMessages();
+    }
+    
+  } catch (e) {
+    console.error('[ResolveCoordinationError]', e);
+    showToast('Failed to resolve coordination: ' + e.message, 'error');
+  }
+};
+
+window.sendInternalChatMessage = async function() {
+  const input = document.getElementById('chat-review-input');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  
+  const orderId = window._chatReviewActiveOrderId;
+  if (!orderId) {
+    showToast('No active chat context found.', 'error');
+    return;
+  }
+  
+  // Find recipient code
+  const { data: orderData } = await NSStore.supabase
+    .from('orders').select('support_owner_code')
+    .eq('id', orderId).single();
+  const ownerCode = orderData ? orderData.support_owner_code : null;
+  
+  if (!ownerCode) {
+    showToast('No active partner to message. Connect first!', 'error');
+    return;
+  }
+  
+  let recipientCode = ownerCode;
+  
+  const sendBtn = document.getElementById('chat-review-send');
+  if (sendBtn) sendBtn.disabled = true;
+  
+  try {
+    const senderName = 'Admin';
+    const senderCode = '00000000';
+    
+    await NSStore.supabase.from('internal_coordination_messages').insert({
+      order_id: orderId,
+      sender_id: null,
+      sender_name: senderName,
+      sender_code: senderCode,
+      recipient_code: recipientCode,
+      message_text: text,
+      is_resolved: false
+    });
+    
+    input.value = '';
+  } catch (e) {
+    showToast('Failed to send private message: ' + e.message, 'error');
+  } finally {
+    if (sendBtn) sendBtn.disabled = false;
+    input.focus();
+  }
+};
+
+function handleIncomingInternalMessage(newMsg) {
+  if (newMsg.order_id !== window._chatReviewActiveOrderId) return;
+  
+  if (window._activeReviewTab === 'internal') {
+    const el = document.getElementById('chat-review-messages');
+    if (el) {
+      if (el.innerHTML.includes('No coordination messages') || el.innerHTML.includes('Loading messages')) {
+        el.innerHTML = '';
+      }
+      el.insertAdjacentHTML('beforeend', buildInternalMsgRow(newMsg));
+      el.scrollTop = el.scrollHeight;
+    }
+    
+    if (newMsg.is_resolved || newMsg.message_text.startsWith('✅')) {
+      loadInternalCoordinationState();
+    }
+  } else {
+    const badge = document.getElementById('internal-chat-badge');
+    if (badge) {
+      badge.style.display = 'inline-block';
+    }
+  }
+}
+
+function handleIncomingInternalMessageUpdate(updatedMsg) {
+  if (updatedMsg.order_id !== window._chatReviewActiveOrderId) return;
+  
+  if (updatedMsg.is_resolved) {
+    loadInternalCoordinationState();
+    if (window._activeReviewTab === 'internal') {
+      loadInternalReviewMessages();
+    }
+  }
+}
 
 window.sendAdminChatMessage = async function() {
   const input = document.getElementById('chat-review-input');
