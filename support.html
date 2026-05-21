@@ -227,6 +227,9 @@
       0% { transform: translate(0, 0) scale(1); }
       100% { transform: translate(60px, 40px) scale(1.1); }
     }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body>
@@ -261,12 +264,14 @@
         <li class="adm-nav-item active" data-tab="cs-feedback" onclick="switchSupportTab('cs-feedback', this)">📞 Post-Booking Feedback</li>
         <li class="adm-nav-item" data-tab="cs-cancellations" onclick="switchSupportTab('cs-cancellations', this)">❌ Cancellations</li>
         <li class="adm-nav-item" data-tab="cs-violations" onclick="switchSupportTab('cs-violations', this)">⚠️ Chat Violations</li>
+        <li class="adm-nav-item" data-tab="ss-lookup" onclick="switchSupportTab('ss-lookup', this)">🔍 Serviceman Lookup</li>
       </ul>
       
       <ul class="adm-nav" id="nav-ss" style="display:none; padding:16px 0; margin:0; list-style:none;">
         <li class="adm-nav-item active" data-tab="ss-offdeal" onclick="switchSupportTab('ss-offdeal', this)">🕵️ Off-Deal Tracking</li>
         <li class="adm-nav-item" data-tab="ss-rejections" onclick="switchSupportTab('ss-rejections', this)">📉 Job Rejections</li>
         <li class="adm-nav-item" data-tab="ss-issues" onclick="switchSupportTab('ss-issues', this)">📞 Serviceman Issues</li>
+        <li class="adm-nav-item" data-tab="ss-lookup" onclick="switchSupportTab('ss-lookup', this)">🔍 Serviceman Lookup</li>
       </ul>
 
       <div style="margin-top:auto; padding:20px; border-top:1px solid rgba(255,255,255,0.06);">
@@ -381,6 +386,155 @@
                 <tbody id="tbody-ss-issues"></tbody>
               </table>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICEMAN LOOKUP & DETAILS PANEL -->
+      <div id="ss-lookup" class="support-tab" style="display:none;">
+        <div class="adm-card" style="margin-bottom: 24px;">
+          <div class="adm-card-header">
+            <h2 class="adm-card-title">🔍 Serviceman Lookup & Detailed Analytics</h2>
+          </div>
+          <div class="adm-card-body" style="padding: 24px;">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">Search by entering a Serviceman's ID or select from the directory to review their completed bookings, specializations, coverage areas, active hours, and reject logs.</p>
+            
+            <!-- Search Control Group -->
+            <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; padding: 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px;">
+              <div style="flex: 1; min-width: 250px;">
+                <label style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-m); margin-bottom: 6px; display: block;">Select Serviceman</label>
+                <select id="lookup-sm-select" onchange="onLookupSMChange(this.value)" style="width: 100%; padding: 11px 16px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 8px; font-family: inherit; font-size: 0.9rem; outline: none; transition: border-color 0.2s;">
+                  <option value="">-- Choose Serviceman --</option>
+                </select>
+              </div>
+              <div style="flex-shrink: 0; padding-top: 18px; color: var(--text-s); font-weight: bold;">OR</div>
+              <div style="width: 240px;">
+                <label style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-m); margin-bottom: 6px; display: block;">Enter Serviceman ID</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="lookup-sm-id-input" placeholder="e.g. NS-EL-749" style="flex: 1; padding: 10px 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 8px; font-family: monospace; font-size: 0.9rem; outline: none;">
+                  <button class="adm-btn adm-btn-primary" onclick="lookupSMById()" style="padding: 10px 16px; font-size: 0.85rem; border-radius: 8px;">Find</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Loader -->
+            <div id="lookup-loader" style="display: none; text-align: center; padding: 48px 0;">
+              <div style="display: inline-block; width: 32px; height: 32px; border: 3px solid rgba(0,245,255,0.1); border-radius: 50%; border-top-color: var(--cyan); animation: spin 0.8s linear infinite;"></div>
+              <p style="color: var(--text-s); margin-top: 12px; font-size: 0.9rem;">Aggregating serviceman records & bookings...</p>
+            </div>
+
+            <!-- No Selection Placeholder -->
+            <div id="lookup-placeholder" style="text-align: center; padding: 64px 32px; background: rgba(255,255,255,0.01); border: 1.5px dashed rgba(255,255,255,0.05); border-radius: var(--r-lg);">
+              <div style="font-size: 3rem; margin-bottom: 16px;">🔍</div>
+              <h3 style="color: #fff; font-size: 1.1rem; margin-bottom: 6px;">No Serviceman Selected</h3>
+              <p style="color: var(--text-s); font-size: 0.85rem; max-width: 320px; margin: 0 auto;">Select a serviceman from the dropdown list or input their ID directly to load their unified profile.</p>
+            </div>
+
+            <!-- Main Results Wrapper (hidden by default) -->
+            <div id="lookup-results" style="display: none;">
+              <!-- Profile Panel -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                <!-- Left: Basic Profile & Specialization -->
+                <div style="padding: 20px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px;">
+                  <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+                    <div id="lookup-sm-avatar" style="width: 58px; height: 58px; border-radius: 14px; background: rgba(0,245,255,0.1); border: 1px solid rgba(0,245,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; flex-shrink: 0;">👷</div>
+                    <div style="flex: 1;">
+                      <h3 id="lookup-sm-name" style="font-size: 1.25rem; font-weight: 700; color: #fff; margin: 0 0 4px 0;">Anupam Vra</h3>
+                      <div style="display: flex; align-items: center; gap: 8px;">
+                        <span id="lookup-sm-id" style="font-family: monospace; font-size: 0.78rem; color: var(--cyan); letter-spacing: 0.04em;">NS-EL-749</span>
+                        <span id="lookup-sm-status" style="padding: 2px 8px; border-radius: 99px; font-size: 0.65rem; font-weight: 700; background: rgba(0,255,136,0.12); color: var(--green); border: 1px solid rgba(0,255,136,0.25);">ACTIVE</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div>
+                      <div style="font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-m); margin-bottom: 4px;">🛠️ Specialization</div>
+                      <div id="lookup-sm-spec" style="font-weight: 600; font-size: 0.9rem; color: #fff;">Electrical Services</div>
+                    </div>
+                    <div>
+                      <div style="font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-m); margin-bottom: 4px;">⭐ Customer Rating</div>
+                      <div id="lookup-sm-rating" style="font-weight: 700; font-size: 0.9rem; color: var(--amber);">4.8⭐</div>
+                    </div>
+                    <div>
+                      <div style="font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-m); margin-bottom: 4px;">📞 Phone Contact</div>
+                      <div id="lookup-sm-phone" style="font-weight: 600; font-size: 0.9rem; color: #fff;">9876543210</div>
+                    </div>
+                    <div>
+                      <div style="font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-m); margin-bottom: 4px;">📧 Email Address</div>
+                      <div id="lookup-sm-email" style="font-weight: 600; font-size: 0.9rem; color: #fff; word-break: break-all;">sm@neonserve.app</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Location & Time Coverage -->
+                <div style="padding: 20px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+                  <div>
+                    <div style="font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-m); margin-bottom: 8px;">📍 Service Pincodes (Coverage Area)</div>
+                    <div id="lookup-sm-pincodes" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">
+                      <span style="padding: 3px 10px; border-radius: 99px; font-size: .72rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.06); color: var(--text-m);">400001</span>
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-m); margin-bottom: 8px;">📅 Available Time Slots</div>
+                    <div id="lookup-sm-slots" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                      <span style="padding: 3px 10px; border-radius: 99px; font-size: .72rem; background: rgba(0,245,255,0.08); border: 1px solid rgba(0,245,255,0.15); color: var(--cyan);">09:00 AM - 12:00 PM</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stat Counters Grid -->
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+                <div style="padding: 16px; background: rgba(0, 245, 255, 0.03); border: 1px solid rgba(0, 245, 255, 0.1); border-radius: 12px; text-align: center;">
+                  <div id="lookup-stat-std" style="font-size: 1.8rem; font-weight: 700; color: var(--cyan); margin-bottom: 4px;">0</div>
+                  <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-m);">Standard Jobs</div>
+                </div>
+                <div style="padding: 16px; background: rgba(123, 97, 255, 0.03); border: 1px solid rgba(123, 97, 255, 0.1); border-radius: 12px; text-align: center;">
+                  <div id="lookup-stat-hostel" style="font-size: 1.8rem; font-weight: 700; color: #a78bfa; margin-bottom: 4px;">0</div>
+                  <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-m);">Hostel Jobs</div>
+                </div>
+                <div style="padding: 16px; background: rgba(0, 255, 136, 0.03); border: 1px solid rgba(0, 255, 136, 0.1); border-radius: 12px; text-align: center;">
+                  <div id="lookup-stat-pg" style="font-size: 1.8rem; font-weight: 700; color: var(--green); margin-bottom: 4px;">0</div>
+                  <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-m);">PG Jobs</div>
+                </div>
+                <div style="padding: 16px; background: rgba(255, 77, 77, 0.03); border: 1px solid rgba(255, 77, 77, 0.1); border-radius: 12px; text-align: center;">
+                  <div id="lookup-stat-rejects" style="font-size: 1.8rem; font-weight: 700; color: #ff6b6b; margin-bottom: 4px;">0</div>
+                  <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-m);">Job Rejections</div>
+                </div>
+              </div>
+
+              <!-- Rejections Section -->
+              <div class="adm-card" style="margin-bottom: 24px;">
+                <div class="adm-card-header" style="padding: 16px 20px !important;"><h2 class="adm-card-title" style="font-size: 0.95rem !important; color: #ff6b6b !important;">📉 Serviceman Job Rejections Log</h2></div>
+                <div class="adm-card-body" style="padding: 16px 20px;">
+                  <div class="adm-table-wrapper" style="margin: 0; border-radius: 8px;">
+                    <table class="adm-table">
+                      <thead><tr><th>REJECTION DATE</th><th>ORDER ID</th><th>REASON FOR REJECTION</th></tr></thead>
+                      <tbody id="tbody-lookup-rejects">
+                        <tr><td colspan="3" style="text-align: center; color: var(--text-s);">No rejections logged for this serviceman.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fulfilled Bookings Table -->
+              <div class="adm-card">
+                <div class="adm-card-header" style="padding: 16px 20px !important;"><h2 class="adm-card-title" style="font-size: 0.95rem !important; color: var(--green) !important;">🏆 Fulfilled Bookings History (Completed)</h2></div>
+                <div class="adm-card-body" style="padding: 16px 20px;">
+                  <div class="adm-table-wrapper" style="margin: 0; border-radius: 8px;">
+                    <table class="adm-table">
+                      <thead><tr><th>COMPLETED DATE</th><th>JOB TYPE</th><th>SERVICE TYPE</th><th>CLIENT/FACILITY NAME</th><th>LOCATION</th><th>AMOUNT</th></tr></thead>
+                      <tbody id="tbody-lookup-bookings">
+                        <tr><td colspan="6" style="text-align: center; color: var(--text-s);">No completed bookings on file.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>

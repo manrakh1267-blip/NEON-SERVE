@@ -134,6 +134,8 @@ async function loadDashboardData(silent = false) {
     renderSSIssues();
   }
 
+  populateLookupDropdown();
+
   if (!silent) {
     showToast('Data refreshed successfully', 'success');
   }
@@ -588,5 +590,273 @@ window.supportMarkReviewedFromModal = async function() {
     loadDashboardData(true);
   } catch(e) {
     showToast('Failed: ' + e.message, 'error');
+  }
+};
+
+// -----------------------------------------
+// SERVICEMAN LOOKUP & DETAILED ANALYTICS
+// -----------------------------------------
+window.populateLookupDropdown = function() {
+  const select = document.getElementById('lookup-sm-select');
+  if (!select) return;
+  
+  const currentVal = select.value;
+  select.innerHTML = '<option value="">-- Choose Serviceman --</option>';
+  
+  // Sort servicemen alphabetically by name
+  const sortedSM = [...allServicemen].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+  
+  sortedSM.forEach(sm => {
+    const opt = document.createElement('option');
+    opt.value = sm.id;
+    opt.textContent = `${sm.name || 'Unknown'} (${sm.id}) — ${sm.spec || 'General'}`;
+    select.appendChild(opt);
+  });
+  
+  // Restore previous selection if valid
+  if (currentVal && allServicemen.some(s => s.id === currentVal)) {
+    select.value = currentVal;
+  }
+};
+
+window.onLookupSMChange = function(smId) {
+  const idInput = document.getElementById('lookup-sm-id-input');
+  if (idInput) {
+    idInput.value = smId;
+  }
+  
+  if (!smId) {
+    document.getElementById('lookup-placeholder').style.display = 'block';
+    document.getElementById('lookup-results').style.display = 'none';
+    document.getElementById('lookup-loader').style.display = 'none';
+    return;
+  }
+  
+  window.renderLookupDetails(smId);
+};
+
+window.lookupSMById = function() {
+  const idInput = document.getElementById('lookup-sm-id-input');
+  if (!idInput) return;
+  
+  const rawId = idInput.value.trim().toUpperCase();
+  if (!rawId) {
+    showToast('Please enter a Serviceman ID', 'warning');
+    return;
+  }
+  
+  const sm = allServicemen.find(s => s.id.toUpperCase() === rawId);
+  if (!sm) {
+    showToast(`Serviceman ID "${rawId}" not found in directory.`, 'error');
+    return;
+  }
+  
+  const select = document.getElementById('lookup-sm-select');
+  if (select) {
+    select.value = sm.id;
+  }
+  
+  window.renderLookupDetails(sm.id);
+};
+
+window.renderLookupDetails = async function(smId) {
+  const loader = document.getElementById('lookup-loader');
+  const placeholder = document.getElementById('lookup-placeholder');
+  const results = document.getElementById('lookup-results');
+  
+  if (loader) loader.style.display = 'block';
+  if (placeholder) placeholder.style.display = 'none';
+  if (results) results.style.display = 'none';
+  
+  try {
+    const sm = allServicemen.find(s => s.id === smId);
+    if (!sm) {
+      showToast('Serviceman details not found', 'error');
+      if (loader) loader.style.display = 'none';
+      if (placeholder) placeholder.style.display = 'block';
+      return;
+    }
+    
+    // Fetch bookings from Supabase
+    const allB2BBookings = await NSStore.getAllHostelBookings() || [];
+    
+    // Filter completed Standard bookings
+    const completedStandard = allOrders.filter(o => o.smId === smId && o.status === 'completed');
+    
+    // Filter completed Hostel and PG bookings
+    const completedHostelBookings = allB2BBookings.filter(b => b.assigned_sm_id === smId && b.status === 'completed' && !(b.hostel_id && b.hostel_id.startsWith('PG-')));
+    const completedPgBookings = allB2BBookings.filter(b => b.assigned_sm_id === smId && b.status === 'completed' && b.hostel_id && b.hostel_id.startsWith('PG-'));
+    
+    // Filter rejections
+    let rejections = [];
+    allOrders.forEach(o => {
+      if (o.rejectionLog && o.rejectionLog.length > 0) {
+        o.rejectionLog.forEach(r => {
+          if (r.smId === smId) {
+            rejections.push({
+              orderId: o.id,
+              reason: r.reason || 'No reason provided',
+              date: r.timestamp ? new Date(r.timestamp).toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN')
+            });
+          }
+        });
+      }
+    });
+    
+    // Populate stats
+    document.getElementById('lookup-stat-std').textContent = completedStandard.length;
+    document.getElementById('lookup-stat-hostel').textContent = completedHostelBookings.length;
+    document.getElementById('lookup-stat-pg').textContent = completedPgBookings.length;
+    document.getElementById('lookup-stat-rejects').textContent = rejections.length;
+    
+    // Populate basic info
+    document.getElementById('lookup-sm-avatar').textContent = sm.avatar || (sm.name ? sm.name[0] : 'S').toUpperCase();
+    document.getElementById('lookup-sm-name').textContent = sm.name || '—';
+    document.getElementById('lookup-sm-id').textContent = sm.id || '—';
+    
+    // Set status pill color and text
+    const statusPill = document.getElementById('lookup-sm-status');
+    if (statusPill) {
+      statusPill.textContent = (sm.status || 'ACTIVE').toUpperCase();
+      if ((sm.status || '').toLowerCase() === 'active') {
+        statusPill.style.background = 'rgba(0,255,136,0.12)';
+        statusPill.style.color = 'var(--green)';
+        statusPill.style.border = '1px solid rgba(0,255,136,0.25)';
+      } else {
+        statusPill.style.background = 'rgba(255,77,77,0.12)';
+        statusPill.style.color = '#ff4d4d';
+        statusPill.style.border = '1px solid rgba(255,77,77,0.25)';
+      }
+    }
+    
+    // Specialization, Rating, Contact
+    document.getElementById('lookup-sm-spec').textContent = sm.spec || 'General Services';
+    document.getElementById('lookup-sm-rating').textContent = sm.rating ? sm.rating.toFixed(1) + ' ⭐' : 'N/A';
+    document.getElementById('lookup-sm-phone').textContent = sm.phone || '—';
+    document.getElementById('lookup-sm-email').textContent = sm.email || '—';
+    
+    // Render pincodes coverage area
+    const pincsContainer = document.getElementById('lookup-sm-pincodes');
+    if (pincsContainer) {
+      if (sm.pincs && sm.pincs.length > 0) {
+        pincsContainer.innerHTML = sm.pincs.map(pin => 
+          `<span style="padding: 3px 10px; border-radius: 99px; font-size: .72rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.06); color: var(--text-m);">${pin}</span>`
+        ).join('');
+      } else {
+        pincsContainer.innerHTML = '<span style="color:var(--text-s);font-size:0.82rem;">No coverage areas assigned</span>';
+      }
+    }
+    
+    // Render slots working hours
+    const slotsContainer = document.getElementById('lookup-sm-slots');
+    if (slotsContainer) {
+      if (sm.slots && sm.slots.length > 0) {
+        slotsContainer.innerHTML = sm.slots.map(slot => 
+          `<span style="padding: 3px 10px; border-radius: 99px; font-size: .72rem; background: rgba(0,245,255,0.08); border: 1px solid rgba(0,245,255,0.15); color: var(--cyan);">${slot}</span>`
+        ).join('');
+      } else {
+        slotsContainer.innerHTML = '<span style="color:var(--text-s);font-size:0.82rem;">No active shifts/slots</span>';
+      }
+    }
+    
+    // Render rejections log table
+    const rejectionsTbody = document.getElementById('tbody-lookup-rejects');
+    if (rejectionsTbody) {
+      if (rejections.length === 0) {
+        rejectionsTbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-s);">No rejections logged for this serviceman.</td></tr>';
+      } else {
+        rejectionsTbody.innerHTML = rejections.map(r => 
+          `<tr style="cursor:pointer;" onclick="openOrderModal('${r.orderId}')">
+            <td style="font-size:0.8rem;color:var(--text-s);">${r.date}</td>
+            <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${r.orderId}</td>
+            <td style="color:#ff4d4d;">${r.reason}</td>
+          </tr>`
+        ).join('');
+      }
+    }
+    
+    // Render combined fulfilled bookings history
+    const combinedBookings = [];
+    
+    completedStandard.forEach(o => {
+      combinedBookings.push({
+        id: o.id,
+        type: 'Standard',
+        service: o.service || '—',
+        client: o.customerName || '—',
+        location: o.pincode || '—',
+        amount: o.amount ? `₹${o.amount}` : '—',
+        dateStr: o.date || '—',
+        timestamp: o.createdAt ? new Date(o.createdAt).getTime() : 0,
+        isStandard: true
+      });
+    });
+    
+    completedHostelBookings.forEach(b => {
+      combinedBookings.push({
+        id: b.id,
+        type: 'B2B Hostel',
+        service: b.service_type || '—',
+        client: b.hostel_name || '—',
+        location: b.hostel_pincode || '—',
+        amount: 'B2B Plan',
+        dateStr: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : '—',
+        timestamp: b.created_at ? new Date(b.created_at).getTime() : 0,
+        isStandard: false
+      });
+    });
+    
+    completedPgBookings.forEach(b => {
+      combinedBookings.push({
+        id: b.id,
+        type: 'B2B PG',
+        service: b.service_type || '—',
+        client: b.hostel_name || '—',
+        location: b.hostel_pincode || '—',
+        amount: 'B2B Plan',
+        dateStr: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : '—',
+        timestamp: b.created_at ? new Date(b.created_at).getTime() : 0,
+        isStandard: false
+      });
+    });
+    
+    // Sort descending by timestamp
+    combinedBookings.sort((a, b) => b.timestamp - a.timestamp);
+    
+    const bookingsTbody = document.getElementById('tbody-lookup-bookings');
+    if (bookingsTbody) {
+      if (combinedBookings.length === 0) {
+        bookingsTbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-s);">No completed bookings on file.</td></tr>';
+      } else {
+        bookingsTbody.innerHTML = combinedBookings.map(b => {
+          const typeBadge = b.type === 'Standard' 
+            ? `<span class="adm-badge adm-badge-cyan" style="padding: 3px 8px; border-radius: 99px; font-size: 0.65rem; font-weight: 700; background: rgba(0, 245, 255, 0.1); color: var(--cyan); border: 1px solid rgba(0, 245, 255, 0.2);">Standard</span>`
+            : b.type === 'B2B PG'
+              ? `<span class="adm-badge adm-badge-green" style="padding: 3px 8px; border-radius: 99px; font-size: 0.65rem; font-weight: 700; background: rgba(0, 255, 136, 0.1); color: var(--green); border: 1px solid rgba(0, 255, 136, 0.2);">B2B PG</span>`
+              : `<span class="adm-badge adm-badge-purple" style="padding: 3px 8px; border-radius: 99px; font-size: 0.65rem; font-weight: 700; background: rgba(123, 97, 255, 0.1); color: #a78bfa; border: 1px solid rgba(123, 97, 255, 0.2);">B2B Hostel</span>`;
+          
+          const clickAttr = b.isStandard ? `style="cursor:pointer;" onclick="openOrderModal('${b.id}')"` : '';
+          
+          return `<tr ${clickAttr}>
+            <td style="font-size:0.8rem;color:var(--text-s);">${b.dateStr}</td>
+            <td>${typeBadge}</td>
+            <td style="font-weight:600;color:#fff;">${b.service}</td>
+            <td>${b.client}</td>
+            <td>${b.location}</td>
+            <td style="font-weight:700;color:${b.isStandard ? 'var(--cyan)' : 'var(--green)'};">${b.amount}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
+    
+    // Show results
+    if (loader) loader.style.display = 'none';
+    if (results) results.style.display = 'block';
+    
+  } catch (error) {
+    console.error('Error rendering lookup details:', error);
+    showToast('Failed to load serviceman details: ' + error.message, 'error');
+    if (loader) loader.style.display = 'none';
+    if (placeholder) placeholder.style.display = 'block';
   }
 };
