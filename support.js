@@ -308,7 +308,7 @@ function renderSSRejections() {
   const rejectedOrders = allOrders.filter(o => o.rejectionLog && o.rejectionLog.length > 0);
   
   if (rejectedOrders.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-s);">No rejections logged</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 24px; color: var(--text-s);">No rejections logged</td></tr>';
     return;
   }
   
@@ -347,6 +347,22 @@ function renderSSRejections() {
       ? `<span class="adm-badge" style="padding: 2px 7px; border-radius: 99px; background: rgba(255,77,77,0.12); border: 1px solid rgba(255,77,77,0.25); color: #ff4d4d; font-size: 0.65rem; margin-left: 6px; font-weight: bold;">${attemptsCount} Attempts</span>`
       : '';
       
+    // Current Status Badge
+    const statusColors = {
+      pending:            { color:'var(--amber)',  bg:'rgba(255,179,71,.12)', border:'rgba(255,179,71,.25)' },
+      assigned:           { color:'var(--cyan)',   bg:'rgba(0,245,255,.12)', border:'rgba(0,245,255,.25)' },
+      accepted_by_sm:     { color:'var(--green)',  bg:'rgba(0,255,136,.12)', border:'rgba(0,255,136,.25)' },
+      estimated:          { color:'var(--cyan)',   bg:'rgba(0,245,255,.12)', border:'rgba(0,245,255,.25)' },
+      bargaining:         { color:'var(--amber)',  bg:'rgba(255,179,71,.12)', border:'rgba(255,179,71,.25)' },
+      counter_bargaining: { color:'var(--purple)', bg:'rgba(123,97,255,.12)', border:'rgba(123,97,255,.25)' },
+      ongoing:            { color:'var(--purple)', bg:'rgba(123,97,255,.12)', border:'rgba(123,97,255,.25)' },
+      completed:          { color:'var(--green)',  bg:'rgba(0,255,136,.12)', border:'rgba(0,255,136,.25)' },
+      cancelled:          { color:'#ff6b6b',       bg:'rgba(255,77,77,.12)', border:'rgba(255,77,77,.25)' },
+    };
+    const sc = statusColors[o.status] || { color:'var(--text-m)', bg:'rgba(255,255,255,.05)', border:'rgba(255,255,255,.15)' };
+    const displayStatus = o.status ? o.status.replace(/_/g, ' ').toUpperCase() : 'UNKNOWN';
+    const statusBadge = `<span class="adm-badge" style="padding: 3px 10px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; background: ${sc.bg}; color: ${sc.color}; border: 1px solid ${sc.border};">${displayStatus}</span>`;
+
     html += `<tr style="cursor:pointer;border-bottom:1px solid rgba(255,255,255,.04);" onclick="openOrderModal('${o.id}')" onmouseenter="this.style.background='rgba(0,245,255,0.04)'" onmouseleave="this.style.background=''">
       <td>${smDisplay}</td>
       <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
@@ -355,6 +371,7 @@ function renderSSRejections() {
         ${badgeMarkup}
       </td>
       <td style="font-size:0.8rem;color:var(--text-s);">${new Date(latestRejection.timestamp || Date.now()).toLocaleDateString()}</td>
+      <td>${statusBadge}</td>
     </tr>`;
   });
   
