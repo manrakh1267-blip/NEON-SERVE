@@ -27,31 +27,44 @@ function showLogin() {
   document.getElementById('dashboard-view').style.display = 'none';
 }
 
+function showToast(message, type = 'info') {
+  let toastEl = document.getElementById('support-toast');
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.id = 'support-toast';
+    toastEl.className = 'adm-toast';
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = message;
+  toastEl.className = `adm-toast show ${type}`;
+  setTimeout(() => {
+    toastEl.classList.remove('show');
+  }, 3000);
+}
+
 async function loginEmployee() {
   const usr = document.getElementById('login-username').value.trim();
   const pwd = document.getElementById('login-password').value.trim();
-  const err = document.getElementById('login-error');
   
   if (!usr || !pwd) {
-    err.textContent = 'Please enter username and password';
-    err.style.display = 'block';
+    showToast('Please enter username and password', 'error');
     return;
   }
   
   const emp = await NSStore.authenticateEmployee(usr, pwd);
   if (emp) {
-    err.style.display = 'none';
     localStorage.setItem('neon_employee', JSON.stringify(emp));
+    showToast('Logged in successfully!', 'success');
     initSupport();
   } else {
-    err.textContent = 'Invalid credentials';
-    err.style.display = 'block';
+    showToast('Invalid credentials. Please try again.', 'error');
   }
 }
 
 function logoutEmployee() {
   localStorage.removeItem('neon_employee');
   currentEmployee = null;
+  showToast('Logged out successfully', 'info');
   initSupport();
 }
 
@@ -71,7 +84,7 @@ function setupDashboard() {
     switchSupportTab('ss-offdeal', document.querySelector('[data-tab="ss-offdeal"]'));
   }
   
-  loadDashboardData();
+  loadDashboardData(true);
 }
 
 function switchSupportTab(tabId, el) {
@@ -84,9 +97,9 @@ function switchSupportTab(tabId, el) {
   document.getElementById('page-title').textContent = el ? el.textContent.replace(/[^\x00-\x7F]/g, '').trim() : 'Dashboard';
 }
 
-async function loadDashboardData() {
+async function loadDashboardData(silent = false) {
   // Fetch required data from Supabase
-  allOrders = await NSStore.getAllOrders() || [];
+  allOrders = await NSStore.getOrders() || [];
   allServicemen = await NSStore.getServicemen() || [];
   
   // Try fetching messages for chat analysis
@@ -106,6 +119,10 @@ async function loadDashboardData() {
     renderSSRejections();
     renderSSIssues();
   }
+
+  if (!silent) {
+    showToast('Data refreshed successfully', 'success');
+  }
 }
 
 // -----------------------------------------
@@ -116,22 +133,27 @@ function renderCSFeedback() {
   const pending = allOrders.filter(o => o.status === 'completed' && !o.support_feedback_done);
   
   if (pending.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No pending feedback calls</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 24px; color: var(--text-s);">No pending feedback calls</td></tr>';
     return;
   }
   
   tbody.innerHTML = pending.map(o => `<tr>
-    <td style="color:var(--cyan);font-family:monospace;">${o.id}</td>
+    <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
     <td style="font-weight:600;color:#fff;">${o.customerName || 'Unknown'}</td>
     <td>${o.service || '—'}</td>
     <td style="font-size:0.8rem;color:var(--text-s);">${o.date || '—'}</td>
-    <td><button class="adm-btn adm-btn-primary" style="padding:4px 10px;font-size:0.75rem;" onclick="markFeedbackDone('${o.id}')">✓ Mark Done</button></td>
+    <td><button class="adm-btn adm-btn-primary" style="padding:6px 12px;font-size:0.75rem;" onclick="markFeedbackDone('${o.id}')">✓ Mark Done</button></td>
   </tr>`).join('');
 }
 
 async function markFeedbackDone(orderId) {
-  await NSStore.markOrderFeedbackDone(orderId);
-  loadDashboardData(); // refresh UI
+  const success = await NSStore.markOrderFeedbackDone(orderId);
+  if (success) {
+    showToast('Feedback call marked as complete!', 'success');
+  } else {
+    showToast('Failed to update feedback status', 'error');
+  }
+  loadDashboardData(true); // refresh UI silently
 }
 
 function renderCSCancellations() {
@@ -139,7 +161,7 @@ function renderCSCancellations() {
   const cancelled = allOrders.filter(o => o.status === 'cancelled');
   
   if (cancelled.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No cancellations</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-s);">No cancellations</td></tr>';
     return;
   }
   
@@ -147,7 +169,7 @@ function renderCSCancellations() {
     let reason = 'User cancelled';
     if (o.rejectionLog && o.rejectionLog.length > 0) reason = 'Servicemen rejected';
     return `<tr>
-      <td style="color:var(--cyan);font-family:monospace;">${o.id}</td>
+      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
       <td style="font-weight:600;color:#fff;">${o.customerName || 'Unknown'}</td>
       <td style="color:var(--red);">${reason}</td>
       <td style="font-size:0.8rem;color:var(--text-s);">${o.date || '—'}</td>
@@ -166,14 +188,14 @@ function renderCSViolations() {
   });
   
   if (violations.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No chat violations detected</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-s);">No chat violations detected</td></tr>';
     return;
   }
   
   tbody.innerHTML = violations.map(m => {
     const order = allOrders.find(o => o.id === m.orderId) || {};
     return `<tr>
-      <td style="color:var(--cyan);font-family:monospace;">${m.orderId}</td>
+      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${m.orderId}</td>
       <td style="font-weight:600;color:#fff;">${order.customerName || 'Unknown'}</td>
       <td style="color:var(--red);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${m.content}">${m.content}</td>
       <td style="font-size:0.8rem;color:var(--text-s);">${new Date(m.created_at || Date.now()).toLocaleDateString()}</td>
@@ -195,7 +217,7 @@ function renderSSOffdeal() {
   });
   
   if (offdeals.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No off-deal attempts detected</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-s);">No off-deal attempts detected</td></tr>';
     return;
   }
   
@@ -203,7 +225,7 @@ function renderSSOffdeal() {
     const order = allOrders.find(o => o.id === m.orderId) || {};
     return `<tr>
       <td style="font-weight:600;color:#fff;">${order.smName || m.senderId}</td>
-      <td style="color:var(--cyan);font-family:monospace;">${m.orderId}</td>
+      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${m.orderId}</td>
       <td style="color:var(--amber);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${m.content}">${m.content}</td>
       <td style="font-size:0.8rem;color:var(--text-s);">${new Date(m.created_at || Date.now()).toLocaleDateString()}</td>
     </tr>`;
@@ -215,7 +237,7 @@ function renderSSRejections() {
   const rejectedOrders = allOrders.filter(o => o.rejectionLog && o.rejectionLog.length > 0);
   
   if (rejectedOrders.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No rejections logged</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-s);">No rejections logged</td></tr>';
     return;
   }
   
@@ -225,7 +247,7 @@ function renderSSRejections() {
       const sm = allServicemen.find(s => s.id === r.smId);
       html += `<tr>
         <td style="font-weight:600;color:#fff;">${sm ? sm.name : r.smId}</td>
-        <td style="color:var(--cyan);font-family:monospace;">${o.id}</td>
+        <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
         <td style="color:var(--red);">${r.reason || 'No reason provided'}</td>
         <td style="font-size:0.8rem;color:var(--text-s);">${new Date(r.timestamp || Date.now()).toLocaleDateString()}</td>
       </tr>`;
@@ -244,7 +266,7 @@ function renderSSIssues() {
   });
   
   if (problemSM.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No serviceman issues</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding: 24px; color: var(--text-s);">No serviceman issues</td></tr>';
     return;
   }
   
@@ -253,7 +275,7 @@ function renderSSIssues() {
     return `<tr>
       <td style="font-weight:600;color:#fff;">${s.name} <span style="font-size:0.8rem;color:var(--text-s)">(${s.phone})</span></td>
       <td style="color:var(--amber);">${issue}</td>
-      <td><button class="adm-btn adm-btn-primary" style="padding:4px 10px;font-size:0.75rem;" onclick="alert('Calling ${s.name} at ${s.phone}...')">📞 Call Team Member</button></td>
+      <td><button class="adm-btn adm-btn-primary" style="padding:6px 12px;font-size:0.75rem;" onclick="alert('Calling ${s.name} at ${s.phone}...')">📞 Call Team Member</button></td>
     </tr>`;
   }).join('');
 }
