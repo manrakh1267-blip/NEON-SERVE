@@ -405,6 +405,11 @@ function renderSSIssues() {
 // BOOKING DETAILS MODAL RENDERER
 // -----------------------------------------
 window.openOrderModal = async function(id) {
+  if (window.activeModalTimerInterval) {
+    clearInterval(window.activeModalTimerInterval);
+    window.activeModalTimerInterval = null;
+  }
+  
   const o = allOrders.find(x => x.id === id);
   if (!o) return;
   const sm = allServicemen.find(s => s.id === o.smId);
@@ -438,6 +443,11 @@ window.openOrderModal = async function(id) {
         <div style="font-size:.75rem;color:var(--text-m);font-family:monospace;letter-spacing:.04em;margin-bottom:6px">${o.id}</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:700;background:${sc.bg};color:${sc.color};border:1px solid ${sc.color}44">${cap(o.status)}</span>
+          ${(o.status === 'assigned' && o.assignedAt) ? `
+          <span id="modal-timer-badge" style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(0,245,255,0.1);color:var(--cyan);border:1px solid rgba(0,245,255,0.25);display:inline-flex;align-items:center;gap:5px;transition:all 0.3s ease;">
+            <span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>
+            ⏳ <span id="modal-timer-text">10:00</span>
+          </span>` : ''}
           <span style="padding:3px 11px;border-radius:99px;font-size:.7rem;font-weight:600;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,0.06);color:var(--text-m)">${o.type || '📋 Standard'}</span>
         </div>
       </div>
@@ -536,9 +546,68 @@ window.openOrderModal = async function(id) {
     })() : ''}
   `;
   document.getElementById('order-modal').classList.remove('hidden');
+  
+  // Start countdown timer if status is 'assigned' and assignedAt exists
+  if (o.status === 'assigned' && o.assignedAt) {
+    const updateCountdown = () => {
+      const now = Date.now();
+      const target = new Date(o.assignedAt).getTime() + 10 * 60 * 1000;
+      const diff = target - now;
+      
+      const timerTextEl = document.getElementById('modal-timer-text');
+      const timerBadgeEl = document.getElementById('modal-timer-badge');
+      
+      if (diff <= 0) {
+        if (timerTextEl) timerTextEl.textContent = '00:00';
+        if (timerBadgeEl) {
+          timerBadgeEl.style.background = 'rgba(255,77,77,0.12)';
+          timerBadgeEl.style.color = '#ff4d4d';
+          timerBadgeEl.style.borderColor = 'rgba(255,77,77,0.3)';
+        }
+        if (window.activeModalTimerInterval) {
+          clearInterval(window.activeModalTimerInterval);
+        }
+        return;
+      }
+      
+      const minutes = Math.floor(diff / 60000);
+      const seconds = Math.floor((diff % 60000) / 1000);
+      const formattedTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      if (timerTextEl) timerTextEl.textContent = formattedTime;
+      
+      // Dynamic coloring based on remaining time
+      if (timerBadgeEl) {
+        if (minutes < 3) {
+          timerBadgeEl.style.color = '#ff4d4d';
+          timerBadgeEl.style.background = 'rgba(255,77,77,0.1)';
+          timerBadgeEl.style.borderColor = 'rgba(255,77,77,0.25)';
+          timerBadgeEl.style.boxShadow = '0 0 8px rgba(255,77,77,0.15)';
+        } else if (minutes < 6) {
+          timerBadgeEl.style.color = 'var(--amber)';
+          timerBadgeEl.style.background = 'rgba(255,179,71,0.1)';
+          timerBadgeEl.style.borderColor = 'rgba(255,179,71,0.25)';
+          timerBadgeEl.style.boxShadow = '0 0 8px rgba(255,179,71,0.15)';
+        } else {
+          timerBadgeEl.style.color = 'var(--cyan)';
+          timerBadgeEl.style.background = 'rgba(0,245,255,0.1)';
+          timerBadgeEl.style.borderColor = 'rgba(0,245,255,0.25)';
+          timerBadgeEl.style.boxShadow = '0 0 8px rgba(0,245,255,0.1)';
+        }
+      }
+    };
+    
+    // Call once immediately to avoid flicker
+    updateCountdown();
+    window.activeModalTimerInterval = setInterval(updateCountdown, 1000);
+  }
 };
 
 window.closeOrderModal = function() {
+  if (window.activeModalTimerInterval) {
+    clearInterval(window.activeModalTimerInterval);
+    window.activeModalTimerInterval = null;
+  }
   document.getElementById('order-modal').classList.add('hidden');
 };
 
