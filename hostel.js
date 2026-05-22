@@ -62,9 +62,9 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 function restrictStudentUI() {
 
-  // Hide Profile, Plan, and Rooms nav items (sidebar + bottom nav)
+  // Hide Profile, Plan, Rooms, and Portal nav items (sidebar + bottom nav)
 
-  ['hnav-plan','hnav-profile','hnav-rooms','hbn-plan','hbn-profile','hbn-rooms'].forEach(id => {
+  ['hnav-plan','hnav-profile','hnav-rooms','hnav-portal','hbn-plan','hbn-profile','hbn-rooms','hbn-portal'].forEach(id => {
 
     const el = document.getElementById(id);
 
@@ -152,7 +152,7 @@ function showPanel(name) {
 
 
 
-  const titles = { dashboard:'Dashboard', plan:'My Plan', book:'Book Service', requests:'My Requests', profile:'Profile', rooms:'Manage Rooms' };
+  const titles = { dashboard:'Dashboard', plan:'My Plan', book:'Book Service', requests:'My Requests', profile:'Profile', rooms:'Manage Rooms', portal:'Student Portal' };
 
   document.getElementById('topbar-title').textContent = titles[name] || name;
 
@@ -176,6 +176,216 @@ function showPanel(name) {
 
   if (name === 'rooms')     loadRooms();
 
+  if (name === 'portal')    loadPortalBranding();
+
+}
+
+
+
+/* ── STUDENT PORTAL BRANDING & FLYER GENERATION (NEW) ── */
+
+let portalBrandingLoaded = false;
+
+async function loadPortalBranding() {
+  const portalUrlInput = document.getElementById('portal-url-text');
+  const copyBtn = document.getElementById('portal-url-copy-btn');
+  const logoFileInput = document.getElementById('portal-logo-file');
+  const logoUrlInput = document.getElementById('portal-logo-url');
+  const colorPicker = document.getElementById('portal-brand-color');
+  const colorText = document.getElementById('portal-brand-color-text');
+  const welcomeMsgInput = document.getElementById('portal-welcome-message');
+  const saveBtn = document.getElementById('portal-save-branding-btn');
+  const printBtn = document.getElementById('portal-print-flyer-btn');
+
+  // Compute portal URL
+  const portalUrl = `${window.location.origin}/h/${HOSTEL.id}`;
+  if (portalUrlInput) portalUrlInput.value = portalUrl;
+
+  // Setup copy action
+  if (copyBtn) {
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(portalUrl).then(() => {
+        showToast('Portal link copied to clipboard!');
+      }).catch(err => {
+        showToast('Failed to copy. Please copy manually.', 'error');
+      });
+    };
+  }
+
+  // Fetch current branding configurations
+  try {
+    const branding = await NSStore.getHostelBranding(HOSTEL.id);
+    
+    if (logoUrlInput) logoUrlInput.value = branding.logo_url || '';
+    if (colorPicker) colorPicker.value = branding.brand_color || '#ffb300';
+    if (colorText) colorText.value = branding.brand_color || '#ffb300';
+    if (welcomeMsgInput) welcomeMsgInput.value = branding.welcome_message || '';
+    
+    updatePortalPreview({
+      logo_url: branding.logo_url || '',
+      brand_color: branding.brand_color || '#ffb300',
+      welcome_message: branding.welcome_message || ''
+    });
+
+  } catch (e) {
+    console.error('Error loading portal branding:', e);
+  }
+
+  // Bind change listeners once
+  if (!portalBrandingLoaded) {
+    portalBrandingLoaded = true;
+
+    // File input change
+    logoFileInput?.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const base64String = event.target.result;
+          if (logoUrlInput) {
+            logoUrlInput.value = base64String;
+            // Trigger input event to update preview
+            logoUrlInput.dispatchEvent(new Event('input'));
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Logo URL input change
+    logoUrlInput?.addEventListener('input', () => triggerPreviewUpdate());
+
+    // Color picker change
+    colorPicker?.addEventListener('input', (e) => {
+      if (colorText) colorText.value = e.target.value;
+      triggerPreviewUpdate();
+    });
+
+    // Color text input change
+    colorText?.addEventListener('input', (e) => {
+      let val = e.target.value.trim();
+      if (val.startsWith('#') && val.length === 7) {
+        if (colorPicker) colorPicker.value = val;
+        triggerPreviewUpdate();
+      }
+    });
+
+    // Welcome message change
+    welcomeMsgInput?.addEventListener('input', () => triggerPreviewUpdate());
+
+    // Save branding button click
+    saveBtn?.addEventListener('click', async () => {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving Portal Branding...';
+
+      const brandingData = {
+        logo_url: logoUrlInput ? logoUrlInput.value.trim() : '',
+        brand_color: colorPicker ? colorPicker.value : '#ffb300',
+        welcome_message: welcomeMsgInput ? welcomeMsgInput.value.trim() : ''
+      };
+
+      try {
+        const success = await NSStore.updateHostelBranding(HOSTEL.id, brandingData);
+        if (success) {
+          showToast('Portal branding saved successfully!', 'success');
+          updatePortalPreview(brandingData);
+        } else {
+          showToast('Could not save portal branding. Try again.', 'error');
+        }
+      } catch (err) {
+        showToast('Error saving branding: ' + err.message, 'error');
+      }
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Save Portal Branding`;
+    });
+
+    // Poster Print button click
+    printBtn?.addEventListener('click', () => {
+      const activeWelcome = welcomeMsgInput ? welcomeMsgInput.value.trim() : '';
+      const activeLogo = logoUrlInput ? logoUrlInput.value.trim() : '';
+      const activeColor = colorPicker ? colorPicker.value : '#ffb300';
+      
+      const printName = document.getElementById('print-hostel-name');
+      const printId = document.getElementById('print-hostel-id');
+      const printWelcome = document.getElementById('print-welcome-message');
+      const printUrl = document.getElementById('print-portal-url');
+      const printQr = document.getElementById('print-qr-code-img');
+
+      if (printName) printName.textContent = HOSTEL.name || 'Hostel Portal';
+      if (printId) printId.textContent = `Hostel ID: ${HOSTEL.id}`;
+      if (printWelcome) {
+        printWelcome.textContent = activeWelcome || `Report electrical, plumbing, carpentry, or AC issues directly to our maintenance team. Scan the QR code below to access your portal instantly.`;
+      }
+      if (printUrl) printUrl.textContent = portalUrl;
+
+      if (printQr) {
+        printQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(portalUrl)}`;
+        printQr.onload = () => {
+          window.print();
+        };
+      } else {
+        window.print();
+      }
+    });
+  }
+}
+
+function triggerPreviewUpdate() {
+  const logoUrlInput = document.getElementById('portal-logo-url');
+  const colorPicker = document.getElementById('portal-brand-color');
+  const welcomeMsgInput = document.getElementById('portal-welcome-message');
+
+  updatePortalPreview({
+    logo_url: logoUrlInput ? logoUrlInput.value.trim() : '',
+    brand_color: colorPicker ? colorPicker.value : '#ffb300',
+    welcome_message: welcomeMsgInput ? welcomeMsgInput.value.trim() : ''
+  });
+}
+
+function updatePortalPreview(branding) {
+  const welcomeEl = document.getElementById('portal-preview-welcome');
+  const previewImg = document.getElementById('portal-preview-img');
+  const monogramEl = document.getElementById('portal-preview-monogram');
+  const previewName = document.getElementById('portal-preview-name');
+  const previewButton = document.getElementById('portal-preview-button');
+  const accentBar = document.getElementById('portal-preview-accent-bar');
+
+  // Update welcome message
+  if (welcomeEl) {
+    welcomeEl.textContent = branding.welcome_message || 'Facing a room issue? Report it instantly.';
+  }
+
+  // Update hostel name
+  if (previewName) {
+    previewName.textContent = HOSTEL.name || 'Star Hostel';
+  }
+
+  // Update accent theme elements in preview
+  const primaryColor = branding.brand_color || '#ffb300';
+  if (accentBar) accentBar.style.backgroundColor = primaryColor;
+  if (previewButton) previewButton.style.backgroundColor = primaryColor;
+
+  if (monogramEl) {
+    monogramEl.style.color = primaryColor;
+    monogramEl.style.borderColor = primaryColor.includes('rgba') ? primaryColor : `${primaryColor}4D`;
+    monogramEl.style.backgroundColor = primaryColor.includes('rgba') ? primaryColor : `${primaryColor}1A`;
+    monogramEl.textContent = (HOSTEL.name || 'H').charAt(0).toUpperCase();
+  }
+
+  // Update logo image preview
+  if (branding.logo_url) {
+    if (previewImg) {
+      previewImg.src = branding.logo_url;
+      previewImg.style.display = 'block';
+    }
+    if (monogramEl) monogramEl.style.display = 'none';
+  } else {
+    if (previewImg) {
+      previewImg.src = '';
+      previewImg.style.display = 'none';
+    }
+    if (monogramEl) monogramEl.style.display = 'flex';
+  }
 }
 
 

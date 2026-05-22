@@ -1247,4 +1247,31 @@ body {
   background: rgba(255, 255, 255, 0.95) !important;
   border-color: rgba(15, 32, 67, 0.15) !important;
   box-shadow: 0 10px 30px rgba(15, 32, 67, 0.15) !important;
+}
+
+/* ── Print Media Notice Flyer ── */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt !important;
+  }
+  
+  /* Hide all interactive app elements */
+  .h-shell, .h-bg, .h-bottom-nav, .h-toast, #bd-backdrop, .h-sidebar-overlay {
+    display: none !important;
+  }
+  
+  /* Force notice poster block to display full screen A4 */
+  #notice-poster-print {
+    display: block !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
 }

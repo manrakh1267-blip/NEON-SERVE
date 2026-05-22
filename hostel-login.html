@@ -494,25 +494,117 @@
 
 
 
+    // Whitelabel dynamic portal setup
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlHostelId = urlParams.get('hostel');
+    const urlRoom = urlParams.get('room');
+
+    async function applyWhitelabel() {
+      if (!urlHostelId) return;
+
+      try {
+        const branding = await NSStore.getHostelBranding(urlHostelId);
+        const hostelInfo = await NSStore.getHostelById(urlHostelId);
+        const hostelName = hostelInfo ? hostelInfo.name : 'Hostel';
+
+        // 1. Inject custom colors if set
+        if (branding.brand_color) {
+          const style = document.createElement('style');
+          style.textContent = `
+            :root {
+              --amber: ${branding.brand_color};
+              --amber-light: ${branding.brand_color};
+              --orange: ${branding.brand_color};
+              --grad-primary: linear-gradient(135deg, ${branding.brand_color}, ${branding.brand_color}d0);
+              --glow-btn: 0 4px 24px ${branding.brand_color}70;
+              --border-accent: ${branding.brand_color}45;
+            }
+          `;
+          document.head.appendChild(style);
+        }
+
+        // 2. Logo updates
+        const logoContainer = document.querySelector('.card-logo');
+        if (logoContainer) {
+          if (branding.logo_url) {
+            logoContainer.innerHTML = `
+              <img src="${branding.logo_url}" alt="${hostelName} Logo" style="width:42px;height:42px;object-fit:cover;border-radius:12px;border:1px solid var(--border-accent);" />
+              <span>${hostelName}</span>
+            `;
+          } else {
+            const letter = hostelName.charAt(0).toUpperCase();
+            logoContainer.innerHTML = `
+              <div class="logo-hex" style="color: var(--amber); border-color: var(--border-accent); font-weight:700;">${letter}</div>
+              <span>${hostelName}</span>
+            `;
+          }
+        }
+
+        // 3. Subtext welcome message
+        const cardSub = document.querySelector('.card-sub');
+        if (cardSub) {
+          cardSub.textContent = branding.welcome_message || `Welcome to the ${hostelName} Student Portal. Please sign in to submit requests.`;
+        }
+
+        // 4. Update Badge
+        const badge = document.querySelector('.card-badge');
+        if (badge) {
+          badge.textContent = 'Student Portal';
+          badge.style.borderColor = 'var(--border-accent)';
+          badge.style.color = 'var(--amber)';
+        }
+
+        // 5. Change "Hostel ID" input to "Room Number"
+        const label = document.querySelector('.form-field label');
+        if (label) label.textContent = 'Room Number';
+        const input = document.getElementById('hostel-id-input');
+        if (input) {
+          input.placeholder = 'e.g. 101, 204B';
+          if (urlRoom) {
+            input.value = urlRoom;
+            input.disabled = true;
+          }
+        }
+
+        // 6. Update submit button
+        if (btn) {
+          btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>Sign In to Student Portal`;
+        }
+      } catch (err) {
+        console.error('Failed to load whitelabel branding details:', err);
+      }
+    }
+
+    // Call applyWhitelabel on load
+    applyWhitelabel();
+
     form.addEventListener('submit', async (e) => {
 
       e.preventDefault();
 
       errBox.classList.remove('show');
 
-      const id = document.getElementById('hostel-id-input').value.trim();
+      let idVal = document.getElementById('hostel-id-input').value.trim();
 
       const pass = document.getElementById('hostel-pass-input').value;
 
-      if (!id || !pass) { errMsg.textContent = 'Please fill in all fields.'; errBox.classList.add('show'); return; }
 
-      btn.disabled = true; btn.textContent = 'Signing in';
+
+      if (!idVal || !pass) { errMsg.textContent = 'Please fill in all fields.'; errBox.classList.add('show'); return; }
+
+      // If we are in whitelabel mode, construct the target login ID: `${urlHostelId}-R${roomNumber}`
+      let targetId = idVal;
+      if (urlHostelId) {
+        targetId = `${urlHostelId}-R${idVal}`;
+      }
+
+      btn.disabled = true; btn.textContent = 'Signing in...';
 
       try {
 
-        const hostel = await NSStore.authenticateHostel(id, pass);
+        const hostel = await NSStore.authenticateHostel(targetId, pass);
 
-        if (!hostel) { errMsg.textContent = 'Invalid Hostel ID or password.'; errBox.classList.add('show'); }
+        if (!hostel) { errMsg.textContent = urlHostelId ? 'Invalid Room Number or password.' : 'Invalid Hostel ID or password.'; errBox.classList.add('show'); }
 
         else {
 
@@ -530,7 +622,12 @@
 
       }
 
-      btn.disabled = false; btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>Sign In to Hostel Panel`;
+      btn.disabled = false;
+      if (urlHostelId) {
+        btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>Sign In to Student Portal`;
+      } else {
+        btn.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>Sign In to Partner Panel`;
+      }
 
     });
 
@@ -539,4 +636,3 @@
 </body>
 
 </html>
-

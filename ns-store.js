@@ -1871,6 +1871,10 @@ const NSStore = (() => {
 
     getHostelRooms,
 
+    getHostelBranding,
+
+    updateHostelBranding,
+
     // Notifications
 
     pushSmNotification,
@@ -2265,6 +2269,71 @@ const NSStore = (() => {
     const { data, error } = await supabase.from('hostels').select('*').like('id', hostelId + '-%').order('id', { ascending: true });
     if (error) return [];
     return data || [];
+  }
+
+  async function getHostelBranding(hostelOrId) {
+    let hostel = null;
+    if (typeof hostelOrId === 'string') {
+      let lookupId = hostelOrId;
+      if (lookupId.includes('-R')) {
+        lookupId = lookupId.split('-R')[0];
+      }
+      hostel = await getHostelById(lookupId);
+    } else {
+      hostel = hostelOrId;
+    }
+    if (!hostel) return { brand_color: '', logo_url: '', welcome_message: '' };
+
+    let brand_color = hostel.brand_color || '';
+    let logo_url = hostel.logo_url || '';
+    let welcome_message = hostel.welcome_message || '';
+
+    const address = hostel.address || '';
+    if (address.includes('| BRANDING:')) {
+      try {
+        const parts = address.split('| BRANDING:');
+        const brandingJson = JSON.parse(parts[1].trim());
+        brand_color = brand_color || brandingJson.brand_color || '';
+        logo_url = logo_url || brandingJson.logo_url || '';
+        welcome_message = welcome_message || brandingJson.welcome_message || '';
+      } catch (e) {
+        console.error('Error parsing branding fallback from address:', e);
+      }
+    }
+
+    return { brand_color, logo_url, welcome_message };
+  }
+
+  async function updateHostelBranding(hostelId, branding) {
+    try {
+      const { error } = await supabase.from('hostels').update({
+        brand_color: branding.brand_color,
+        logo_url: branding.logo_url,
+        welcome_message: branding.welcome_message
+      }).eq('id', hostelId);
+
+      if (!error) return true;
+      console.warn('DB columns for branding do not exist, falling back to address field serialization:', error);
+    } catch (e) {
+      console.warn('Exception while updating branding columns, using fallback:', e);
+    }
+
+    const hostel = await getHostelById(hostelId);
+    if (!hostel) return false;
+
+    let cleanAddress = hostel.address || '';
+    if (cleanAddress.includes('| BRANDING:')) {
+      cleanAddress = cleanAddress.split('| BRANDING:')[0].trim();
+    }
+
+    const serializedBranding = `| BRANDING:${JSON.stringify(branding)}`;
+    const newAddress = `${cleanAddress} ${serializedBranding}`;
+
+    const { error } = await supabase.from('hostels').update({
+      address: newAddress
+    }).eq('id', hostelId);
+
+    return !error;
   }
 
   return window.NSStore;
