@@ -96,7 +96,7 @@
   --purple: #4f46e5;
   --amber: #b45309;
   --red: #b91c1c;
-  --bg-base: #eef5fb;
+  --bg-base: #bae6fd;
   --bg-surface: #ffffff;
   --bg-card: #ffffff;
   --bg-card-hover: #f1f5f9;
@@ -117,7 +117,7 @@
 }
 
 [data-theme="light"] .navbar.scrolled {
-  background: rgba(238, 245, 251, 0.85) !important;
+  background: rgba(186, 230, 253, 0.85) !important;
 }
 
 
