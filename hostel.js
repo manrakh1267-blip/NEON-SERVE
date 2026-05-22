@@ -235,18 +235,59 @@ async function loadPortalBranding() {
   if (!portalBrandingLoaded) {
     portalBrandingLoaded = true;
 
-    // File input change
+    // File input change with client-side compression to avoid hitting DB limits
     logoFileInput?.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file) {
+        if (logoUrlInput) logoUrlInput.value = 'Compressing image...';
         const reader = new FileReader();
         reader.onload = (event) => {
-          const base64String = event.target.result;
-          if (logoUrlInput) {
-            logoUrlInput.value = base64String;
-            // Trigger input event to update preview
-            logoUrlInput.dispatchEvent(new Event('input'));
-          }
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              const maxDim = 200; // 200px is perfect for a 42px header logo
+              let width = img.width;
+              let height = img.height;
+              
+              if (width > height) {
+                if (width > maxDim) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                }
+              } else {
+                if (height > maxDim) {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+              
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              
+              // Compress as 75% quality JPEG
+              const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+              if (logoUrlInput) {
+                logoUrlInput.value = compressedBase64;
+                logoUrlInput.dispatchEvent(new Event('input'));
+              }
+            } catch (err) {
+              console.error('Image compression failed:', err);
+              if (logoUrlInput) {
+                logoUrlInput.value = event.target.result;
+                logoUrlInput.dispatchEvent(new Event('input'));
+              }
+            }
+          };
+          img.onerror = () => {
+            if (logoUrlInput) {
+              logoUrlInput.value = event.target.result;
+              logoUrlInput.dispatchEvent(new Event('input'));
+            }
+          };
+          img.src = event.target.result;
         };
         reader.readAsDataURL(file);
       }
@@ -289,6 +330,17 @@ async function loadPortalBranding() {
         if (success) {
           showToast('Portal branding saved successfully!', 'success');
           updatePortalPreview(brandingData);
+          
+          // Sync local storage state with the updated address
+          try {
+            const updatedHostel = await NSStore.getHostelById(HOSTEL.id);
+            if (updatedHostel) {
+              Object.assign(HOSTEL, updatedHostel);
+              localStorage.setItem('ns_hostel_user', JSON.stringify(HOSTEL));
+            }
+          } catch (syncErr) {
+            console.error('Failed to sync local session:', syncErr);
+          }
         } else {
           showToast('Could not save portal branding. Try again.', 'error');
         }

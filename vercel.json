@@ -3,7 +3,7 @@
   "trailingSlash": false,
   "redirects": [],
   "rewrites": [
-    { "source": "/h/:hostelId", "destination": "/hostel-login.html?hostel=:hostelId" }
+    { "source": "/h/:hostelId", "destination": "/hostel-login?hostel=:hostelId" }
   ],
   "headers": [
     {
