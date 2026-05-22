@@ -1231,21 +1231,21 @@ async function custOpenChat(orderId, smName, smInitials, orderStatus) {
 function custBuildRow(m, myId) {
   if (m.senderrole === 'system' || m.senderid === 'system') {
     const t = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '';
-    return `<div style="width:100%;margin:6px 0;padding:10px 14px;border-radius:10px;background:rgba(255,77,77,0.10);border:1.5px solid rgba(255,77,77,0.3);color:#ff9999;font-size:.8rem;line-height:1.5;display:flex;align-items:flex-start;gap:8px;"><span style="font-size:1rem;flex-shrink:0;">🛡️</span><div style="flex:1;"><div>${m.text||''}</div><div style="font-size:.65rem;color:rgba(255,153,153,0.6);margin-top:4px;">${t} · NeonServe Safety</div></div></div>`;
+    return `<div class="chat-msg-system" style="width:100%;margin:6px 0;padding:10px 14px;border-radius:10px;background:rgba(255,77,77,0.10);border:1.5px solid rgba(255,77,77,0.3);color:#ff9999;font-size:.8rem;line-height:1.5;display:flex;align-items:flex-start;gap:8px;"><span style="font-size:1rem;flex-shrink:0;">🛡️</span><div style="flex:1;"><div>${m.text||''}</div><div style="font-size:.65rem;color:rgba(255,153,153,0.6);margin-top:4px;">${t} · NeonServe Safety</div></div></div>`;
   }
   const isSupport = m.senderrole === 'support' || m.senderrole === 'admin';
   if (isSupport) {
     const time = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
-    const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
+    const photosHtml = (m.photos || []).map(p => `<img src="${p}" class="chat-msg-photo" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.zoomImage('${p}')">`).join('');
     const bubbleStyle = 'background:rgba(255,51,102,0.15); border:1px solid rgba(255,51,102,0.3);';
-    return `<div style="display:flex;gap:8px;align-items:flex-end;flex-direction:row;margin:8px 0;"><div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff3366,#ff0055);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:#fff;flex-shrink:0;">🛡️</div><div style="max-width:65%;display:flex;flex-direction:column;gap:2px;">${m.text ? `<div style="${bubbleStyle}border-radius:12px;padding:8px 12px;font-size:.87rem;color:#fff;"><strong style="color:#ff3366;font-size:.72rem;display:block;margin-bottom:2px;letter-spacing:0.5px;">🛡️ SUPPORT TEAM</strong>${m.text}</div>` : ''}${photosHtml}<div style="font-size:.68rem;color:#ff99bb;">${time}</div></div></div>`;
+    return `<div style="display:flex;gap:8px;align-items:flex-end;flex-direction:row;margin:8px 0;"><div class="chat-msg-avatar chat-msg-avatar-support" style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff3366,#ff0055);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:#fff;flex-shrink:0;">🛡️</div><div style="max-width:65%;display:flex;flex-direction:column;gap:2px;">${m.text ? `<div class="chat-msg-bubble chat-msg-bubble-support" style="${bubbleStyle}border-radius:12px;padding:8px 12px;font-size:.87rem;color:#fff;"><strong class="chat-msg-support-header" style="color:#ff3366;font-size:.72rem;display:block;margin-bottom:2px;letter-spacing:0.5px;">🛡️ SUPPORT TEAM</strong>${m.text}</div>` : ''}${photosHtml}<div class="chat-msg-time chat-msg-time-support" style="font-size:.68rem;color:#ff99bb;">${time}</div></div></div>`;
   }
   const isMe = m.senderid === myId || m.senderrole === 'customer';
   const avatar = isMe ? 'Y' : (custActiveOrder?.smInitials?.[0] || 'S');
   const time = m.createdat ? new Date(m.createdat).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}) : '';
-  const photosHtml = (m.photos || []).map(p => `<img src="${p}" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.open('${p}','_blank')">`).join('');
+  const photosHtml = (m.photos || []).map(p => `<img src="${p}" class="chat-msg-photo" style="max-width:160px;max-height:120px;border-radius:8px;margin-top:4px;display:block;cursor:pointer" onclick="window.zoomImage('${p}')">`).join('');
   const bubbleStyle = isMe ? 'background:linear-gradient(135deg,rgba(0,245,255,.2),rgba(0,255,136,.15));border:1px solid rgba(0,245,255,.2);' : 'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);';
-  return `<div style="display:flex;gap:8px;align-items:flex-end;flex-direction:${isMe ? 'row-reverse' : 'row'};"><div style="width:30px;height:30px;border-radius:50%;background:${isMe ? 'linear-gradient(135deg,#00f5ff,#00ff88)' : 'linear-gradient(135deg,#7c3aed,#a855f7)'};display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:${isMe ? '#0a0a0f' : '#fff'};flex-shrink:0;">${avatar}</div><div style="max-width:65%;${isMe ? 'align-items:flex-end;' : ''}display:flex;flex-direction:column;gap:2px;">${m.text ? `<div style="${bubbleStyle}border-radius:12px;padding:8px 12px;font-size:.87rem;color:#fff;">${m.text}</div>` : ''}${photosHtml}<div style="font-size:.68rem;color:#8b97a9;${isMe ? 'text-align:right;' : ''}">${time}</div></div></div>`;
+  return `<div style="display:flex;gap:8px;align-items:flex-end;flex-direction:${isMe ? 'row-reverse' : 'row'};"><div class="chat-msg-avatar ${isMe ? 'chat-msg-avatar-me' : 'chat-msg-avatar-other'}" style="width:30px;height:30px;border-radius:50%;background:${isMe ? 'linear-gradient(135deg,#00f5ff,#00ff88)' : 'linear-gradient(135deg,#7c3aed,#a855f7)'};display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:${isMe ? '#0a0a0f' : '#fff'};flex-shrink:0;">${avatar}</div><div style="max-width:65%;${isMe ? 'align-items:flex-end;' : ''}display:flex;flex-direction:column;gap:2px;">${m.text ? `<div class="chat-msg-bubble ${isMe ? 'chat-msg-bubble-me' : 'chat-msg-bubble-other'}" style="${bubbleStyle}border-radius:12px;padding:8px 12px;font-size:.87rem;color:#fff;">${m.text}</div>` : ''}${photosHtml}<div class="chat-msg-time ${isMe ? 'chat-msg-time-me' : 'chat-msg-time-other'}" style="font-size:.68rem;color:#8b97a9;${isMe ? 'text-align:right;' : ''}">${time}</div></div></div>`;
 }
 
 function custRenderPhotoPreview() {
@@ -1796,3 +1796,48 @@ window.applyDiscount = async function(orderId, originalAmt) {
     }
   }
 };
+
+/* --- Premium In-App Image Zoom Lightbox Overlay --- */
+window.zoomImage = function(src) {
+  const modal = document.getElementById('image-zoom-modal');
+  const img = document.getElementById('image-zoom-img');
+  if (!modal || !img) return;
+
+  img.src = src;
+  modal.style.display = 'flex';
+  
+  // Force browser layout reflow before triggering transitions
+  void modal.offsetWidth;
+  
+  modal.style.opacity = '1';
+  img.style.transform = 'scale(1)';
+  document.body.style.overflow = 'hidden'; // Lock scrolling
+};
+
+window.closeZoomModal = function() {
+  const modal = document.getElementById('image-zoom-modal');
+  const img = document.getElementById('image-zoom-img');
+  if (!modal || !img) return;
+
+  modal.style.opacity = '0';
+  img.style.transform = 'scale(0.9)';
+  document.body.style.overflow = ''; // Unlock scrolling
+
+  setTimeout(() => {
+    modal.style.display = 'none';
+    img.src = '';
+  }, 300); // Wait for transition duration
+};
+
+// Wire up click listeners to close when clicking the backdrop or close button
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('image-zoom-modal');
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      // Close on clicking modal container (backdrop) or the close button inside it
+      if (e.target === modal || e.target.tagName === 'BUTTON' || e.target.textContent === '✕') {
+        window.closeZoomModal();
+      }
+    });
+  }
+});

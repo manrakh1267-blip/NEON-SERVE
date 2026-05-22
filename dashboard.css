@@ -114,6 +114,215 @@
   box-shadow: 0 16px 40px rgba(15, 32, 67, 0.1) !important;
 }
 
+/* ============================================================
+   TABLE ZOOM RESPONSIVENESS AND SCROLLBAR
+   ============================================================ */
+.table-wrap {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+.bookings-table {
+  min-width: 850px;
+}
+.table-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+.table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+.table-wrap::-webkit-scrollbar-thumb {
+  background: rgba(2, 132, 199, 0.2);
+  border-radius: 99px;
+}
+[data-theme="light"] .table-wrap::-webkit-scrollbar-thumb {
+  background: rgba(2, 132, 199, 0.15);
+}
+
+/* ============================================================
+   LIGHT MODE CHAT INTERFACE OVERRIDES
+   ============================================================ */
+
+/* Chat Header Container */
+[data-theme="light"] #cust-chat-overlay > div:first-child {
+  background: rgba(235, 244, 252, 0.96) !important;
+  border-bottom: 1px solid rgba(15, 32, 67, 0.12) !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 20px rgba(15, 32, 67, 0.04) !important;
+}
+
+/* Back Button */
+[data-theme="light"] #cust-chat-back {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 32, 67, 0.15) !important;
+  color: #334155 !important;
+  box-shadow: 0 2px 6px rgba(15, 32, 67, 0.04) !important;
+  transition: all 0.2s ease !important;
+}
+[data-theme="light"] #cust-chat-back:hover {
+  background: #f1f5f9 !important;
+  border-color: #0284c7 !important;
+  color: #0284c7 !important;
+  transform: translateY(-1px);
+}
+
+/* Chat Header Text */
+[data-theme="light"] #cust-chat-name {
+  color: #0f172a !important;
+}
+[data-theme="light"] #cust-chat-status {
+  color: #64748b !important;
+}
+
+/* Estimate Banner in chat overlay */
+[data-theme="light"] #cust-chat-estimate {
+  border-bottom: 1px solid rgba(15, 32, 67, 0.12) !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+}
+
+/* Support Summon Banner */
+[data-theme="light"] #cust-chat-support-hint {
+  background: #fff1f2 !important; /* Soft premium rose */
+  border-bottom: 1px solid rgba(225, 29, 72, 0.15) !important;
+  color: #9f1239 !important; /* Highly legible dark pink/red text */
+  box-shadow: 0 2px 10px rgba(225, 29, 72, 0.02) !important;
+}
+[data-theme="light"] #cust-chat-support-hint strong {
+  color: #e11d48 !important;
+  background: rgba(225, 29, 72, 0.08) !important;
+}
+
+/* Input Row Container */
+[data-theme="light"] #cust-chat-input-row {
+  background: #ffffff !important;
+  border-top: 1px solid rgba(15, 32, 67, 0.12) !important;
+  box-shadow: 0 -8px 30px rgba(15, 32, 67, 0.06) !important;
+}
+
+/* Photo Attach Button */
+[data-theme="light"] #cust-photo-btn {
+  background: rgba(2, 132, 199, 0.08) !important;
+  border: 1px solid rgba(2, 132, 199, 0.2) !important;
+  color: #0284c7 !important;
+  transition: all 0.2s ease !important;
+}
+[data-theme="light"] #cust-photo-btn:hover {
+  background: rgba(2, 132, 199, 0.14) !important;
+  border-color: #0284c7 !important;
+  transform: scale(1.03);
+}
+
+/* Message Input Text Box */
+[data-theme="light"] #cust-chat-input {
+  background: #f8fafc !important;
+  border: 1px solid rgba(15, 32, 67, 0.15) !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 1px 2px rgba(15, 32, 67, 0.02) !important;
+  transition: all 0.25s ease !important;
+}
+[data-theme="light"] #cust-chat-input::placeholder {
+  color: #94a3b8 !important;
+}
+[data-theme="light"] #cust-chat-input:focus {
+  background: #ffffff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+}
+
+/* Send Button */
+[data-theme="light"] #cust-send-btn {
+  background: linear-gradient(135deg, #0284c7, #6366f1) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25) !important;
+  transition: all 0.2s ease !important;
+}
+[data-theme="light"] #cust-send-btn:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35) !important;
+  transform: translateY(-1px);
+}
+[data-theme="light"] #cust-send-btn:disabled {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #94a3b8 !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+
+/* Dynamic Chat Message Bubble Overrides */
+
+/* System warning alert bubble */
+[data-theme="light"] .chat-msg-system {
+  background: #fef2f2 !important; /* Soft red backdrop */
+  border: 1.5px solid rgba(239, 68, 68, 0.2) !important;
+  color: #991b1b !important; /* High contrast deep red */
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.03) !important;
+}
+[data-theme="light"] .chat-msg-system span {
+  filter: saturate(1.2);
+}
+[data-theme="light"] .chat-msg-system div div:last-child {
+  color: rgba(153, 27, 27, 0.7) !important;
+}
+
+/* ME Chat Bubbles */
+[data-theme="light"] .chat-msg-bubble-me {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(21, 128, 61, 0.08)) !important;
+  border: 1px solid rgba(2, 132, 199, 0.22) !important;
+  color: #0f172a !important; /* High legibility dark text */
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.03) !important;
+}
+
+/* OTHER (Technician) Chat Bubbles */
+[data-theme="light"] .chat-msg-bubble-other {
+  background: #ffffff !important; /* Clean floating white bubble */
+  border: 1px solid rgba(15, 32, 67, 0.12) !important;
+  color: #0f172a !important; /* High contrast charcoal */
+  box-shadow: 0 4px 12px rgba(15, 32, 67, 0.04) !important;
+}
+
+/* SUPPORT Chat Bubbles */
+[data-theme="light"] .chat-msg-bubble-support {
+  background: rgba(99, 102, 241, 0.08) !important; /* Soft royal blue/indigo tint */
+  border: 1px solid rgba(99, 102, 241, 0.22) !important;
+  color: #1e1b4b !important; /* High-contrast indigo text */
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.03) !important;
+}
+[data-theme="light"] .chat-msg-support-header {
+  color: #4f46e5 !important; /* Premium Indigo for support team tag */
+}
+
+/* Avatar overrides in Chat overlay */
+[data-theme="light"] .chat-msg-avatar {
+  border: 1.5px solid #ffffff !important;
+  box-shadow: 0 2px 6px rgba(15, 32, 67, 0.1) !important;
+}
+[data-theme="light"] .chat-msg-avatar-support {
+  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+  color: #ffffff !important;
+}
+[data-theme="light"] .chat-msg-avatar-me {
+  background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+  color: #ffffff !important;
+}
+[data-theme="light"] .chat-msg-avatar-other {
+  background: linear-gradient(135deg, #7c3aed, #a855f7) !important;
+  color: #ffffff !important;
+}
+
+/* Chat Timestamp Overrides */
+[data-theme="light"] .chat-msg-time {
+  color: #64748b !important;
+}
+[data-theme="light"] .chat-msg-time-support {
+  color: #6366f1 !important;
+}
+[data-theme="light"] .chat-msg-time-me {
+  color: #64748b !important;
+}
+[data-theme="light"] .chat-msg-time-other {
+  color: #64748b !important;
+}
+
 
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
