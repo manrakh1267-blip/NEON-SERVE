@@ -83,6 +83,37 @@
   color: #ffffff !important;
 }
 
+/* Light mode card enhancements & boundaries */
+[data-theme="light"] .stat-card,
+[data-theme="light"] .section-block,
+[data-theme="light"] .booking-item,
+[data-theme="light"] .booking-item-compact,
+[data-theme="light"] .quick-book-btn,
+[data-theme="light"] .glass-card,
+[data-theme="light"] .chat-contacts,
+[data-theme="light"] .chat-main {
+  border: 1px solid rgba(15, 32, 67, 0.14) !important;
+  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.05), 0 1px 3px rgba(15, 32, 67, 0.02) !important;
+}
+
+[data-theme="light"] .booking-item,
+[data-theme="light"] .booking-item-compact,
+[data-theme="light"] .quick-book-btn {
+  background: #f8fafc !important;
+}
+
+[data-theme="light"] .table-wrap {
+  border: 1px solid rgba(15, 32, 67, 0.14) !important;
+}
+
+[data-theme="light"] .booking-item:hover,
+[data-theme="light"] .booking-item-compact:hover,
+[data-theme="light"] .quick-book-btn:hover,
+[data-theme="light"] .stat-card:hover {
+  border-color: var(--cyan) !important;
+  box-shadow: 0 16px 40px rgba(15, 32, 67, 0.1) !important;
+}
+
 
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}

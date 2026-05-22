@@ -87,6 +87,38 @@
   color: #ffffff !important;
 }
 
+/* Light mode card enhancements & boundaries */
+[data-theme="light"] .glass-card,
+[data-theme="light"] .sm-stat-card,
+[data-theme="light"] .tj-item,
+[data-theme="light"] .job-card,
+[data-theme="light"] .appt-item,
+[data-theme="light"] .earn-card,
+[data-theme="light"] .chat-layout,
+[data-theme="light"] .chat-contacts,
+[data-theme="light"] .chat-window,
+[data-theme="light"] .sm-modal {
+  border: 1px solid rgba(15, 32, 67, 0.14) !important;
+  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.05), 0 1px 3px rgba(15, 32, 67, 0.02) !important;
+}
+
+[data-theme="light"] .tj-item,
+[data-theme="light"] .appt-item,
+[data-theme="light"] .jmg-item,
+[data-theme="light"] .contact-item {
+  background: #f8fafc !important;
+}
+
+[data-theme="light"] .tj-item:hover,
+[data-theme="light"] .job-card:hover,
+[data-theme="light"] .appt-item:hover,
+[data-theme="light"] .sm-stat-card:hover,
+[data-theme="light"] .contact-item:hover,
+[data-theme="light"] .contact-item.active {
+  border-color: var(--cyan) !important;
+  box-shadow: 0 16px 40px rgba(15, 32, 67, 0.1) !important;
+}
+
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 
 html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);}

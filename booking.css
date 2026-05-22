@@ -50,6 +50,57 @@
   color: #ffffff !important;
 }
 
+/* Light mode card enhancements & boundaries */
+[data-theme="light"] .svc-card,
+[data-theme="light"] .btype-card,
+[data-theme="light"] .bk-form-card,
+[data-theme="light"] .assigned-sm-card,
+[data-theme="light"] .issue-pick-item {
+  border: 1px solid rgba(15, 32, 67, 0.15) !important;
+  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.05), 0 1px 3px rgba(15, 32, 67, 0.02) !important;
+}
+
+[data-theme="light"] .issue-pick-item {
+  background: #f8fafc !important;
+}
+
+[data-theme="light"] .svc-card:hover,
+[data-theme="light"] .btype-card:hover,
+[data-theme="light"] .issue-pick-item:hover {
+  border-color: var(--cyan) !important;
+  box-shadow: 0 16px 40px rgba(15, 32, 67, 0.1) !important;
+}
+
+[data-theme="light"] .svc-card.selected {
+  background: rgba(2, 132, 199, 0.08) !important;
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15), 0 10px 30px rgba(15, 32, 67, 0.08) !important;
+}
+
+[data-theme="light"] .btype-card.selected {
+  background: rgba(2, 132, 199, 0.08) !important;
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15), 0 10px 30px rgba(15, 32, 67, 0.08) !important;
+}
+
+[data-theme="light"] .btype-card[data-type="preferred"].selected {
+  background: rgba(180, 83, 9, 0.08) !important;
+  border-color: var(--amber) !important;
+  box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.15), 0 10px 30px rgba(15, 32, 67, 0.08) !important;
+}
+
+[data-theme="light"] .btype-card[data-type="instant"].selected {
+  background: rgba(21, 128, 61, 0.08) !important;
+  border-color: var(--green) !important;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15), 0 10px 30px rgba(15, 32, 67, 0.08) !important;
+}
+
+[data-theme="light"] .issue-pick-item.selected {
+  background: rgba(2, 132, 199, 0.08) !important;
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+}
+
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 
 html{scroll-behavior:smooth;}

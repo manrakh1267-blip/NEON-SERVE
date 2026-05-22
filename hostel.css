@@ -1173,10 +1173,78 @@ body {
 
 [data-theme="light"] {
   --cyan: #0284c7; --green: #16a34a; --purple: #4f46e5; --amber: #d97706; --red: #dc2626;
-  --bg-base: #f8fafc; --bg-card: #ffffff; --bg-sidebar: #ffffff;
-  --border: rgba(0,0,0,.08); --border-accent: rgba(2,132,199,.25); 
+  --bg-base: #ebf4fc; --bg-card: #ffffff; --bg-sidebar: #ffffff;
+  --border: rgba(15, 32, 67, 0.08); --border-accent: rgba(2, 132, 199, .25); 
   --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #64748b;
   --grad-primary: linear-gradient(135deg, #0284c7, #0ea5e9);
   --grad-card: linear-gradient(135deg, rgba(2,132,199,.08), rgba(14,165,233,.04));
   --glow-btn: 0 4px 14px rgba(2,132,199,.25), 0 0 28px rgba(2,132,199,.15);
 }
+
+/* ── Light Mode Premium Overrides ── */
+[data-theme="light"] .plan-card,
+[data-theme="light"] .rooms-row,
+[data-theme="light"] .svc-card,
+[data-theme="light"] .booking-form-box,
+[data-theme="light"] .welcome-banner,
+[data-theme="light"] .plan-status-banner,
+[data-theme="light"] .glass-card,
+[data-theme="light"] .h-stat-card,
+[data-theme="light"] .bd-modal {
+  border: 1px solid rgba(15, 32, 67, 0.15) !important;
+  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.05), 0 1px 3px rgba(15, 32, 67, 0.02) !important;
+  background: #ffffff !important;
+}
+
+[data-theme="light"] .plan-card.selected,
+[data-theme="light"] .svc-card.selected {
+  background: rgba(2, 132, 199, 0.08) !important;
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15), 0 10px 30px rgba(15, 32, 67, 0.08) !important;
+}
+
+[data-theme="light"] .svc-card:hover,
+[data-theme="light"] .plan-card:hover,
+[data-theme="light"] .h-stat-card:hover {
+  border-color: var(--cyan) !important;
+  box-shadow: 0 16px 40px rgba(15, 32, 67, 0.1) !important;
+}
+
+/* Secondary nested surfaces to prevent white-on-white flat layering */
+[data-theme="light"] .h-issue-chip,
+[data-theme="light"] .rooms-btn {
+  background: #f8fafc !important;
+  border-color: rgba(15, 32, 67, 0.1) !important;
+}
+
+[data-theme="light"] .h-table-wrap {
+  border-color: rgba(15, 32, 67, 0.15) !important;
+}
+
+/* Button & interactive states overrides */
+[data-theme="light"] .h-btn-primary {
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .h-btn-ghost {
+  background: rgba(15, 32, 67, 0.05) !important;
+  color: var(--text-secondary) !important;
+  border-color: rgba(15, 32, 67, 0.1) !important;
+}
+
+[data-theme="light"] .h-btn-ghost:hover {
+  border-color: var(--cyan) !important;
+  color: var(--cyan) !important;
+  background: rgba(2, 132, 199, 0.08) !important;
+}
+
+[data-theme="light"] .h-hamburger {
+  background: #ffffff !important;
+  border-color: rgba(15, 32, 67, 0.12) !important;
+}
+
+[data-theme="light"] .h-toast {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(15, 32, 67, 0.15) !important;
+  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.15) !important;
+}
