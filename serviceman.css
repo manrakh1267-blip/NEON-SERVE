@@ -55,12 +55,36 @@
 }
 
 [data-theme="light"] {
-  --cyan: #0284c7; --green: #16a34a; --purple: #4f46e5; --amber: #d97706; --red: #dc2626;
-  --bg:#f8fafc; --bg-s:#ffffff; --bg-c:#ffffff;
-  --border:rgba(0,0,0,.08); --border-a:rgba(2,132,199,.25); --text:#0f172a; --text-s:#475569; --text-m:#64748b;
-  --shadow-card: 0 2px 8px rgba(0,0,0,0.04);
-  --grad: linear-gradient(135deg, #0284c7, #0ea5e9);
-  --glow: 0 4px 14px rgba(2,132,199,0.2);
+  --cyan: #0284c7;
+  --green: #15803d;
+  --purple: #4f46e5;
+  --amber: #b45309;
+  --red: #b91c1c;
+  --blue: #2563eb;
+  --bg:#eef5fb;
+  --bg-s:#ffffff;
+  --bg-c:#ffffff;
+  --border:rgba(15, 32, 67, 0.08);
+  --border-a:rgba(2, 132, 199, 0.2);
+  --text:#0f172a;
+  --text-s:#334155;
+  --text-m:#64748b;
+  --shadow-card: 0 8px 30px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --grad: linear-gradient(135deg, #0284c7, #6366f1);
+  --glow: 0 4px 14px rgba(2, 132, 199, 0.25);
+}
+
+/* Light mode legibility overrides */
+[data-theme="light"] .btn-primary,
+[data-theme="light"] .sm-user-avatar,
+[data-theme="light"] .sm-topbar-avatar,
+[data-theme="light"] .contact-avatar,
+[data-theme="light"] .contact-unread,
+[data-theme="light"] .chat-avatar,
+[data-theme="light"] .msg-avatar.me,
+[data-theme="light"] .chat-send-btn,
+[data-theme="light"] .prof-avatar {
+  color: #ffffff !important;
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}

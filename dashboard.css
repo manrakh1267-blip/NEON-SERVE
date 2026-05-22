@@ -55,13 +55,32 @@
 }
 
 [data-theme="light"] {
-  --cyan: #0284c7; --green: #16a34a; --purple: #4f46e5; --amber: #d97706; --red: #dc2626;
-  --bg-base: #f8fafc; --bg-surface: #ffffff; --bg-card: #ffffff;
-  --border: rgba(0,0,0,0.08); --border-acc: rgba(2, 132, 199, 0.25);
-  --text-pri: #0f172a; --text-sec: #475569; --text-muted: #64748b;
-  --shadow-card: 0 2px 8px rgba(0,0,0,0.04);
-  --grad-pri: linear-gradient(135deg, #0284c7, #0ea5e9);
-  --glow-btn: 0 4px 14px rgba(2, 132, 199, 0.2);
+  --cyan: #0284c7;
+  --green: #15803d;
+  --purple: #4f46e5;
+  --amber: #b45309;
+  --red: #b91c1c;
+  --bg-base: #eef5fb;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --border: rgba(15, 32, 67, 0.08);
+  --border-acc: rgba(2, 132, 199, 0.2);
+  --text-pri: #0f172a;
+  --text-sec: #334155;
+  --text-muted: #64748b;
+  --shadow-card: 0 8px 30px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --grad-pri: linear-gradient(135deg, #0284c7, #6366f1);
+  --glow-btn: 0 4px 14px rgba(2, 132, 199, 0.25);
+}
+
+/* Light mode legibility overrides */
+[data-theme="light"] .btn-primary,
+[data-theme="light"] .sidebar-book-btn,
+[data-theme="light"] .user-avatar-sm,
+[data-theme="light"] .topbar-avatar,
+[data-theme="light"] .profile-avatar-large,
+[data-theme="light"] .bd-tl-item.done .bd-tl-dot {
+  color: #ffffff !important;
 }
 
 
