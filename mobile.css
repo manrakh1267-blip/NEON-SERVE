@@ -634,7 +634,9 @@ body {
 
   /* Bookings table → card view on mobile */
 
-  .table-wrap { border: none !important; border-radius: 0 !important; }
+  .table-wrap { border: none !important; border-radius: 0 !important; overflow-x: hidden !important; width: 100% !important; }
+
+  .bookings-table { min-width: 0 !important; width: 100% !important; }
 
   .bookings-table thead { display: none !important; }
 
@@ -653,6 +655,10 @@ body {
     padding: 14px; gap: 8px;
 
     animation: none;
+
+    overflow: hidden;
+
+    max-width: 100%;
 
   }
 

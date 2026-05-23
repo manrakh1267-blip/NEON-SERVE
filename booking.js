@@ -291,13 +291,13 @@ function goToStep(target, dir = 'forward') {
 
   el.classList.add('active');
 
-  if (typeof target === 'number' || target === '2b') {
+  const stepVal = (target === '2b') ? 2 : parseInt(target, 10);
+
+  if (!isNaN(stepVal)) {
 
     CS.step = target;
 
-    // step-2b maps to indicator step 2
-    const indicatorStep = (target === '2b') ? 2 : target;
-    updateIndicators(indicatorStep);
+    updateIndicators(stepVal);
 
     updatePill();
 
@@ -313,22 +313,25 @@ function goToStep(target, dir = 'forward') {
 
 function updateIndicators(step) {
 
-  DOM.indicators.forEach((ind, i) => {
+  const currentStep = parseInt(step, 10);
+  if (isNaN(currentStep)) return;
 
-    const s = i + 1;
+  DOM.indicators.forEach((ind) => {
+
+    const s = parseInt(ind.dataset.step) || 0;
 
     ind.classList.remove('active', 'done');
 
-    if (s < step)      ind.classList.add('done');
+    if (s < currentStep)       ind.classList.add('done');
 
-    else if (s === step) ind.classList.add('active');
+    else if (s === currentStep) ind.classList.add('active');
 
   });
 
-  DOM.lines.forEach((line, i) => {
-
-    i < step - 1 ? line.classList.add('done') : line.classList.remove('done');
-
+  // Update step-lines: each strip has its own set, handle both
+  document.querySelectorAll('.step-line').forEach((line, i) => {
+    const idx = i % 6; // 6 lines per strip (desktop + mobile)
+    idx < currentStep - 1 ? line.classList.add('done') : line.classList.remove('done');
   });
 
 }
