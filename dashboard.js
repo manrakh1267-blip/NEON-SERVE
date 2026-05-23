@@ -288,8 +288,8 @@ function renderBookingsTable(filter) {
       <td>
         <div class="service-cell">
           <div class="service-cell-icon" style="background:rgba(0,245,255,.08)">${b.icon}</div>
-          <div>
-            <div style="font-weight:600">${b.service}</div>
+          <div style="min-width:0;flex:1;overflow:hidden;">
+            <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.service}</div>
             <div style="font-size:.72rem;color:var(--text-muted)">${b.id}</div>
           </div>
         </div>
