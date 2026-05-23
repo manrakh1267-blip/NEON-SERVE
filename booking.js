@@ -247,14 +247,32 @@ const SERVICES = [
   { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'🚚', price:1000, spec:'Relocation' },
 ];
 
+const PINDATA = {}; // No longer used — India Post API handles all pincodes
 
-
-const PINDATA = {}; // No longer used ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â India Post API handles all pincodes
-
-
-
-
-
+const FALLBACK_PINDATA = {
+  // Mumbai (Maharashtra)
+  '400058': { city: 'Mumbai', state: 'Maharashtra', area: 'Andheri West' },
+  '400051': { city: 'Mumbai', state: 'Maharashtra', area: 'Bandra East' },
+  '400001': { city: 'Mumbai', state: 'Maharashtra', area: 'Fort / CST' },
+  '400070': { city: 'Mumbai', state: 'Maharashtra', area: 'Kurla West' },
+  '400002': { city: 'Mumbai', state: 'Maharashtra', area: 'Kalbadevi' },
+  '400069': { city: 'Mumbai', state: 'Maharashtra', area: 'Andheri East' },
+  '400053': { city: 'Mumbai', state: 'Maharashtra', area: 'Andheri West (Ext)' },
+  '400052': { city: 'Mumbai', state: 'Maharashtra', area: 'Khar West' },
+  '400050': { city: 'Mumbai', state: 'Maharashtra', area: 'Bandra West' },
+  // Delhi
+  '110001': { city: 'New Delhi', state: 'Delhi', area: 'Connaught Place' },
+  '110011': { city: 'New Delhi', state: 'Delhi', area: 'Rashtrapati Bhawan' },
+  '110020': { city: 'New Delhi', state: 'Delhi', area: 'Okhla Industrial Area' },
+  // Bengaluru (Karnataka)
+  '560001': { city: 'Bengaluru', state: 'Karnataka', area: 'Bangalore G.P.O.' },
+  '560008': { city: 'Bengaluru', state: 'Karnataka', area: 'Halasuru' },
+  '560037': { city: 'Bengaluru', state: 'Karnataka', area: 'Marathahalli' },
+  // Chennai (Tamil Nadu)
+  '600001': { city: 'Chennai', state: 'Tamil Nadu', area: 'Chennai G.P.O.' },
+  // Kolkata (West Bengal)
+  '700001': { city: 'Kolkata', state: 'West Bengal', area: 'Kolkata G.P.O.' }
+};
 /* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
 
    STEP NAVIGATION
@@ -639,6 +657,22 @@ pinInput.addEventListener('input', e => {
   checkS3(); updatePill();
 
   if (val.length === 6) {
+    // 1. Check local fallback dictionary first
+    if (typeof FALLBACK_PINDATA !== 'undefined' && FALLBACK_PINDATA[val]) {
+      const match = FALLBACK_PINDATA[val];
+      document.getElementById('bk-city').value = match.city;
+      CS.city = match.city;
+      const stateInput = document.getElementById('bk-state');
+      if (stateInput) stateInput.value = match.state;
+      CS.state = match.state;
+
+      pinArea.className = 'pincode-area matched';
+      pinLabel.textContent = `✓ ${match.area}, ${match.city}`;
+      checkS3(); updatePill();
+      return;
+    }
+
+    // 2. Fetch from India Post API
     pinArea.className = 'pincode-area';
     pinLabel.textContent = '🔍 Detecting area…';
 
@@ -667,13 +701,13 @@ pinInput.addEventListener('input', e => {
         checkS3(); updatePill();
       })
       .catch(() => {
-        pinArea.className = 'pincode-area error';
-        pinLabel.textContent = '⚠️ Could not fetch area. Please fill manually.';
+        // Safe fallback if API is down/expired: don't error, just ask for manual input
+        pinArea.className = 'pincode-area';
+        pinLabel.textContent = '⚠️ API offline. Please fill City & State manually.';
         checkS3();
       });
   }
 });
-
 
 document.querySelectorAll('.pchip').forEach(chip => {
   chip.addEventListener('click', () => {
@@ -682,64 +716,6 @@ document.querySelectorAll('.pchip').forEach(chip => {
   });
 });
 
-// --- DROP PINCODE LOGIC ---
-const dPinInput = document.getElementById('bk-drop-pincode');
-const dPinArea  = document.getElementById('drop-pincode-area');
-const dPinLabel = document.getElementById('drop-pincode-label');
-const dStateInp = document.getElementById('bk-drop-state');
-const dCityInp  = document.getElementById('bk-drop-city');
-const dAddrInp  = document.getElementById('bk-drop-address');
-
-if (dPinInput) {
-    dPinInput.addEventListener('input', async (e) => {
-      let val = e.target.value.replace(/\D/g, '');
-      e.target.value = val;
-      CS.dropPincode = val;
-      
-      if (val.length === 6) {
-        dPinArea.classList.add('loading');
-        dPinLabel.textContent = 'Verifying Drop location...';
-        
-        try {
-          const res = await fetch('https://api.postalpincode.in/pincode/' + val);
-          const data = await res.json();
-          dPinArea.classList.remove('loading');
-          
-          if (data && data.length > 0 && data[0].Status === 'Success') {
-            const po = data[0].PostOffice[0];
-            dPinArea.classList.add('valid');
-            dPinArea.classList.remove('invalid');
-            dPinLabel.textContent = po.Name + ', ' + po.District;
-            
-            dStateInp.value = po.State;
-            dCityInp.value = po.District;
-            CS.dropState = po.State;
-            CS.dropCity = po.District;
-          } else {
-            dPinArea.classList.add('invalid');
-            dPinArea.classList.remove('valid');
-            dPinLabel.textContent = 'Invalid Drop PIN code';
-            dStateInp.value = ''; dCityInp.value = '';
-            CS.dropState = ''; CS.dropCity = '';
-          }
-        } catch (err) {
-          dPinArea.classList.remove('loading');
-          dPinLabel.textContent = 'Error checking pincode';
-        }
-      } else {
-        dPinArea.className = 'pincode-area';
-        dPinLabel.textContent = 'Enter drop pincode to detect area';
-        dStateInp.value = ''; dCityInp.value = '';
-        CS.dropState = ''; CS.dropCity = '';
-      }
-      checkS3();
-    });
-}
-
-if (dStateInp) dStateInp.addEventListener('input', e => { CS.dropState = e.target.value; checkS3(); });
-if (dCityInp)  dCityInp.addEventListener('input', e => { CS.dropCity = e.target.value; checkS3(); });
-if (dAddrInp)  dAddrInp.addEventListener('input', e => { CS.dropAddress = e.target.value; checkS3(); });
-
 addrInput.addEventListener('input', e => { CS.address = e.target.value; checkS3(); });
 
 const cityInputEl  = document.getElementById('bk-city');
@@ -747,21 +723,38 @@ const stateInputEl = document.getElementById('bk-state');
 if (cityInputEl)  cityInputEl.addEventListener('input',  e => { CS.city  = e.target.value; checkS3(); });
 if (stateInputEl) stateInputEl.addEventListener('input', e => { CS.state = e.target.value; });
 
+// --- DROP PINCODE LOGIC ---
 if (dropPinInput) {
   dropPinInput.addEventListener('input', e => {
     const val = e.target.value.replace(/\D/g, '');
     e.target.value = val;
     CS.dropPincode = val;
 
+    // Reset
     dropPinArea.className = 'pincode-area';
     dropPinLabel.textContent = 'Enter pincode to detect area';
-    if(dropCityInput) dropCityInput.value = '';
+    if (dropCityInput) dropCityInput.value = '';
     CS.dropCity = '';
-    if(dropStateInput) dropStateInput.value = '';
+    if (dropStateInput) dropStateInput.value = '';
     CS.dropState = '';
     checkS3();
 
     if (val.length === 6) {
+      // 1. Check local fallback dictionary first
+      if (typeof FALLBACK_PINDATA !== 'undefined' && FALLBACK_PINDATA[val]) {
+        const match = FALLBACK_PINDATA[val];
+        if (dropCityInput) dropCityInput.value = match.city;
+        CS.dropCity = match.city;
+        if (dropStateInput) dropStateInput.value = match.state;
+        CS.dropState = match.state;
+
+        dropPinArea.className = 'pincode-area matched';
+        dropPinLabel.textContent = `✓ ${match.area}, ${match.city}`;
+        checkS3();
+        return;
+      }
+
+      // 2. Fetch from India Post API
       dropPinArea.className = 'pincode-area';
       dropPinLabel.textContent = '🔍 Detecting area…';
 
@@ -773,9 +766,9 @@ if (dropPinInput) {
             const city    = offices[0].District || offices[0].Division;
             const state   = offices[0].State;
 
-            if(dropCityInput) dropCityInput.value = city;
+            if (dropCityInput) dropCityInput.value = city;
             CS.dropCity = city;
-            if(dropStateInput) dropStateInput.value = state;
+            if (dropStateInput) dropStateInput.value = state;
             CS.dropState = state;
 
             dropPinArea.className = 'pincode-area matched';
@@ -788,16 +781,17 @@ if (dropPinInput) {
           checkS3();
         })
         .catch(() => {
-          dropPinArea.className = 'pincode-area error';
-          dropPinLabel.textContent = '⚠️ Could not fetch area.';
+          // Graceful fallback on API offline
+          dropPinArea.className = 'pincode-area';
+          dropPinLabel.textContent = '⚠️ API offline. Please fill City & State manually.';
           checkS3();
         });
     }
   });
 }
-if(dropAddrInput) dropAddrInput.addEventListener('input', e => { CS.dropAddress = e.target.value; checkS3(); });
-if(dropCityInput) dropCityInput.addEventListener('input', e => { CS.dropCity = e.target.value; checkS3(); });
-if(dropStateInput) dropStateInput.addEventListener('input', e => { CS.dropState = e.target.value; checkS3(); });
+if (dropAddrInput) dropAddrInput.addEventListener('input', e => { CS.dropAddress = e.target.value; checkS3(); });
+if (dropCityInput) dropCityInput.addEventListener('input', e => { CS.dropCity = e.target.value; checkS3(); });
+if (dropStateInput) dropStateInput.addEventListener('input', e => { CS.dropState = e.target.value; checkS3(); });
 
 s2Next.addEventListener('click', () => {
   goToStep(4);
