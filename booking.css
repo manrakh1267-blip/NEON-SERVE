@@ -1161,11 +1161,34 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 ───────────────────────────────────────── */
 
+/* ── Mobile step indicator strip (shown below topbar on mobile) ── */
+.bk-step-strip {
+  display: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 10px 16px;
+  background: rgba(5,8,16,.9);
+  border-bottom: 1px solid var(--border);
+  gap: 0;
+  align-items: center;
+  position: sticky;
+  top: 58px;
+  z-index: 99;
+}
+.bk-step-strip::-webkit-scrollbar { display:none; }
+.bk-step-strip .step-item { flex-shrink: 0; }
+.bk-step-strip .step-line { width: 24px; flex-shrink: 0; }
+.bk-step-strip .step-label { font-size: .6rem; }
+.bk-step-strip .step-circle { width: 26px; height: 26px; font-size: .7rem; }
+
 @media(max-width:900px){
 
-  .bk-topbar{grid-template-columns:auto 1fr auto;}
+  .bk-topbar{grid-template-columns:auto 1fr auto; padding:0 16px;}
 
   .bk-topbar-center{display:none;}
+
+  .bk-step-strip{display:flex;}
 
   .service-cards-grid{grid-template-columns:repeat(2,1fr);}
 
@@ -1175,13 +1198,29 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   .btype-grid{grid-template-columns:1fr;}
 
+  .bk-main{padding:20px 14px 60px;}
+
+  .bk-form-card{padding:20px 16px; max-width:100%;}
+
+  .bk-form-card.wide{max-width:100%;}
+
 }
 
 @media(max-width:600px){
 
-  .bk-step-title{font-size:1.5rem;}
+  .bk-topbar{height:54px; padding:0 12px;}
 
-  .service-cards-grid{grid-template-columns:1fr 1fr;}
+  .bk-step-strip{top:54px;}
+
+  .bk-step-title{font-size:1.4rem;}
+
+  .bk-step-sub{font-size:.85rem;}
+
+  .service-cards-grid{grid-template-columns:1fr 1fr; gap:10px;}
+
+  .btype-grid{gap:12px;}
+
+  .btype-card{padding:20px 16px 16px;}
 
   .form-row-2{grid-template-columns:1fr;}
 
@@ -1191,13 +1230,37 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   .done-actions{flex-direction:column;align-items:center;}
 
+  .summary-pill{left:12px;right:12px;transform:none;width:auto;font-size:.72rem;justify-content:center;}
+
+  .bk-step-footer{flex-wrap:wrap; gap:10px;}
+
+  .btn-next,.btn-back{flex:1; justify-content:center;}
+
+  .dt-grid{gap:14px;}
+
+  .bk-form-card{padding:16px 14px;}
+
+  .confirm-grid{gap:12px;}
+
+  #bk-pincode{font-size:1.1rem;}
+
+  .pincode-chips{gap:5px;}
+
+  .pchip{font-size:.7rem; padding:4px 9px;}
+
 }
 
 @media(max-width:400px){
 
   .service-cards-grid{grid-template-columns:1fr;}
 
-  .bk-topbar{padding:0 16px;}
+  .bk-topbar{padding:0 10px;}
+
+  .bk-step-title{font-size:1.2rem;}
+
+  .bk-logo span{display:none;}
+
+  .bk-back-link{font-size:.72rem;}
 
 }
 

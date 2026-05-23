@@ -991,11 +991,9 @@ body {
 
 
 
-  /* No horizontal overflow */
-
-  * { max-width: 100%; }
-
-  img, video { width: 100%; height: auto; }
+  /* No horizontal overflow — scoped to block/media elements only */
+  img, video, iframe, table { max-width: 100%; }
+  img, video { height: auto; }
 
 }
 
