@@ -3002,10 +3002,21 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 .promo-banner-img {
   width: 100%;
   max-width: 100%;
-  display: block;
   object-fit: cover;
   box-shadow: none;
   transition: none;
+}
+.promo-banner-img.light-only {
+  display: none;
+}
+.promo-banner-img.dark-only {
+  display: block;
+}
+[data-theme="light"] .promo-banner-img.light-only {
+  display: block;
+}
+[data-theme="light"] .promo-banner-img.dark-only {
+  display: none;
 }
 .promo-banner-img:hover {
   transform: none;
