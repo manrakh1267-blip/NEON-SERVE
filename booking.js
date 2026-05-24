@@ -78,6 +78,8 @@ let CS = {
 
   isAuth:      !!localStorage.getItem('ns_user'),
 
+  isMitrBooking: false,
+
 };
 
 
@@ -647,6 +649,10 @@ const dropStateInput = document.getElementById('bk-drop-state');
 async function checkPincodeZone(pincode) {
   const mitrGroup = document.getElementById('neon-mitr-group');
   if (!mitrGroup) return;
+
+  if (CS.isMitrBooking) {
+    mitrGroup.style.display = 'block';
+  }
 
   const ruralPresets = ['388001', '388315', '388120', '388430'];
   if (ruralPresets.includes(pincode)) {
@@ -2399,6 +2405,20 @@ document.addEventListener('DOMContentLoaded', () => {
         goToStep('2b');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }, 50);
+    }
+  }
+
+  const mitrParam = urlParams.get('mitr_id');
+  if (mitrParam) {
+    CS.isMitrBooking = true;
+    const mitrInp = document.getElementById('bk-neon-mitr-id');
+    if (mitrInp) {
+      mitrInp.value = mitrParam;
+      const mitrGroup = document.getElementById('neon-mitr-group');
+      if (mitrGroup) {
+        mitrGroup.style.display = 'block';
+      }
+      mitrInp.disabled = true; // Lock it
     }
   }
 });

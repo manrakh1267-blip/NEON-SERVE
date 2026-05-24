@@ -128,6 +128,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Book Service for Villager redirection
+  const bookBtn = document.getElementById('mitr-book-service-btn');
+  if (bookBtn) {
+    bookBtn.addEventListener('click', () => {
+      if (currentMitr) {
+        window.location.href = `booking.html?mitr_id=${currentMitr.id}`;
+      }
+    });
+  }
+
   // 3. Login submission handler
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -268,42 +278,44 @@ document.addEventListener('DOMContentLoaded', () => {
     noBookingsState.style.display = 'none';
 
     bookings.forEach(b => {
-      // Match technician phone from servicemenMap
-      let techPhone = '';
-      if (b.smId) {
-        const smObj = servicemenMap[b.smId.toLowerCase()];
-        techPhone = smObj ? smObj.phone : '';
-      }
+      // Handle servicemen rejections tracking
+      const rejections = Array.isArray(b.rejectionLog) ? b.rejectionLog : [];
+      const rejectionCount = rejections.length;
 
-      const formattedDate = formatDate(b.createdAt);
-      const icon = b.icon || '🏠';
-      const mitrSharePercent = (b.base_commission_percent ? parseFloat(b.base_commission_percent) / 2 : 7.50).toFixed(2);
-      const mitrShareAmount = parseFloat(b.mitr_commission_earned || 0).toFixed(2);
-
-      // Status class mapping
-      let statusClass = 'status-pending';
-      const statusLower = (b.status || '').toLowerCase();
-      if (statusLower === 'assigned' || statusLower === 'ongoing') {
-        statusClass = 'status-assigned';
-      } else if (statusLower === 'completed') {
-        statusClass = 'status-completed';
-      } else if (statusLower === 'cancelled') {
-        statusClass = 'status-cancelled';
-      }
-
-      // Tech info HTML block
-      let techInfoHTML = '<span style="color:var(--text-muted);font-style:italic;">Not Assigned Yet</span>';
-      if (b.smId) {
-        techInfoHTML = `
-          <div class="detail-cell">
-            <span class="primary">${b.smName}</span>
-            ${techPhone ? `<a href="tel:${techPhone}" class="tech-phone-link">📞 ${techPhone}</a>` : `<span class="secondary">ID: ${b.smId}</span>`}
+      let rejectionWarningHTML = '';
+      if (rejectionCount > 0) {
+        const lastRej = rejections[rejections.length - 1];
+        const badgeColorStyle = rejectionCount >= 3 
+          ? 'background:rgba(255,107,107,0.25);color:#ff8b8b;border-color:rgba(255,107,107,0.4);' 
+          : 'background:rgba(255,159,67,0.15);color:#ffb86c;border-color:rgba(255,159,67,0.3);';
+        
+        rejectionWarningHTML = `
+          <div style="margin-top: 8px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.03); border-radius: 6px;">
+            <span class="status-pill status-cancelled" style="${badgeColorStyle} border: 1px solid currentColor; font-weight:600; padding:1px 6px; border-radius:4px; align-self:flex-start; font-size: 10px; gap:4px; margin-bottom: 2px;">
+              ${rejectionCount >= 3 ? '🚨' : '⚠️'} ${rejectionCount} Rejections
+            </span>
+            <span style="color:#ff8b8b; font-size:10.5px; font-weight:550; max-width:240px; white-space:normal; line-height:1.3;">
+              Last: ${lastRej.smName || 'Technician'} rejected: "${lastRej.reason || 'Auto-Timeout'}"
+            </span>
+            ${rejectionCount >= 3 ? `
+              <div style="margin-top: 4px; padding: 6px 10px; background:rgba(255,107,107,0.1); border-left:3px solid #ff6b6b; border-radius:4px; max-width:240px; white-space:normal;">
+                <strong style="color:#ff8b8b; font-size:10px; display:block; margin-bottom: 2px;">ACTION REQUIRED:</strong>
+                <span style="color:var(--text-muted); font-size:10px; display:block; margin-bottom:6px; line-height:1.25;">Servicemen are skipping this job. Please call NeonServe to assign manually.</span>
+                <a href="tel:+916356352818" class="btn btn-primary" style="padding: 4px 8px; font-size: 10px; height:auto; border-radius: 4px; background:#ff6b6b; box-shadow:none; gap:4px; width:100%; justify-content: center; min-height: 28px;">
+                  📞 Call Support
+                </a>
+              </div>
+            ` : ''}
           </div>
         `;
       }
 
       // 1. Desktop Row
       const tr = document.createElement('tr');
+      if (rejectionCount >= 3) {
+        tr.style.background = 'rgba(255, 107, 107, 0.08)';
+        tr.style.boxShadow = 'inset 0 0 10px rgba(255, 107, 107, 0.15)';
+      }
       tr.innerHTML = `
         <td>
           <div class="detail-cell">
@@ -312,6 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </span>
             <span class="cell-id secondary">${b.id}</span>
             <span class="cell-date secondary">${formattedDate}</span>
+            ${rejectionWarningHTML}
           </div>
         </td>
         <td>
@@ -344,10 +357,43 @@ document.addEventListener('DOMContentLoaded', () => {
       // 2. Mobile Card UI
       const card = document.createElement('div');
       card.className = 'mobile-card';
+      if (rejectionCount >= 3) {
+        card.style.border = '2px solid #ff6b6b';
+        card.style.background = 'rgba(255, 107, 107, 0.08)';
+        card.style.boxShadow = '0 0 15px rgba(255, 107, 107, 0.2)';
+      }
       
       let mobTechHTML = '<span style="color:var(--text-muted);font-style:italic;">Not Assigned</span>';
       if (b.smId) {
         mobTechHTML = `${b.smName} ${techPhone ? `(<a href="tel:${techPhone}" style="color:var(--cyan);text-decoration:none;">📞 ${techPhone}</a>)` : `(ID: ${b.smId})`}`;
+      }
+
+      let mobRejectionWarningHTML = '';
+      if (rejectionCount > 0) {
+        const lastRej = rejections[rejections.length - 1];
+        const badgeColorStyle = rejectionCount >= 3 
+          ? 'background:rgba(255,107,107,0.25);color:#ff8b8b;border-color:rgba(255,107,107,0.4);' 
+          : 'background:rgba(255,159,67,0.15);color:#ffb86c;border-color:rgba(255,159,67,0.3);';
+
+        mobRejectionWarningHTML = `
+          <div style="margin-top: 8px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.03); border-radius: 8px;">
+            <span class="status-pill status-cancelled" style="${badgeColorStyle} border: 1px solid currentColor; font-weight:600; padding:1px 6px; border-radius:4px; align-self:flex-start; font-size: 10px; gap:4px; margin-bottom: 2px;">
+              ${rejectionCount >= 3 ? '🚨' : '⚠️'} ${rejectionCount} Rejections
+            </span>
+            <span style="color:#ff8b8b; font-size:11.5px; font-weight:550; line-height:1.3;">
+              Last: ${lastRej.smName || 'Technician'} rejected: "${lastRej.reason || 'Auto-Timeout'}"
+            </span>
+            ${rejectionCount >= 3 ? `
+              <div style="margin-top: 6px; padding: 8px; background:rgba(255,107,107,0.1); border-left:3px solid #ff6b6b; border-radius:4px;">
+                <strong style="color:#ff8b8b; font-size:11px; display:block; margin-bottom:2px;">ACTION REQUIRED:</strong>
+                <span style="color:var(--text-muted); font-size:10.5px; display:block; margin-bottom:6px; line-height:1.3;">Servicemen are skipping this job. Please call NeonServe to assign manually.</span>
+                <a href="tel:+916356352818" class="btn btn-primary" style="padding: 6px 10px; font-size: 11px; height:auto; border-radius: 4px; background:#ff6b6b; box-shadow:none; gap:4px; width:100%; justify-content: center; min-height: 28px;">
+                  📞 Call Support (+91 6356352818)
+                </a>
+              </div>
+            ` : ''}
+          </div>
+        `;
       }
 
       card.innerHTML = `
@@ -376,6 +422,11 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="label">Technician:</span>
           <span class="val">${mobTechHTML}</span>
         </div>
+        ${rejectionCount > 0 ? `
+          <div style="margin: 4px 0 8px 0;">
+            ${mobRejectionWarningHTML}
+          </div>
+        ` : ''}
         <div class="m-card-footer">
           <span style="font-size:12px;color:var(--text-muted);">Mitr Share (${mitrSharePercent}%)</span>
           <span style="font-family:var(--font-display);font-weight:700;color:var(--emerald);font-size:16px;">₹${mitrShareAmount}</span>
