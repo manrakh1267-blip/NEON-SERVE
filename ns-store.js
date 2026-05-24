@@ -717,7 +717,7 @@ const NSStore = (() => {
       console.warn("Failed to check category commission", e);
     }
 
-    const hasMitr = (zoneType === 'rural' && data.neonMitrId) ? true : false;
+    const hasMitr = data.neonMitrId ? true : false;
     const mitrIdVal = hasMitr ? data.neonMitrId : null;
     const mitrCommission = hasMitr ? parseFloat(((data.amount * (baseRate / 100)) / 2).toFixed(2)) : 0.00;
 

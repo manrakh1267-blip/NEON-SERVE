@@ -2293,7 +2293,7 @@ async function showConfirmation() {
       await NSStore.createBooking({
         id:            bId,
         vehicleType:   vType,
-        neonMitrId:    CS.user.neonMitrId || null,
+        neonMitrId:    CS.user.neonMitrId || new URLSearchParams(window.location.search).get('mitr_id')?.trim().toUpperCase() || null,
 
 
         customerId:    currentUser?.id   || null,
@@ -2346,9 +2346,25 @@ async function showConfirmation() {
     if (typeof showToast === 'function') {
       showToast('Booking confirmed locally, but DB sync failed. Please refresh and check dashboard.', 'warning');
     }
-
   }
 
+  // Handle Mitr redirect on success screen
+  if (CS.isMitrBooking) {
+    const doneActions = document.querySelector('.done-actions');
+    if (doneActions) {
+      const primaryBtn = doneActions.querySelector('.btn-done-primary');
+      if (primaryBtn) {
+        primaryBtn.textContent = 'Go to Mitr Dashboard →';
+        primaryBtn.href = 'mitr-dashboard.html';
+      }
+      
+      const secondaryBtn = doneActions.querySelector('.btn-done-secondary');
+      if (secondaryBtn) {
+        const currentMitrId = CS.user.neonMitrId || new URLSearchParams(window.location.search).get('mitr_id')?.trim().toUpperCase() || '';
+        secondaryBtn.href = `booking.html?mitr_id=${currentMitrId}`;
+      }
+    }
+  }
 }
 
 
@@ -2437,6 +2453,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const mitrParam = urlParams.get('mitr_id');
   if (mitrParam) {
     CS.isMitrBooking = true;
+    CS.user.neonMitrId = mitrParam.trim().toUpperCase();
     const mitrInp = document.getElementById('bk-neon-mitr-id');
     if (mitrInp) {
       mitrInp.value = mitrParam;
