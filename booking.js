@@ -862,8 +862,8 @@ pinInput.addEventListener('input', e => {
               })
               .catch(() => {
                 // Both API Tiers failed: Graceful Manual Fallback
-                pinArea.className = 'pincode-area';
-                pinLabel.textContent = '⚠️ API offline. Please fill City & State manually.';
+                pinArea.className = 'pincode-area error';
+                pinLabel.textContent = '⚠️ We are not providing service in that pincode currently';
                 checkS3();
               });
           });
@@ -944,8 +944,8 @@ if (dropPinInput) {
         })
         .catch(() => {
           // Graceful fallback on API offline
-          dropPinArea.className = 'pincode-area';
-          dropPinLabel.textContent = '⚠️ API offline. Please fill City & State manually.';
+          dropPinArea.className = 'pincode-area error';
+          dropPinLabel.textContent = '⚠️ We are not providing service in that pincode currently';
           checkS3();
         });
     }
@@ -1278,7 +1278,7 @@ const prefSmResult = document.getElementById('pref-sm-result');
 
 function checkS5() {
 
-  const basicOk = fnIn.value.trim() && lnIn.value.trim() && phIn.value.length >= 10;
+  const basicOk = fnIn.value.trim() && lnIn.value.trim() && phIn.value.length === 10;
 
   let prefOk = true;
 
@@ -1362,7 +1362,11 @@ const origGoToStep = goToStep;
 
 phIn?.addEventListener('input', e => {
 
-  e.target.value = e.target.value.replace(/\D/g, ''); // restrict to numbers only
+  let val = e.target.value.replace(/\D/g, ''); // restrict to numbers only
+  if (val.length > 10) {
+    val = val.slice(0, 10);
+  }
+  e.target.value = val;
 
   checkS5();
 
