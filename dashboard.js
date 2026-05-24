@@ -236,6 +236,8 @@ function bookingItemHTML(b) {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--purple);font-size:.72rem">Serviceman Counter: ₹${b.counterBargain}</span>`;
   } else if (b.status === 'estimated') {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">Estimate: ₹${b.estimate?.total || 0}</span>`;
+  } else if (['pending', 'assigned', 'accepted_by_sm'].includes(b.status)) {
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--text-muted);font-size:.78rem">TBD</span>`;
   } else {
     priceHtml = `<span class="booking-amount-sm">${b.amount || '—'}</span>`;
   }

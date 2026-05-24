@@ -716,7 +716,7 @@ window.openOrderModal = async function(id) {
       </div>
       <div style="padding:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;">
         <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px">💰 Amount</div>
-        <div style="font-weight:700;font-size:1.1rem;color:var(--cyan)">₹${o.amount}</div>
+        <div style="font-weight:700;font-size:1.1rem;color:${['pending','assigned','accepted_by_sm'].includes(o.status) ? 'var(--text-m)' : 'var(--cyan)'}">${['pending','assigned','accepted_by_sm'].includes(o.status) ? 'TBD — Awaiting Estimate' : `₹${o.amount}`}</div>
       </div>
       <div style="padding:14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:12px;">
         <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px">💳 Payment</div>

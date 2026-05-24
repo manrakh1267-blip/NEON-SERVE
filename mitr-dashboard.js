@@ -281,6 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Define missing variables for rendering
       const icon = b.icon || '🛠️';
       const formattedDate = formatDate(b.createdAt);
+      const hasEstimate = ['estimated', 'bargaining', 'counter_bargaining', 'upcoming', 'ongoing', 'completed'].includes(b.status);
       
       let statusClass = 'status-pending';
       if (b.status === 'completed') statusClass = 'status-completed';
@@ -374,10 +375,14 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="status-pill ${statusClass}">${b.status}</span>
         </td>
         <td style="text-align: right;">
-          <div class="comm-split-cell">
-            <span class="amt">₹${mitrShareAmount}</span>
-            <span class="percent">(${mitrSharePercent}% Share)</span>
-          </div>
+          ${hasEstimate ? `
+            <div class="comm-split-cell">
+              <span class="amt">₹${mitrShareAmount}</span>
+              <span class="percent">(&nbsp;${mitrSharePercent}% Share)</span>
+            </div>
+          ` : `
+            <span style="color:var(--text-muted);font-style:italic;font-size:11.5px;">⏳ Awaiting Estimate</span>
+          `}
         </td>
       `;
       tableBody.appendChild(tr);
@@ -456,8 +461,13 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         ` : ''}
         <div class="m-card-footer">
-          <span style="font-size:12px;color:var(--text-muted);">Mitr Share (${mitrSharePercent}%)</span>
-          <span style="font-family:var(--font-display);font-weight:700;color:var(--emerald);font-size:16px;">₹${mitrShareAmount}</span>
+          ${hasEstimate ? `
+            <span style="font-size:12px;color:var(--text-muted);">Mitr Share (${mitrSharePercent}%)</span>
+            <span style="font-family:var(--font-display);font-weight:700;color:var(--emerald);font-size:16px;">₹${mitrShareAmount}</span>
+          ` : `
+            <span style="font-size:12px;color:var(--text-muted);">Mitr Share</span>
+            <span style="color:var(--text-muted);font-style:italic;font-size:12px;">⏳ Awaiting Estimate</span>
+          `}
         </div>
       `;
       mobileCardsContainer.appendChild(card);
