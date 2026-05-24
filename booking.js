@@ -658,13 +658,22 @@ async function checkPincodeZone(pincode) {
   if (ruralPresets.includes(pincode)) {
     mitrGroup.style.display = 'block';
     CS.pincodeZone = 'rural';
+    CS.isInvalidMitrZone = false;
+    checkS3();
     return;
   }
 
   const urbanPresets = ['110001', '400058', '560001', '600001', '700001'];
   if (urbanPresets.includes(pincode)) {
-    mitrGroup.style.display = 'none';
+    if (!CS.isMitrBooking) mitrGroup.style.display = 'none';
     CS.pincodeZone = 'urban';
+    if (CS.isMitrBooking) {
+      CS.isInvalidMitrZone = true;
+      pinArea.className = 'pincode-area';
+      pinLabel.innerHTML = '<span style="color:#ff4d4d;font-weight:600;">❌ Area Not Allowed: Rural partners can only book for rural franchisee zones.</span>';
+      showToast("Mitr bookings are restricted to designated rural franchisee zones. Urban areas are not supported.", "error");
+      checkS3();
+    }
     return;
   }
 
@@ -679,10 +688,18 @@ async function checkPincodeZone(pincode) {
         if (data.zone_type === 'rural') {
           mitrGroup.style.display = 'block';
           CS.pincodeZone = 'rural';
+          CS.isInvalidMitrZone = false;
         } else {
-          mitrGroup.style.display = 'none';
+          if (!CS.isMitrBooking) mitrGroup.style.display = 'none';
           CS.pincodeZone = 'urban';
+          if (CS.isMitrBooking) {
+            CS.isInvalidMitrZone = true;
+            pinArea.className = 'pincode-area';
+            pinLabel.innerHTML = '<span style="color:#ff4d4d;font-weight:600;">❌ Area Not Allowed: Rural partners can only book for rural franchisee zones.</span>';
+            showToast("Mitr bookings are restricted to designated rural franchisee zones. Urban areas are not supported.", "error");
+          }
         }
+        checkS3();
         return;
       }
     } catch (e) {
@@ -690,8 +707,15 @@ async function checkPincodeZone(pincode) {
     }
   }
 
-  mitrGroup.style.display = 'none';
+  if (!CS.isMitrBooking) mitrGroup.style.display = 'none';
   CS.pincodeZone = 'urban';
+  if (CS.isMitrBooking) {
+    CS.isInvalidMitrZone = true;
+    pinArea.className = 'pincode-area';
+    pinLabel.innerHTML = '<span style="color:#ff4d4d;font-weight:600;">❌ Area Not Allowed: Rural partners can only book for rural franchisee zones.</span>';
+    showToast("Mitr bookings are restricted to designated rural franchisee zones. Urban areas are not supported.", "error");
+    checkS3();
+  }
 }
 
 function checkS3() {
@@ -737,8 +761,10 @@ pinInput.addEventListener('input', e => {
       if (stateInput) stateInput.value = match.state;
       CS.state = match.state;
 
-      pinArea.className = 'pincode-area matched';
-      pinLabel.textContent = `✓ ${match.area}, ${match.city}`;
+      if (!CS.isInvalidMitrZone) {
+        pinArea.className = 'pincode-area matched';
+        pinLabel.textContent = `✓ ${match.area}, ${match.city}`;
+      }
       checkS3(); updatePill();
       return;
     }
