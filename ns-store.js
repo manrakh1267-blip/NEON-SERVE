@@ -719,7 +719,50 @@ const NSStore = (() => {
 
     const hasMitr = data.neonMitrId ? true : false;
     const mitrIdVal = hasMitr ? data.neonMitrId : null;
-    const mitrCommission = hasMitr ? parseFloat(((data.amount * (baseRate / 100)) / 2).toFixed(2)) : 0.00;
+
+    // ── Model 1 + Model 3 Dynamic Commission Engine ─────────────────────────
+    // Tier A: Full 50% Split  → Mitr's ASSIGNED rural pincode
+    // Tier B: 5% / Flat ₹5   → OUT-OF-ZONE rural (referral bonus)
+    // Tier C: ₹0.00           → Urban, unknown, or unregistered pincode
+    // ─────────────────────────────────────────────────────────────────────────
+    let mitrCommission = 0.00;
+    let mitrCommissionType = 'none'; // 'full_split' | 'referral' | 'none'
+
+    if (hasMitr && zoneType === 'rural') {
+      // Fetch Mitr's assigned pincodes from DB to determine Tier A vs Tier B
+      let assignedPincodes = [];
+      try {
+        const { data: mitrProfile } = await supabase
+          .from('neon_mitrs')
+          .select('assigned_pincodes')
+          .eq('id', data.neonMitrId)
+          .single();
+        if (mitrProfile && Array.isArray(mitrProfile.assigned_pincodes)) {
+          assignedPincodes = mitrProfile.assigned_pincodes;
+        }
+      } catch (e) {
+        console.warn('Could not fetch Mitr assigned pincodes, using fallback presets.', e);
+        // Fallback: pilot rural presets treated as assigned
+        assignedPincodes = ['388001', '388315', '388120', '388430'];
+      }
+
+      const isAssignedPincode = assignedPincodes.includes(String(data.pincode));
+
+      if (isAssignedPincode) {
+        // Tier A — Full 50% Split Commission (assigned territory)
+        mitrCommission = parseFloat(((data.amount * (baseRate / 100)) / 2).toFixed(2));
+        mitrCommissionType = 'full_split';
+      } else {
+        // Tier B — Out-of-Zone Referral Bonus (Model 1: 5% or Flat ₹5)
+        if (data.amount > 100) {
+          mitrCommission = parseFloat((data.amount * 0.05).toFixed(2)); // 5% of booking amount
+        } else {
+          mitrCommission = 5.00; // Flat ₹5 for bookings ≤ ₹100
+        }
+        mitrCommissionType = 'referral';
+      }
+    }
+    // Tier C — Urban / Unknown pincode: mitrCommission stays 0.00
 
     const fullOrder = {
       id:                      newId,

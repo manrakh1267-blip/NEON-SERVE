@@ -651,37 +651,92 @@ const dropAddrInput = document.getElementById('bk-drop-address');
 const dropCityInput = document.getElementById('bk-drop-city');
 const dropStateInput = document.getElementById('bk-drop-state');
 
-async function checkPincodeZone(pincode) {
-  const mitrGroup = document.getElementById('neon-mitr-group');
-  if (!mitrGroup) return;
+// Bind event delegation for the Territory Access Request button
+if (pinLabel) {
+  pinLabel.addEventListener('click', async (e) => {
+    if (e.target && e.target.id === 'mitr-request-territory-btn') {
+      e.preventDefault();
+      const btn = e.target;
+      if (btn.classList.contains('submitting') || btn.classList.contains('done')) return;
+      
+      btn.classList.add('submitting');
+      btn.style.opacity = '0.7';
+      btn.textContent = '⌛ Requesting...';
+      
+      try {
+        if (typeof NSStore !== 'undefined' && NSStore.supabase) {
+          const { error } = await NSStore.supabase
+            .from('mitr_pincode_requests')
+            .insert([{
+              mitr_id: CS.user.neonMitrId,
+              pincode: CS.pincode,
+              city: CS.city || '',
+              state: CS.state || '',
+              status: 'pending'
+            }]);
+          if (error) throw error;
+          
+          btn.className = 'done';
+          btn.style.color = 'var(--green)';
+          btn.style.opacity = '1';
+          btn.textContent = '✓ Request submitted!';
+          showToast("Access request submitted to Admin! Proceeding with booking.", "success");
+        } else {
+          throw new Error("Supabase client not loaded");
+        }
+      } catch (err) {
+        console.error(err);
+        btn.classList.remove('submitting');
+        btn.style.opacity = '1';
+        btn.textContent = '🔗 Request Instant Territory Access';
+        showToast("Failed to submit request: " + err.message, "error");
+      }
+    }
+  });
+}
 
+async function getZoneInfo(pincode) {
+  let zoneType = 'urban';
+  let isAssigned = false;
+
+  // 1. Fetch Mitr assigned pincodes if Mitr booking
   if (CS.isMitrBooking) {
-    mitrGroup.style.display = 'block';
+    if (!CS.mitrAssignedPincodes && typeof NSStore !== 'undefined' && NSStore.supabase) {
+      try {
+        const { data: mitrProfile } = await NSStore.supabase
+          .from('neon_mitrs')
+          .select('assigned_pincodes')
+          .eq('id', CS.user.neonMitrId)
+          .single();
+        if (mitrProfile && Array.isArray(mitrProfile.assigned_pincodes)) {
+          CS.mitrAssignedPincodes = mitrProfile.assigned_pincodes;
+        } else {
+          CS.mitrAssignedPincodes = [];
+        }
+      } catch (e) {
+        console.warn("Failed to fetch Mitr profile", e);
+        CS.mitrAssignedPincodes = [];
+      }
+    }
+    const assignedPincodes = CS.mitrAssignedPincodes || [];
+    isAssigned = assignedPincodes.includes(String(pincode));
   }
 
+  // 2. Check rural presets
   const ruralPresets = ['388001', '388315', '388120', '388430'];
   if (ruralPresets.includes(pincode)) {
-    mitrGroup.style.display = 'block';
-    CS.pincodeZone = 'rural';
-    CS.isInvalidMitrZone = false;
-    checkS3();
-    return;
+    zoneType = 'rural';
+    return { zoneType, isAssigned };
   }
 
+  // 3. Check urban presets
   const urbanPresets = ['110001', '400058', '560001', '600001', '700001'];
   if (urbanPresets.includes(pincode)) {
-    if (!CS.isMitrBooking) mitrGroup.style.display = 'none';
-    CS.pincodeZone = 'urban';
-    if (CS.isMitrBooking) {
-      CS.isInvalidMitrZone = true;
-      pinArea.className = 'pincode-area';
-      pinLabel.innerHTML = '<span style="color:#ff4d4d;font-weight:600;">❌ Area Not Allowed: Rural partners can only book for rural franchisee zones.</span>';
-      showToast("Mitr bookings are restricted to designated rural franchisee zones. Urban areas are not supported.", "error");
-      checkS3();
-    }
-    return;
+    zoneType = 'urban';
+    return { zoneType, isAssigned };
   }
 
+  // 4. Query DB
   if (typeof NSStore !== 'undefined' && NSStore.supabase) {
     try {
       const { data, error } = await NSStore.supabase
@@ -690,37 +745,105 @@ async function checkPincodeZone(pincode) {
         .eq('pincode', pincode)
         .single();
       if (!error && data) {
-        if (data.zone_type === 'rural') {
-          mitrGroup.style.display = 'block';
-          CS.pincodeZone = 'rural';
-          CS.isInvalidMitrZone = false;
-        } else {
-          if (!CS.isMitrBooking) mitrGroup.style.display = 'none';
-          CS.pincodeZone = 'urban';
-          if (CS.isMitrBooking) {
-            CS.isInvalidMitrZone = true;
-            pinArea.className = 'pincode-area';
-            pinLabel.innerHTML = '<span style="color:#ff4d4d;font-weight:600;">❌ Area Not Allowed: Rural partners can only book for rural franchisee zones.</span>';
-            showToast("Mitr bookings are restricted to designated rural franchisee zones. Urban areas are not supported.", "error");
-          }
-        }
-        checkS3();
-        return;
+        zoneType = data.zone_type;
       }
     } catch (e) {
-      console.warn("Failed to check pincode territory in Supabase", e);
+      console.warn("Failed to query DB for pincode territory", e);
     }
   }
 
-  if (!CS.isMitrBooking) mitrGroup.style.display = 'none';
-  CS.pincodeZone = 'urban';
-  if (CS.isMitrBooking) {
-    CS.isInvalidMitrZone = true;
-    pinArea.className = 'pincode-area';
-    pinLabel.innerHTML = '<span style="color:#ff4d4d;font-weight:600;">❌ Area Not Allowed: Rural partners can only book for rural franchisee zones.</span>';
-    showToast("Mitr bookings are restricted to designated rural franchisee zones. Urban areas are not supported.", "error");
-    checkS3();
+  return { zoneType, isAssigned };
+}
+
+async function detectCityState(pincode) {
+  // 1. Check local fallback dictionary first
+  if (typeof FALLBACK_PINDATA !== 'undefined' && FALLBACK_PINDATA[pincode]) {
+    const match = FALLBACK_PINDATA[pincode];
+    return { city: match.city, state: match.state, area: match.area };
   }
+
+  // 2. Fetch from India Post API
+  try {
+    const r = await fetch(`https://api.postalpincode.in/pincode/${pincode}`);
+    const data = await r.json();
+    if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
+      const offices = data[0].PostOffice;
+      const city    = offices[0].District || offices[0].Division;
+      const state   = offices[0].State;
+      return { city, state, area: offices[0].Name };
+    }
+  } catch (e) {
+    console.warn("India Post API failed", e);
+  }
+
+  // 3. Fallback Tier 1: Nominatim
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?postalcode=${pincode}&country=India&format=json`);
+    if (r.ok) {
+      const data = await r.json();
+      if (data && data.length > 0 && data[0].display_name) {
+        const parts = data[0].display_name.split(',').map(p => p.trim());
+        const state = parts[parts.length - 2] || '';
+        const city  = parts[parts.length - 3] || '';
+        const area  = parts[parts.length - 4] || city;
+        return { city, state, area };
+      }
+    }
+  } catch (e) {
+    console.warn("Nominatim API failed", e);
+  }
+
+  // 4. Fallback Tier 2: Zippopotam
+  try {
+    const r = await fetch(`https://api.zippopotam.us/in/${pincode}`);
+    if (r.ok) {
+      const data = await r.json();
+      if (data && data.places && data.places.length > 0) {
+        const city = data.places[0]["place name"] || data.places[0].state;
+        const state = data.places[0].state;
+        return { city, state, area: '' };
+      }
+    }
+  } catch (e) {
+    console.warn("Zippopotam API failed", e);
+  }
+
+  return null;
+}
+
+function renderPincodeUI(pincode, zoneInfo, city, state, area) {
+  const mitrGroup = document.getElementById('neon-mitr-group');
+  if (!mitrGroup) return;
+
+  const areaStr = area ? `${area}, ` : '';
+  const locationText = `✓ ${areaStr}${city || ''}, ${state || ''}`;
+
+  if (CS.isMitrBooking) {
+    mitrGroup.style.display = 'block';
+
+    if (zoneInfo.zoneType === 'urban') {
+      CS.isInvalidMitrZone = true;
+      pinArea.className = 'pincode-area error';
+      pinLabel.innerHTML = `<span style="font-weight:600;">❌ Area Not Allowed: Rural partners can only book for rural franchisee zones.</span>`;
+      showToast("Mitr bookings are restricted to designated rural franchisee zones. Urban areas are not supported.", "error");
+    } else if (zoneInfo.isAssigned) {
+      CS.isInvalidMitrZone = false;
+      pinArea.className = 'pincode-area matched';
+      pinLabel.innerHTML = `<strong>${locationText}</strong> <span style="color:var(--green);margin-left:8px;font-weight:500;">✓ Assigned Territory (Earn 50% split)</span>`;
+    } else {
+      // Out of active zone or unregistered rural!
+      CS.isInvalidMitrZone = false;
+      pinArea.className = 'pincode-area warning';
+      pinLabel.innerHTML = `<strong>${locationText}</strong> <div style="margin-top:4px;font-size:0.78rem;line-height:1.4;">⚠️ Out of active zone: This pincode is outside your assigned territory. You will earn a Flat ₹5 Referral Bonus (or 5%) upon completion.<br/><a href="#" id="mitr-request-territory-btn" style="color:var(--cyan);text-decoration:underline;font-weight:600;margin-top:2px;display:inline-block;">🔗 Request Instant Territory Access</a></div>`;
+    }
+  } else {
+    // Normal non-Mitr booking
+    mitrGroup.style.display = 'none';
+    CS.isInvalidMitrZone = false;
+    pinArea.className = 'pincode-area matched';
+    pinLabel.textContent = locationText;
+  }
+  checkS3();
 }
 
 function checkS3() {
@@ -755,119 +878,43 @@ pinInput.addEventListener('input', e => {
   checkS3(); updatePill();
 
   if (val.length === 6) {
-    checkPincodeZone(val);
-
-    // 1. Check local fallback dictionary first
-    if (typeof FALLBACK_PINDATA !== 'undefined' && FALLBACK_PINDATA[val]) {
-      const match = FALLBACK_PINDATA[val];
-      document.getElementById('bk-city').value = match.city;
-      CS.city = match.city;
-      const stateInput = document.getElementById('bk-state');
-      if (stateInput) stateInput.value = match.state;
-      CS.state = match.state;
-
-      if (!CS.isInvalidMitrZone) {
-        pinArea.className = 'pincode-area matched';
-        pinLabel.textContent = `✓ ${match.area}, ${match.city}`;
-      }
-      checkS3(); updatePill();
-      return;
-    }
-
-    // 2. Fetch from India Post API
+    // Show loading indicator
     pinArea.className = 'pincode-area';
     pinLabel.textContent = '🔍 Detecting area…';
 
-    fetch(`https://api.postalpincode.in/pincode/${val}`)
-      .then(r => r.json())
-      .then(data => {
-        if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
-          const offices = data[0].PostOffice;
-          const city    = offices[0].District || offices[0].Division;
-          const state   = offices[0].State;
+    // Start zone query and geocoding in parallel
+    Promise.all([
+      getZoneInfo(val),
+      detectCityState(val)
+    ]).then(([zoneInfo, geoData]) => {
+      // If the input value has changed while we were awaiting promises, discard results
+      if (pinInput.value !== val) return;
 
-          document.getElementById('bk-city').value = city;
-          CS.city = city;
-          const stateInput = document.getElementById('bk-state');
-          if (stateInput) stateInput.value = state;
-          CS.state = state;
+      if (geoData) {
+        document.getElementById('bk-city').value = geoData.city;
+        CS.city = geoData.city;
+        const stateInput = document.getElementById('bk-state');
+        if (stateInput) stateInput.value = geoData.state;
+        CS.state = geoData.state;
 
-          if (!CS.isInvalidMitrZone) {
-            pinArea.className = 'pincode-area matched';
-            pinLabel.textContent = `✓ ${city}, ${state}`;
-          }
-
-        } else {
-          pinArea.className = 'pincode-area error';
-          pinLabel.textContent = '✖ Invalid PIN code — please check and try again';
-          CS.city = ''; CS.state = '';
-        }
-        checkS3(); updatePill();
-      })
-      .catch(() => {
-        // Safe Fallback Tier 1: Try OpenStreetMap Nominatim API (100% complete geocoding coverage, valid SSL)
-        fetch(`https://nominatim.openstreetmap.org/search?postalcode=${val}&country=India&format=json`)
-          .then(r => {
-            if (!r.ok) throw new Error("Nominatim offline");
-            return r.json();
-          })
-          .then(data => {
-            if (data && data.length > 0 && data[0].display_name) {
-              const parts = data[0].display_name.split(',').map(p => p.trim());
-              const state = parts[parts.length - 2] || '';
-              const city  = parts[parts.length - 3] || '';
-              const area  = parts[parts.length - 4] || city;
-
-              document.getElementById('bk-city').value = city;
-              CS.city = city;
-              const stateInput = document.getElementById('bk-state');
-              if (stateInput) stateInput.value = state;
-              CS.state = state;
-
-              if (!CS.isInvalidMitrZone) {
-                pinArea.className = 'pincode-area matched';
-                pinLabel.textContent = `✓ ${area}, ${city}`;
-              }
-              checkS3(); updatePill();
-            } else {
-              throw new Error("No OSM results");
-            }
-          })
-          .catch(() => {
-            // Safe Fallback Tier 2: Try Zippopotam.us API as secondary fallback
-            fetch(`https://api.zippopotam.us/in/${val}`)
-              .then(r => {
-                if (!r.ok) throw new Error("Zippopotam offline");
-                return r.json();
-              })
-              .then(data => {
-                if (data && data.places && data.places.length > 0) {
-                  const city = data.places[0]["place name"] || data.places[0].state;
-                  const state = data.places[0].state;
-
-                  document.getElementById('bk-city').value = city;
-                  CS.city = city;
-                  const stateInput = document.getElementById('bk-state');
-                  if (stateInput) stateInput.value = state;
-                  CS.state = state;
-
-                  if (!CS.isInvalidMitrZone) {
-                    pinArea.className = 'pincode-area matched';
-                    pinLabel.textContent = `✓ ${city}, ${state}`;
-                  }
-                } else {
-                  throw new Error("No Zippopotam results");
-                }
-                checkS3(); updatePill();
-              })
-              .catch(() => {
-                // Both API Tiers failed: Graceful Manual Fallback
-                pinArea.className = 'pincode-area error';
-                pinLabel.textContent = '⚠️ We are not providing service in that pincode currently';
-                checkS3();
-              });
-          });
-      });
+        renderPincodeUI(val, zoneInfo, geoData.city, geoData.state, geoData.area);
+      } else {
+        // Validation failed or invalid PIN
+        pinArea.className = 'pincode-area error';
+        pinLabel.textContent = '✖ Invalid PIN code — please check and try again';
+        CS.city = ''; CS.state = '';
+        checkS3();
+      }
+      updatePill();
+    }).catch(err => {
+      console.error("Pincode resolution failed", err);
+      // fallback
+      if (pinInput.value !== val) return;
+      pinArea.className = 'pincode-area error';
+      pinLabel.textContent = '⚠️ We are not providing service in that pincode currently';
+      checkS3();
+      updatePill();
+    });
   }
 });
 

@@ -2788,6 +2788,13 @@ window.adminMarkReviewedFromModal = async function() {
       } catch (e) {
         console.error("Failed to load Neon Mitr partners", e);
       }
+
+      // 5. Load Partner Territory Requests
+      try {
+        await loadMitrTerritoryRequests();
+      } catch (e) {
+        console.error("Failed to load Mitr territory requests", e);
+      }
     }
   }
 
@@ -3137,6 +3144,154 @@ window.adminMarkReviewedFromModal = async function() {
       catSelect.appendChild(opt);
     });
   }
+
+  async function loadMitrTerritoryRequests() {
+    const tbody = document.getElementById('mitr-requests-tbody');
+    if (!tbody) return;
+
+    if (typeof NSStore === 'undefined' || !NSStore.supabase) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:16px;">Supabase not loaded.</td></tr>';
+      return;
+    }
+
+    try {
+      const { data: reqs, error } = await NSStore.supabase
+        .from('mitr_pincode_requests')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      if (!reqs || !reqs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No partner territory requests.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = reqs.map(r => {
+        const dateStr = new Date(r.created_at).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        let statusBadge = '';
+        let actionButtons = '';
+
+        if (r.status === 'pending') {
+          statusBadge = `<span style="background:rgba(255,179,71,0.1);color:#ffb347;padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:600;">Pending</span>`;
+          actionButtons = `
+            <div style="display:flex;gap:8px;">
+              <button class="adm-btn adm-btn-primary" onclick="approveMitrRequest('${r.id}', '${r.mitr_id}', '${r.pincode}', '${r.city}', '${r.state}')" style="padding:4px 8px;font-size:0.75rem;background:rgba(0,255,136,0.15);color:#00ff88;border-color:rgba(0,255,136,0.3);cursor:pointer;">Approve &amp; Assign</button>
+              <button class="adm-btn" onclick="rejectMitrRequest('${r.id}', '${r.pincode}')" style="padding:4px 8px;font-size:0.75rem;background:rgba(255,77,77,0.15);color:#ff6b6b;border-color:rgba(255,77,77,0.3);cursor:pointer;">Reject as Urban</button>
+            </div>
+          `;
+        } else if (r.status === 'approved') {
+          statusBadge = `<span style="background:rgba(0,255,136,0.1);color:#00ff88;padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:600;">Approved</span>`;
+          actionButtons = `<span style="font-size:0.75rem;color:var(--adm-text-muted);">Territory Assigned</span>`;
+        } else {
+          statusBadge = `<span style="background:rgba(255,77,77,0.1);color:#ff6b6b;padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:600;">Rejected</span>`;
+          actionButtons = `<span style="font-size:0.75rem;color:var(--adm-text-muted);">Classified as Urban</span>`;
+        }
+
+        return `
+          <tr>
+            <td style="font-weight:600;color:var(--cyan);">${r.mitr_id}</td>
+            <td style="font-family:monospace;font-weight:700;">${r.pincode}</td>
+            <td>${r.city}, ${r.state}</td>
+            <td style="font-size:0.8rem;color:var(--adm-text-muted);">${dateStr}</td>
+            <td>${statusBadge}</td>
+            <td>${actionButtons}</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (e) {
+      console.error(e);
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#ff6b6b;">Error loading requests: ${e.message}</td></tr>`;
+    }
+  }
+
+  window.loadMitrTerritoryRequests = loadMitrTerritoryRequests;
+
+  window.approveMitrRequest = async function(requestId, mitrId, pincode, city, state) {
+    if (!confirm(`Are you sure you want to approve territory access for Pincode ${pincode} to Mitr Partner ${mitrId}?`)) return;
+
+    try {
+      showToast("Processing approval...", "info");
+
+      // 1. Update status to approved
+      const { error: updateReqErr } = await NSStore.supabase
+        .from('mitr_pincode_requests')
+        .update({ status: 'approved' })
+        .eq('id', requestId);
+      if (updateReqErr) throw updateReqErr;
+
+      // 2. Upsert pincode as rural
+      const { error: upsertTerrErr } = await NSStore.supabase
+        .from('pincode_territories')
+        .upsert([{
+          pincode: String(pincode),
+          zone_type: 'rural',
+          base_commission_override: null
+        }]);
+      if (upsertTerrErr) throw upsertTerrErr;
+
+      // 3. Fetch Mitr to get current assigned pincodes
+      const { data: mitrProfile, error: fetchErr } = await NSStore.supabase
+        .from('neon_mitrs')
+        .select('assigned_pincodes')
+        .eq('id', mitrId)
+        .single();
+      if (fetchErr) throw fetchErr;
+
+      let assigned = mitrProfile?.assigned_pincodes || [];
+      if (!assigned.includes(String(pincode))) {
+        assigned.push(String(pincode));
+        const { error: updateMitrErr } = await NSStore.supabase
+          .from('neon_mitrs')
+          .update({ assigned_pincodes: assigned })
+          .eq('id', mitrId);
+        if (updateMitrErr) throw updateMitrErr;
+      }
+
+      showToast(`Approved & assigned Pincode ${pincode} to Mitr ${mitrId}!`, "success");
+      await loadSettings();
+    } catch (e) {
+      console.error(e);
+      showToast("Approval failed: " + e.message, "error");
+    }
+  };
+
+  window.rejectMitrRequest = async function(requestId, pincode) {
+    if (!confirm(`Are you sure you want to reject this territory request and log Pincode ${pincode} as Urban?`)) return;
+
+    try {
+      showToast("Processing rejection...", "info");
+
+      // 1. Update status to rejected
+      const { error: updateReqErr } = await NSStore.supabase
+        .from('mitr_pincode_requests')
+        .update({ status: 'rejected' })
+        .eq('id', requestId);
+      if (updateReqErr) throw updateReqErr;
+
+      // 2. Upsert pincode as urban
+      const { error: upsertTerrErr } = await NSStore.supabase
+        .from('pincode_territories')
+        .upsert([{
+          pincode: String(pincode),
+          zone_type: 'urban',
+          base_commission_override: null
+        }]);
+      if (upsertTerrErr) throw upsertTerrErr;
+
+      showToast(`Rejected request and classified Pincode ${pincode} as Urban.`, "success");
+      await loadSettings();
+    } catch (e) {
+      console.error(e);
+      showToast("Rejection failed: " + e.message, "error");
+    }
+  };
 
   // Load when panel is opened
   document.getElementById('anav-fin-settings')?.addEventListener('click', loadSettings);

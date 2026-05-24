@@ -2352,6 +2352,35 @@
             </div>
           </div>
 
+          <!-- PARTNER TERRITORY REQUESTS -->
+          <div class="adm-card" style="margin-bottom:20px;">
+            <div class="adm-card-header" style="display:flex;align-items:center;justify-content:space-between;">
+              <h3 class="adm-card-title">🤝 Partner Territory Access Requests</h3>
+              <button class="adm-btn adm-btn-primary" onclick="loadMitrTerritoryRequests()" style="padding:6px 12px;font-size:0.8rem;">🔄 Refresh</button>
+            </div>
+            <div class="adm-card-body">
+              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Approve or reject requests from rural partners to unlock active service territories.</p>
+              
+              <div class="adm-table-wrapper">
+                <table class="adm-table">
+                  <thead>
+                    <tr>
+                      <th>PARTNER ID</th>
+                      <th>PINCODE</th>
+                      <th>CITY / STATE</th>
+                      <th>REQUESTED AT</th>
+                      <th>STATUS</th>
+                      <th>ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mitr-requests-tbody">
+                    <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading requests...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <!-- NEON MITR PARTNER MANAGER -->
           <div class="adm-card" style="margin-bottom:20px;">
             <div class="adm-card-header">

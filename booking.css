@@ -477,6 +477,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .pincode-area.matched{background:rgba(0,255,136,.07);border-color:rgba(0,255,136,.2);color:var(--green);}
 
 .pincode-area.error{background:rgba(255,77,77,.07);border-color:rgba(255,77,77,.2);color:#ff6b6b;}
+.pincode-area.warning{background:rgba(255,179,71,.07);border-color:rgba(255,179,71,.2);color:#ffb347;}
 
 .pincode-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;}
 

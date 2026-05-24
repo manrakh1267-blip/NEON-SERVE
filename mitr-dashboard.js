@@ -305,7 +305,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       
       const mitrShareAmount = (parseFloat(b.mitr_commission_earned || 0)).toFixed(2);
-      const mitrSharePercent = b.base_commission_percent ? (parseFloat(b.base_commission_percent) / 2).toFixed(1) : '5.0';
+      let shareLabel = '5.0%';
+      if (b.amount > 0 && b.base_commission_percent) {
+        const fullSplitVal = parseFloat(((b.amount * (b.base_commission_percent / 100)) / 2).toFixed(2));
+        if (Math.abs(parseFloat(mitrShareAmount) - fullSplitVal) < 0.05) {
+          shareLabel = `${(parseFloat(b.base_commission_percent) / 2).toFixed(1)}%`;
+        } else {
+          if (parseFloat(mitrShareAmount) === 5.00 && b.amount <= 100) {
+            shareLabel = 'Flat ₹5';
+          } else {
+            shareLabel = '5.0%';
+          }
+        }
+      } else {
+        shareLabel = 'Referral';
+      }
 
       // Handle servicemen rejections tracking
       const rejections = Array.isArray(b.rejectionLog) ? b.rejectionLog : [];
@@ -378,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ${hasEstimate ? `
             <div class="comm-split-cell">
               <span class="amt">₹${mitrShareAmount}</span>
-              <span class="percent">(&nbsp;${mitrSharePercent}% Share)</span>
+               <span class="percent">(&nbsp;${shareLabel} Share)</span>
             </div>
           ` : `
             <span style="color:var(--text-muted);font-style:italic;font-size:11.5px;">⏳ Awaiting Estimate</span>
@@ -462,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ` : ''}
         <div class="m-card-footer">
           ${hasEstimate ? `
-            <span style="font-size:12px;color:var(--text-muted);">Mitr Share (${mitrSharePercent}%)</span>
+             <span style="font-size:12px;color:var(--text-muted);">Mitr Share (${shareLabel})</span>
             <span style="font-family:var(--font-display);font-weight:700;color:var(--emerald);font-size:16px;">₹${mitrShareAmount}</span>
           ` : `
             <span style="font-size:12px;color:var(--text-muted);">Mitr Share</span>
