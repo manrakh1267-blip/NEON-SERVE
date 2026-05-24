@@ -696,7 +696,7 @@ if (pinLabel) {
 }
 
 async function getZoneInfo(pincode) {
-  let zoneType = 'urban';
+  let zoneType = 'rural'; // Default to rural so unregistered pincodes are allowed out-of-zone
   let isAssigned = false;
 
   // 1. Fetch Mitr assigned pincodes if Mitr booking
@@ -746,9 +746,12 @@ async function getZoneInfo(pincode) {
         .single();
       if (!error && data) {
         zoneType = data.zone_type;
+      } else {
+        zoneType = 'rural'; // Fallback if not found
       }
     } catch (e) {
       console.warn("Failed to query DB for pincode territory", e);
+      zoneType = 'rural';
     }
   }
 

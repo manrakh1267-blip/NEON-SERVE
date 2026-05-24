@@ -671,8 +671,8 @@ const NSStore = (() => {
     const completionPin = String(Math.floor(1000 + Math.random() * 9000));
 
     // 1. Fetch territory mapping for pincode
-    let zoneType = 'urban';
-    let baseRate = 15.00; // default for urban
+    let zoneType = 'rural'; // Default to rural so unregistered pincodes are allowed out-of-zone
+    let baseRate = 10.00; // default rural rate
 
     try {
       const { data: territory } = await supabase
@@ -687,10 +687,16 @@ const NSStore = (() => {
           baseRate = parseFloat(territory.base_commission_override);
         } else if (zoneType === 'rural') {
           baseRate = 10.00; // default rural rate
+        } else if (zoneType === 'urban') {
+          baseRate = 15.00; // default urban rate
         }
       } else {
         const ruralPresets = ['388001', '388315', '388120', '388430'];
-        if (ruralPresets.includes(data.pincode)) {
+        const urbanPresets = ['110001', '400058', '560001', '600001', '700001'];
+        if (urbanPresets.includes(data.pincode)) {
+          zoneType = 'urban';
+          baseRate = 15.00;
+        } else if (ruralPresets.includes(data.pincode)) {
           zoneType = 'rural';
           baseRate = 10.00;
         }
