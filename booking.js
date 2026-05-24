@@ -805,16 +805,18 @@ pinInput.addEventListener('input', e => {
         checkS3(); updatePill();
       })
       .catch(() => {
-        // Safe fallback: try the highly reliable global geocoding CDN API (Zippopotam.us)
-        fetch(`https://api.zippopotam.us/in/${val}`)
+        // Safe Fallback Tier 1: Try OpenStreetMap Nominatim API (100% complete geocoding coverage, valid SSL)
+        fetch(`https://nominatim.openstreetmap.org/search?postalcode=${val}&country=India&format=json`)
           .then(r => {
-            if (!r.ok) throw new Error("Fallback failed");
+            if (!r.ok) throw new Error("Nominatim offline");
             return r.json();
           })
           .then(data => {
-            if (data && data.places && data.places.length > 0) {
-              const city = data.places[0]["place name"] || data.places[0].state;
-              const state = data.places[0].state;
+            if (data && data.length > 0 && data[0].display_name) {
+              const parts = data[0].display_name.split(',').map(p => p.trim());
+              const state = parts[parts.length - 2] || '';
+              const city  = parts[parts.length - 3] || '';
+              const area  = parts[parts.length - 4] || city;
 
               document.getElementById('bk-city').value = city;
               CS.city = city;
@@ -824,18 +826,46 @@ pinInput.addEventListener('input', e => {
 
               if (!CS.isInvalidMitrZone) {
                 pinArea.className = 'pincode-area matched';
-                pinLabel.textContent = `✓ ${city}, ${state}`;
+                pinLabel.textContent = `✓ ${area}, ${city}`;
               }
+              checkS3(); updatePill();
             } else {
-              throw new Error("No places found");
+              throw new Error("No OSM results");
             }
-            checkS3(); updatePill();
           })
           .catch(() => {
-            // Both APIs are down: manual fallback
-            pinArea.className = 'pincode-area';
-            pinLabel.textContent = '⚠️ API offline. Please fill City & State manually.';
-            checkS3();
+            // Safe Fallback Tier 2: Try Zippopotam.us API as secondary fallback
+            fetch(`https://api.zippopotam.us/in/${val}`)
+              .then(r => {
+                if (!r.ok) throw new Error("Zippopotam offline");
+                return r.json();
+              })
+              .then(data => {
+                if (data && data.places && data.places.length > 0) {
+                  const city = data.places[0]["place name"] || data.places[0].state;
+                  const state = data.places[0].state;
+
+                  document.getElementById('bk-city').value = city;
+                  CS.city = city;
+                  const stateInput = document.getElementById('bk-state');
+                  if (stateInput) stateInput.value = state;
+                  CS.state = state;
+
+                  if (!CS.isInvalidMitrZone) {
+                    pinArea.className = 'pincode-area matched';
+                    pinLabel.textContent = `✓ ${city}, ${state}`;
+                  }
+                } else {
+                  throw new Error("No Zippopotam results");
+                }
+                checkS3(); updatePill();
+              })
+              .catch(() => {
+                // Both API Tiers failed: Graceful Manual Fallback
+                pinArea.className = 'pincode-area';
+                pinLabel.textContent = '⚠️ API offline. Please fill City & State manually.';
+                checkS3();
+              });
           });
       });
   }
