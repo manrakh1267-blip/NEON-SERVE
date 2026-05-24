@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NeonServe Mitr — Partner Dashboard</title>
+  <meta name="description" content="Manage your village bookings, track your commissions, and monitor payouts in the NeonServe Mitr Partner Portal.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-primary: #050810;
+      --bg-surface: #0b132b;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --bg-card-hover: rgba(255, 255, 255, 0.06);
+      --border-color: rgba(255, 255, 255, 0.08);
+      
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.15);
+      --emerald: #00ff87;
+      --emerald-glow: rgba(0, 255, 135, 0.15);
+      --orange: #ff9f43;
+      --orange-glow: rgba(255, 159, 67, 0.15);
+      --rose: #ff6b6b;
+      --purple: #a55eea;
+      
+      --text-main: #f1f2f6;
+      --text-muted: #a4b0be;
+      --text-dark: #2f3542;
+      
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: 'Space Grotesk', var(--font-sans);
+      
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Background Neon Orbs decoration */
+    .orb {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      filter: blur(120px);
+      z-index: -1;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+    .orb-cyan {
+      background-color: var(--cyan);
+      top: -100px;
+      right: -100px;
+    }
+    .orb-purple {
+      background-color: var(--purple);
+      bottom: -100px;
+      left: -100px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Utilities */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .flex-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-family: var(--font-display);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      outline: none;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #00a8ff);
+      color: var(--bg-primary);
+      box-shadow: 0 4px 15px var(--cyan-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.3);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--text-muted);
+    }
+
+    /* ========== LOGIN CONTAINER ========== */
+    .login-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 10;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .login-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .login-logo img {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 15px var(--cyan-glow);
+      margin-bottom: 12px;
+    }
+
+    .login-logo h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+    }
+
+    .login-logo p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 12px 12px 42px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 15px;
+      font-family: var(--font-sans);
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan-glow);
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .login-error {
+      background: rgba(255, 107, 107, 0.1);
+      border-left: 3px solid var(--rose);
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #ff8b8b;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ========== MAIN DASHBOARD ========== */
+    .dashboard-wrapper {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    /* Header Nav */
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(11, 19, 43, 0.85);
+    }
+
+    .header-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo img {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--cyan);
+    }
+
+    .header-brand {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header-brand span {
+      color: var(--cyan);
+      font-size: 12px;
+      display: block;
+      font-weight: 500;
+      letter-spacing: 1px;
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      margin-top: -2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .mitr-badge {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mitr-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      display: inline-block;
+      animation: pulse 1.5s infinite;
+    }
+
+    /* Dashboard Layout */
+    .dashboard-main {
+      padding: 40px 0;
+      flex: 1;
+    }
+
+    /* Partner Info Welcome Banner */
+    .welcome-card {
+      background: linear-gradient(135deg, rgba(11, 19, 43, 0.7), rgba(5, 8, 16, 0.9));
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px 30px;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+
+    .welcome-info h2 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-info p {
+      color: var(--text-muted);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-info span {
+      background: rgba(255,255,255,0.05);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .welcome-upi {
+      text-align: right;
+    }
+
+    .welcome-upi span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .welcome-upi .upi-id {
+      color: var(--emerald);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 16px;
+      background: rgba(0, 255, 135, 0.05);
+      border: 1px solid rgba(0, 255, 135, 0.15);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: rgba(255,255,255,0.12);
+    }
+
+    .stat-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .stat-icon-cyan {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      color: var(--cyan);
+    }
+    .stat-icon-emerald {
+      background: rgba(0, 255, 135, 0.08);
+      border: 1px solid rgba(0, 255, 135, 0.2);
+      color: var(--emerald);
+    }
+    .stat-icon-orange {
+      background: rgba(255, 159, 67, 0.08);
+      border: 1px solid rgba(255, 159, 67, 0.2);
+      color: var(--orange);
+    }
+
+    .stat-info {
+      flex: 1;
+    }
+
+    .stat-info h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-info .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      font-family: var(--font-display);
+      line-height: 1.1;
+    }
+
+    .stat-info .stat-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Payout Progress Tracker (10-Booking Meter) */
+    .payout-card {
+      background: linear-gradient(135deg, rgba(11, 19, 43, 0.6), rgba(0, 0, 0, 0.3));
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 40px;
+      position: relative;
+      box-shadow: 0 4px 20px var(--cyan-glow);
+    }
+
+    .payout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .payout-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .payout-title svg {
+      color: var(--cyan);
+      width: 24px;
+      height: 24px;
+    }
+
+    .payout-title h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .payout-title h3 span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .payout-badge {
+      background: rgba(0, 255, 135, 0.1);
+      border: 1px solid rgba(0, 255, 135, 0.2);
+      color: var(--emerald);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .payout-meter-container {
+      margin: 25px 0;
+    }
+
+    .payout-progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .payout-progress-text .count {
+      color: var(--cyan);
+      font-family: var(--font-display);
+    }
+
+    .payout-bar-bg {
+      height: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .payout-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      width: 0%;
+      border-radius: 10px;
+      transition: width 1.2s cubic-bezier(0.1, 0.8, 0.3, 1);
+      box-shadow: 0 0 10px rgba(0, 255, 135, 0.4);
+    }
+
+    /* Explanation Alert */
+    .payout-alert {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .payout-alert svg {
+      color: var(--cyan);
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .payout-alert strong {
+      color: var(--text-main);
+    }
+
+    /* Village Support Hub / Bookings Section */
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title svg {
+      color: var(--cyan);
+      width: 22px;
+      height: 22px;
+    }
+
+    .search-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 450px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrapper svg {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 10px 10px 38px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan);
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    /* Modern Table Card */
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .bookings-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .bookings-table th {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 16px 20px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      font-weight: 600;
+    }
+
+    .bookings-table td {
+      padding: 16px 20px;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      vertical-align: middle;
+    }
+
+    .bookings-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bookings-table tr:hover td {
+      background-color: var(--bg-card-hover);
+    }
+
+    /* Customer & Tech detail cells */
+    .cell-id {
+      font-family: var(--font-display);
+      font-weight: 600;
+      color: var(--cyan);
+    }
+    
+    .cell-date {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .detail-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .detail-cell .primary {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .detail-cell .secondary {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .tech-phone-link {
+      color: var(--cyan);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    .tech-phone-link:hover {
+      text-shadow: 0 0 5px var(--cyan);
+    }
+
+    /* Status Badges */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: capitalize;
+      gap: 6px;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .status-pending {
+      background: rgba(255, 159, 67, 0.1);
+      color: var(--orange);
+    }
+    .status-pending::before {
+      background-color: var(--orange);
+    }
+
+    .status-assigned, .status-ongoing {
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan);
+    }
+    .status-assigned::before, .status-ongoing::before {
+      background-color: var(--cyan);
+    }
+
+    .status-completed {
+      background: rgba(0, 255, 135, 0.1);
+      color: var(--emerald);
+    }
+    .status-completed::before {
+      background-color: var(--emerald);
+    }
+
+    .status-cancelled {
+      background: rgba(255, 107, 107, 0.1);
+      color: var(--rose);
+    }
+    .status-cancelled::before {
+      background-color: var(--rose);
+    }
+
+    /* Split Commission Earned cell */
+    .comm-split-cell {
+      text-align: right;
+    }
+
+    .comm-split-cell .amt {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--emerald);
+    }
+
+    .comm-split-cell .percent {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    /* No bookings placeholder */
+    .no-bookings {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .no-bookings svg {
+      width: 48px;
+      height: 48px;
+      stroke: var(--text-muted);
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .no-bookings h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    /* Responsive Mobile UI Cards for bookings (hide table, show list on mobile) */
+    .mobile-cards {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mobile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .m-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding-bottom: 10px;
+    }
+
+    .m-card-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+    }
+
+    .m-card-row .label {
+      color: var(--text-muted);
+    }
+
+    .m-card-row .val {
+      font-weight: 550;
+      text-align: right;
+    }
+
+    .m-card-footer {
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Footer */
+    footer {
+      background: #03050a;
+      border-top: 1px solid var(--border-color);
+      padding: 24px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+
+    footer p span {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* MEDIA QUERIES */
+    @media (max-width: 900px) {
+      .bookings-table {
+        display: none;
+      }
+      .mobile-cards {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .welcome-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+      }
+      
+      .welcome-upi {
+        text-align: left;
+        width: 100%;
+        margin-top: 5px;
+      }
+
+      .payout-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .payout-badge {
+        align-self: flex-start;
+      }
+
+      .section-title-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .search-filter-bar {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Orbs -->
+  <div class="orb orb-cyan"></div>
+  <div class="orb orb-purple"></div>
+
+  <!-- ========== 1. PARTNER LOGIN SECTION ========== -->
+  <div class="login-wrapper" id="login-section">
+    <div class="login-card">
+      <div class="login-logo">
+        <!-- Logo file is present in parent directory -->
+        <img src="ns-logo.jpeg" alt="NeonServe Logo" onerror="this.src='https://placehold.co/120x120/0b132b/00f0ff?text=NeonServe'">
+        <h1>NeonServe Mitr</h1>
+        <p>Rural Franchisee Portal (નિયોન મિત્ર પોર્ટલ)</p>
+      </div>
+
+      <div class="login-error" id="login-error-box">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+        </svg>
+        <span id="login-error-msg">Invalid Partner ID or Phone Number!</span>
+      </div>
+
+      <form id="mitr-login-form" onsubmit="event.preventDefault();">
+        <div class="form-group">
+          <label for="mitr-partner-id">Mitr Partner ID</label>
+          <div class="input-wrapper">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+            </svg>
+            <input type="text" id="mitr-partner-id" class="form-input" placeholder="e.g. NSMITR108" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mitr-phone">Registered Phone Number</label>
+          <div class="input-wrapper">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" clip-rule="evenodd"/>
+            </svg>
+            <input type="tel" id="mitr-phone" class="form-input" placeholder="10-digit number" required autocomplete="tel">
+          </div>
+        </div>
+
+        <button type="submit" id="mitr-submit-btn" class="btn btn-primary" style="width:100%; margin-top: 10px;">
+          <span>Secure Access Portal</span>
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
+            <path fill-rule="evenodd" d="M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm7.707 3.293a1 1 0 010 1.414L9.414 9H17a1 1 0 110 2H9.414l1.293 1.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== 2. MAIN PARTNER DASHBOARD SECTION ========== -->
+  <div class="dashboard-wrapper" id="dashboard-section">
+    <!-- Navbar Header -->
+    <header>
+      <div class="container header-container">
+        <div class="header-logo">
+          <img src="ns-logo.jpeg" alt="NeonServe Logo" onerror="this.src='https://placehold.co/80x80'">
+          <div class="header-brand">
+            NeonServe
+            <span>Mitr Franchisee</span>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <div class="mitr-badge">
+            <span class="dot"></span>
+            <span>Mitr Verified Partner</span>
+          </div>
+          
+          <button id="mitr-logout-btn" class="btn btn-ghost" style="padding: 8px 16px; font-size:13px; font-weight:600; border-radius: 6px;">
+            <span>Sign Out</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+              <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Section -->
+    <main class="dashboard-main">
+      <div class="container">
+        
+        <!-- Welcome Banner Card -->
+        <div class="welcome-card">
+          <div class="welcome-info">
+            <h2 id="welcome-name">Namaste, Mitr!</h2>
+            <p>
+              <span>Partner ID: <strong id="welcome-id" style="color:var(--cyan);">NSMITR108</strong></span>
+              <span>Village Hub: <strong id="welcome-village">Dharampur</strong></span>
+              <span>Territory: <strong style="color:var(--orange);">Rural Pilot (Guj)</strong></span>
+            </p>
+          </div>
+          <div class="welcome-upi">
+            <span>Commission UPI Destination:</span>
+            <span class="upi-id" id="welcome-upi-val">rajeshpatel@okaxis</span>
+          </div>
+        </div>
+
+        <!-- 3-Column Stats Grid -->
+        <div class="stats-grid">
+          <!-- Total Bookings -->
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-cyan">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="28" height="28">
+                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <h3>Lifetime Bookings</h3>
+              <div class="stat-value" id="stat-total-bookings">0</div>
+              <div class="stat-desc">Bookings placed through your Mitr ID</div>
+            </div>
+          </div>
+
+          <!-- Total Lifetime Earnings -->
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-emerald">
+              <span style="font-weight:800; font-family: var(--font-display);">₹</span>
+            </div>
+            <div class="stat-info">
+              <h3>Lifetime Earnings</h3>
+              <div class="stat-value" id="stat-lifetime-earnings">₹0.00</div>
+              <div class="stat-desc">Total commission earned in rural split</div>
+            </div>
+          </div>
+
+          <!-- Payout Threshold / Pending Cycle Earnings -->
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-orange">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="28" height="28">
+                <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <h3>Current Cycle Dues</h3>
+              <div class="stat-value" id="stat-cycle-earnings">₹0.00</div>
+              <div class="stat-desc">Earnings in the current 10-booking cycle</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10-Booking Payout Tracker Card -->
+        <div class="payout-card">
+          <div class="payout-header">
+            <div class="payout-title">
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M6.267 3.455a.75.75 0 00-.708.522L3.54 10.72a2.25 2.25 0 001.077 2.61l3.52 1.956a.75.75 0 00.725 0l3.52-1.956a2.25 2.25 0 001.077-2.61l-2.019-6.743a.75.75 0 00-.708-.522H6.267zM4 17.5a.75.75 0 01.75-.75h10.5a.75.75 0 010 1.5H4.75a.75.75 0 01-.75-.75z" clip-rule="evenodd"/>
+              </svg>
+              <h3>
+                Payout Milestone Tracker
+                <span>તમારા પેમેન્ટ ચક્રની પ્રગતિ જુઓ</span>
+              </h3>
+            </div>
+            <div class="payout-badge" id="payout-status-badge">Cycle Active</div>
+          </div>
+
+          <div class="payout-meter-container">
+            <div class="payout-progress-text">
+              <span class="text">Progress to Next Auto-Transfer</span>
+              <span class="count" id="payout-meter-ratio">0 / 10 Bookings</span>
+            </div>
+            <div class="payout-bar-bg">
+              <div class="payout-bar-fill" id="payout-meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="payout-alert">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+            </svg>
+            <div>
+              <strong>Batch-payout terms:</strong> NeonServe Mitra is a high-yield community partner program. To eliminate micro-transaction overheads and maintain higher commission ratios, earnings are settled automatically after every <strong>10 completed bookings</strong>. Once you hit the 10-booking milestone, the entire pending cycle balance (shown under "Current Cycle Dues") will be auto-disbursed directly to your UPI ID (<span id="alert-upi-id" style="color: var(--cyan); font-weight:600;">rajeshpatel@okaxis</span>).
+            </div>
+          </div>
+        </div>
+
+        <!-- Village Support Hub Title & Search -->
+        <div class="section-title-wrap">
+          <div class="section-title">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M12 1.586l-4 4v12.828l4-4V1.586zM3.707 3.293A1 1 0 002 4v10a1 1 0 00.293.707L6 18.414V5.586L3.707 3.293zM17.707 5.293L14 1.586v12.828l2.293 2.293A1 1 0 0018 16V6a1 1 0 00-.293-.707z" clip-rule="evenodd"/>
+            </svg>
+            Community Bookings Log
+          </div>
+          
+          <div class="search-filter-bar">
+            <div class="search-wrapper">
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+              </svg>
+              <input type="text" id="booking-search" class="search-input" placeholder="Search by customer, village, or booking ID...">
+            </div>
+          </div>
+        </div>
+
+        <!-- Bookings Container: Table (Desktop) / Cards (Mobile) -->
+        <div id="bookings-log-container">
+          
+          <!-- Desktop Table (Hidden on Mobile via CSS) -->
+          <div class="table-container">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Booking Details</th>
+                  <th>Customer Info</th>
+                  <th>Village Hub / Area</th>
+                  <th>Assigned Technician</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Mitr Commission</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-table-body">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards (Hidden on Desktop via CSS) -->
+          <div class="mobile-cards" id="bookings-mobile-cards">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- No Bookings State (Hidden by default) -->
+          <div class="no-bookings" id="no-bookings-state" style="display: none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="48" height="48">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <h4>No bookings found</h4>
+            <p>Bookings created using your Partner ID will show up here.</p>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <p>© 2026 <span>NeonServe Services Private Limited</span>. All rights reserved. community.gujarat@neonserve.in</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SUPABASE CDN & CORE STORES -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="ns-store.js"></script>
+  <script src="mitr-dashboard.js"></script>
+
+</body>
+</html>

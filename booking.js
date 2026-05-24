@@ -225,6 +225,20 @@ const RATE_CARD_ISSUES = {
     { id: 'move_3', title: '3 BHK Shifting',            priceRange: '₹8500 - ₹12000', defaultPrice: 10000 },
     { id: 'move_4', title: 'Mini Truck (Tata Ace)',     priceRange: '₹800 - ₹1500', defaultPrice: 1000, remark: 'Transport only (no labor)' },
     { id: 'move_5', title: 'Labor Only (Loading/Unloading)', priceRange: '₹500 - ₹800', defaultPrice: 600, remark: 'Per person' }
+  ],
+
+  'Solar': [
+    { id: 'solar_1', title: 'Solar Roof-top Panel Installation', priceRange: '₹3000 – ₹5000', defaultPrice: 4000, remark: 'Full panels & connection setup' },
+    { id: 'solar_2', title: 'Solar Inverter / Battery Repair', priceRange: '₹1200 – ₹2500', defaultPrice: 1800, remark: 'Charge controller / battery check' },
+    { id: 'solar_3', title: 'Solar Panel General Cleaning & Inspection', priceRange: '₹500 – ₹900', defaultPrice: 600, remark: 'Removal of dust / voltage check' },
+    { id: 'solar_4', title: 'General Fault Diagnosis', priceRange: '₹300 – ₹500', defaultPrice: 400 }
+  ],
+
+  'Water Pump': [
+    { id: 'pump_1', title: 'Submersible Motor Pump Repair', priceRange: '₹800 – ₹1500', defaultPrice: 1100, remark: 'Winding, bearing & electrical check' },
+    { id: 'pump_2', title: 'Borewell Motor Setup & Install', priceRange: '₹1500 – ₹3000', defaultPrice: 2200, remark: 'Heavy-duty installation' },
+    { id: 'pump_3', title: 'Pump Control Panel Replacement', priceRange: '₹500 – ₹1000', defaultPrice: 750, remark: 'Starter / capacitor board change' },
+    { id: 'pump_4', title: 'General Service & Pressure Test', priceRange: '₹300 – ₹500', defaultPrice: 400 }
   ]
 
 };
@@ -234,10 +248,10 @@ const RATE_CARD_ISSUES = {
 /* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SERVICES ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 
 const SERVICES = [
-  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'\u26A1', price:599,  spec:'Electrical'   },
-  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',     icon:'\uD83D\uDD27', price:499,  spec:'Plumbing'     },
-  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair', icon:'\u2744\uFE0F', price:899,  spec:'AC Servicing' },
-  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'\uD83E\uDEDA', price:699,  spec:'Carpentry'    },
+  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'⚡', price:599,  spec:'Electrical'   },
+  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',     icon:'🔧', price:499,  spec:'Plumbing'     },
+  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair', icon:'❄️', price:899,  spec:'AC Servicing' },
+  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'🪵', price:699,  spec:'Carpentry'    },
   { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'✨', price:1499, spec:'Deep Cleaning'     },
   { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'🎨', price:2499, spec:'Painting'     },
   { id:'ref',   name:'Refrigerator Repair', desc:'Cooling issue, gas refill, compressor', icon:'🧊', price:400, spec:'Refrigerator Repair' },
@@ -245,6 +259,8 @@ const SERVICES = [
   { id:'ro',    name:'Water Purifier Repair', desc:'Filter change, RO service, leak', icon:'💧', price:450, spec:'Water Purifier Repair' },
   { id:'wash',  name:'Washing Machine Repair', desc:'Not spinning, motor, drum issue', icon:'🫧', price:400, spec:'Washing Machine Repair' },
   { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'🚚', price:1000, spec:'Relocation' },
+  { id:'solar', name:'Solar',        desc:'Rooftop panels, invertor, repair',    icon:'☀️', price:1899, spec:'Solar' },
+  { id:'pump',  name:'Water Pump',   desc:'Motor repair, winding, borewell check',icon:'🚜', price:699,  spec:'Water Pump' },
 ];
 
 const PINDATA = {}; // No longer used — India Post API handles all pincodes
@@ -628,6 +644,50 @@ const dropAddrInput = document.getElementById('bk-drop-address');
 const dropCityInput = document.getElementById('bk-drop-city');
 const dropStateInput = document.getElementById('bk-drop-state');
 
+async function checkPincodeZone(pincode) {
+  const mitrGroup = document.getElementById('neon-mitr-group');
+  if (!mitrGroup) return;
+
+  const ruralPresets = ['388001', '388315', '388120', '388430'];
+  if (ruralPresets.includes(pincode)) {
+    mitrGroup.style.display = 'block';
+    CS.pincodeZone = 'rural';
+    return;
+  }
+
+  const urbanPresets = ['110001', '400058', '560001', '600001', '700001'];
+  if (urbanPresets.includes(pincode)) {
+    mitrGroup.style.display = 'none';
+    CS.pincodeZone = 'urban';
+    return;
+  }
+
+  if (typeof NSStore !== 'undefined' && NSStore.supabase) {
+    try {
+      const { data, error } = await NSStore.supabase
+        .from('pincode_territories')
+        .select('zone_type')
+        .eq('pincode', pincode)
+        .single();
+      if (!error && data) {
+        if (data.zone_type === 'rural') {
+          mitrGroup.style.display = 'block';
+          CS.pincodeZone = 'rural';
+        } else {
+          mitrGroup.style.display = 'none';
+          CS.pincodeZone = 'urban';
+        }
+        return;
+      }
+    } catch (e) {
+      console.warn("Failed to check pincode territory in Supabase", e);
+    }
+  }
+
+  mitrGroup.style.display = 'none';
+  CS.pincodeZone = 'urban';
+}
+
 function checkS3() {
   const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
   const addrOk = addrInput.value.trim().length > 5;
@@ -660,6 +720,8 @@ pinInput.addEventListener('input', e => {
   checkS3(); updatePill();
 
   if (val.length === 6) {
+    checkPincodeZone(val);
+
     // 1. Check local fallback dictionary first
     if (typeof FALLBACK_PINDATA !== 'undefined' && FALLBACK_PINDATA[val]) {
       const match = FALLBACK_PINDATA[val];
@@ -1312,6 +1374,8 @@ s4Next.addEventListener('click', () => {
   CS.user.email = document.getElementById('bk-email').value.trim();
 
   CS.user.note  = document.getElementById('bk-note').value.trim();
+
+  CS.user.neonMitrId = document.getElementById('bk-neon-mitr-id')?.value.trim().toUpperCase() || '';
 
   // Dynamic booking type override
   const isInstant = document.getElementById('bk-instant-service')?.checked;
@@ -2197,6 +2261,7 @@ async function showConfirmation() {
       await NSStore.createBooking({
         id:            bId,
         vehicleType:   vType,
+        neonMitrId:    CS.user.neonMitrId || null,
 
 
         customerId:    currentUser?.id   || null,

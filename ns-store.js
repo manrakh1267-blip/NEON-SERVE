@@ -670,55 +670,114 @@ const NSStore = (() => {
     const nowIso = new Date().toISOString();
     const completionPin = String(Math.floor(1000 + Math.random() * 9000));
 
+    // 1. Fetch territory mapping for pincode
+    let zoneType = 'urban';
+    let baseRate = 15.00; // default for urban
+
+    try {
+      const { data: territory } = await supabase
+        .from('pincode_territories')
+        .select('*')
+        .eq('pincode', data.pincode)
+        .single();
+      
+      if (territory) {
+        zoneType = territory.zone_type;
+        if (territory.base_commission_override) {
+          baseRate = parseFloat(territory.base_commission_override);
+        } else if (zoneType === 'rural') {
+          baseRate = 10.00; // default rural rate
+        }
+      } else {
+        const ruralPresets = ['388001', '388315', '388120', '388430'];
+        if (ruralPresets.includes(data.pincode)) {
+          zoneType = 'rural';
+          baseRate = 10.00;
+        }
+      }
+    } catch (e) {
+      console.warn("Failed to check pincode territory, using fallback", e);
+    }
+
+    // 2. Fetch category commission base rate
+    try {
+      const { data: catComm } = await supabase
+        .from('category_commissions')
+        .select('base_rate')
+        .eq('category_name', data.service)
+        .single();
+      
+      if (catComm) {
+        const { data: territory } = await supabase.from('pincode_territories').select('base_commission_override').eq('pincode', data.pincode).single();
+        if (!territory || !territory.base_commission_override) {
+          baseRate = parseFloat(catComm.base_rate);
+        }
+      }
+    } catch (e) {
+      console.warn("Failed to check category commission", e);
+    }
+
+    const hasMitr = (zoneType === 'rural' && data.neonMitrId) ? true : false;
+    const mitrIdVal = hasMitr ? data.neonMitrId : null;
+    const mitrCommission = hasMitr ? parseFloat(((data.amount * (baseRate / 100)) / 2).toFixed(2)) : 0.00;
+
     const fullOrder = {
-      id:           newId,
-      vehicleType:  data.vehicleType  || null,
-      customerId:   data.customerId   || null,
-      customerName: data.customerName || '',
-      smId:         data.smId         || null,
-      smName:       data.smName       || 'Pending',
-      service:      data.service      || '',
-      issue:        data.issue        || '',
-      icon:         data.icon         || '🏠',
-      type:         data.type         || 'Standard',
-      date:         data.date         || '',
-      time:         data.time         || '',
-      pincode:      data.pincode      || '',
-      area:         data.area         || '',
-      address:      data.address      || '',
-      drop_address: data.dropAddress  || null,
-      drop_city:    data.dropCity     || null,
-      drop_state:   data.dropState    || null,
-      drop_pincode: data.dropPincode  || null,
-      amount:       data.amount       || 0,
-      status:       data.smId ? 'assigned' : 'pending',
-      createdAt:    nowIso,
-      assignedAt:   data.smId ? nowIso : null,
-      payment:      'Pending',
-      completion_pin: completionPin,
+      id:                      newId,
+      vehicleType:             data.vehicleType  || null,
+      customerId:              data.customerId   || null,
+      customerName:            data.customerName || '',
+      smId:                    data.smId         || null,
+      smName:                  data.smName       || 'Pending',
+      service:                 data.service      || '',
+      issue:                   data.issue        || '',
+      icon:                    data.icon         || '🏠',
+      type:                    data.type         || 'Standard',
+      date:                    data.date         || '',
+      time:                    data.time         || '',
+      pincode:                 data.pincode      || '',
+      area:                    data.area         || '',
+      address:                 data.address      || '',
+      drop_address:            data.dropAddress  || null,
+      drop_city:               data.dropCity     || null,
+      drop_state:              data.dropState    || null,
+      drop_pincode:            data.dropPincode  || null,
+      amount:                  data.amount       || 0,
+      status:                  data.smId ? 'assigned' : 'pending',
+      createdAt:               nowIso,
+      assignedAt:              data.smId ? nowIso : null,
+      payment:                 'Pending',
+      completion_pin:          completionPin,
+      neon_mitr_id:            mitrIdVal,
+      category_name:           data.service      || 'Electrical',
+      base_commission_percent: baseRate,
+      mitr_commission_earned:  mitrCommission,
     };
 
     // Fallbacks for older/partial schemas where some columns do not exist.
     const baseOrder = {
-      id:           newId,
-      customerId:   data.customerId   || null,
-      customerName: data.customerName || '',
-      smId:         data.smId         || null,
-      smName:       data.smName       || 'Pending',
-      service:      data.service      || '',
-      issue:        data.issue        || '',
-      icon:         data.icon         || '🏠',
-      type:         data.type         || 'Standard',
-      date:         data.date         || '',
-      time:         data.time         || '',
-      pincode:      data.pincode      || '',
-      area:         data.area         || '',
-      address:      data.address      || '',
-      amount:       data.amount       || 0,
-      status:       data.smId ? 'assigned' : 'pending',
-      assignedAt:   data.smId ? nowIso : null,
-      payment:      'Pending',
-      completion_pin: completionPin,
+      id:                      newId,
+      customerId:              data.customerId   || null,
+      customerName:            data.customerName || '',
+      smId:                    data.smId         || null,
+      smName:                  data.smName       || 'Pending',
+      service:                 data.service      || '',
+      issue:                   data.issue        || '',
+      icon:                    data.icon         || '🏠',
+      type:                    data.type         || 'Standard',
+      date:                    data.date         || '',
+      time:                    data.time         || '',
+      pincode:                 data.pincode      || '',
+      area:                    data.area         || '',
+      address:                 data.address      || '',
+      amount:                  data.amount       || 0,
+      status:                  data.smId ? 'assigned' : 'pending',
+      assignedAt:              data.smId ? nowIso : null,
+      payment:                 'Pending',
+      completion_pin:          completionPin,
+      neon_mitr_id:            mitrIdVal,
+      category_name:           data.service      || 'Electrical',
+      base_commission_percent: baseRate,
+      mitr_commission_earned:  mitrCommission,
     };
 
     const payloadAttempts = [
@@ -1717,10 +1776,42 @@ const NSStore = (() => {
     return !error;
   }
 
+  /* ═══════════════════════════════════════════════════════════
+     NEON MITRS
+  ═══════════════════════════════════════════════════════════ */
+  async function getNeonMitrById(id) {
+    const { data, error } = await supabase.from('neon_mitrs').select('*').eq('id', id).single();
+    if (error) return null;
+    return data;
+  }
+
+  async function authenticateNeonMitr(id, phone) {
+    const mitr = await getNeonMitrById(id);
+    if (!mitr) return null;
+    const cleanInputPhone = phone.replace(/\D/g, '');
+    const cleanDbPhone = mitr.phone.replace(/\D/g, '');
+    if (cleanInputPhone !== cleanDbPhone) return null;
+    return mitr;
+  }
+
+  async function getBookingsForNeonMitr(mitrId) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*')
+      .eq('neon_mitr_id', mitrId)
+      .order('createdAt', { ascending: false });
+    if (error) return [];
+    return data || [];
+  }
 
   window.NSStore = {
 
     supabase,
+
+    // Neon Mitrs
+    getNeonMitrById,
+    authenticateNeonMitr,
+    getBookingsForNeonMitr,
 
     // Servicemen
 

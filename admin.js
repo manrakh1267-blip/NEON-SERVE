@@ -2731,18 +2731,50 @@ window.adminMarkReviewedFromModal = async function() {
 
 // --- FINANCIAL SETTINGS PANEL ---
 (function initFinSettings() {
-  const CATEGORIES = ['Deep Cleaning', 'Plumbing', 'Electrical', 'Carpentry', 'AC Servicing', 'Refrigerator Repair', 'Geyser Repair', 'Water Purifier Repair', 'Washing Machine Repair', 'Painting', 'Relocation', 'Hostel Job', 'PG Job'];
+  const CATEGORIES = ['Deep Cleaning', 'Plumbing', 'Electrical', 'Carpentry', 'AC Servicing', 'Refrigerator Repair', 'Geyser Repair', 'Water Purifier Repair', 'Washing Machine Repair', 'Painting', 'Relocation', 'Solar', 'Water Pump', 'Hostel Job', 'PG Job'];
   
-  let currentCommissions = { default: 3 };
+  let currentCommissions = { default: 15.00 };
   let currentDiscounts = {};
+  let pincodeRules = [];
 
   async function loadSettings() {
-    if (typeof NSStore === 'undefined' || !NSStore.getAdminSettings) return;
-    const s = await NSStore.getAdminSettings();
-    currentCommissions = s.commissions || { default: 3 };
-    currentDiscounts = s.discounts || {};
-    renderCommissions();
-    renderDiscounts();
+    // 1. Load discounts
+    if (typeof NSStore !== 'undefined' && NSStore.getAdminSettings) {
+      const s = await NSStore.getAdminSettings();
+      currentDiscounts = s.discounts || {};
+      renderDiscounts();
+    }
+
+    // 2. Load commissions from Supabase
+    if (typeof NSStore !== 'undefined' && NSStore.supabase) {
+      try {
+        const { data: comms } = await NSStore.supabase
+          .from('category_commissions')
+          .select('*');
+        
+        if (comms && comms.length > 0) {
+          comms.forEach(c => {
+            currentCommissions[c.category_name] = c.base_rate;
+          });
+        }
+        renderCommissions();
+      } catch (e) {
+        console.error("Failed to load category commissions", e);
+      }
+
+      // 3. Load Pincode territories from DB
+      try {
+        const { data: pins } = await NSStore.supabase
+          .from('pincode_territories')
+          .select('*')
+          .order('pincode', { ascending: true });
+        
+        pincodeRules = pins || [];
+        renderPincodeRules();
+      } catch (e) {
+        console.error("Failed to load pincode territories", e);
+      }
+    }
   }
 
   function renderCommissions() {
@@ -2752,7 +2784,7 @@ window.adminMarkReviewedFromModal = async function() {
     let html = `
       <div style="background:rgba(255,255,255,0.05);padding:12px;border-radius:8px;">
         <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Default Rate (%)</label>
-        <input type="number" id="fin-comm-default" class="adm-input" value="${currentCommissions['default'] || 3}" style="width:100%;padding:8px;" min="0" max="100">
+        <input type="number" id="fin-comm-default" class="adm-input" value="${currentCommissions['default'] || 15.00}" style="width:100%;padding:8px;" min="0" max="100">
       </div>
     `;
     
@@ -2762,11 +2794,41 @@ window.adminMarkReviewedFromModal = async function() {
       html += `
         <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;">
           <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">${cat} (%)</label>
-          <input type="number" class="adm-input fin-comm-input" data-cat="${cat}" value="${val}" placeholder="Default" style="width:100%;padding:8px;" min="0" max="100">
+          <input type="number" class="adm-input fin-comm-input" data-cat="${cat}" value="${val}" placeholder="15" style="width:100%;padding:8px;" min="0" max="100">
         </div>
       `;
     }
     container.innerHTML = html;
+  }
+
+  function renderPincodeRules() {
+    const tbody = document.getElementById('pin-rules-tbody');
+    if (!tbody) return;
+
+    if (!pincodeRules.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;">No pincode territory overrides defined.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = pincodeRules.map(r => {
+      const overrideVal = r.base_commission_override !== null ? r.base_commission_override + '%' : 'Default';
+      const mitrVal = r.zone_type === 'rural' 
+        ? (r.base_commission_override !== null ? (parseFloat(r.base_commission_override)/2) + '%' : 'Default / 2')
+        : 'N/A (Urban)';
+      const zoneLabel = r.zone_type === 'rural' ? '🌾 Rural (Mitr Split)' : '🌆 Urban (Direct)';
+      
+      return `
+      <tr>
+        <td style="font-weight:600;color:var(--cyan);font-family:monospace;">${r.pincode}</td>
+        <td style="font-weight:500;">${zoneLabel}</td>
+        <td>${overrideVal}</td>
+        <td style="color:var(--adm-text-green); font-weight:600;">${mitrVal}</td>
+        <td>
+          <button class="adm-btn adm-btn-ghost pin-del-rule" data-pin="${r.pincode}" style="color:#ff6b6b;padding:4px 8px;">Delete</button>
+        </td>
+      </tr>
+      `;
+    }).join('');
   }
 
   function renderDiscounts() {
@@ -2781,7 +2843,6 @@ window.adminMarkReviewedFromModal = async function() {
     
     tbody.innerHTML = codes.map(code => {
       let d = currentDiscounts[code];
-      // Backwards compatibility for old format
       if (typeof d === 'number') d = { value: d, type: 'percentage', category: 'All' };
       
       const valStr = d.type === 'percentage' ? d.value + '%' : '₹' + d.value;
@@ -2805,16 +2866,97 @@ window.adminMarkReviewedFromModal = async function() {
     const btn = document.getElementById('fin-save-comm-btn');
     btn.textContent = 'Saving...'; btn.disabled = true;
     
-    const newCommissions = { default: parseFloat(document.getElementById('fin-comm-default').value) || 3 };
-    document.querySelectorAll('.fin-comm-input').forEach(inp => {
-      const v = parseFloat(inp.value);
-      if (!isNaN(v)) newCommissions[inp.dataset.cat] = v;
-    });
-    
-    await NSStore.updateAdminSettings('commissions', newCommissions);
-    currentCommissions = newCommissions;
-    showToast('Commission rates saved!', 'success');
-    btn.textContent = 'Save Rates'; btn.disabled = false;
+    try {
+      const promises = [];
+      document.querySelectorAll('.fin-comm-input').forEach(inp => {
+        const cat = inp.dataset.cat;
+        const val = parseFloat(inp.value);
+        if (!isNaN(val)) {
+          promises.push(
+            NSStore.supabase
+              .from('category_commissions')
+              .upsert([{ category_name: cat, base_rate: val }])
+          );
+        }
+      });
+
+      const results = await Promise.all(promises);
+      const errors = results.filter(r => r.error);
+      if (errors.length > 0) throw new Error("Some commissions failed to save");
+
+      showToast('Commission rates saved to database!', 'success');
+      await loadSettings();
+    } catch (e) {
+      showToast('Failed to save rates: ' + e.message, 'error');
+    } finally {
+      btn.textContent = 'Save Rates'; btn.disabled = false;
+    }
+  });
+
+  // Add/Update Pincode Rule
+  document.getElementById('pin-add-rule-btn')?.addEventListener('click', async () => {
+    const pinInp = document.getElementById('pin-rule-code');
+    const zoneInp = document.getElementById('pin-rule-zone');
+    const commInp = document.getElementById('pin-rule-comm');
+
+    if (!pinInp) return;
+
+    const pincode = pinInp.value.trim();
+    const zone_type = zoneInp.value;
+    const commOverride = commInp.value.trim() !== '' ? parseFloat(commInp.value) : null;
+
+    if (!/^\d{6}$/.test(pincode)) {
+      showToast('Pincode must be exactly 6 digits!', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('pin-add-rule-btn');
+    btn.textContent = 'Updating...'; btn.disabled = true;
+
+    try {
+      const payload = {
+        pincode: pincode,
+        zone_type: zone_type,
+        base_commission_override: commOverride
+      };
+
+      const { error } = await NSStore.supabase
+        .from('pincode_territories')
+        .upsert([payload]);
+
+      if (error) throw error;
+
+      showToast(`Pincode ${pincode} rule saved!`, 'success');
+      pinInp.value = '';
+      commInp.value = '';
+      await loadSettings();
+    } catch (e) {
+      showToast('Failed to save pincode rule: ' + e.message, 'error');
+    } finally {
+      btn.textContent = 'Add/Update Rule'; btn.disabled = false;
+    }
+  });
+
+  // Delete Pincode Rule
+  document.getElementById('pin-rules-tbody')?.addEventListener('click', async (e) => {
+    if (e.target.classList.contains('pin-del-rule')) {
+      const pincode = e.target.dataset.pin;
+      if (!confirm('Delete pincode territory rule for ' + pincode + '?')) return;
+
+      try {
+        const { error } = await NSStore.supabase
+          .from('pincode_territories')
+          .delete()
+          .eq('pincode', pincode);
+
+        if (error) throw error;
+
+        showToast('Territory rule deleted!', 'info');
+        await loadSettings();
+      } catch (e) {
+        showToast('Failed to delete territory rule: ' + e.message, 'error');
+      }
+    }
   });
 
   document.getElementById('fin-add-code-btn')?.addEventListener('click', async () => {
@@ -2859,6 +3001,7 @@ window.adminMarkReviewedFromModal = async function() {
   // Populate Categories
   const catSelect = document.getElementById('fin-dc-cat');
   if (catSelect) {
+    catSelect.innerHTML = '<option value="All">All Categories</option>';
     CATEGORIES.forEach(c => {
       if (c === 'Hostel Job' || c === 'PG Job') return;
       const opt = document.createElement('option');
