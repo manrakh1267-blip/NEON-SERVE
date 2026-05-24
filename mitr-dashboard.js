@@ -278,6 +278,34 @@ document.addEventListener('DOMContentLoaded', () => {
     noBookingsState.style.display = 'none';
 
     bookings.forEach(b => {
+      // Define missing variables for rendering
+      const icon = b.icon || '🛠️';
+      const formattedDate = formatDate(b.createdAt);
+      
+      let statusClass = 'status-pending';
+      if (b.status === 'completed') statusClass = 'status-completed';
+      else if (b.status === 'cancelled') statusClass = 'status-cancelled';
+      else if (b.status === 'assigned' || b.status === 'accepted_by_sm') statusClass = 'status-assigned';
+      
+      const techId = b.smId ? b.smId.toLowerCase() : '';
+      const tech = servicemenMap[techId] || null;
+      const techPhone = tech ? tech.phone : '';
+      
+      let techInfoHTML = '<span style="color:var(--text-muted);font-style:italic;">Not Assigned</span>';
+      if (b.smId) {
+        techInfoHTML = `
+          <div class="detail-cell">
+            <span class="primary">${b.smName || 'Technician'}</span>
+            <span class="secondary" style="font-size:12px;">
+              ${techPhone ? `<a href="tel:${techPhone}" style="color:var(--cyan);text-decoration:none;">📞 ${techPhone}</a>` : `ID: ${b.smId}`}
+            </span>
+          </div>
+        `;
+      }
+      
+      const mitrShareAmount = (parseFloat(b.mitr_commission_earned || 0)).toFixed(2);
+      const mitrSharePercent = b.base_commission_percent ? (parseFloat(b.base_commission_percent) / 2).toFixed(1) : '5.0';
+
       // Handle servicemen rejections tracking
       const rejections = Array.isArray(b.rejectionLog) ? b.rejectionLog : [];
       const rejectionCount = rejections.length;
