@@ -1461,6 +1461,32 @@ async function renderSummary() {
 
 
 
+  /* Mitr Guest Booking Bypass */
+  if (CS.isMitrBooking) {
+    const authCard = document.querySelector('.auth-gate-card');
+    if (authCard) {
+      const mitrIdVal = document.getElementById('bk-neon-mitr-id')?.value || 'Active';
+      authCard.innerHTML = `
+        <div style="text-align:center;padding:28px 20px;">
+          <div style="font-size:2.5rem;margin-bottom:12px;">🤝</div>
+          <p style="color:var(--text-s);margin-bottom:20px;font-size:0.95rem;line-height:1.4;">
+            Mitr Franchisee Guest Booking initiated.
+            <br>
+            <span style="color:var(--cyan);font-weight:600;">Partner ID: ${mitrIdVal}</span>
+          </p>
+          <button class="btn-confirm" id="final-confirm-btn">
+            Confirm Booking on behalf of Villager
+          </button>
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-top:12px;">
+            No customer account required. Direct booking will be placed in guests database log.
+          </p>
+        </div>
+      `;
+      document.getElementById('final-confirm-btn').addEventListener('click', startAssignment);
+    }
+    return;
+  }
+
   /* If already logged in, skip auth & show direct confirm */
 
   if (CS.isAuth || localStorage.getItem('ns_user')) {
