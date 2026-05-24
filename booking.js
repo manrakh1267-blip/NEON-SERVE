@@ -278,6 +278,11 @@ const FALLBACK_PINDATA = {
   '400053': { city: 'Mumbai', state: 'Maharashtra', area: 'Andheri West (Ext)' },
   '400052': { city: 'Mumbai', state: 'Maharashtra', area: 'Khar West' },
   '400050': { city: 'Mumbai', state: 'Maharashtra', area: 'Bandra West' },
+  // Gujarat Rural Pilot Pincodes (Pre-cached locally for 100% API uptime)
+  '388315': { city: 'Anand', state: 'Gujarat', area: 'Dharampur (Mitr Hub)' },
+  '388001': { city: 'Anand', state: 'Gujarat', area: 'Anand Town' },
+  '388120': { city: 'Anand', state: 'Gujarat', area: 'Anklav Village' },
+  '388430': { city: 'Anand', state: 'Gujarat', area: 'Borsad rural' },
   // Delhi
   '110001': { city: 'New Delhi', state: 'Delhi', area: 'Connaught Place' },
   '110011': { city: 'New Delhi', state: 'Delhi', area: 'Rashtrapati Bhawan' },
@@ -787,8 +792,10 @@ pinInput.addEventListener('input', e => {
           if (stateInput) stateInput.value = state;
           CS.state = state;
 
-          pinArea.className = 'pincode-area matched';
-          pinLabel.textContent = `✓ ${city}, ${state}`;
+          if (!CS.isInvalidMitrZone) {
+            pinArea.className = 'pincode-area matched';
+            pinLabel.textContent = `✓ ${city}, ${state}`;
+          }
 
         } else {
           pinArea.className = 'pincode-area error';
@@ -798,10 +805,38 @@ pinInput.addEventListener('input', e => {
         checkS3(); updatePill();
       })
       .catch(() => {
-        // Safe fallback if API is down/expired: don't error, just ask for manual input
-        pinArea.className = 'pincode-area';
-        pinLabel.textContent = '⚠️ API offline. Please fill City & State manually.';
-        checkS3();
+        // Safe fallback: try the highly reliable global geocoding CDN API (Zippopotam.us)
+        fetch(`https://api.zippopotam.us/in/${val}`)
+          .then(r => {
+            if (!r.ok) throw new Error("Fallback failed");
+            return r.json();
+          })
+          .then(data => {
+            if (data && data.places && data.places.length > 0) {
+              const city = data.places[0]["place name"] || data.places[0].state;
+              const state = data.places[0].state;
+
+              document.getElementById('bk-city').value = city;
+              CS.city = city;
+              const stateInput = document.getElementById('bk-state');
+              if (stateInput) stateInput.value = state;
+              CS.state = state;
+
+              if (!CS.isInvalidMitrZone) {
+                pinArea.className = 'pincode-area matched';
+                pinLabel.textContent = `✓ ${city}, ${state}`;
+              }
+            } else {
+              throw new Error("No places found");
+            }
+            checkS3(); updatePill();
+          })
+          .catch(() => {
+            // Both APIs are down: manual fallback
+            pinArea.className = 'pincode-area';
+            pinLabel.textContent = '⚠️ API offline. Please fill City & State manually.';
+            checkS3();
+          });
       });
   }
 });
