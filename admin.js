@@ -2736,6 +2736,7 @@ window.adminMarkReviewedFromModal = async function() {
   let currentCommissions = { default: 15.00 };
   let currentDiscounts = {};
   let pincodeRules = [];
+  let neonMitrs = [];
 
   async function loadSettings() {
     // 1. Load discounts
@@ -2773,6 +2774,19 @@ window.adminMarkReviewedFromModal = async function() {
         renderPincodeRules();
       } catch (e) {
         console.error("Failed to load pincode territories", e);
+      }
+
+      // 4. Load Neon Mitr partners from DB
+      try {
+        const { data: mitrs } = await NSStore.supabase
+          .from('neon_mitrs')
+          .select('*')
+          .order('id', { ascending: true });
+        
+        neonMitrs = mitrs || [];
+        renderNeonMitrs();
+      } catch (e) {
+        console.error("Failed to load Neon Mitr partners", e);
       }
     }
   }
@@ -2955,6 +2969,120 @@ window.adminMarkReviewedFromModal = async function() {
         await loadSettings();
       } catch (e) {
         showToast('Failed to delete territory rule: ' + e.message, 'error');
+      }
+    }
+  });
+
+  function renderNeonMitrs() {
+    const tbody = document.getElementById('mitr-list-tbody');
+    if (!tbody) return;
+
+    if (!neonMitrs.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;">No Neon Mitr partners registered yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = neonMitrs.map(m => {
+      return `
+      <tr>
+        <td style="font-weight:600;color:var(--cyan);font-family:monospace;">${m.id}</td>
+        <td style="font-weight:500;">${m.name}</td>
+        <td>${m.phone}</td>
+        <td>${m.village}</td>
+        <td style="font-family:monospace;color:var(--adm-text-green);">${m.upi_id}</td>
+        <td style="font-weight:600;">${m.completed_bookings || 0} / ${m.current_cycle_bookings || 0}</td>
+        <td>
+          <button class="adm-btn adm-btn-ghost mitr-del-btn" data-id="${m.id}" style="color:#ff6b6b;padding:4px 8px;">Delete</button>
+        </td>
+      </tr>
+      `;
+    }).join('');
+  }
+
+  // Add/Update Neon Mitr
+  document.getElementById('mitr-add-btn')?.addEventListener('click', async () => {
+    const idInp = document.getElementById('mitr-reg-id');
+    const nameInp = document.getElementById('mitr-reg-name');
+    const phoneInp = document.getElementById('mitr-reg-phone');
+    const villageInp = document.getElementById('mitr-reg-village');
+    const upiInp = document.getElementById('mitr-reg-upi');
+
+    if (!idInp || !nameInp || !phoneInp || !villageInp || !upiInp) return;
+
+    const id = idInp.value.trim().toUpperCase();
+    const name = nameInp.value.trim();
+    const phone = phoneInp.value.trim();
+    const village = villageInp.value.trim();
+    const upi = upiInp.value.trim();
+
+    if (!id || !name || !phone || !village || !upi) {
+      showToast('All fields are required to register a Neon Mitr!', 'error');
+      return;
+    }
+
+    if (!/^NSMITR\d+$/.test(id)) {
+      showToast('Mitr Partner ID must be in format "NSMITR<number>" (e.g. NSMITR108)!', 'error');
+      return;
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+      showToast('Mobile number must be exactly 10 digits!', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('mitr-add-btn');
+    btn.textContent = 'Registering...'; btn.disabled = true;
+
+    try {
+      const payload = {
+        id: id,
+        name: name,
+        phone: phone,
+        village: village,
+        upi_id: upi
+      };
+
+      const { error } = await NSStore.supabase
+        .from('neon_mitrs')
+        .upsert([payload]);
+
+      if (error) throw error;
+
+      showToast(`Neon Mitr ${name} (${id}) registered successfully!`, 'success');
+      
+      // Clear inputs
+      idInp.value = '';
+      nameInp.value = '';
+      phoneInp.value = '';
+      villageInp.value = '';
+      upiInp.value = '';
+      
+      await loadSettings();
+    } catch (e) {
+      showToast('Failed to register Neon Mitr: ' + e.message, 'error');
+    } finally {
+      btn.textContent = 'Register/Update Partner'; btn.disabled = false;
+    }
+  });
+
+  // Delete Neon Mitr
+  document.getElementById('mitr-list-tbody')?.addEventListener('click', async (e) => {
+    if (e.target.classList.contains('mitr-del-btn')) {
+      const id = e.target.dataset.id;
+      if (!confirm('Are you sure you want to delete Neon Mitr Partner ' + id + '?')) return;
+
+      try {
+        const { error } = await NSStore.supabase
+          .from('neon_mitrs')
+          .delete()
+          .eq('id', id);
+
+        if (error) throw error;
+
+        showToast('Neon Mitr partner deleted!', 'info');
+        await loadSettings();
+      } catch (e) {
+        showToast('Failed to delete partner: ' + e.message, 'error');
       }
     }
   });

@@ -2352,6 +2352,51 @@
             </div>
           </div>
 
+          <!-- NEON MITR PARTNER MANAGER -->
+          <div class="adm-card" style="margin-bottom:20px;">
+            <div class="adm-card-header">
+              <h3 class="adm-card-title">🤝 Neon Mitr Partner Manager</h3>
+            </div>
+            <div class="adm-card-body">
+              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Register community partners, assign village hubs, and set UPI details for batch auto-transfers.</p>
+              
+              <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);padding:16px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+                <div style="flex:1;min-width:120px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Mitr Partner ID</label>
+                  <input type="text" id="mitr-reg-id" class="adm-input" placeholder="e.g. NSMITR108" style="width:100%;padding:8px;">
+                </div>
+                <div style="flex:1.5;min-width:150px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Partner Full Name</label>
+                  <input type="text" id="mitr-reg-name" class="adm-input" placeholder="e.g. Rajeshbhai Patel" style="width:100%;padding:8px;">
+                </div>
+                <div style="flex:1.2;min-width:130px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Mobile Number</label>
+                  <input type="tel" id="mitr-reg-phone" class="adm-input" placeholder="10-digit number" style="width:100%;padding:8px;" maxlength="10">
+                </div>
+                <div style="flex:1.2;min-width:120px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Village Hub / Area</label>
+                  <input type="text" id="mitr-reg-village" class="adm-input" placeholder="e.g. Dharampur" style="width:100%;padding:8px;">
+                </div>
+                <div style="flex:1.5;min-width:150px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Settlement UPI ID</label>
+                  <input type="text" id="mitr-reg-upi" class="adm-input" placeholder="e.g. name@okaxis" style="width:100%;padding:8px;">
+                </div>
+                <div>
+                  <button class="adm-btn adm-btn-primary" id="mitr-add-btn" style="padding:8px 16px;">Register/Update Partner</button>
+                </div>
+              </div>
+
+              <div class="adm-table-wrapper">
+                <table class="adm-table">
+                  <thead><tr><th>PARTNER ID</th><th>FULL NAME</th><th>MOBILE</th><th>VILLAGE HUB</th><th>SETTLEMENT UPI ID</th><th>BOOKINGS (COMPLETED/CYCLE)</th><th>ACTIONS</th></tr></thead>
+                  <tbody id="mitr-list-tbody">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <div class="adm-card">
             <div class="adm-card-header">
               <h3 class="adm-card-title">Customer Discount Codes</h3>
