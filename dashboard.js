@@ -243,7 +243,7 @@ function bookingItemHTML(b) {
   }
   return `
     <div class="booking-item-compact" onclick="openBookingDetail('${b.id}')" style="cursor:pointer">
-      <div class="booking-item-icon-sm">${b.icon}</div>
+      <div class="booking-item-icon-sm" style="background:transparent;border:none;padding:0;display:flex;align-items:center;justify-content:center;">${serviceIconHTML(b.serviceName || b.service || '', '32px') || b.icon}</div>
       <div class="booking-item-center">
         <div class="booking-item-service">${b.service}</div>
         <div class="booking-item-id">${b.id}</div>
@@ -289,7 +289,7 @@ function renderBookingsTable(filter) {
     <tr class="booking-row" data-id="${b.id}" style="cursor:pointer">
       <td>
         <div class="service-cell">
-          <div class="service-cell-icon" style="background:rgba(0,245,255,.08)">${b.icon}</div>
+          <div class="service-cell-icon" style="background:transparent;padding:2px;display:flex;align-items:center;justify-content:center;">${serviceIconHTML(b.serviceName || b.service || '', '28px') || b.icon}</div>
           <div style="min-width:0;flex:1;overflow:hidden;">
             <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.service}</div>
             <div style="font-size:.72rem;color:var(--text-muted)">${b.id}</div>
@@ -345,7 +345,18 @@ function openBookingDetail(id) {
       ? '🔍 Finding a professional…'
       : '⏳ Awaiting acceptance';
 
-  document.getElementById('bd-icon').textContent    = b.icon || '🏠 ';
+  const _bdIconEl = document.getElementById('bd-icon');
+  if (_bdIconEl) {
+    const _imgHtml = serviceIconHTML(b.serviceName || b.service || '', '40px');
+    if (_imgHtml && _imgHtml.startsWith('<img')) {
+      _bdIconEl.innerHTML = _imgHtml;
+      _bdIconEl.style.background = 'transparent';
+      _bdIconEl.style.border = 'none';
+      _bdIconEl.style.padding = '0';
+    } else {
+      _bdIconEl.textContent = b.icon || '🏠';
+    }
+  }
   document.getElementById('bd-title').textContent   = b.service;
   document.getElementById('bd-booking-id').textContent = `Booking ID: ${b.id}`;
   document.getElementById('bd-date').textContent    = b.date || '—';
@@ -1069,6 +1080,30 @@ function serviceIcon(s) {
     'Water Purifier Repair':'💧','Washing Machine Repair':'🫧',
   };
   return map[s] || '🏠';
+}
+
+function serviceIconHTML(s, size) {
+  size = size || '28px';
+  const imgMap = {
+    'Deep Cleaning':       'assets/icons/deep-cleaning.png',
+    'Plumbing':            'assets/icons/plumbing.png',
+    'Electrical':          'assets/icons/electrical.png',
+    'Carpentry':           'assets/icons/carpentry.png',
+    'AC Servicing':        'assets/icons/ac-service.png',
+    'AC Service':          'assets/icons/ac-service.png',
+    'Refrigerator Repair': 'assets/icons/refrigerator.png',
+    'Geyser Repair':       'assets/icons/geyser.png',
+    'Water Purifier Repair':'assets/icons/water-purifier.png',
+    'Washing Machine Repair':'assets/icons/washing-machine.png',
+    'Residential Relocation':'assets/icons/relocation.png',
+    'Relocation':          'assets/icons/relocation.png',
+    'Solar':               'assets/icons/solar.png',
+  };
+  const src = imgMap[s];
+  if (src) {
+    return '<img src="' + src + '" alt="' + s + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
+  }
+  return serviceIcon(s);
 }
 
 function servicePrice(s) {

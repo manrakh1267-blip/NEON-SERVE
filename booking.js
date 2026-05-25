@@ -2384,11 +2384,17 @@ async function showConfirmation() {
 
     document.getElementById('assigned-sm-card').style.display = 'block';
 
-    
-
-    // (The HTML already contains the static "Waiting for Acceptance" layout we created earlier)
-
-    
+    const _svc = SERVICES.find(s => s.id === CS.serviceId);
+    const _firstChild = document.getElementById('assigned-sm-card').children[0];
+    if (_firstChild) {
+      if (_svc && _svc.image) {
+        _firstChild.innerHTML = `<img src="${_svc.image}" style="width:54px;height:54px;object-fit:contain;margin:0 auto;display:block;" />`;
+        _firstChild.textContent = '';
+      } else {
+        _firstChild.textContent = _svc ? _svc.icon : '⏳';
+        _firstChild.innerHTML = '';
+      }
+    }
 
   } else {
 

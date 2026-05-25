@@ -1,3 +1,37 @@
+
+function supportIconHTML(s, size) {
+  size = size || '28px';
+  const imgMap = {
+    'Deep Cleaning':       'assets/icons/deep-cleaning.png',
+    'Plumbing':            'assets/icons/plumbing.png',
+    'Electrical':          'assets/icons/electrical.png',
+    'Carpentry':           'assets/icons/carpentry.png',
+    'AC Servicing':        'assets/icons/ac-service.png',
+    'AC Service':          'assets/icons/ac-service.png',
+    'Refrigerator Repair': 'assets/icons/refrigerator.png',
+    'Geyser Repair':       'assets/icons/geyser.png',
+    'Water Purifier Repair':'assets/icons/water-purifier.png',
+    'Washing Machine Repair':'assets/icons/washing-machine.png',
+    'Residential Relocation':'assets/icons/relocation.png',
+    'Relocation':          'assets/icons/relocation.png',
+    'Solar':               'assets/icons/solar.png',
+  };
+  const src = imgMap[s];
+  if (src) {
+    return '<img src="' + src + '" alt="' + s + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
+  }
+  
+  // Fallback to emoji map
+  const emojiMap = {
+    'Deep Cleaning':'🧹','Plumbing':'🔧','Electrical':'⚡',
+    'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️','AC Servicing':'❄️',
+    'Refrigerator Repair':'🧊','Geyser Repair':'🚿',
+    'Water Purifier Repair':'💧','Washing Machine Repair':'🫧',
+    'Relocation':'🚚','Residential Relocation':'🚚','Solar':'☀️','Water Pump':'🚜'
+  };
+  return emojiMap[s] || '🏠';
+}
+
 let currentEmployee = null;
 let allOrders = [];
 let allViolations = [];
@@ -667,7 +701,7 @@ window.openOrderModal = async function(id) {
   document.getElementById('order-modal-body').innerHTML = `
     <!-- Service Header -->
     <div style="display:flex;align-items:center;gap:16px;padding:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,0.06);border-radius:14px;margin-bottom:20px;">
-      <div style="width:58px;height:58px;border-radius:14px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0">${o.icon || '🏠'}</div>
+      <div style="width:58px;height:58px;border-radius:14px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0">${supportIconHTML(o.service || '', '52px')}</div>
       <div style="flex:1">
         <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:4px;color:#fff;">${o.service}${o.issue ? ' — ' + o.issue : ''}</div>
         <div style="font-size:.75rem;color:var(--text-m);font-family:monospace;letter-spacing:.04em;margin-bottom:6px">${o.id}</div>

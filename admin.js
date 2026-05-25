@@ -1,3 +1,37 @@
+
+function adminIconHTML(s, size) {
+  size = size || '28px';
+  const imgMap = {
+    'Deep Cleaning':       'assets/icons/deep-cleaning.png',
+    'Plumbing':            'assets/icons/plumbing.png',
+    'Electrical':          'assets/icons/electrical.png',
+    'Carpentry':           'assets/icons/carpentry.png',
+    'AC Servicing':        'assets/icons/ac-service.png',
+    'AC Service':          'assets/icons/ac-service.png',
+    'Refrigerator Repair': 'assets/icons/refrigerator.png',
+    'Geyser Repair':       'assets/icons/geyser.png',
+    'Water Purifier Repair':'assets/icons/water-purifier.png',
+    'Washing Machine Repair':'assets/icons/washing-machine.png',
+    'Residential Relocation':'assets/icons/relocation.png',
+    'Relocation':          'assets/icons/relocation.png',
+    'Solar':               'assets/icons/solar.png',
+  };
+  const src = imgMap[s];
+  if (src) {
+    return '<img src="' + src + '" alt="' + s + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
+  }
+  
+  // Fallback to emoji map
+  const emojiMap = {
+    'Deep Cleaning':'🧹','Plumbing':'🔧','Electrical':'⚡',
+    'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️','AC Servicing':'❄️',
+    'Refrigerator Repair':'🧊','Geyser Repair':'🚿',
+    'Water Purifier Repair':'💧','Washing Machine Repair':'🫧',
+    'Relocation':'🚚','Residential Relocation':'🚚','Solar':'☀️','Water Pump':'🚜'
+  };
+  return emojiMap[s] || '🏠';
+}
+
 'use strict';
 /* ============================================================
    NEONSERVE — ADMIN PANEL JS  (real-time via NSStore)
@@ -295,7 +329,7 @@ async function renderOverview() {
         onmouseleave="this.style.background=''">
       <td style="font-family:monospace;font-size:0.82rem;color:var(--cyan)">${o.id}</td>
       <td><span style="font-weight:600;color:var(--text-p)">${o.customerName || o.customer || '—'}</span></td>
-      <td>${o.icon || '🏠'} ${o.service || '—'}</td>
+      <td style="vertical-align: middle;"><div style="display:flex;align-items:center;gap:8px;">${adminIconHTML(o.service || '', '24px')} <span>${o.service || '—'}</span></div></td>
       <td><span style="font-size:0.8rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${o.type || 'Standard'}</span></td>
       <td>${o.smName || o.sm || '<span style="color:var(--amber)">⏳ Pending</span>'}</td>
       <td>${o.date || '—'}</td>
@@ -384,7 +418,7 @@ window.openCustomerModal = async function(id) {
       <div class="adm-modal-section-title">Order History (${orders.length})</div>
       ${orders.length === 0 ? '<p style="font-size:.85rem;color:var(--text-m)">No orders found.</p>' : orders.map(o => `
         <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
-          <span style="font-size:1.2rem">${o.icon}</span>
+          <span style="display:inline-block;vertical-align:middle;">${adminIconHTML(o.service || "", "24px")}</span>
           <div style="flex:1">
             <div style="font-weight:600;font-size:.875rem">${o.service}</div>
             <div style="font-size:.73rem;color:var(--text-m)">${o.id} · ${o.date} · ${o.sm}</div>
@@ -531,7 +565,7 @@ window.openSMModal = async function(id) {
       <div class="adm-modal-section-title">Recent Orders (${smOrders.length})</div>
       ${smOrders.slice(0,3).map(o => `
         <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
-          <span style="font-size:1.1rem">${o.icon}</span>
+          <span style="display:inline-block;vertical-align:middle;">${adminIconHTML(o.service || "", "24px")}</span>
           <div style="flex:1"><div style="font-weight:600;font-size:.85rem">${o.service}</div><div style="font-size:.72rem;color:var(--text-m)">${o.id} · ${o.customer} · ${o.date}</div></div>
           <span class="adm-status adm-status-${o.status}">${cap(o.status)}</span>
         </div>
@@ -623,7 +657,7 @@ function renderOrdersTable(list) {
       <td><span style="font-weight:600;color:var(--text-p)">${o.customerName || o.customer || '—'}</span></td>
       <td>
         <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:1.2rem">${o.icon || '🏠'}</span>
+          <span style="display:inline-block;vertical-align:middle;">${adminIconHTML(o.service || "", "24px")}</span>
           <div>
             <div style="font-weight:500;font-size:.85rem">${o.service}</div>
             ${o.issue ? `<div style="font-size:.7rem;color:var(--text-m)">${o.issue}</div>` : ''}
@@ -680,7 +714,7 @@ window.openOrderModal = async function(id) {
   document.getElementById('order-modal-body').innerHTML = `
     <!-- Service Header -->
     <div style="display:flex;align-items:center;gap:16px;padding:18px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;margin-bottom:20px;">
-      <div style="width:58px;height:58px;border-radius:14px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0">${o.icon || '🏠'}</div>
+      <div style="width:58px;height:58px;border-radius:14px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0">${adminIconHTML(o.service || "", "52px")}</div>
       <div style="flex:1">
         <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:4px">${o.service}${o.issue ? ' — ' + o.issue : ''}</div>
         <div style="font-size:.75rem;color:var(--text-m);font-family:monospace;letter-spacing:.04em;margin-bottom:6px">${o.id}</div>
@@ -1256,7 +1290,7 @@ async function renderRevenue() {
         return `<tr class='adm-order-row' style='cursor:pointer' onclick='openOrderModal("${o.id}")'>
           <td style='font-family:monospace;font-size:.8rem;color:var(--cyan)'>${o.id}</td>
           <td style='font-weight:600;color:var(--text-p)'>${o.customerName || o.customer || '—'}</td>
-          <td>${o.icon || '🛠️'} ${o.service}<br>${typeBadge}</td>
+          <td style="vertical-align: middle;"><div style="display:flex;align-items:center;gap:8px;float:left;margin-right:8px;">${adminIconHTML(o.service || '', '24px')}</div> <div>${o.service}<br>${typeBadge}</div></td>
           <td style='font-weight:600;color:${isPending?'var(--amber)':'var(--cyan)'}'>${isPending ? '⏳ Unassigned' : o.smName}</td>
           <td><span class='adm-status adm-status-${o.status}'>${cap(o.status)}</span></td>
           <td style='font-size:.82rem;color:var(--text-m)'>${o.date}${o.time && o.time !== '—' ? ' · ' + o.time : ''}</td>
@@ -1749,7 +1783,7 @@ function renderB2BTable(data) {
     return `<tr>
       <td>${type}</td>
       <td style="font-weight:600;">${b.hostel_name || '—'}<br><span style="font-size:11px;color:var(--adm-text-muted);">📍 ${b.hostel_pincode || '—'}</span></td>
-      <td>${sIcon} ${b.service_type || '—'}</td>
+      <td style="vertical-align: middle;"><div style="display:flex;align-items:center;gap:8px;">${adminIconHTML(b.service_type || '', '24px')} <span>${b.service_type || '—'}</span></div></td>
       <td style="max-width:180px;color:var(--adm-text-secondary);font-size:12px;">${b.description || '—'}</td>
       <td style="font-size:12px;color:var(--adm-text-secondary);">${b.preferred_time || 'Any'}</td>
       <td style="font-size:12px;">${b.assigned_sm_name || '<span style="color:var(--adm-text-muted);">Unassigned</span>'}</td>

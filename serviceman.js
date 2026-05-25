@@ -1,3 +1,37 @@
+
+function smIconHTML(s, size) {
+  size = size || '28px';
+  const imgMap = {
+    'Deep Cleaning':       'assets/icons/deep-cleaning.png',
+    'Plumbing':            'assets/icons/plumbing.png',
+    'Electrical':          'assets/icons/electrical.png',
+    'Carpentry':           'assets/icons/carpentry.png',
+    'AC Servicing':        'assets/icons/ac-service.png',
+    'AC Service':          'assets/icons/ac-service.png',
+    'Refrigerator Repair': 'assets/icons/refrigerator.png',
+    'Geyser Repair':       'assets/icons/geyser.png',
+    'Water Purifier Repair':'assets/icons/water-purifier.png',
+    'Washing Machine Repair':'assets/icons/washing-machine.png',
+    'Residential Relocation':'assets/icons/relocation.png',
+    'Relocation':          'assets/icons/relocation.png',
+    'Solar':               'assets/icons/solar.png',
+  };
+  const src = imgMap[s];
+  if (src) {
+    return '<img src="' + src + '" alt="' + s + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
+  }
+  
+  // Fallback to emoji map
+  const emojiMap = {
+    'Deep Cleaning':'🧹','Plumbing':'🔧','Electrical':'⚡',
+    'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️','AC Servicing':'❄️',
+    'Refrigerator Repair':'🧊','Geyser Repair':'🚿',
+    'Water Purifier Repair':'💧','Washing Machine Repair':'🫧',
+    'Relocation':'🚚','Residential Relocation':'🚚','Solar':'☀️','Water Pump':'🚜'
+  };
+  return emojiMap[s] || '🏠';
+}
+
 'use strict';
 /* ============================================================
    NEONSERVE — SERVICEMAN DASHBOARD JS
@@ -471,7 +505,7 @@ function renderTodayJobs() {
   }
   el.innerHTML = today.map(j => `
     <div class="tj-item" onclick="openJobModal('${j.id}')">
-      <div class="tj-icon">${j.icon}</div>
+      <div class="tj-icon" style="background:transparent;border:none;padding:0;display:flex;align-items:center;justify-content:center;">${smIconHTML(j.service.split(" — ")[0] || "", "32px") || j.icon}</div>
       <div class="tj-body">
         <div class="tj-title">${j.service} <span style="font-size:0.7rem;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--text-s)">${j.type || 'Standard'}</span></div>
         <div class="tj-meta">👤 ${j.customer} · 🕐 ${j.time}</div>
@@ -519,7 +553,7 @@ function jobCardHTML(j) {
   <div class="job-card" id="jcard-${j.id}">
     <div class="job-card-head">
       <div class="job-service">
-        <div class="job-icon">${j.icon}</div>
+        <div class="job-icon" style="background:transparent;border:none;padding:0;display:flex;align-items:center;justify-content:center;">${smIconHTML(j.service.split(" — ")[0] || "", "32px") || j.icon}</div>
         <div style="display: flex; flex-direction: column; gap: 4px;">
           <div class="job-service-name" style="line-height: 1.3;">${j.service} <br><span style="display:inline-block;margin-top:4px;font-size:0.75rem;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);vertical-align:middle;font-weight:normal;color:var(--text-s)">${j.type || 'Standard'}</span></div>
           <div class="job-id">${j.id}</div>
@@ -728,7 +762,7 @@ window.openJobModal = function(id) {
   document.getElementById('modal-body').innerHTML = `
     ${rejLogHtml}
     <div class="modal-row"><span class="modal-row-label">Customer</span><span class="modal-row-val">👤 ${j.customer} · ${j.phone}</span></div>
-    <div class="modal-row"><span class="modal-row-label">Service</span><span class="modal-row-val">${j.icon} ${j.service}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Service</span><span class="modal-row-val" style="display:flex;align-items:center;gap:8px;">${smIconHTML(j.service.split(" — ")[0] || "", "24px")} <span>${j.service}</span></span></div>
     <div class="modal-row"><span class="modal-row-label">Address</span><span class="modal-row-val">📍 ${j.address}</span></div>
     <div class="modal-row"><span class="modal-row-label">Date & Time</span><span class="modal-row-val">📅 ${j.date} at ${j.time}</span></div>
     <div class="modal-row"><span class="modal-row-label">Amount</span>${amountHtml}</div>
@@ -1109,7 +1143,7 @@ function renderTransactions() {
 
       return `
       <div class="txn-item" onclick="openJobModal('${t.id}')" style="cursor:pointer; transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
-        <div class="txn-icon" style="background:rgba(0,245,255,.08)">${t.icon || '💰'}</div>
+        <div class="txn-icon" style="background:transparent;padding:2px;display:flex;align-items:center;justify-content:center;">${smIconHTML(t.service.split(" — ")[0] || "", "28px")}</div>
         <div class="txn-body">
           <div class="txn-title">${t.service} <span style="font-size:0.75rem;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);margin-left:6px;vertical-align:middle;font-weight:normal;color:var(--text-s)">${t.id}</span>${labelHtml}</div>
           <div class="txn-date">${t.date || ''}</div>
@@ -2790,7 +2824,7 @@ document.addEventListener('click', (e) => {
         jobsList.innerHTML = matched.map(b => `
           <div class="glass-card" style="padding:20px 22px;border:1px solid rgba(123,97,255,0.2);transition:border-color 0.25s;">
             <div style="display:flex;align-items:flex-start;gap:14px;">
-              <div style="font-size:32px;flex-shrink:0;">${SVC_ICONS[b.service_type]||'🔨'}</div>
+              <div style="flex-shrink:0;">${smIconHTML(b.service_type, "36px")}</div>
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
                   <strong style="font-size:15px;">${b.service_type}</strong>
@@ -2841,7 +2875,7 @@ document.addEventListener('click', (e) => {
           histSection.style.display = 'block';
           histList.innerHTML = completed.map(b => `
             <div style="padding:14px 18px;border-radius:12px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.12);display:flex;align-items:center;gap:14px;">
-              <div style="font-size:22px;">${SVC_ICONS[b.service_type]||'🔨'}</div>
+              <div style="display:flex;align-items:center;justify-content:center;">${smIconHTML(b.service_type, "24px")}</div>
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">
                   <strong style="font-size:13px;">${b.service_type}</strong>
