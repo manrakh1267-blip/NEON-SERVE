@@ -1,0 +1,54 @@
+Created At: 2026-05-22T13:47:40Z
+Completed At: 2026-05-22T13:47:41Z
+File Path: `file:///c:/NEON-SERVE/index.html`
+Total Lines: 798
+Total Bytes: 46368
+Showing lines 1 to 798
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: <!DOCTYPE html>
+2: <html lang="en" data-theme="dark">
+3: <head>
+4:   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('ns-theme') || 'dark');</script>
+5:   <meta charset="UTF-8" />
+6:   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+7:   <title>NeonServe — Professional Home Services at Your Doorstep</title>
+8:   <meta name="description" content="Fast, reliable, and affordable home services. Cleaning, plumbing, electrical, and more — book in seconds with NeonServe." />
+9:   <!-- PWA / APK Meta -->
+10:   <meta name="theme-color" content="#050810" />
+11:   <meta name="mobile-web-app-capable" content="yes" />
+12:   <meta name="apple-mobile-web-app-capable" content="yes" />
+13:   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+14:   <meta name="apple-mobile-web-app-title" content="NeonServe" />
+15:   <link rel="manifest" href="manifest.json" />
+16:   <link rel="preconnect" href="https://fonts.googleapis.com" />
+17:   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+18:   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+19:   <link rel="stylesheet" href="styles.css?v=1.2" />
+20:   <link rel="stylesheet" href="mobile.css" />
+21:   <script>
+22:     /* ── APK / Installed PWA: redirect based on session state ── */
+23:     (function() {
+24:       var isInstalled = window.matchMedia('(display-mode: standalone)').matches
+25:         
+<truncated 45282 bytes>
+0 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`;
+748:             toggle.style.color = 'var(--cyan, #00f5ff)';
+749:           }
+750:           const menu = document.getElementById('login-menu');
+751:           if (menu) {
+752:             menu.innerHTML = `
+753:               <div class="login-menu-label">Welcome back, ${name}!</div>
+754:               <a href="${url}" class="login-menu-item" role="menuitem">
+755:                 <span class="login-item-icon login-icon-customer">
+756:                   <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/></svg>
+757:                 </span>
+758:                 <span class="login-item-text"><strong>My Dashboard</strong><small>View your bookings</small></span>
+759:                 <svg class="login-arrow" viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+760:               </a>
+761:               <div style="height:1px;background:rgba(255,255,255,0.07);margin:4px 0;"></div>
+762:               <button class="login-menu-item" role="menuitem" id="home-logout-btn" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;color:inherit;">
+763:                 <span class="login-item-icon" style="color:#ff6b6b;">
+764:                   <svg viewBox="0 0 24 24" fi
+<truncated 1528 bytes>
+
+NOTE: The output was truncated because it was too long. Use a more targeted query or a smaller range to get the information you need.

@@ -1,10 +1,10 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [],
-  "rewrites": [
-    { "source": "/h/:hostelId", "destination": "/hostel-login?hostel=:hostelId" }
+  "redirects": [
+    { "source": "/h/:hostelId", "destination": "/hostel-login?hostel=:hostelId", "permanent": false }
   ],
+  "rewrites": [],
   "headers": [
     {
       "source": "/(.*)",
