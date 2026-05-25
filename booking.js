@@ -250,18 +250,17 @@ const RATE_CARD_ISSUES = {
 /* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SERVICES ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
 
 const SERVICES = [
-  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'⚡', price:599,  spec:'Electrical'   },
-  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',     icon:'🔧', price:499,  spec:'Plumbing'     },
-  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair', icon:'❄️', price:899,  spec:'AC Servicing' },
-  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'🪵', price:699,  spec:'Carpentry'    },
-  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'✨', price:1499, spec:'Deep Cleaning'     },
-  { id:'paint', name:'Painting',     desc:'Touch-ups, full room, exterior',      icon:'🎨', price:2499, spec:'Painting'     },
-  { id:'ref',   name:'Refrigerator Repair', desc:'Cooling issue, gas refill, compressor', icon:'🧊', price:400, spec:'Refrigerator Repair' },
-  { id:'gey',   name:'Geyser Repair', desc:'Not heating, leakage, thermostat', icon:'🚿', price:400, spec:'Geyser Repair' },
-  { id:'ro',    name:'Water Purifier Repair', desc:'Filter change, RO service, leak', icon:'💧', price:450, spec:'Water Purifier Repair' },
-  { id:'wash',  name:'Washing Machine Repair', desc:'Not spinning, motor, drum issue', icon:'🫧', price:400, spec:'Washing Machine Repair' },
-  { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'🚚', price:1000, spec:'Relocation' },
-  { id:'solar', name:'Solar',        desc:'Rooftop panels, invertor, repair',    icon:'☀️', price:1899, spec:'Solar' },
+  { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'⚡', image:'assets/icons/electrical.png', price:599,  spec:'Electrical'   },
+  { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',     icon:'🔧', image:'assets/icons/plumbing.png', price:499,  spec:'Plumbing'     },
+  { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair', icon:'❄️', image:'assets/icons/ac-service.png', price:899,  spec:'AC Servicing' },
+  { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'🪵', image:'assets/icons/carpentry.png', price:699,  spec:'Carpentry'    },
+  { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'✨', image:'assets/icons/deep-cleaning.png', price:1499, spec:'Deep Cleaning'     },
+  { id:'ref',   name:'Refrigerator Repair', desc:'Cooling issue, gas refill, compressor', icon:'🧊', image:'assets/icons/refrigerator.png', price:400, spec:'Refrigerator Repair' },
+  { id:'gey',   name:'Geyser Repair', desc:'Not heating, leakage, thermostat', icon:'🚿', image:'assets/icons/geyser.png', price:400, spec:'Geyser Repair' },
+  { id:'ro',    name:'Water Purifier Repair', desc:'Filter change, RO service, leak', icon:'💧', image:'assets/icons/water-purifier.png', price:450, spec:'Water Purifier Repair' },
+  { id:'wash',  name:'Washing Machine Repair', desc:'Not spinning, motor, drum issue', icon:'🫧', image:'assets/icons/washing-machine.png', price:400, spec:'Washing Machine Repair' },
+  { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'🚚', image:'assets/icons/relocation.png', price:1000, spec:'Relocation' },
+  { id:'solar', name:'Solar',        desc:'Rooftop panels, invertor, repair',    icon:'☀️', image:'assets/icons/solar.png', price:1899, spec:'Solar' },
   { id:'pump',  name:'Water Pump',   desc:'Motor repair, winding, borewell check',icon:'🚜', price:699,  spec:'Water Pump' },
 ];
 
@@ -448,6 +447,13 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
     return '<div class="svc-issue-item" data-iid="' + iss.id + '" data-price="' + iss.defaultPrice + '" data-title="' + iss.title + '"><span class="issue-title">' + iss.title + '</span></div>';
   }).join('');
 
+  const iconContent = s.image
+    ? `<img src="${s.image}" alt="${s.name}" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />`
+    : s.icon;
+  const iconStyle = s.image
+    ? `style="background:transparent;border:none;padding:0;overflow:hidden;"`
+    : '';
+
   return `
 
   <div class="svc-card toggle-card" data-sid="${s.id}">
@@ -456,7 +462,7 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
 
       <div class="svc-check">\u2713</div>
 
-      <div class="svc-icon">${s.icon}</div>
+      <div class="svc-icon" ${iconStyle}>${iconContent}</div>
 
       <div class="svc-name">${s.name}</div>
 
@@ -475,6 +481,8 @@ DOM.svGrid.innerHTML = SERVICES.map(s => {
   </div>`;
 
 }).join('');
+
+
 
 
 
@@ -525,7 +533,10 @@ function renderIssueStep() {
   // Show selected category badge
   const catEl = document.getElementById('issue-selected-category');
   if (catEl) {
-    catEl.innerHTML = `<div class="issue-cat-badge"><span>${svc ? svc.icon : ''}</span><strong>${svc ? svc.name : ''}</strong></div>`;
+    const badgeIcon = (svc && svc.image)
+      ? `<img src="${svc.image}" style="width:20px;height:20px;object-fit:contain;border-radius:4px;vertical-align:middle;" />`
+      : (svc ? svc.icon : '');
+    catEl.innerHTML = `<div class="issue-cat-badge"><span>${badgeIcon}</span><strong>${svc ? svc.name : ''}</strong></div>`;
   }
 
   // Render issue items + Other option
@@ -1886,7 +1897,22 @@ async function startAssignment() {
 
   const svc = SERVICES.find(s => s.id === CS.serviceId);
 
-  document.getElementById('assign-service-icon').textContent = svc?.icon || '🛠';
+  const assignIconEl = document.getElementById('assign-service-icon');
+  if (assignIconEl) {
+    if (svc?.image) {
+      assignIconEl.innerHTML = `<img src="${svc.image}" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" />`;
+      assignIconEl.style.background = 'transparent';
+      assignIconEl.style.border = 'none';
+      assignIconEl.style.boxShadow = 'none';
+      assignIconEl.style.padding = '0';
+    } else {
+      assignIconEl.textContent = svc?.icon || '🛠';
+      assignIconEl.style.background = '';
+      assignIconEl.style.border = '';
+      assignIconEl.style.boxShadow = '';
+      assignIconEl.style.padding = '';
+    }
+  }
 
 
 
