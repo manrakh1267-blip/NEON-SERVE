@@ -261,7 +261,7 @@ const SERVICES = [
   { id:'wash',  name:'Washing Machine Repair', desc:'Not spinning, motor, drum issue', icon:'🫧', image:'assets/icons/washing-machine.png', price:400, spec:'Washing Machine Repair' },
   { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'🚚', image:'assets/icons/relocation.png', price:1000, spec:'Relocation' },
   { id:'solar', name:'Solar',        desc:'Rooftop panels, invertor, repair',    icon:'☀️', image:'assets/icons/solar.png', price:1899, spec:'Solar' },
-  { id:'pump',  name:'Water Pump',   desc:'Motor repair, winding, borewell check',icon:'🚜', price:699,  spec:'Water Pump' },
+  { id:'pump',  name:'Water Pump',   desc:'Motor repair, winding, borewell check',icon:'🚜', image:'assets/icons/pump.png', price:699,  spec:'Water Pump' },
 ];
 
 const PINDATA = {}; // No longer used — India Post API handles all pincodes
