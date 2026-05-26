@@ -2530,25 +2530,32 @@
 
         <!-- MANAGE SERVICES PANEL -->
         <section class="adm-panel" id="panel-manage-issues">
-          <div class="adm-card">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">🛠️ Manage Services & Issues</h2>
-            </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Add custom issues to any category. They will appear dynamically on the booking page.</p>
-              
-              <div style="margin-bottom:20px;max-width:300px;">
-                <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Select Category</label>
-                <select id="mi-category-select" class="adm-input" style="width:100%;padding:8px;">
-                  <option value="">-- Choose Category --</option>
-                  <!-- Populated dynamically -->
-                </select>
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            
+            <!-- Card 1: Category Selector -->
+            <div class="adm-card">
+              <div class="adm-card-header">
+                <h2 class="adm-card-title">🛠️ Manage Services & Issues</h2>
               </div>
+              <div class="adm-card-body">
+                <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Add custom issues to any category. They will appear dynamically on the booking page.</p>
+                <div style="max-width:300px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Select Category</label>
+                  <select id="mi-category-select" class="adm-input" style="width:100%;padding:8px;">
+                    <option value="">-- Choose Category --</option>
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+              </div>
+            </div>
 
-              <!-- Create New Issue Form -->
-              <div id="mi-create-form" style="display:none;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.2);padding:16px;border-radius:12px;margin-bottom:24px;">
-                <h3 style="font-size:1rem;color:var(--green);margin-bottom:12px;">+ Add New Issue</h3>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+            <!-- Card 2: Create Form -->
+            <div class="adm-card" id="mi-create-form" style="display:none; border-color:rgba(0,255,136,0.3); box-shadow: 0 4px 12px rgba(0,255,136,0.05);">
+              <div class="adm-card-header" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 12px;">
+                <h3 class="adm-card-title" style="color:var(--green); font-size:1rem;">+ Add New Issue</h3>
+              </div>
+              <div class="adm-card-body" style="padding-top: 16px;">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;margin-bottom:16px;">
                   <div>
                     <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:4px;">Issue Title <span style="color:#ff6b6b">*</span></label>
                     <input type="text" id="mi-inp-title" class="adm-input" placeholder="e.g. Door Seal Replacement" style="width:100%;padding:8px;">
@@ -2566,20 +2573,27 @@
                     <input type="text" id="mi-inp-remark" class="adm-input" placeholder="e.g. Excludes material cost" style="width:100%;padding:8px;">
                   </div>
                 </div>
-                <button class="adm-btn adm-btn-primary" id="mi-save-btn" style="padding:8px 16px;">Save Issue</button>
-              </div>
-
-              <!-- List of existing issues -->
-              <h3 style="font-size:1rem;margin-bottom:12px;color:var(--text-primary);">Current Issues for Category</h3>
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
-                  <thead><tr><th>ID</th><th>TITLE</th><th>PRICE RANGE</th><th>TYPE</th><th>ACTION</th></tr></thead>
-                  <tbody id="mi-issues-tbody">
-                    <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--adm-text-muted);">Please select a category above.</td></tr>
-                  </tbody>
-                </table>
+                <button class="adm-btn adm-btn-primary" id="mi-save-btn" style="padding:8px 24px;">Save Issue</button>
               </div>
             </div>
+
+            <!-- Card 3: Existing Issues -->
+            <div class="adm-card">
+              <div class="adm-card-header">
+                <h3 class="adm-card-title" style="font-size:1rem;">Current Issues for Category</h3>
+              </div>
+              <div class="adm-card-body" style="padding:0;">
+                <div class="adm-table-wrapper" style="border-radius: 0 0 12px 12px;">
+                  <table class="adm-table">
+                    <thead><tr><th>ID</th><th>TITLE</th><th>PRICE RANGE</th><th>TYPE</th><th>ACTION</th></tr></thead>
+                    <tbody id="mi-issues-tbody">
+                      <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--adm-text-muted);">Please select a category above.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
           </div>
         </section>
 
