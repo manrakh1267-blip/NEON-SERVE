@@ -244,7 +244,15 @@ function updatePill() {
 
   if (visible) {
 
-    document.getElementById('sp-service').textContent = CS.serviceName || '\u2014';
+    const spServiceEl = document.getElementById('sp-service');
+    if (spServiceEl) {
+      const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
+      const badgeIcon = (svc && svc.image)
+        ? `<img src="${svc.image}" style="width:16px;height:16px;object-fit:contain;border-radius:3px;vertical-align:middle;margin-right:6px;" />`
+        : (svc ? svc.icon + ' ' : '');
+      const cleanName = svc ? svc.name : CS.serviceName;
+      spServiceEl.innerHTML = `${badgeIcon}${cleanName}`;
+    }
 
     document.getElementById('sp-pin').textContent     = CS.pincode    ? `\uD83D\uDCCD ${CS.pincode}` : 'Location';
 
@@ -403,7 +411,13 @@ function renderIssueStep() {
   // Update heading
   const titleEl = document.getElementById('issue-step-title');
   const subEl   = document.getElementById('issue-step-sub');
-  if (titleEl) titleEl.textContent = svc ? `${svc.icon} ${svc.name} — What's the issue?` : "What's the issue?";
+  if (titleEl) {
+    if (svc && svc.image) {
+      titleEl.innerHTML = `<img src="${svc.image}" style="width:24px;height:24px;object-fit:contain;border-radius:4px;vertical-align:middle;margin-right:8px;" />${svc.name} — What's the issue?`;
+    } else {
+      titleEl.textContent = svc ? `${svc.icon} ${svc.name} — What's the issue?` : "What's the issue?";
+    }
+  }
   if (subEl)   subEl.textContent   = svc ? `Select the specific problem with your ${svc.name.toLowerCase()} service.` : '';
 
   // Show selected category badge
@@ -1476,7 +1490,14 @@ async function renderSummary() {
 
     <div class="sum-row"><span class="sum-row-label">Booking Type</span><span class="sum-row-val">${bMeta.icon} ${bMeta.label}</span></div>
 
-    <div class="sum-row"><span class="sum-row-label">Service</span><span class="sum-row-val">${CS.serviceName}</span></div>
+    <div class="sum-row"><span class="sum-row-label">Service</span><span class="sum-row-val">${(() => {
+      const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
+      const icon = (svc && svc.image)
+        ? `<img src="${svc.image}" style="width:16px;height:16px;object-fit:contain;border-radius:3px;vertical-align:middle;margin-right:6px;" />`
+        : (svc ? svc.icon + ' ' : '');
+      const cleanName = svc ? svc.name : CS.serviceName;
+      return `${icon}${cleanName}`;
+    })()}</span></div>
 
     <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">${(() => { const d = new Date(new Date().getFullYear(), new Date().getMonth(), CS.date); return isNaN(d) ? String(CS.date) : d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); })()} at ${CS.timeSlot}</span></div>
 

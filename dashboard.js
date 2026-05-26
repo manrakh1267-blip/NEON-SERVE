@@ -1109,18 +1109,32 @@ function formatDate(d) {
 }
 
 function serviceIcon(s) {
+  let baseS = s || '';
+  if (baseS.includes(' — ')) {
+    baseS = baseS.split(' — ')[0].trim();
+  } else if (baseS.includes(' - ')) {
+    baseS = baseS.split(' - ')[0].trim();
+  }
+  baseS = baseS.replace(/^[^a-zA-Z0-9]+/, '').trim();
   const map = {
     'Deep Cleaning':'🧹','Plumbing':'🔧','Electrical':'⚡',
-    'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️',
+    'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️','AC Servicing':'❄️',
     'Refrigerator Repair':'🧊','Geyser Repair':'🚿',
     'Water Purifier Repair':'💧','Washing Machine Repair':'🫧',
     'Solar':'☀️','Water Pump':'🔧',
   };
-  return map[s] || '🏠';
+  return map[baseS] || '🏠';
 }
 
 function serviceIconHTML(s, size) {
   size = size || '28px';
+  let baseS = s || '';
+  if (baseS.includes(' — ')) {
+    baseS = baseS.split(' — ')[0].trim();
+  } else if (baseS.includes(' - ')) {
+    baseS = baseS.split(' - ')[0].trim();
+  }
+  baseS = baseS.replace(/^[^a-zA-Z0-9]+/, '').trim();
   const imgMap = {
     'Deep Cleaning':       'assets/icons/deep-cleaning.png',
     'Plumbing':            'assets/icons/plumbing.png',
@@ -1137,11 +1151,11 @@ function serviceIconHTML(s, size) {
     'Solar':               'assets/icons/solar.png',
     'Water Pump':          'assets/icons/pump.png',
   };
-  const src = imgMap[s];
+  const src = imgMap[baseS];
   if (src) {
-    return '<img src="' + src + '" alt="' + s + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
+    return '<img src="' + src + '" alt="' + baseS + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
   }
-  return serviceIcon(s);
+  return serviceIcon(baseS);
 }
 
 function servicePrice(s) {
