@@ -133,6 +133,7 @@ const PAGE_TITLES = {
   analytics:     ['Advanced Analytics & Reports', 'Detailed Pincode, Serviceman, and Customer Statistics (Exportable)'],
   ai:            ['AI Insights', 'Bookings trends, rejection analysis, chat risk and off-deal signals'],
   support:       ['Support Team', 'Manage support team employee accounts'],
+  'manage-issues': ['Manage Services', 'Add and manage custom service issues'],
 };
 function setupNavigation() {
   document.querySelectorAll('.adm-nav-item[data-panel]').forEach(btn => {
