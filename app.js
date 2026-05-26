@@ -228,7 +228,7 @@ window.addEventListener('load', () => {
 
   function animate() {
 
-    // requestAnimationFrame(animate);
+    requestAnimationFrame(animate);
 
     const t = clock.getElapsedTime();
 
@@ -772,7 +772,6 @@ document.querySelectorAll('.faq-question').forEach(button => {
         otherItem.querySelector('.faq-answer').style.maxHeight = null;
       }
     });
-    
     item.classList.toggle('active');
     if (item.classList.contains('active')) {
       answer.style.maxHeight = answer.scrollHeight + "px";
@@ -780,6 +779,7 @@ document.querySelectorAll('.faq-question').forEach(button => {
       answer.style.maxHeight = null;
     }
   });
+});
 
 
 
