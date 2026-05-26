@@ -2769,15 +2769,25 @@ window.adminMarkReviewedFromModal = async function() {
   
   let currentCommissions = { default: 15.00 };
   let currentDiscounts = {};
+  let currentIssueWarranties = {};
   let pincodeRules = [];
   let neonMitrs = [];
 
   async function loadSettings() {
     // 1. Load discounts
     if (typeof NSStore !== 'undefined' && NSStore.getAdminSettings) {
+    // Load Warranty Days
+    const warrantyInput = document.getElementById('fin-warranty-days');
+    if (warrantyInput) {
+      const warrantyDays = await NSStore.getWarrantyDays();
+      warrantyInput.value = warrantyDays;
+    }
+
       const s = await NSStore.getAdminSettings();
       currentDiscounts = s.discounts || {};
+      currentIssueWarranties = s.issue_warranties || {};
       renderDiscounts();
+      initIssueWarrantiesUI();
     }
 
     // 2. Load commissions from Supabase
@@ -3328,6 +3338,111 @@ window.adminMarkReviewedFromModal = async function() {
   };
 
   // Load when panel is opened
+  
+  const saveWarrantyBtn = document.getElementById('fin-save-warranty-btn');
+  if (saveWarrantyBtn) {
+    saveWarrantyBtn.addEventListener('click', async () => {
+      const days = parseInt(document.getElementById('fin-warranty-days').value) || 0;
+      saveWarrantyBtn.textContent = 'Saving...';
+      const success = await NSStore.updateWarrantyDays(days);
+      if (success) {
+        showToast('Warranty period saved to database!', 'success');
+      } else {
+        showToast('Failed to save warranty period', 'error');
+      }
+      saveWarrantyBtn.textContent = 'Save Warranty';
+    });
+  }
+
+  // --- Dynamic Issue Warranties Logic ---
+  const iwCatSelect = document.getElementById('fin-iw-category');
+  const iwContainer = document.getElementById('fin-iw-list-container');
+  const iwSaveBtn = document.getElementById('fin-save-issue-warranty-btn');
+
+  function initIssueWarrantiesUI() {
+    if (!iwCatSelect) return;
+    
+    // Populate select only once
+    if (iwCatSelect.options.length <= 1 && window.NS_SERVICES) {
+      window.NS_SERVICES.forEach(svc => {
+        const opt = document.createElement('option');
+        opt.value = svc.name;
+        opt.textContent = svc.name;
+        iwCatSelect.appendChild(opt);
+      });
+    }
+
+    // Call render if category already selected
+    if (iwCatSelect.value) {
+      renderIssueWarranties(iwCatSelect.value);
+    }
+  }
+
+  if (iwCatSelect) {
+    iwCatSelect.addEventListener('change', (e) => {
+      renderIssueWarranties(e.target.value);
+    });
+  }
+
+  function renderIssueWarranties(category) {
+    if (!category) {
+      iwContainer.innerHTML = '<div style="color:var(--adm-text-muted);font-size:0.85rem;text-align:center;padding:20px;">Please select a category above.</div>';
+      return;
+    }
+
+    const issues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[category] || []) : [];
+    
+    if (issues.length === 0) {
+      iwContainer.innerHTML = '<div style="color:var(--adm-text-muted);font-size:0.85rem;text-align:center;padding:20px;">No issues defined for this category.</div>';
+      return;
+    }
+
+    let html = '';
+    issues.forEach(iss => {
+      // Use DB value if exists, else fallback to hardcoded
+      let val = currentIssueWarranties[iss.id] !== undefined ? currentIssueWarranties[iss.id] : (iss.warranty || '');
+      html += `
+        <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;">
+          <div style="font-size:0.85rem;font-weight:600;color:var(--text-primary);margin-bottom:8px;">${iss.title}</div>
+          <input type="text" class="adm-input fin-iw-input" data-iid="${iss.id}" value="${val.replace(/"/g, '&quot;')}" placeholder="e.g. 30-90 days workmanship warranty" style="width:100%;padding:8px;font-size:0.8rem;">
+        </div>
+      `;
+    });
+    
+    iwContainer.innerHTML = html;
+  }
+
+  if (iwSaveBtn) {
+    iwSaveBtn.addEventListener('click', async () => {
+      if (!iwCatSelect.value) {
+        showToast('Select a category first!', 'error');
+        return;
+      }
+
+      // Collect inputs from the UI
+      const inputs = iwContainer.querySelectorAll('.fin-iw-input');
+      inputs.forEach(inp => {
+        const id = inp.dataset.iid;
+        const val = inp.value.trim();
+        if (val === '') {
+          currentIssueWarranties[id] = ''; // Explicitly empty
+        } else {
+          currentIssueWarranties[id] = val;
+        }
+      });
+
+      iwSaveBtn.textContent = 'Saving...';
+      const success = await NSStore.updateIssueWarranties(currentIssueWarranties);
+      
+      if (success) {
+        showToast('Issue warranties saved successfully!', 'success');
+      } else {
+        showToast('Failed to save issue warranties.', 'error');
+      }
+      iwSaveBtn.textContent = 'Save Issue Warranties';
+    });
+  }
+
   document.getElementById('anav-fin-settings')?.addEventListener('click', loadSettings);
 })();
 

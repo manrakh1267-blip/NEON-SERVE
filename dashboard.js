@@ -449,6 +449,41 @@ function openBookingDetail(id) {
       </div>`;
   }).join('');
 
+  // ——— Warranty Card ———
+  const warrCard = document.getElementById('bd-warranty-card');
+  if (warrCard) {
+    warrCard.style.display = 'none';
+    warrCard.innerHTML = '';
+    if (b.warranty) {
+      warrCard.style.display = 'block';
+      let warrHtml = `<div style="margin:16px 0;padding:14px;border-radius:12px;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.2);font-size:0.85rem;color:var(--text-primary)">
+        <div style="font-weight:600;color:var(--cyan);margin-bottom:6px;display:flex;align-items:center;gap:6px;">🛡️ Warranty Details</div>
+        ${b.warranty}
+      `;
+      if (b.status === 'completed') {
+        let initDate = b.completedAt ? new Date(b.completedAt) : new Date(b.date || Date.now());
+        if(isNaN(initDate.getTime())) initDate = new Date();
+        
+        let finalDate = new Date(initDate);
+        let maxDays = 0;
+        const match = b.warranty.match(/(\d+)[-–](\d+)|(\d+)\s*days?/i);
+        if (match) {
+          maxDays = parseInt(match[2] || match[3] || match[1] || 0);
+        }
+        
+        if (maxDays > 0) {
+          finalDate.setDate(finalDate.getDate() + maxDays);
+          warrHtml += `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,245,255,.1);display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-muted)">
+            <div><strong>Initial Day:</strong><br/>${initDate.toLocaleDateString()}</div>
+            <div style="text-align:right"><strong>Final Day:</strong><br/>${finalDate.toLocaleDateString()}</div>
+          </div>`;
+        }
+      }
+      warrHtml += `</div>`;
+      warrCard.innerHTML = warrHtml;
+    }
+  }
+
   // ——— Detailed Estimate Card ———
   const estCard = document.getElementById('bd-estimate-card');
   const extraActions = document.getElementById('bd-extra-actions');
@@ -944,14 +979,15 @@ const qbMap = {
   'Electrical': 'elec',
   'Plumbing': 'plum',
   'Deep Cleaning': 'clean',
-  'Painting': 'paint',
   'AC Service': 'ac',
   'Carpentry': 'carp',
   'Relocation': 'move',
   'Refrigerator Repair': 'ref',
   'Geyser Repair': 'gey',
   'Water Purifier Repair': 'ro',
-  'Washing Machine Repair': 'wash'
+  'Washing Machine Repair': 'wash',
+  'Solar': 'solar',
+  'Water Pump': 'pump'
 };
 document.querySelectorAll('.quick-book-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1078,6 +1114,7 @@ function serviceIcon(s) {
     'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️',
     'Refrigerator Repair':'🧊','Geyser Repair':'🚿',
     'Water Purifier Repair':'💧','Washing Machine Repair':'🫧',
+    'Solar':'☀️','Water Pump':'🔧',
   };
   return map[s] || '🏠';
 }
@@ -1098,6 +1135,7 @@ function serviceIconHTML(s, size) {
     'Residential Relocation':'assets/icons/relocation.png',
     'Relocation':          'assets/icons/relocation.png',
     'Solar':               'assets/icons/solar.png',
+    'Water Pump':          'assets/icons/pump.png',
   };
   const src = imgMap[s];
   if (src) {
@@ -1112,6 +1150,7 @@ function servicePrice(s) {
     'Painting':999,'Carpentry':799,'AC Service':899,
     'Refrigerator Repair':699,'Geyser Repair':599,
     'Water Purifier Repair':499,'Washing Machine Repair':699,
+    'Solar':1899,'Water Pump':699,
   };
   return map[s] || 599;
 }

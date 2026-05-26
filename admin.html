@@ -2299,6 +2299,44 @@
 
         <!-- FINANCIAL SETTINGS PANEL -->
         <section class="adm-panel" id="panel-fin-settings">
+
+          <div class="adm-card" style="margin-bottom:20px;">
+            <div class="adm-card-header">
+              <h3 class="adm-card-title">Warranty Settings</h3>
+              <button class="adm-btn adm-btn-primary" id="fin-save-warranty-btn" style="padding:6px 12px;font-size:0.8rem;">Save Warranty</button>
+            </div>
+            <div class="adm-card-body">
+              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Set the global repair warranty period (in days). This applies to all trust pages.</p>
+              <div style="max-width:300px;">
+                <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Warranty Period (Days)</label>
+                <input type="number" id="fin-warranty-days" class="adm-input" placeholder="90" style="width:100%;padding:8px;" min="0">
+              </div>
+            </div>
+          </div>
+
+          <!-- DYNAMIC ISSUE WARRANTIES -->
+          <div class="adm-card" style="margin-bottom:20px;">
+            <div class="adm-card-header">
+              <h3 class="adm-card-title">Issue-Specific Warranties</h3>
+              <button class="adm-btn adm-btn-primary" id="fin-save-issue-warranty-btn" style="padding:6px 12px;font-size:0.8rem;">Save Issue Warranties</button>
+            </div>
+            <div class="adm-card-body">
+              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Set custom warranty periods for individual issues. Leave blank to show no warranty.</p>
+              
+              <div style="margin-bottom:16px;max-width:300px;">
+                <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Select Category</label>
+                <select id="fin-iw-category" class="adm-input" style="width:100%;padding:8px;">
+                  <option value="">-- Choose Category --</option>
+                  <!-- Populated dynamically from window.NS_SERVICES -->
+                </select>
+              </div>
+
+              <div id="fin-iw-list-container" style="display:grid;grid-template-columns:1fr;gap:12px;background:rgba(255,255,255,0.02);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);">
+                <div style="color:var(--adm-text-muted);font-size:0.85rem;text-align:center;padding:20px;">Please select a category above.</div>
+              </div>
+            </div>
+          </div>
+
           <div class="adm-card" style="margin-bottom:20px;">
             <div class="adm-card-header">
               <h3 class="adm-card-title">Category Commission Rates</h3>
