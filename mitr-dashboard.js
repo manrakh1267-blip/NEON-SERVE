@@ -8,6 +8,39 @@
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
+  function mitrIconHTML(s, size) {
+    size = size || '28px';
+    const imgMap = {
+      'Deep Cleaning':       'assets/icons/deep-cleaning.png',
+      'Plumbing':            'assets/icons/plumbing.png',
+      'Electrical':          'assets/icons/electrical.png',
+      'Carpentry':           'assets/icons/carpentry.png',
+      'AC Servicing':        'assets/icons/ac-service.png',
+      'AC Service':          'assets/icons/ac-service.png',
+      'Refrigerator Repair': 'assets/icons/refrigerator.png',
+      'Geyser Repair':       'assets/icons/geyser.png',
+      'Water Purifier Repair':'assets/icons/water-purifier.png',
+      'Washing Machine Repair':'assets/icons/washing-machine.png',
+      'Residential Relocation':'assets/icons/relocation.png',
+      'Relocation':          'assets/icons/relocation.png',
+      'Solar':               'assets/icons/solar.png',
+    };
+    const src = imgMap[s];
+    if (src) {
+      return '<img src="' + src + '" alt="' + s + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
+    }
+    
+    // Fallback to emoji map
+    const emojiMap = {
+      'Deep Cleaning':'🧹','Plumbing':'🔧','Electrical':'⚡',
+      'Painting':'🎨','Carpentry':'🪚','AC Service':'❄️','AC Servicing':'❄️',
+      'Refrigerator Repair':'🧊','Geyser Repair':'🚿',
+      'Water Purifier Repair':'💧','Washing Machine Repair':'🫧',
+      'Relocation':'🚚','Residential Relocation':'🚚','Solar':'☀️','Water Pump':'🚜'
+    };
+    return emojiMap[s] || '🏠';
+  }
+
   // Global state
   let currentMitr = null;
   let allBookings = [];
@@ -279,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     bookings.forEach(b => {
       // Define missing variables for rendering
-      const icon = b.icon || '🛠️';
+      const icon = mitrIconHTML(b.service ? b.service.split(' - ')[0] : '', '24px') || b.icon || '🛠️';
       const formattedDate = formatDate(b.createdAt);
       const hasEstimate = ['estimated', 'bargaining', 'counter_bargaining', 'upcoming', 'ongoing', 'completed'].includes(b.status);
       
@@ -363,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <td>
           <div class="detail-cell">
             <span class="primary" style="display:flex;align-items:center;gap:6px;">
-              <span>${icon}</span> <span>${b.service}</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">${icon} <span>${b.service}</span></span>
             </span>
             <span class="cell-id secondary">${b.id}</span>
             <span class="cell-date secondary">${formattedDate}</span>
@@ -447,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="m-card-header">
           <div class="detail-cell">
             <span class="primary" style="display:flex;align-items:center;gap:6px;">
-              <span>${icon}</span> <span>${b.service}</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">${icon} <span>${b.service}</span></span>
             </span>
             <span class="cell-id secondary">${b.id}</span>
           </div>
