@@ -95,6 +95,20 @@
 
   <link rel="icon" type="image/jpeg" href="assets/ns-logo.jpeg">
   <link rel="apple-touch-icon" href="assets/ns-logo.jpeg">
+  <style>
+    .adm-table-wrapper {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    /* Make table headers sticky so they don't scroll away */
+    .adm-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background-color: var(--bg-card); /* Assuming this is the header background */
+    }
+  </style>
 </head>
 
 
@@ -496,12 +510,15 @@
           </button>
 
           <button class="adm-nav-item" data-panel="fin-settings" id="anav-fin-settings">
-
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
-
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v2H9V5zm0 4h2v6H9V9z"></path></svg>
             <span>Financial Settings</span>
-
           </button>
+          <button class="adm-nav-item" data-panel="manage-issues" id="anav-manage-issues">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            <span>Manage Services</span>
+          </button>
+
+
           
           <div style="height:1px; background:rgba(255,255,255,0.08); margin: 8px 12px;"></div>
           
@@ -2504,6 +2521,61 @@
                   <thead><tr><th>CODE</th><th>VALUE</th><th>TYPE</th><th>CATEGORY</th><th>ACTIONS</th></tr></thead>
                   <tbody id="fin-discount-tbody">
                     <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MANAGE SERVICES PANEL -->
+        <section class="adm-panel" id="panel-manage-issues" style="display:none;">
+          <div class="adm-card">
+            <div class="adm-card-header">
+              <h2 class="adm-card-title">🛠️ Manage Services & Issues</h2>
+            </div>
+            <div class="adm-card-body">
+              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Add custom issues to any category. They will appear dynamically on the booking page.</p>
+              
+              <div style="margin-bottom:20px;max-width:300px;">
+                <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Select Category</label>
+                <select id="mi-category-select" class="adm-input" style="width:100%;padding:8px;">
+                  <option value="">-- Choose Category --</option>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <!-- Create New Issue Form -->
+              <div id="mi-create-form" style="display:none;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.2);padding:16px;border-radius:12px;margin-bottom:24px;">
+                <h3 style="font-size:1rem;color:var(--green);margin-bottom:12px;">+ Add New Issue</h3>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                  <div>
+                    <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:4px;">Issue Title <span style="color:#ff6b6b">*</span></label>
+                    <input type="text" id="mi-inp-title" class="adm-input" placeholder="e.g. Door Seal Replacement" style="width:100%;padding:8px;">
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:4px;">Price Range <span style="color:#ff6b6b">*</span></label>
+                    <input type="text" id="mi-inp-range" class="adm-input" placeholder="e.g. ₹500 - ₹800" style="width:100%;padding:8px;">
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:4px;">Default Price (₹) <span style="color:#ff6b6b">*</span></label>
+                    <input type="number" id="mi-inp-price" class="adm-input" placeholder="600" style="width:100%;padding:8px;">
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:4px;">Remark (Optional)</label>
+                    <input type="text" id="mi-inp-remark" class="adm-input" placeholder="e.g. Excludes material cost" style="width:100%;padding:8px;">
+                  </div>
+                </div>
+                <button class="adm-btn adm-btn-primary" id="mi-save-btn" style="padding:8px 16px;">Save Issue</button>
+              </div>
+
+              <!-- List of existing issues -->
+              <h3 style="font-size:1rem;margin-bottom:12px;color:var(--text-primary);">Current Issues for Category</h3>
+              <div class="adm-table-wrapper">
+                <table class="adm-table">
+                  <thead><tr><th>ID</th><th>TITLE</th><th>PRICE RANGE</th><th>TYPE</th><th>ACTION</th></tr></thead>
+                  <tbody id="mi-issues-tbody">
+                    <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--adm-text-muted);">Please select a category above.</td></tr>
                   </tbody>
                 </table>
               </div>

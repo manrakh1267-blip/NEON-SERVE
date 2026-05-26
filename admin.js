@@ -3654,3 +3654,167 @@ window.openEmployeeDetail = function(empId) {
   `;
   modal.style.display = 'flex';
 };
+
+// --- MANAGE SERVICES PANEL ---
+(function initManageIssues() {
+  let currentCustomIssues = {};
+  
+  const catSelect = document.getElementById('mi-category-select');
+  const tbody = document.getElementById('mi-issues-tbody');
+  const form = document.getElementById('mi-create-form');
+  const saveBtn = document.getElementById('mi-save-btn');
+
+  // Load when panel is clicked
+  document.getElementById('anav-manage-issues')?.addEventListener('click', async () => {
+    if (catSelect && catSelect.options.length <= 1 && window.NS_SERVICES) {
+      window.NS_SERVICES.forEach(svc => {
+        const opt = document.createElement('option');
+        opt.value = svc.name;
+        opt.textContent = svc.name;
+        catSelect.appendChild(opt);
+      });
+    }
+    await loadCustomIssues();
+    if (catSelect && catSelect.value) {
+      renderIssues(catSelect.value);
+    }
+  });
+
+  async function loadCustomIssues() {
+    if (typeof NSStore !== 'undefined' && NSStore.getCustomIssues) {
+      currentCustomIssues = await NSStore.getCustomIssues();
+    }
+  }
+
+  if (catSelect) {
+    catSelect.addEventListener('change', (e) => {
+      renderIssues(e.target.value);
+    });
+  }
+
+  function renderIssues(category) {
+    if (!category) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--adm-text-muted);">Please select a category above.</td></tr>';
+      form.style.display = 'none';
+      return;
+    }
+
+    form.style.display = 'block';
+    
+    // Get default issues from the global list
+    const defaultIssues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[category] || []) : [];
+    const customIssues = currentCustomIssues[category] || [];
+
+    // Filter defaults to exclude any custom IDs (avoid duplicates)
+    const customIds = customIssues.map(c => c.id);
+    const defaultsFiltered = defaultIssues.filter(d => !customIds.includes(d.id));
+    
+    const allIssues = [...defaultsFiltered, ...customIssues];
+
+    if (allIssues.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--adm-text-muted);">No issues found. Add one above.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = allIssues.map(iss => {
+      const isCustom = customIds.includes(iss.id);
+      const typeLabel = isCustom
+        ? '<span style="color:var(--green);font-size:0.75rem;border:1px solid var(--green);padding:2px 6px;border-radius:4px;">Custom</span>'
+        : '<span style="color:var(--adm-text-muted);font-size:0.75rem;">Default</span>';
+      const actionBtn = isCustom
+        ? `<button class="adm-btn adm-btn-ghost del-custom-issue" data-id="${iss.id}" style="color:#ff6b6b;padding:4px 8px;">Delete</button>`
+        : '';
+
+      return `
+      <tr>
+        <td style="font-family:monospace;color:var(--cyan);">${iss.id}</td>
+        <td style="font-weight:600;">${iss.title}</td>
+        <td>${iss.priceRange || '—'} (Def: ₹${iss.defaultPrice})</td>
+        <td>${typeLabel}</td>
+        <td>${actionBtn}</td>
+      </tr>
+      `;
+    }).join('');
+  }
+
+  // Save new issue
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      const category = catSelect.value;
+      if (!category) {
+        showToast('Please select a category first', 'error');
+        return;
+      }
+
+      const title = document.getElementById('mi-inp-title').value.trim();
+      const priceRange = document.getElementById('mi-inp-range').value.trim();
+      const defaultPrice = parseInt(document.getElementById('mi-inp-price').value.trim()) || 0;
+      const remark = document.getElementById('mi-inp-remark').value.trim();
+
+      if (!title || !priceRange || !defaultPrice) {
+        showToast('Title, Price Range, and Default Price are required!', 'error');
+        return;
+      }
+
+      const newId = 'custom_' + Date.now().toString(36);
+      
+      const newIssue = {
+        id: newId,
+        title: title,
+        priceRange: priceRange,
+        defaultPrice: defaultPrice,
+        remark: remark || undefined
+      };
+
+      if (!currentCustomIssues[category]) {
+        currentCustomIssues[category] = [];
+      }
+      currentCustomIssues[category].push(newIssue);
+
+      saveBtn.textContent = 'Saving...';
+      saveBtn.disabled = true;
+
+      const success = await NSStore.updateCustomIssues(currentCustomIssues);
+      
+      saveBtn.textContent = 'Save Issue';
+      saveBtn.disabled = false;
+
+      if (success) {
+        showToast('Custom issue "' + title + '" added successfully!', 'success');
+        document.getElementById('mi-inp-title').value = '';
+        document.getElementById('mi-inp-range').value = '';
+        document.getElementById('mi-inp-price').value = '';
+        document.getElementById('mi-inp-remark').value = '';
+        renderIssues(category);
+      } else {
+        showToast('Failed to save custom issue', 'error');
+        currentCustomIssues[category].pop();
+      }
+    });
+  }
+
+  // Delete custom issue
+  if (tbody) {
+    tbody.addEventListener('click', async (e) => {
+      if (e.target.classList.contains('del-custom-issue')) {
+        const id = e.target.dataset.id;
+        const category = catSelect.value;
+        if (!confirm('Are you sure you want to delete this custom issue?')) return;
+
+        if (currentCustomIssues[category]) {
+          currentCustomIssues[category] = currentCustomIssues[category].filter(c => c.id !== id);
+          
+          e.target.textContent = '...';
+          const success = await NSStore.updateCustomIssues(currentCustomIssues);
+          
+          if (success) {
+            showToast('Custom issue deleted', 'info');
+            renderIssues(category);
+          } else {
+            showToast('Failed to delete issue', 'error');
+          }
+        }
+      }
+    });
+  }
+})();

@@ -98,6 +98,19 @@ async function initBookingData() {
 
     // Fetch dynamic issue warranties and apply them
     const dbWarranties = await NSStore.getIssueWarranties();
+    
+    // Fetch custom issues and merge them
+    const dbCustomIssues = await NSStore.getCustomIssues();
+    if (dbCustomIssues && typeof dbCustomIssues === 'object') {
+      for (const category in dbCustomIssues) {
+        if (!window.NS_RATE_CARD_ISSUES[category]) {
+          window.NS_RATE_CARD_ISSUES[category] = [];
+        }
+        // Append custom issues
+        window.NS_RATE_CARD_ISSUES[category].push(...dbCustomIssues[category]);
+      }
+    }
+
     if (dbWarranties && typeof dbWarranties === 'object') {
       for (const category in window.NS_RATE_CARD_ISSUES) {
         window.NS_RATE_CARD_ISSUES[category].forEach(issue => {

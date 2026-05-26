@@ -1797,6 +1797,20 @@ const NSStore = (() => {
     } catch(e) { return { commissions: { default: 3 }, discounts: {} }; }
   }
 
+  async function getCustomIssues() {
+    try {
+      const s = await getAdminSettings();
+      return s.custom_issues || {};
+    } catch(e) { return {}; }
+  }
+
+  async function updateCustomIssues(customIssues) {
+    try {
+      await updateAdminSettings('custom_issues', customIssues);
+      return true;
+    } catch(e) { return false; }
+  }
+
   async function updateAdminSettings(id, value) {
     try {
       await supabase.from('settings').upsert({ id, value });
@@ -2154,6 +2168,8 @@ const NSStore = (() => {
     updateWarrantyDays,
     getIssueWarranties,
     updateIssueWarranties,
+    getCustomIssues,
+    updateCustomIssues,
     updateAdminSettings,
 
     // Hostels
