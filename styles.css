@@ -3027,3 +3027,301 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
     padding: 0 20px 60px 20px;
   }
 }
+
+/* ============================================================
+   INTERACTIVE 3D LIVE SIMULATION MODAL & BUTTON
+   ============================================================ */
+
+.btn-3d-flow {
+  position: relative;
+  background: rgba(0, 245, 255, 0.08);
+  border: 1px solid rgba(0, 245, 255, 0.4) !important;
+  color: var(--cyan) !important;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 0 15px rgba(0, 245, 255, 0.1);
+  backdrop-filter: blur(8px);
+}
+
+.btn-3d-flow:hover {
+  background: rgba(0, 245, 255, 0.18);
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 25px rgba(0, 245, 255, 0.3), inset 0 0 8px rgba(0, 245, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.btn-3d-flow:active {
+  transform: translateY(1px);
+}
+
+.live-ping-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: #00ff88;
+  border-radius: 50%;
+  margin-right: 6px;
+  box-shadow: 0 0 8px #00ff88;
+}
+
+.live-ping-dot::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #00ff88;
+  border-radius: 50%;
+  animation: livePing 1.8s infinite ease-in-out;
+  transform-origin: center;
+}
+
+@keyframes livePing {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+/* Modal Overlay */
+.flow-3d-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 6, 12, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.flow-3d-modal.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Modal Box */
+.modal-3d-content {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  height: 80vh;
+  min-height: 520px;
+  background: rgba(10, 14, 26, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  animation: modalScaleUp 0.45s cubic-bezier(0.34, 1.45, 0.64, 1);
+  box-sizing: border-box;
+}
+
+@keyframes modalScaleUp {
+  from {
+    transform: scale(0.92) translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Close Button */
+.modal-3d-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+  z-index: 10;
+}
+
+.modal-3d-close:hover {
+  background: rgba(255, 80, 80, 0.15);
+  border-color: rgba(255, 80, 80, 0.3);
+  color: #ff5252;
+  transform: rotate(90deg);
+}
+
+/* Header */
+.modal-3d-header {
+  margin-bottom: 20px;
+}
+
+.modal-3d-header h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+
+.modal-3d-header p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+/* 3D Body layout */
+.modal-3d-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: radial-gradient(circle at center, #070a14 0%, #020306 100%);
+}
+
+#flow-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Simulation Live Status Panel */
+.modal-3d-status-panel {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  width: 280px;
+  background: rgba(5, 8, 16, 0.85);
+  border: 1px solid rgba(0, 245, 255, 0.18);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+  font-family: 'Inter', sans-serif;
+}
+
+.status-panel-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-panel-title::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #00ff88;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 6px #00ff88;
+}
+
+.sim-status-log {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #c4d1ec;
+  font-family: monospace;
+  height: 90px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sim-status-log div {
+  margin-top: 4px;
+  border-left: 2px solid rgba(0, 245, 255, 0.3);
+  padding-left: 8px;
+  animation: logFadeIn 0.25s ease-out forwards;
+}
+
+@keyframes logFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Modal Controls */
+.modal-3d-controls {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.sim-btn {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.sim-btn-primary {
+  background: var(--cyan);
+  color: #000000;
+  border: none;
+}
+
+.sim-btn-primary:hover {
+  background: #00d6ef;
+  box-shadow: 0 0 15px rgba(0, 245, 255, 0.35);
+}
+
+@media (max-width: 768px) {
+  .modal-3d-content {
+    height: 90vh;
+    padding: 20px;
+  }
+  .modal-3d-status-panel {
+    display: none; /* Hide status panel on mobile for spacing */
+  }
+}
+
