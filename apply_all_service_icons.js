@@ -14,6 +14,10 @@ const replacements = [
   { id: 'service-plumbing',      file: 'plumbing.png',      alt: 'Plumbing Service' },
   { id: 'service-geyser',        file: 'geyser.png',        alt: 'Geyser Repair' },
   { id: 'service-ro',            file: 'water-purifier.png',alt: 'Water Purifier Repair' },
+  { id: 'service-washing',       file: 'washing-machine.png',alt: 'Washing Machine Repair' },
+  { id: 'service-electrical',    file: 'electrical.png',    alt: 'Electrical Service' },
+  { id: 'service-painting',      file: 'painting.png',      alt: 'Painting Service' },
+  { id: 'service-carpentry',     file: 'carpentry.png',     alt: 'Carpentry Service' },
 ];
 
 for (const { id, file, alt } of replacements) {
@@ -60,6 +64,10 @@ if (!html.includes('service-solar')) {
   );
   console.log('✓ Added Solar card');
 }
+
+// Clean up heart icon and three.js script
+html = html.replace('Made with ♥ in India', 'Made with ❤️ in India');
+html = html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', '');
 
 fs.writeFileSync('index.html', html, 'utf8');
 console.log('\nDone! index.html fully reconstructed and updated.');

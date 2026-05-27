@@ -623,9 +623,9 @@ input,select,textarea{font-family:inherit;}
 
 .main-wrap{
 
-  flex:1;display:flex;flex-direction:column;
+  flex:1 1 0%;display:flex;flex-direction:column;
 
-  overflow:hidden;min-width:0;
+  overflow:hidden;min-width:0;max-width:100%;
 
 }
 
@@ -715,9 +715,25 @@ input,select,textarea{font-family:inherit;}
 
    ============================================================ */
 
-.panel{display:none;flex:1;overflow-y:auto;padding:28px 28px 40px;scrollbar-width:thin;}
+.panel{display:none;flex:1 1 0%;overflow-y:auto;overflow-x:hidden;padding:28px 28px 40px;scrollbar-width:thin;min-width:0;max-width:100%;}
 
 .panel.active{display:block;animation:panelSlideIn .3s ease;}
+
+/* Keep bookings content anchored to the panel start.
+   Prevents occasional right-shift/stretch glitches on desktop renderers. */
+#panel-bookings.active{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+}
+
+#panel-bookings .panel-header,
+#panel-bookings .filter-tabs,
+#panel-bookings .table-wrap{
+  width:100%;
+  margin-left:0;
+  margin-right:0;
+}
 
 @keyframes panelSlideIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
 
@@ -949,7 +965,7 @@ input,select,textarea{font-family:inherit;}
 
 
 
-.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);max-width:100%;}
 
 .bookings-table{width:100%;border-collapse:collapse;font-size:.855rem;}
 

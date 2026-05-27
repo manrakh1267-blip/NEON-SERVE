@@ -5,7 +5,7 @@
 
 /* â”€â”€ 0. WELCOME SPLASH â”€â”€ */
 (function() {
-  const raw = localStorage.getItem('ns_user');
+  const raw = localStorage.getItem('ns_session_customer') || localStorage.getItem('ns_user');
   const splash = document.getElementById('ns-splash');
   if (!splash) return;
   // Show first name on splash immediately (before fonts load)
@@ -21,7 +21,7 @@
 })();
 
 /* â”€â”€ 1. Load user from localStorage â”€â”€ */
-const user = JSON.parse(localStorage.getItem('ns_user') || 'null') || {
+const user = JSON.parse(localStorage.getItem('ns_session_customer') || localStorage.getItem('ns_user') || 'null') || {
   firstName: 'Guest',
   lastName:  'User',
   email:     'guest@neonserve.in',
@@ -803,7 +803,7 @@ window.processCustomerPayment = async function(orderId, amount, mode) {
   }
 
   // Online Payment via Razorpay
-  const user = JSON.parse(localStorage.getItem('ns_user') || '{}');
+  const user = JSON.parse(localStorage.getItem('ns_session_customer') || localStorage.getItem('ns_user') || '{}');
   if (!amount || amount <= 0) amount = 100; // fallback if parsing failed
 
   var options = {
@@ -956,14 +956,21 @@ function updateThemeIcon() {
 document.getElementById('logout-btn')?.addEventListener('click', () => {
   localStorage.removeItem('ns_user');
   localStorage.removeItem('ns_sm_user');
+  localStorage.removeItem('ns_session_customer');
+  localStorage.removeItem('ns_session_serviceman');
   window.location.href = 'index.html';
 });
 
 /* Cross-tab session guard */
 window.addEventListener('storage', (e) => {
-  if (e.key === 'ns_user' || e.key === 'ns_sm_user') {
-    const userNow = localStorage.getItem('ns_user');
-    const smNow   = localStorage.getItem('ns_sm_user');
+  if (
+    e.key === 'ns_user' ||
+    e.key === 'ns_sm_user' ||
+    e.key === 'ns_session_customer' ||
+    e.key === 'ns_session_serviceman'
+  ) {
+    const userNow = localStorage.getItem('ns_session_customer') || localStorage.getItem('ns_user');
+    const smNow   = localStorage.getItem('ns_session_serviceman') || localStorage.getItem('ns_sm_user');
     // If session was cleared or switched to SM in another tab, redirect
     if (!userNow || smNow) {
       window.location.href = 'index.html';
@@ -1017,7 +1024,13 @@ document.getElementById('profile-form')?.addEventListener('submit', async e => {
     await NSStore.updateCustomer(user.email, { name, phone: ph });
     // Update session
     const sess = NSStore.getCurrentCustomer();
-    if (sess) { sess.firstName = fn; sess.lastName = ln; sess.phone = ph; localStorage.setItem('ns_user', JSON.stringify(sess)); }
+    if (sess) {
+      sess.firstName = fn;
+      sess.lastName = ln;
+      sess.phone = ph;
+      localStorage.setItem('ns_user', JSON.stringify(sess));
+      localStorage.setItem('ns_session_customer', JSON.stringify(sess));
+    }
   }
   setEl('profile-fullname', name);
   setEl('user-name-sm', name);
@@ -1070,6 +1083,7 @@ document.getElementById('delete-account-btn')?.addEventListener('click', async (
       await NSStore.deleteCustomer(user.email);
     }
     localStorage.removeItem('ns_user');
+    localStorage.removeItem('ns_session_customer');
     localStorage.removeItem('ns_active_jobs');
     showToast('Account deleted. Redirecting…', 'error');
     setTimeout(() => { window.location.href = 'index.html'; }, 2000);
@@ -1128,17 +1142,19 @@ function serviceIcon(s) {
 
 function serviceIconHTML(s, size) {
   size = size || '28px';
-  let baseS = s || '';
+  let baseS = (s || '').toString();
   if (baseS.includes(' — ')) {
     baseS = baseS.split(' — ')[0].trim();
   } else if (baseS.includes(' - ')) {
     baseS = baseS.split(' - ')[0].trim();
   }
   baseS = baseS.replace(/^[^a-zA-Z0-9]+/, '').trim();
+  const normalized = baseS.toLowerCase();
   const imgMap = {
     'Deep Cleaning':       'assets/icons/deep-cleaning.png',
     'Plumbing':            'assets/icons/plumbing.png',
     'Electrical':          'assets/icons/electrical.png',
+    'Painting':            'assets/icons/painting.png',
     'Carpentry':           'assets/icons/carpentry.png',
     'AC Servicing':        'assets/icons/ac-service.png',
     'AC Service':          'assets/icons/ac-service.png',
@@ -1151,11 +1167,36 @@ function serviceIconHTML(s, size) {
     'Solar':               'assets/icons/solar.png',
     'Water Pump':          'assets/icons/pump.png',
   };
-  const src = imgMap[baseS];
-  if (src) {
-    return '<img src="' + src + '" alt="' + baseS + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
+  const keywordMap = [
+    { key: 'deep clean', src: 'assets/icons/deep-cleaning.png', label: 'Deep Cleaning' },
+    { key: 'plumb', src: 'assets/icons/plumbing.png', label: 'Plumbing' },
+    { key: 'elect', src: 'assets/icons/electrical.png', label: 'Electrical' },
+    { key: 'paint', src: 'assets/icons/painting.png', label: 'Painting' },
+    { key: 'carpent', src: 'assets/icons/carpentry.png', label: 'Carpentry' },
+    { key: 'ac ', src: 'assets/icons/ac-service.png', label: 'AC Service' },
+    { key: 'refrigerator', src: 'assets/icons/refrigerator.png', label: 'Refrigerator Repair' },
+    { key: 'fridge', src: 'assets/icons/refrigerator.png', label: 'Refrigerator Repair' },
+    { key: 'geyser', src: 'assets/icons/geyser.png', label: 'Geyser Repair' },
+    { key: 'purifier', src: 'assets/icons/water-purifier.png', label: 'Water Purifier Repair' },
+    { key: 'washing', src: 'assets/icons/washing-machine.png', label: 'Washing Machine Repair' },
+    { key: 'relocation', src: 'assets/icons/relocation.png', label: 'Relocation' },
+    { key: 'solar', src: 'assets/icons/solar.png', label: 'Solar' },
+    { key: 'pump', src: 'assets/icons/pump.png', label: 'Water Pump' },
+  ];
+
+  let src = imgMap[baseS];
+  let alt = baseS || 'Service';
+  if (!src) {
+    const hit = keywordMap.find(item => normalized.includes(item.key));
+    if (hit) {
+      src = hit.src;
+      alt = hit.label;
+    }
   }
-  return serviceIcon(baseS);
+
+  // Never fallback to emoji in cards/tables/modals; keep visual consistency with image icons.
+  if (!src) src = 'assets/logo.png';
+  return '<img src="' + src + '" alt="' + alt + '" style="width:' + size + ';height:' + size + ';object-fit:contain;border-radius:6px;display:block;">';
 }
 
 function servicePrice(s) {
