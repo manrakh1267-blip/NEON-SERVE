@@ -1556,7 +1556,13 @@ const NSStore = (() => {
 
   function getCurrentCustomer() {
 
-    try { return JSON.parse(localStorage.getItem('ns_user') || 'null'); } catch { return null; }
+    try {
+      return JSON.parse(
+        localStorage.getItem('ns_session_customer') ||
+        localStorage.getItem('ns_user') ||
+        'null'
+      );
+    } catch { return null; }
 
   }
 
@@ -1564,7 +1570,13 @@ const NSStore = (() => {
 
   function getCurrentServiceman() {
 
-    try { return JSON.parse(localStorage.getItem('ns_sm_user') || 'null'); } catch { return null; }
+    try {
+      return JSON.parse(
+        localStorage.getItem('ns_session_serviceman') ||
+        localStorage.getItem('ns_sm_user') ||
+        'null'
+      );
+    } catch { return null; }
 
   }
 
@@ -1575,8 +1587,9 @@ const NSStore = (() => {
     const names = customer.name ? customer.name.split(' ') : [''];
 
     localStorage.removeItem('ns_sm_user'); // clear any stale SM session
+    localStorage.removeItem('ns_session_serviceman');
 
-    localStorage.setItem('ns_user', JSON.stringify({
+    const payload = {
 
       id:        customer.id,
 
@@ -1590,7 +1603,10 @@ const NSStore = (() => {
 
       role:      'customer',
 
-    }));
+    };
+
+    localStorage.setItem('ns_user', JSON.stringify(payload));
+    localStorage.setItem('ns_session_customer', JSON.stringify(payload));
 
   }
 
@@ -1599,8 +1615,9 @@ const NSStore = (() => {
   function setServicemanSession(sm) {
 
     localStorage.removeItem('ns_user'); // clear any stale customer session
+    localStorage.removeItem('ns_session_customer');
 
-    localStorage.setItem('ns_sm_user', JSON.stringify({
+    const smPayload = {
 
       id:        sm.id,
 
@@ -1630,7 +1647,10 @@ const NSStore = (() => {
 
       smcode:    sm.smcode,
 
-    }));
+    };
+
+    localStorage.setItem('ns_sm_user', JSON.stringify(smPayload));
+    localStorage.setItem('ns_session_serviceman', JSON.stringify(smPayload));
 
     localStorage.setItem('ns_user', JSON.stringify({
 

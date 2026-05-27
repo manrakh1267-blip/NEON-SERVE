@@ -2254,15 +2254,22 @@ document.getElementById('sm-logout-btn').addEventListener('click', () => {
   setTimeout(() => {
     localStorage.removeItem('ns_sm_user');
     localStorage.removeItem('ns_user');
+    localStorage.removeItem('ns_session_serviceman');
+    localStorage.removeItem('ns_session_customer');
     window.location.href = 'index.html';
   }, 1200);
 });
 
 /* Cross-tab session guard: if another tab changes auth state, redirect away */
 window.addEventListener('storage', (e) => {
-  if (e.key === 'ns_sm_user' || e.key === 'ns_user') {
+  if (
+    e.key === 'ns_sm_user' ||
+    e.key === 'ns_user' ||
+    e.key === 'ns_session_serviceman' ||
+    e.key === 'ns_session_customer'
+  ) {
     // If ns_sm_user was removed or changed to a different user in another tab, log out here too
-    const smNow = localStorage.getItem('ns_sm_user');
+    const smNow = localStorage.getItem('ns_session_serviceman') || localStorage.getItem('ns_sm_user');
     if (!smNow) {
       // Session was cleared in another tab — redirect to home
       window.location.href = 'index.html';

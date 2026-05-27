@@ -25,8 +25,8 @@
                      || window.navigator.standalone === true;
       if (!isInstalled) return;
 
-      var smRaw   = localStorage.getItem('ns_sm_user');
-      var userRaw = localStorage.getItem('ns_user');
+      var smRaw   = localStorage.getItem('ns_session_serviceman') || localStorage.getItem('ns_sm_user');
+      var userRaw = localStorage.getItem('ns_session_customer') || localStorage.getItem('ns_user');
 
       if (smRaw) {
         // Serviceman is logged in → go to serviceman dashboard
@@ -308,7 +308,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-cyan">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">✨</span>
+              <img src="assets/icons/deep-cleaning.png" alt="Deep Cleaning" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Deep Cleaning</h3>
             <p class="card-desc">Complete home deep cleaning, bathroom cleaning, and sofa dry cleaning services.</p>
@@ -324,7 +324,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-blue">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🧊</span>
+              <img src="assets/icons/refrigerator.png" alt="Refrigerator Repair" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Refrigerator Repair</h3>
             <p class="card-desc">Cooling issues, gas refilling, compressor repair, and thermostat changes.</p>
@@ -340,7 +340,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-amber">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🚿</span>
+              <img src="assets/icons/geyser.png" alt="Geyser Repair" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Geyser Repair</h3>
             <p class="card-desc">Heating element replacements, thermostat fixes, and leakage resolutions.</p>
@@ -356,7 +356,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-cyan">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">💧</span>
+              <img src="assets/icons/water-purifier.png" alt="Water Purifier Repair" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Water Purifier Repair</h3>
             <p class="card-desc">Filter changes, RO servicing, motor replacements, and TDS adjustments.</p>
@@ -372,7 +372,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-purple">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🫧</span>
+              <img src="assets/icons/washing-machine.png" alt="Washing Machine Repair" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Washing Machine Repair</h3>
             <p class="card-desc">Fixing spin issues, motor repairs, drum replacements, and panel logic errors.</p>
@@ -388,7 +388,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-green">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🔧</span>
+              <img src="assets/icons/plumbing.png" alt="Plumbing Service" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Plumbing</h3>
             <p class="card-desc">Leak detection, pipe repair, drain unclogging, and full bathroom fixture installations.</p>
@@ -404,7 +404,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-blue">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">⚡</span>
+              <img src="assets/icons/electrical.png" alt="Electrical Service" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Electrical</h3>
             <p class="card-desc">Safe wiring, switch upgrades, panel inspections, and smart home device installations.</p>
@@ -420,7 +420,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-purple">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🎨</span>
+              <img src="assets/icons/painting.png" alt="Painting Service" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Painting</h3>
             <p class="card-desc">Interior and exterior painting with premium finishes. Clean masking, zero mess, flawless results.</p>
@@ -436,7 +436,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-amber">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🪵</span>
+              <img src="assets/icons/carpentry.png" alt="Carpentry Service" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Carpentry</h3>
             <p class="card-desc">Custom furniture, door repairs, cabinet installation, and precision woodwork at your home.</p>
@@ -452,7 +452,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-cyan">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">❄️</span>
+              <img src="assets/icons/ac-service.png" alt="AC Service" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">AC Service</h3>
             <p class="card-desc">Deep cleaning, gas refilling, filter replacement, and full HVAC system diagnostics.</p>
@@ -468,7 +468,7 @@
           <div class="card-glow"></div>
           <div class="card-inner">
             <div class="card-icon-wrap icon-amber">
-              <span style="font-size:2.5rem; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">🚚</span>
+              <img src="assets/icons/relocation.png" alt="Relocation" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />
             </div>
             <h3 class="card-title">Residential Relocation</h3>
             <p class="card-desc">Home shifting, mini trucks, and professional labor for seamless relocation to your new place.</p>
@@ -713,8 +713,8 @@
 
   <script>
     (function() {
-      const smRaw   = localStorage.getItem('ns_sm_user');
-      const userRaw = localStorage.getItem('ns_user');
+      const smRaw   = localStorage.getItem('ns_session_serviceman') || localStorage.getItem('ns_sm_user');
+      const userRaw = localStorage.getItem('ns_session_customer') || localStorage.getItem('ns_user');
 
       // Clean up stale state: if ns_sm_user is gone but ns_user says role=serviceman,
       // that's a leftover from a bug — clear it so the user isn't stuck
@@ -723,6 +723,7 @@
           const u = JSON.parse(userRaw);
           if (u.role === 'serviceman') {
             localStorage.removeItem('ns_user');
+            localStorage.removeItem('ns_session_customer');
             return; // treat as logged out
           }
         } catch(e) {}
@@ -769,6 +770,8 @@
             document.getElementById('home-logout-btn')?.addEventListener('click', () => {
               localStorage.removeItem('ns_user');
               localStorage.removeItem('ns_sm_user');
+              localStorage.removeItem('ns_session_customer');
+              localStorage.removeItem('ns_session_serviceman');
               location.reload();
             });
           }
@@ -780,7 +783,12 @@
 
         // Live cross-tab sync: if another tab changes auth, update this page
         window.addEventListener('storage', (e) => {
-          if (e.key === 'ns_sm_user' || e.key === 'ns_user') {
+          if (
+            e.key === 'ns_sm_user' ||
+            e.key === 'ns_user' ||
+            e.key === 'ns_session_customer' ||
+            e.key === 'ns_session_serviceman'
+          ) {
             // Just reload the page to get a clean state
             location.reload();
           }
