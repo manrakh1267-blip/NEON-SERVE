@@ -808,18 +808,35 @@ function renderJobs() {
   attachJobActions();
 }
 
+function jobHasFinalPriceDecided(job) {
+  const total = Number(job.final_price?.total);
+  return Number.isFinite(total) && total > 0;
+}
+
+function jobFinalBillableAmount(job) {
+  if (!jobHasFinalPriceDecided(job)) return 0;
+  return Number(job.final_price.total);
+}
+
 function jobNeonServeTakeAmount(job) {
   const rate = resolveJobCommissionRate(job);
-  return Math.round(((Number(job.amount) || 0) * (rate / 100)) * 100) / 100;
+  const billable = jobFinalBillableAmount(job);
+  return Math.round((billable * (rate / 100)) * 100) / 100;
+}
+
+function formatCommissionRatePercent(rate) {
+  const n = Number(rate);
+  if (!Number.isFinite(n)) return '0';
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
 }
 
 function jobCommissionBadgeText(job) {
-  const amount = Number(job.amount) || 0;
-  const neonCut = jobNeonServeTakeAmount(job);
-  if (amount > 0) {
+  const rate = resolveJobCommissionRate(job);
+  if (jobHasFinalPriceDecided(job)) {
+    const neonCut = jobNeonServeTakeAmount(job);
     return `As per commission for this issue — NeonServe takes ₹${neonCut.toFixed(2)}`;
   }
-  return 'As per commission for this issue (NeonServe fee on final amount)';
+  return `As per commission for this issue — NeonServe takes ${formatCommissionRatePercent(rate)}%`;
 }
 
 function jobCardHTML(j) {
