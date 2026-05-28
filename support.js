@@ -207,6 +207,7 @@ async function loadDashboardData(silent = false) {
 function renderCSCustomerReviews() {
   const tbodies = [
     document.getElementById('tbody-cs-customer-reviews'),
+    document.getElementById('tbody-cs-customer-reviews-tab'),
     document.getElementById('tbody-ss-customer-reviews')
   ].filter(Boolean);
   if (!tbodies.length) return;

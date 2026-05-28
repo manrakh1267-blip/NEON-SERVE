@@ -3785,8 +3785,11 @@ async function renderSupportTeam() {
     }).join('');
   }
 
-  const reviewsTbody = document.getElementById('tbody-customer-reviews');
-  if (reviewsTbody) {
+  const reviewTbodies = [
+    document.getElementById('tbody-customer-reviews'),
+    document.getElementById('tbody-customer-reviews-top')
+  ].filter(Boolean);
+  if (reviewTbodies.length) {
     let reviews = [];
     if (typeof NSStore.getCustomerReviews === 'function') {
       reviews = await NSStore.getCustomerReviews();
@@ -3803,9 +3806,10 @@ async function renderSupportTeam() {
         }));
     }
     if (!reviews.length) {
-      reviewsTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 18px; color: var(--text-s);">No customer reviews submitted yet</td></tr>';
+      const empty = '<tr><td colspan="6" style="text-align:center; padding: 18px; color: var(--text-s);">No customer reviews submitted yet</td></tr>';
+      reviewTbodies.forEach(tb => { tb.innerHTML = empty; });
     } else {
-      reviewsTbody.innerHTML = reviews.slice(0, 200).map(r => {
+      const html = reviews.slice(0, 200).map(r => {
         const score = Number(r.safety_score || 0);
         const low = score < 5;
         const submitted = r.submitted_at ? new Date(r.submitted_at).toLocaleString() : '—';
@@ -3824,6 +3828,7 @@ async function renderSupportTeam() {
           <td style="font-size:0.85rem;color:var(--text-s);">${submitted}</td>
         </tr>`;
       }).join('');
+      reviewTbodies.forEach(tb => { tb.innerHTML = html; });
     }
   }
 }
