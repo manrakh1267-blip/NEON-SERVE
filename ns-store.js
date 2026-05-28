@@ -2085,10 +2085,31 @@ const NSStore = (() => {
   }
 
   async function submitCustomerReview(reviewData) {
+    let enriched = { ...(reviewData || {}) };
+    try {
+      if (enriched.order_id && (!enriched.sm_id || !enriched.customer_id)) {
+        const { data: orderRow } = await supabase
+          .from('orders')
+          .select('id, smId, smName, customerId, customerName, service, issue')
+          .eq('id', enriched.order_id)
+          .single();
+        if (orderRow) {
+          enriched.sm_id = enriched.sm_id || orderRow.smId || null;
+          enriched.sm_name = enriched.sm_name || orderRow.smName || '';
+          enriched.customer_id = enriched.customer_id || orderRow.customerId || null;
+          enriched.customer_name = enriched.customer_name || orderRow.customerName || '';
+          enriched.service_name = enriched.service_name || orderRow.service || '';
+          enriched.issue_name = enriched.issue_name || orderRow.issue || '';
+        }
+      }
+    } catch (e) {
+      console.warn('submitCustomerReview enrichment failed:', e?.message || e);
+    }
+
     const { error } = await supabase
       .from('customer_reviews')
       .upsert([{
-        ...reviewData,
+        ...enriched,
         updated_at: new Date().toISOString()
       }], { onConflict: 'order_id' });
     if (error) {
@@ -2116,22 +2137,41 @@ const NSStore = (() => {
       .from('customer_reviews')
       .select('safety_score')
       .eq('sm_id', smId);
-    if (error || !data) {
-      return { averageScore: 0, totalReviews: 0, lowScoreCount: 0, isSafe: true };
+    let scores = [];
+    if (!error && Array.isArray(data) && data.length) {
+      scores = data.map(r => Number(r.safety_score || 0)).filter(v => !isNaN(v));
     }
-    const totalReviews = data.length;
-    if (!totalReviews) {
-      return { averageScore: 0, totalReviews: 0, lowScoreCount: 0, isSafe: true };
+
+    // Fallback for historical reviews saved only in orders.feedback
+    if (!scores.length) {
+      const { data: orders, error: ordErr } = await supabase
+        .from('orders')
+        .select('smId, feedback')
+        .eq('smId', smId)
+        .not('feedback', 'is', null);
+      if (!ordErr && Array.isArray(orders)) {
+        scores = orders
+          .map(o => {
+            const fb = o.feedback || {};
+            if (fb.safetyScore !== undefined && fb.safetyScore !== null) return Number(fb.safetyScore);
+            if (!fb.q1 || !fb.q2 || !fb.q3 || !fb.q4) return NaN;
+            const starScore = (s) => Math.round(((Number(s || 0) / 5) * 2) * 100) / 100;
+            const q2 = String(fb.q2 || '').toLowerCase();
+            const q2Pts = (q2 === 'yes' || q2 === 'yes, on time' || q2 === 'early') ? 2 : 0;
+            const q4 = String(fb.q4 || '').toLowerCase();
+            const q4Pts = q4 === 'excellent' ? 2 : q4 === 'good' ? 1.5 : q4 === 'average' ? 0.5 : 0;
+            return Math.round((starScore(fb.q1) + q2Pts + starScore(fb.q3) + q4Pts) * 100) / 100;
+          })
+          .filter(v => !isNaN(v));
+      }
     }
-    const sum = data.reduce((s, r) => s + Number(r.safety_score || 0), 0);
+
+    const totalReviews = scores.length;
+    if (!totalReviews) return { averageScore: 0, totalReviews: 0, lowScoreCount: 0, isSafe: true };
+    const sum = scores.reduce((s, v) => s + v, 0);
     const averageScore = sum / totalReviews;
-    const lowScoreCount = data.filter(r => Number(r.safety_score || 0) < 5).length;
-    return {
-      averageScore,
-      totalReviews,
-      lowScoreCount,
-      isSafe: averageScore >= 5
-    };
+    const lowScoreCount = scores.filter(v => v < 5).length;
+    return { averageScore, totalReviews, lowScoreCount, isSafe: averageScore >= 5 };
   }
 
   /* ═══════════════════════════════════════════════════════════
