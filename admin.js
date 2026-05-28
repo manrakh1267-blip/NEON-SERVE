@@ -3787,7 +3787,21 @@ async function renderSupportTeam() {
 
   const reviewsTbody = document.getElementById('tbody-customer-reviews');
   if (reviewsTbody) {
-    const reviews = await NSStore.getCustomerReviews();
+    let reviews = [];
+    if (typeof NSStore.getCustomerReviews === 'function') {
+      reviews = await NSStore.getCustomerReviews();
+    } else {
+      // Fallback for older ns-store cache: derive from orders.feedback
+      reviews = orders
+        .filter(o => o.feedback && (o.feedback.safetyScore !== undefined || (o.feedback.q1 && o.feedback.q2 && o.feedback.q3 && o.feedback.q4)))
+        .map(o => ({
+          order_id: o.id,
+          sm_name: o.smName || o.sm || '',
+          customer_name: o.customerName || '',
+          safety_score: Number(o.feedback?.safetyScore || 0),
+          submitted_at: o.feedback?.submittedAt || null
+        }));
+    }
     if (!reviews.length) {
       reviewsTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 18px; color: var(--text-s);">No customer reviews submitted yet</td></tr>';
     } else {
