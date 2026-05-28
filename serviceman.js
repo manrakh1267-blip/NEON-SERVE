@@ -291,6 +291,36 @@ async function refreshCommissionRateUI() {
 
     const rateEl = document.getElementById('earn-my-comm-rate');
     if (rateEl) rateEl.textContent = myRate + '%';
+    const rateSubEl = document.getElementById('earn-my-comm-rate-sub');
+    if (rateSubEl) rateSubEl.textContent = 'NeonServe takes on each job';
+
+    const smCategory = normalizeText(SM_USER?.spec || SM?.spec || '');
+    const smPins = getServicemanPincodes();
+    const categoryRules = (ISSUE_COMMISSION_RULES || []).filter(r => normalizeText(r.category_name) === smCategory);
+    const applicableRules = categoryRules.filter(r => {
+      const pin = String(r.pincode || '').trim();
+      if (!pin) return true;
+      return smPins.includes(pin);
+    });
+
+    const issueWiseRules = applicableRules.filter(r => !isStandardIssueRule(r.issue_name));
+    const standardRule = applicableRules.find(r => isStandardIssueRule(r.issue_name))
+      || categoryRules.find(r => isStandardIssueRule(r.issue_name) && !String(r.pincode || '').trim());
+    const standardRate = (standardRule && standardRule.commission_percent !== undefined && standardRule.commission_percent !== null)
+      ? Number(standardRule.commission_percent)
+      : Number(myRate);
+
+    if (!issueWiseRules.length) {
+      if (rateEl) rateEl.textContent = `${Number(standardRate).toFixed(2)}%`;
+      if (rateSubEl) rateSubEl.textContent = 'NeonServe takes on each job';
+    } else {
+      if (rateEl) rateEl.textContent = `${Number(standardRate).toFixed(2)}%`;
+      if (rateSubEl) {
+        const issueCount = issueWiseRules.length;
+        const noun = issueCount === 1 ? 'issue' : 'issues';
+        rateSubEl.textContent = `${issueCount} issue-wise rule${issueCount === 1 ? '' : 's'} active. For ${noun} without issue-wise %, NeonServe takes ${Number(standardRate).toFixed(2)}%.`;
+      }
+    }
   } catch (e) {
     console.warn('Failed to refresh commission rate UI', e);
   }
@@ -1298,7 +1328,7 @@ function renderTransactions() {
   if (txnEl) {
     if (!completed.length) {
       txnEl.innerHTML = '<p style="color:var(--text-m);font-size:.875rem;padding:20px;">No recent transactions.</p>';
-      renderIssueCommissionBreakup(completed);
+      renderIssueCommissionBreakup();
       return;
     }
     txnEl.innerHTML = completed.reverse().map(t => {
@@ -1321,7 +1351,7 @@ function renderTransactions() {
       `;
     }).join('');
   }
-  renderIssueCommissionBreakup(completed);
+  renderIssueCommissionBreakup();
 }
 
 function renderIssueCommissionBreakup() {
@@ -1386,7 +1416,12 @@ function renderIssueCommissionBreakup() {
       </div>
     `).join('');
 
-  wrap.innerHTML = html || '<div style="color:var(--text-muted);">No issue-wise commission available.</div>';
+  const defaultRateEl = document.getElementById('earn-my-comm-rate');
+  const defaultRateText = defaultRateEl ? defaultRateEl.textContent : '';
+  const fallbackNote = defaultRateText
+    ? `<div style="margin-top:8px;color:var(--text-muted);font-size:.78rem;">For issues where issue-wise % is not decided, standard NeonServe take is <span style="color:var(--amber);font-weight:700;">${defaultRateText}</span>.</div>`
+    : '';
+  wrap.innerHTML = (html || '<div style="color:var(--text-muted);">No issue-wise commission available.</div>') + fallbackNote;
 }
 
 document.getElementById('withdraw-btn').addEventListener('click', async () => {
