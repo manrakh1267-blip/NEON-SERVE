@@ -180,6 +180,15 @@ function parseJobIssue(job = {}) {
   return normalizedIssue(job.note || job.issue || ((job.service || '').split(' - ')[1] || ''));
 }
 
+function getServicemanPincodes() {
+  const raw = SM_USER?.pincs;
+  if (Array.isArray(raw)) return raw.map(v => String(v || '').trim()).filter(Boolean);
+  if (typeof raw === 'string') {
+    return raw.split(',').map(v => String(v || '').trim()).filter(Boolean);
+  }
+  return [];
+}
+
 function isStandardIssueRule(issueName = '') {
   const normalized = normalizedIssue(issueName);
   return normalized === 'standard' || normalized === 'default' || normalized === 'all' || normalized === '*';
@@ -1315,50 +1324,69 @@ function renderTransactions() {
   renderIssueCommissionBreakup(completed);
 }
 
-function renderIssueCommissionBreakup(completedJobs) {
+function renderIssueCommissionBreakup() {
   const wrap = document.getElementById('earn-issue-commission-breakup');
   if (!wrap) return;
-  const standardCompleted = (completedJobs || []).filter(j => j.type !== 'Hostel Job' && j.type !== 'PG Job');
-  if (!standardCompleted.length) {
-    wrap.innerHTML = '<div style="color:var(--text-muted);">No completed standard jobs yet.</div>';
+  const smCategory = normalizeText(SM_USER?.spec || SM?.spec || '');
+  if (!smCategory) {
+    wrap.innerHTML = '<div style="color:var(--text-muted);">Category not set in profile.</div>';
     return;
   }
 
-  const groups = {};
-  standardCompleted.forEach(j => {
-    const categoryRaw = (j.service || '').split(' — ')[0].split(' - ')[0].trim() || 'General';
-    const issueRaw = (j.issue || j.note || ((j.service || '').split(' - ')[1] || '') || 'General').trim();
-    const details = resolveJobCommissionDetails(j);
-    const key = `${normalizeText(categoryRaw)}__${normalizeText(issueRaw)}__${details.source}`;
-    if (!groups[key]) {
-      groups[key] = {
-        category: categoryRaw,
-        issue: issueRaw,
-        count: 0,
-        commission: 0,
-        rate: Number(details.rate || 0),
-        tag: details.isIssueSpecific ? 'Issue-wise' : 'Standard'
-      };
-    }
-    groups[key].count += 1;
-    groups[key].commission += ((j.amount || 0) * ((details.rate || 0) / 100));
+  const smPins = getServicemanPincodes();
+  const categoryRules = (ISSUE_COMMISSION_RULES || []).filter(r => normalizeText(r.category_name) === smCategory);
+  if (!categoryRules.length) {
+    wrap.innerHTML = '<div style="color:var(--text-muted);">No commission rules set for your category yet.</div>';
+    return;
+  }
+
+  const rows = [];
+  const pushRuleRow = (rule, tagLabel) => {
+    const issueName = String(rule.issue_name || '').trim() || 'General';
+    const pin = String(rule.pincode || '').trim();
+    if (isStandardIssueRule(issueName)) return;
+    if (rule.commission_percent === undefined || rule.commission_percent === null) return;
+    rows.push({
+      issue: issueName,
+      pin,
+      rate: Number(rule.commission_percent),
+      tag: tagLabel
+    });
+  };
+
+  categoryRules.forEach(rule => {
+    const pin = String(rule.pincode || '').trim();
+    if (pin && smPins.length && !smPins.includes(pin)) return;
+    if (pin && !smPins.length) return;
+    pushRuleRow(rule, pin ? 'Issue-wise (Pincode)' : 'Issue-wise');
   });
 
-  const rows = Object.values(groups)
-    .sort((a, b) => b.commission - a.commission)
-    .slice(0, 8)
-    .map(g => `
+  if (!rows.length) {
+    wrap.innerHTML = '<div style="color:var(--text-muted);">No issue-wise rules found for your selected pincodes.</div>';
+    return;
+  }
+
+  const deduped = Object.values(rows.reduce((acc, r) => {
+    const key = `${normalizeText(r.issue)}__${r.pin || 'all'}`;
+    if (!acc[key] || (r.pin && !acc[key].pin)) acc[key] = r;
+    return acc;
+  }, {}));
+
+  const html = deduped
+    .sort((a, b) => b.rate - a.rate)
+    .slice(0, 12)
+    .map(r => `
       <div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-        <div style="max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-          <span style="color:var(--text-primary);">${g.category} — ${g.issue}</span>
-          <span style="color:var(--text-muted);">(${g.count})</span>
-          <span style="margin-left:6px;font-size:.7rem;padding:1px 6px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);color:var(--text-muted);">${g.tag} ${g.rate.toFixed(2)}%</span>
+        <div style="max-width:72%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <span style="color:var(--text-primary);">${r.issue}</span>
+          ${r.pin ? `<span style="margin-left:6px;color:var(--cyan);font-size:.75rem;">(${r.pin})</span>` : ''}
+          <span style="margin-left:6px;font-size:.7rem;padding:1px 6px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);color:var(--text-muted);">${r.tag}</span>
         </div>
-        <div style="font-weight:700;color:var(--amber);">₹${g.commission.toFixed(2)}</div>
+        <div style="font-weight:700;color:var(--amber);">${r.rate.toFixed(2)}%</div>
       </div>
     `).join('');
 
-  wrap.innerHTML = rows || '<div style="color:var(--text-muted);">No commission breakup available yet.</div>';
+  wrap.innerHTML = html || '<div style="color:var(--text-muted);">No issue-wise commission available.</div>';
 }
 
 document.getElementById('withdraw-btn').addEventListener('click', async () => {
