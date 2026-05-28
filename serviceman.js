@@ -172,6 +172,19 @@ function normalizedIssue(issue = '') {
   return normalizeText(String(issue).replace(/^other:\s*/i, ''));
 }
 
+function parseJobCategory(job = {}) {
+  return normalizeText((job.service || '').split(' — ')[0].split(' - ')[0]);
+}
+
+function parseJobIssue(job = {}) {
+  return normalizedIssue(job.note || job.issue || ((job.service || '').split(' - ')[1] || ''));
+}
+
+function isStandardIssueRule(issueName = '') {
+  const normalized = normalizedIssue(issueName);
+  return normalized === 'standard' || normalized === 'default' || normalized === 'all' || normalized === '*';
+}
+
 async function refreshIssueCommissionRulesCache() {
   if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
   try {
@@ -185,31 +198,66 @@ async function refreshIssueCommissionRulesCache() {
 }
 
 function resolveJobCommissionRate(job) {
-  const fallbackRate = Number(job.base_commission_percent || 0);
-  const category = normalizeText((job.service || '').split(' — ')[0].split(' - ')[0]);
-  const issue = normalizedIssue(job.note || job.issue || ((job.service || '').split(' - ')[1] || ''));
-  const pin = String(job.pincode || '').trim();
-  if (!category || !issue || !ISSUE_COMMISSION_RULES.length) return fallbackRate;
+  return resolveJobCommissionDetails(job).rate;
+}
 
-  const exact = ISSUE_COMMISSION_RULES.find(r =>
-    normalizeText(r.category_name) === category &&
+function resolveJobCommissionDetails(job) {
+  const fallbackRate = Number(job.base_commission_percent || 0);
+  const category = parseJobCategory(job);
+  const issue = parseJobIssue(job);
+  const pin = String(job.pincode || '').trim();
+  if (!category || !ISSUE_COMMISSION_RULES.length) {
+    return { rate: fallbackRate, source: 'base', isIssueSpecific: false };
+  }
+
+  const categoryRules = ISSUE_COMMISSION_RULES.filter(r => normalizeText(r.category_name) === category);
+  if (!categoryRules.length) {
+    return { rate: fallbackRate, source: 'base', isIssueSpecific: false };
+  }
+
+  const pickRate = (rule, source, isIssueSpecific) => {
+    if (!rule || rule.commission_percent === undefined || rule.commission_percent === null) return null;
+    return { rate: Number(rule.commission_percent), source, isIssueSpecific };
+  };
+
+  const exactIssueForPin = categoryRules.find(r =>
     normalizedIssue(r.issue_name) === issue &&
     String(r.pincode || '').trim() === pin
   );
-  if (exact && exact.commission_percent !== undefined && exact.commission_percent !== null) {
-    return Number(exact.commission_percent);
-  }
+  const exactIssueForPinRate = pickRate(exactIssueForPin, 'issue-pincode', true);
+  if (exactIssueForPinRate) return exactIssueForPinRate;
 
-  const standard = ISSUE_COMMISSION_RULES.find(r =>
-    normalizeText(r.category_name) === category &&
+  const exactIssueStandard = categoryRules.find(r =>
     normalizedIssue(r.issue_name) === issue &&
-    !r.pincode
+    !String(r.pincode || '').trim()
   );
-  if (standard && standard.commission_percent !== undefined && standard.commission_percent !== null) {
-    return Number(standard.commission_percent);
+  const exactIssueStandardRate = pickRate(exactIssueStandard, 'issue-standard', true);
+  if (exactIssueStandardRate) return exactIssueStandardRate;
+
+  const categoryStandardForPin = categoryRules.find(r =>
+    isStandardIssueRule(r.issue_name) &&
+    String(r.pincode || '').trim() === pin
+  );
+  const categoryStandardForPinRate = pickRate(categoryStandardForPin, 'category-standard-pincode', false);
+  if (categoryStandardForPinRate) return categoryStandardForPinRate;
+
+  const categoryStandard = categoryRules.find(r =>
+    isStandardIssueRule(r.issue_name) &&
+    !String(r.pincode || '').trim()
+  );
+  const categoryStandardRate = pickRate(categoryStandard, 'category-standard', false);
+  if (categoryStandardRate) return categoryStandardRate;
+
+  if (issue) {
+    const legacyStandardByIssue = categoryRules.find(r =>
+      normalizedIssue(r.issue_name) === issue &&
+      !String(r.pincode || '').trim()
+    );
+    const legacyStandardByIssueRate = pickRate(legacyStandardByIssue, 'issue-standard', true);
+    if (legacyStandardByIssueRate) return legacyStandardByIssueRate;
   }
 
-  return fallbackRate;
+  return { rate: fallbackRate, source: 'base', isIssueSpecific: false };
 }
 
 function normalizeSpecKey(spec = '') {
@@ -1278,11 +1326,22 @@ function renderIssueCommissionBreakup(completedJobs) {
 
   const groups = {};
   standardCompleted.forEach(j => {
-    const issue = j.issue || j.note || 'General';
-    const rate = resolveJobCommissionRate(j);
-    if (!groups[issue]) groups[issue] = { issue, count: 0, commission: 0 };
-    groups[issue].count += 1;
-    groups[issue].commission += ((j.amount || 0) * (rate / 100));
+    const categoryRaw = (j.service || '').split(' — ')[0].split(' - ')[0].trim() || 'General';
+    const issueRaw = (j.issue || j.note || ((j.service || '').split(' - ')[1] || '') || 'General').trim();
+    const details = resolveJobCommissionDetails(j);
+    const key = `${normalizeText(categoryRaw)}__${normalizeText(issueRaw)}__${details.source}`;
+    if (!groups[key]) {
+      groups[key] = {
+        category: categoryRaw,
+        issue: issueRaw,
+        count: 0,
+        commission: 0,
+        rate: Number(details.rate || 0),
+        tag: details.isIssueSpecific ? 'Issue-wise' : 'Standard'
+      };
+    }
+    groups[key].count += 1;
+    groups[key].commission += ((j.amount || 0) * ((details.rate || 0) / 100));
   });
 
   const rows = Object.values(groups)
@@ -1290,12 +1349,16 @@ function renderIssueCommissionBreakup(completedJobs) {
     .slice(0, 8)
     .map(g => `
       <div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-        <div style="color:var(--text-primary);max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.issue} <span style="color:var(--text-muted);">(${g.count})</span></div>
+        <div style="max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <span style="color:var(--text-primary);">${g.category} — ${g.issue}</span>
+          <span style="color:var(--text-muted);">(${g.count})</span>
+          <span style="margin-left:6px;font-size:.7rem;padding:1px 6px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);color:var(--text-muted);">${g.tag} ${g.rate.toFixed(2)}%</span>
+        </div>
         <div style="font-weight:700;color:var(--amber);">₹${g.commission.toFixed(2)}</div>
       </div>
     `).join('');
 
-  wrap.innerHTML = rows;
+  wrap.innerHTML = rows || '<div style="color:var(--text-muted);">No commission breakup available yet.</div>';
 }
 
 document.getElementById('withdraw-btn').addEventListener('click', async () => {
