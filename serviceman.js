@@ -162,6 +162,56 @@ function setEl(id, text) {
   if (el) el.textContent = text;
 }
 
+let ISSUE_COMMISSION_RULES = [];
+
+function normalizeText(val = '') {
+  return String(val).trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function normalizedIssue(issue = '') {
+  return normalizeText(String(issue).replace(/^other:\s*/i, ''));
+}
+
+async function refreshIssueCommissionRulesCache() {
+  if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
+  try {
+    const { data } = await NSStore.supabase
+      .from('issue_commission_rules')
+      .select('category_name, issue_name, pincode, commission_percent');
+    ISSUE_COMMISSION_RULES = data || [];
+  } catch (e) {
+    ISSUE_COMMISSION_RULES = [];
+  }
+}
+
+function resolveJobCommissionRate(job) {
+  const fallbackRate = Number(job.base_commission_percent || 0);
+  const category = normalizeText((job.service || '').split(' — ')[0].split(' - ')[0]);
+  const issue = normalizedIssue(job.note || job.issue || ((job.service || '').split(' - ')[1] || ''));
+  const pin = String(job.pincode || '').trim();
+  if (!category || !issue || !ISSUE_COMMISSION_RULES.length) return fallbackRate;
+
+  const exact = ISSUE_COMMISSION_RULES.find(r =>
+    normalizeText(r.category_name) === category &&
+    normalizedIssue(r.issue_name) === issue &&
+    String(r.pincode || '').trim() === pin
+  );
+  if (exact && exact.commission_percent !== undefined && exact.commission_percent !== null) {
+    return Number(exact.commission_percent);
+  }
+
+  const standard = ISSUE_COMMISSION_RULES.find(r =>
+    normalizeText(r.category_name) === category &&
+    normalizedIssue(r.issue_name) === issue &&
+    !r.pincode
+  );
+  if (standard && standard.commission_percent !== undefined && standard.commission_percent !== null) {
+    return Number(standard.commission_percent);
+  }
+
+  return fallbackRate;
+}
+
 function normalizeSpecKey(spec = '') {
   return String(spec).trim().toLowerCase().replace(/\s+/g, ' ');
 }
@@ -194,6 +244,7 @@ const SM_USER = JSON.parse(localStorage.getItem('ns_sm_user') || 'null');
 let JOBS = [];
 
 async function initServicemanDashboard() {
+  await refreshIssueCommissionRulesCache();
   // Show loading state on jobs grid immediately
   const grid = document.getElementById('jobs-grid');
   if (grid) grid.innerHTML = '<p style="color:var(--text-m);padding:20px;font-size:.875rem">⏳ Loading your jobs…</p>';
@@ -243,8 +294,11 @@ async function initServicemanDashboard() {
           status:   o.status,
           amount:   o.amount || 0,
           note:     o.issue || 'No notes.',
+          issue:    o.issue || '',
+          pincode:  o.pincode || '',
           estimate: o.estimate,
           type:     o.type || 'Standard',
+          base_commission_percent: o.base_commission_percent ?? null,
           bargainAmount:  o.bargainAmount,
           counterBargain: o.counterBargain,
           rejectionLog:   o.rejectionLog || [],
@@ -307,6 +361,8 @@ async function initServicemanDashboard() {
             status:   o.status,
             amount:   o.amount || 0,
             note:     o.issue || 'No notes.',
+            issue:    o.issue || '',
+            pincode:  o.pincode || '',
             estimate: o.estimate,
             bargainAmount:  o.bargainAmount,
             counterBargain: o.counterBargain,
@@ -314,6 +370,7 @@ async function initServicemanDashboard() {
             cancelReason:   o.cancelReason || null,
             assignedAt:     o.assignedAt || null,
             payment:        o.payment || 'Pending',
+            base_commission_percent: o.base_commission_percent ?? null,
             completion_pin: o.completion_pin || null,
           };
 
@@ -326,6 +383,9 @@ async function initServicemanDashboard() {
           
           renderJobs();
           renderTodayJobs();
+          if (document.querySelector('[data-panel="earnings"]')?.classList.contains('active')) {
+            renderTransactions();
+          }
           
           // If modal is open for this booking, update it
           if (!document.getElementById('job-modal-backdrop').hidden && document.getElementById('jm-id').textContent === mapped.id) {
@@ -349,6 +409,14 @@ async function initServicemanDashboard() {
           }
           showToast('Commission rate updated by admin', 'info');
         }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'issue_commission_rules' }, async () => {
+        await refreshIssueCommissionRulesCache();
+        renderJobs();
+        if (document.querySelector('[data-panel="earnings"]')?.classList.contains('active')) {
+          renderTransactions();
+        }
+        showToast('Issue commission rules updated', 'info');
       })
       .subscribe();
   }
@@ -585,6 +653,8 @@ function jobCardHTML(j) {
   const actions = jobActions(j);
   const isStandard = j.type !== 'Hostel Job' && j.type !== 'PG Job';
   const freeJobs = SM_USER.free_commission_jobs || 0;
+  const rate = resolveJobCommissionRate(j);
+  const neonCut = Math.round(((j.amount || 0) * (rate / 100)) * 100) / 100;
   
   let freeCommBadge = '';
   if (isStandard && freeJobs > 0) {
@@ -592,6 +662,11 @@ function jobCardHTML(j) {
       ✨ 0% Commission Applied (${freeJobs} free jobs left)
     </div>`;
   }
+  const commissionBadge = isStandard
+    ? `<div style="margin-top:8px;font-size:11px;color:var(--amber);background:rgba(255,179,71,0.1);border:1px solid rgba(255,179,71,0.25);padding:4px 8px;border-radius:6px;display:inline-block;font-weight:600;">
+      NeonServe Fee: ${Number(rate || 0).toFixed(2)}%${j.amount ? ` (₹${neonCut.toFixed(2)})` : ''}
+    </div>`
+    : '';
 
   return `
   <div class="job-card" id="jcard-${j.id}">
@@ -606,6 +681,7 @@ function jobCardHTML(j) {
       <span class="badge-pill ${statusBadge(j.status)}">${statusLabel(j.status)}</span>
     </div>
     ${freeCommBadge}
+    ${commissionBadge}
     <div class="job-card-actions">${actions}</div>
   </div>`;
 }
@@ -1165,6 +1241,7 @@ function renderTransactions() {
   if (txnEl) {
     if (!completed.length) {
       txnEl.innerHTML = '<p style="color:var(--text-m);font-size:.875rem;padding:20px;">No recent transactions.</p>';
+      renderIssueCommissionBreakup(completed);
       return;
     }
     txnEl.innerHTML = completed.reverse().map(t => {
@@ -1187,6 +1264,38 @@ function renderTransactions() {
       `;
     }).join('');
   }
+  renderIssueCommissionBreakup(completed);
+}
+
+function renderIssueCommissionBreakup(completedJobs) {
+  const wrap = document.getElementById('earn-issue-commission-breakup');
+  if (!wrap) return;
+  const standardCompleted = (completedJobs || []).filter(j => j.type !== 'Hostel Job' && j.type !== 'PG Job');
+  if (!standardCompleted.length) {
+    wrap.innerHTML = '<div style="color:var(--text-muted);">No completed standard jobs yet.</div>';
+    return;
+  }
+
+  const groups = {};
+  standardCompleted.forEach(j => {
+    const issue = j.issue || j.note || 'General';
+    const rate = resolveJobCommissionRate(j);
+    if (!groups[issue]) groups[issue] = { issue, count: 0, commission: 0 };
+    groups[issue].count += 1;
+    groups[issue].commission += ((j.amount || 0) * (rate / 100));
+  });
+
+  const rows = Object.values(groups)
+    .sort((a, b) => b.commission - a.commission)
+    .slice(0, 8)
+    .map(g => `
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div style="color:var(--text-primary);max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.issue} <span style="color:var(--text-muted);">(${g.count})</span></div>
+        <div style="font-weight:700;color:var(--amber);">₹${g.commission.toFixed(2)}</div>
+      </div>
+    `).join('');
+
+  wrap.innerHTML = rows;
 }
 
 document.getElementById('withdraw-btn').addEventListener('click', async () => {

@@ -2367,6 +2367,50 @@
             </div>
           </div>
 
+          <div class="adm-card" style="margin-bottom:20px;">
+            <div class="adm-card-header">
+              <h3 class="adm-card-title">Issue + Pincode Commission Rules</h3>
+            </div>
+            <div class="adm-card-body">
+              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Set commission by service issue and optional pincode. If pincode is blank, it applies as a standard issue rate.</p>
+
+              <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);padding:16px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+                <div style="flex:1.2;min-width:180px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Category</label>
+                  <select id="fin-issue-comm-category" class="adm-input" style="width:100%;padding:8px;">
+                    <option value="">-- Choose Category --</option>
+                  </select>
+                </div>
+                <div style="flex:1.5;min-width:200px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Issue</label>
+                  <select id="fin-issue-comm-issue" class="adm-input" style="width:100%;padding:8px;">
+                    <option value="">-- Choose Issue --</option>
+                  </select>
+                </div>
+                <div style="flex:1;min-width:150px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Pincode (Optional)</label>
+                  <input type="text" id="fin-issue-comm-pincode" class="adm-input" placeholder="e.g. 388001" style="width:100%;padding:8px;" maxlength="6">
+                </div>
+                <div style="flex:1;min-width:150px;">
+                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Commission %</label>
+                  <input type="number" id="fin-issue-comm-rate" class="adm-input" placeholder="e.g. 12" style="width:100%;padding:8px;" min="0" max="100" step="0.01">
+                </div>
+                <div>
+                  <button class="adm-btn adm-btn-primary" id="fin-issue-comm-save-btn" style="padding:8px 16px;">Add/Update Rule</button>
+                </div>
+              </div>
+
+              <div class="adm-table-wrapper">
+                <table class="adm-table">
+                  <thead><tr><th>CATEGORY</th><th>ISSUE</th><th>PINCODE</th><th>COMMISSION %</th><th>UPDATED</th><th>ACTIONS</th></tr></thead>
+                  <tbody id="fin-issue-comm-tbody">
+                    <tr><td colspan="6" style="text-align:center;padding:16px;">No issue commission rules configured.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <!-- PINCODE TERRITORY MANAGER -->
           <div class="adm-card" style="margin-bottom:20px;">
             <div class="adm-card-header">

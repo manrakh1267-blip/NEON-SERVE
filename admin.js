@@ -2771,6 +2771,7 @@ window.adminMarkReviewedFromModal = async function() {
   let currentCommissions = { default: 15.00 };
   let currentDiscounts = {};
   let currentIssueWarranties = {};
+  let issueCommissionRules = [];
   let pincodeRules = [];
   let neonMitrs = [];
 
@@ -2819,6 +2820,21 @@ window.adminMarkReviewedFromModal = async function() {
         renderPincodeRules();
       } catch (e) {
         console.error("Failed to load pincode territories", e);
+      }
+
+      // 3.5. Load issue + pincode commission rules
+      try {
+        const { data: issueRules } = await NSStore.supabase
+          .from('issue_commission_rules')
+          .select('*')
+          .order('updated_at', { ascending: false });
+        issueCommissionRules = issueRules || [];
+        initIssueCommissionUI();
+        renderIssueCommissionRules();
+      } catch (e) {
+        console.error("Failed to load issue commission rules", e);
+        issueCommissionRules = [];
+        renderIssueCommissionRules();
       }
 
       // 4. Load Neon Mitr partners from DB
@@ -2895,6 +2911,57 @@ window.adminMarkReviewedFromModal = async function() {
       </tr>
       `;
     }).join('');
+  }
+
+  function initIssueCommissionUI() {
+    const catSel = document.getElementById('fin-issue-comm-category');
+    if (!catSel) return;
+    if (catSel.options.length > 1) return;
+    if (!window.NS_SERVICES) return;
+
+    window.NS_SERVICES.forEach(svc => {
+      const opt = document.createElement('option');
+      opt.value = svc.name;
+      opt.textContent = svc.name;
+      catSel.appendChild(opt);
+    });
+  }
+
+  function renderIssueOptions(category) {
+    const issueSel = document.getElementById('fin-issue-comm-issue');
+    if (!issueSel) return;
+    issueSel.innerHTML = '<option value="">-- Choose Issue --</option>';
+    if (!category) return;
+
+    const defaultIssues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[category] || []) : [];
+    const allIssueTitles = defaultIssues.map(i => i.title);
+    const deduped = [...new Set(allIssueTitles)];
+    deduped.forEach(title => {
+      const opt = document.createElement('option');
+      opt.value = title;
+      opt.textContent = title;
+      issueSel.appendChild(opt);
+    });
+  }
+
+  function renderIssueCommissionRules() {
+    const tbody = document.getElementById('fin-issue-comm-tbody');
+    if (!tbody) return;
+    if (!issueCommissionRules.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:16px;">No issue commission rules configured.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = issueCommissionRules.map(r => `
+      <tr>
+        <td style="font-weight:600;">${r.category_name || '—'}</td>
+        <td>${r.issue_name || '—'}</td>
+        <td style="font-family:monospace;color:var(--cyan);">${r.pincode || 'Standard'}</td>
+        <td style="font-weight:700;color:var(--adm-text-green);">${parseFloat(r.commission_percent || 0).toFixed(2)}%</td>
+        <td style="color:var(--adm-text-muted);">${r.updated_at ? new Date(r.updated_at).toLocaleString('en-IN') : '—'}</td>
+        <td><button class="adm-btn adm-btn-ghost fin-issue-comm-del" data-id="${r.id}" style="color:#ff6b6b;padding:4px 8px;">Delete</button></td>
+      </tr>
+    `).join('');
   }
 
   function renderDiscounts() {
@@ -3013,6 +3080,97 @@ window.adminMarkReviewedFromModal = async function() {
       showToast('Failed to save pincode rule: ' + e.message, 'error');
     } finally {
       btn.textContent = 'Add/Update Rule'; btn.disabled = false;
+    }
+  });
+
+  document.getElementById('fin-issue-comm-category')?.addEventListener('change', (e) => {
+    renderIssueOptions(e.target.value);
+  });
+
+  document.getElementById('fin-issue-comm-save-btn')?.addEventListener('click', async () => {
+    const catEl = document.getElementById('fin-issue-comm-category');
+    const issueEl = document.getElementById('fin-issue-comm-issue');
+    const pinEl = document.getElementById('fin-issue-comm-pincode');
+    const rateEl = document.getElementById('fin-issue-comm-rate');
+    const btn = document.getElementById('fin-issue-comm-save-btn');
+
+    const category = catEl?.value?.trim();
+    const issue = issueEl?.value?.trim();
+    const pincodeRaw = pinEl?.value?.trim() || '';
+    const pincode = pincodeRaw === '' ? null : pincodeRaw;
+    const rate = parseFloat(rateEl?.value);
+
+    if (!category || !issue) {
+      showToast('Select category and issue first!', 'error');
+      return;
+    }
+    if (pincode && !/^\d{6}$/.test(pincode)) {
+      showToast('Pincode must be 6 digits or blank.', 'error');
+      return;
+    }
+    if (isNaN(rate) || rate < 0 || rate > 100) {
+      showToast('Enter a valid commission rate (0-100).', 'error');
+      return;
+    }
+
+    btn.textContent = 'Saving...';
+    btn.disabled = true;
+    try {
+      let existingQuery = NSStore.supabase
+        .from('issue_commission_rules')
+        .select('id')
+        .eq('category_name', category)
+        .ilike('issue_name', issue)
+        .limit(1);
+      existingQuery = pincode ? existingQuery.eq('pincode', pincode) : existingQuery.is('pincode', null);
+      const { data: existingRows, error: existingErr } = await existingQuery;
+      if (existingErr) throw existingErr;
+
+      const payload = {
+        category_name: category,
+        issue_name: issue,
+        pincode: pincode,
+        commission_percent: rate,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (existingRows && existingRows.length > 0) {
+        const { error } = await NSStore.supabase
+          .from('issue_commission_rules')
+          .update(payload)
+          .eq('id', existingRows[0].id);
+        if (error) throw error;
+      } else {
+        const { error } = await NSStore.supabase
+          .from('issue_commission_rules')
+          .insert([payload]);
+        if (error) throw error;
+      }
+
+      showToast('Issue commission rule saved!', 'success');
+      if (pinEl) pinEl.value = '';
+      if (rateEl) rateEl.value = '';
+      await loadSettings();
+    } catch (e) {
+      showToast('Failed to save issue rule: ' + e.message, 'error');
+    } finally {
+      btn.textContent = 'Add/Update Rule';
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('fin-issue-comm-tbody')?.addEventListener('click', async (e) => {
+    if (!e.target.classList.contains('fin-issue-comm-del')) return;
+    const ruleId = e.target.dataset.id;
+    if (!ruleId) return;
+    if (!confirm('Delete this issue commission rule?')) return;
+    try {
+      const { error } = await NSStore.supabase.from('issue_commission_rules').delete().eq('id', ruleId);
+      if (error) throw error;
+      showToast('Issue commission rule deleted!', 'info');
+      await loadSettings();
+    } catch (err) {
+      showToast('Failed to delete issue rule: ' + err.message, 'error');
     }
   });
 

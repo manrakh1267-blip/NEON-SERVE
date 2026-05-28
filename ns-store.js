@@ -881,6 +881,43 @@ const NSStore = (() => {
       console.warn("Failed to check category commission", e);
     }
 
+    // 3. Issue + Pincode specific commission override (highest priority)
+    try {
+      const serviceName = (data.service || '').trim();
+      const issueName = String(data.issue || '').replace(/^Other:\s*/i, '').trim();
+      const pinCode = String(data.pincode || '').trim();
+      if (serviceName && issueName) {
+        let rule = null;
+        if (/^\d{6}$/.test(pinCode)) {
+          const { data: exactRule } = await supabase
+            .from('issue_commission_rules')
+            .select('commission_percent')
+            .eq('category_name', serviceName)
+            .ilike('issue_name', issueName)
+            .eq('pincode', pinCode)
+            .limit(1)
+            .maybeSingle();
+          rule = exactRule || null;
+        }
+        if (!rule) {
+          const { data: standardRule } = await supabase
+            .from('issue_commission_rules')
+            .select('commission_percent')
+            .eq('category_name', serviceName)
+            .ilike('issue_name', issueName)
+            .is('pincode', null)
+            .limit(1)
+            .maybeSingle();
+          rule = standardRule || null;
+        }
+        if (rule && rule.commission_percent !== undefined && rule.commission_percent !== null) {
+          baseRate = parseFloat(rule.commission_percent);
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to check issue commission rule, using fallback rate.', e);
+    }
+
     const hasMitr = data.neonMitrId ? true : false;
     const mitrIdVal = hasMitr ? data.neonMitrId : null;
 
@@ -1891,7 +1928,10 @@ const NSStore = (() => {
         ? commRates[completedOrder.service] 
         : (commRates['default'] || 3);
         
-      const rateMultiplier = categoryRate / 100;
+      const orderRate = completedOrder.base_commission_percent !== undefined && completedOrder.base_commission_percent !== null
+        ? parseFloat(completedOrder.base_commission_percent)
+        : categoryRate;
+      const rateMultiplier = (orderRate || 0) / 100;
       let thisJobCommission = Math.round((completedOrder.amount || 0) * rateMultiplier * 100) / 100;
       
       if (freeJobs > 0) {
@@ -1910,7 +1950,7 @@ const NSStore = (() => {
       
       // 4. Batch 5 jobs
       const { data: completedOrders } = await supabase
-        .from('orders').select('id, amount, service, type').eq('smId', smId).eq('status', 'completed');
+        .from('orders').select('id, amount, service, type, base_commission_percent').eq('smId', smId).eq('status', 'completed');
         
       const stdOrders = (completedOrders || []).filter(o => !o.type || (!o.type.toLowerCase().includes('hostel') && !o.type.toLowerCase().includes('pg')));
       const count = stdOrders.length;
@@ -1930,18 +1970,16 @@ const NSStore = (() => {
         
         for (const o of last5) {
           batchTotalService += (o.amount || 0);
-          const r = (commRates[o.service] !== undefined) ? commRates[o.service] : (commRates['default'] || 3);
-          // If freeJobs was >= 5, they were all free. If it's currently > 0, we can assume this batch is mostly free.
-          // This is a simplification without adding a new column to `orders`.
+          const r = (o.base_commission_percent !== undefined && o.base_commission_percent !== null)
+            ? parseFloat(o.base_commission_percent)
+            : ((commRates[o.service] !== undefined) ? commRates[o.service] : (commRates['default'] || 3));
+          batchCommission += Math.round(((o.amount || 0) * (r / 100)) * 100) / 100;
         }
         
         // If they still have free jobs, or just used one, the commission for this batch might be 0.
         // Let's assume if freeJobs >= 0 and we just decremented, this batch is completely free if freeJobs >= 4.
         if (freeJobs >= 4) {
           batchCommission = 0;
-        } else {
-          // Fallback simple calc
-          batchCommission = Math.round(batchTotalService * rateMultiplier * 100) / 100;
         }
 
         const orderIds = last5.map(o => o.id);
