@@ -1125,12 +1125,11 @@ function initFinalPriceForm() {
   const addRow = () => {
     const row = document.createElement('div');
     row.className = 'fp-mat-row';
-    row.style.cssText = 'display:grid;grid-template-columns:1.2fr 0.7fr 0.9fr auto;gap:6px;margin-bottom:8px;align-items:center';
     row.innerHTML = `
-      <input type="text" class="fp-mat-name" placeholder="Material name" style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;font-size:0.75rem">
-      <input type="number" class="fp-mat-price" min="0" placeholder="₹" style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;font-size:0.75rem">
-      <input type="text" class="fp-mat-warranty" placeholder="Warranty" style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;font-size:0.75rem">
-      <button type="button" class="btn btn-reject fp-mat-remove" style="padding:4px 8px;font-size:0.7rem">✕</button>`;
+      <input type="text" class="fp-mat-name" placeholder="Material name">
+      <input type="number" class="fp-mat-price" min="0" placeholder="₹">
+      <input type="text" class="fp-mat-warranty" placeholder="Warranty">
+      <button type="button" class="btn btn-reject fp-mat-remove" aria-label="Remove material">✕</button>`;
     row.querySelector('.fp-mat-remove').onclick = () => { row.remove(); updateFinalPricePreview(); };
     row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateFinalPricePreview));
     list.appendChild(row);
