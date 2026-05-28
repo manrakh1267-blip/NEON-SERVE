@@ -90,6 +90,9 @@ async function initDashboard() {
           customerName:   o.customerName || '',
           feedback:       o.feedback || null,
           completion_pin: o.completion_pin || null,
+          final_price:    o.final_price || null,
+          payment:        o.payment || null,
+          arrival_status: o.arrival_status || null,
         });
       });
 
@@ -120,6 +123,9 @@ async function initDashboard() {
             customerName:   o.customerName || '',
             feedback:       o.feedback || null,
             completion_pin: o.completion_pin || null,
+            final_price:    o.final_price || null,
+            payment:        o.payment || null,
+            arrival_status: o.arrival_status || null,
           });
         }
       });
@@ -204,6 +210,9 @@ async function initDashboard() {
             payment:        payload.new.payment,
             feedback:       payload.new.feedback || null,
             completion_pin: payload.new.completion_pin || null,
+            final_price:    payload.new.final_price || null,
+            payment:        payload.new.payment || null,
+            arrival_status: payload.new.arrival_status || null,
           };
 
           const existingIdx = BOOKINGS.findIndex(b => b.id === mapped.id);
@@ -227,7 +236,11 @@ async function initDashboard() {
   }
 }
 
-const isUpcoming = (s) => ['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining', 'upcoming'].includes(s);
+const isUpcoming = (s) => [
+  'pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining',
+  'upcoming', 'estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed',
+  'arrival_confirmed', 'final_price_sent', 'awaiting_completion',
+].includes(s);
 
 // Initialize Dashboard
 initDashboard();
@@ -317,7 +330,10 @@ function renderBookingsTable(filter) {
         ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: ₹' + (b.estimate?.total || 0) + '</span>' : ''}
         ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Your Offer: ₹' + b.bargainAmount + ' (Waiting for Pro)</span>' : ''}
         ${b.status === 'counter_bargaining' ? '<span style="color:var(--cyan)">Pro Counter: ₹' + b.counterBargain + '</span>' : ''}
-        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining') ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
+        ${b.status === 'estimate_accepted' ? '<span style="color:var(--green);font-size:.82rem">Accepted — awaiting arrival</span>' : ''}
+        ${b.status === 'final_price_sent' ? '<span style="color:var(--cyan)">Final: ₹' + (b.final_price?.total || b.rawAmount || 0) + '</span>' : ''}
+        ${['awaiting_arrival_confirm','arrival_disputed','arrival_confirmed'].includes(b.status) ? '<span style="color:var(--amber);font-size:.82rem">' + statusLabel(b.status) + '</span>' : ''}
+        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining' && !['estimate_accepted','awaiting_arrival_confirm','arrival_disputed','arrival_confirmed','final_price_sent'].includes(b.status)) ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
       </td>
       <td data-label="Payment">
         ${(b.status === 'ongoing' || b.status === 'completed' || b.status === 'upcoming') ? (b.payment?.includes('Paid (Online)') ? '<span style="color:var(--green);font-size:.82rem">💳 Online</span>' : (b.payment?.includes('Offline') ? '<span style="color:var(--text-primary);font-size:.82rem">💵 Offline</span>' : '<span style="color:var(--text-muted);font-size:.82rem">Pending</span>')) : '<span style="color:var(--text-muted);font-size:.82rem">—</span>'}
@@ -347,7 +363,11 @@ function openBookingDetail(id) {
   if (!b) return;
 
   // â”€â”€ SM identity: only reveal after acceptance â”€â”€
-  const smRevealed = ['accepted_by_sm','estimated','bargaining','counter_bargaining','upcoming','ongoing','completed'].includes(b.status);
+  const smRevealed = [
+    'accepted_by_sm','estimated','bargaining','counter_bargaining','upcoming','ongoing','completed',
+    'estimate_accepted','awaiting_arrival_confirm','arrival_disputed','arrival_confirmed',
+    'final_price_sent','awaiting_completion',
+  ].includes(b.status);
   const techDisplay = smRevealed
     ? b.tech
     : b.status === 'pending'
@@ -412,6 +432,12 @@ function openBookingDetail(id) {
     estimated:         { label:'Estimate Ready',    msg:'Review the estimate and accept or bargain.',   color:'var(--cyan)'   },
     bargaining:        { label:'Bargaining',        msg:'Your counter-offer is with the pro.',          color:'var(--amber)'  },
     counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered — accept or bargain again.',     color:'var(--purple)' },
+    estimate_accepted: { label:'Estimate Accepted', msg:'Pro is on the way. Confirm when they arrive.',  color:'var(--green)'  },
+    awaiting_arrival_confirm: { label:'Confirm Arrival', msg:'Pro says they arrived. Please confirm.', color:'var(--cyan)'   },
+    arrival_disputed:  { label:'Arrival Check',     msg:'Please confirm when the pro is at your location.', color:'var(--amber)' },
+    arrival_confirmed: { label:'Pro at Site',       msg:'Pro will submit the final bill shortly.',        color:'var(--green)'  },
+    final_price_sent:  { label:'Final Bill',        msg:'Review final price and pay online or offline.', color:'var(--cyan)'   },
+    awaiting_completion:{ label:'Pay & Complete',   msg:'Share your PIN with the pro to finish.',       color:'var(--purple)' },
     ongoing:           { label:'Ongoing',           msg:'Work is currently in progress.',               color:'var(--green)'  },
     upcoming:          { label:'Ongoing',           msg:'Work is scheduled and active.',                color:'var(--purple)' },
     completed:         { label:'Completed',         msg:'Service completed! Rate your pro.',            color:'var(--green)'  },
@@ -627,6 +653,77 @@ function openBookingDetail(id) {
       <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(255,179,71,.07);border:1px dashed rgba(255,179,71,.3);font-size:.82rem;color:var(--amber)">
         ⏳ Your offer of <strong>₹${b.bargainAmount}</strong> has been sent to the pro. Waiting for their response…
       </div>`;
+  } else if (b.status === 'estimate_accepted') {
+    extraActions.style.display = 'block';
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.25);font-size:.82rem;text-align:center">
+        ⏳ Waiting for your pro to mark <strong>Arrived at home</strong>. You will be asked to confirm arrival.
+      </div>`;
+  } else if (b.status === 'awaiting_arrival_confirm' || b.status === 'arrival_disputed') {
+    extraActions.style.display = 'block';
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.25);text-align:center">
+        <div style="font-size:.85rem;font-weight:700;margin-bottom:10px;color:var(--cyan)">Pro says they arrived at your location</div>
+        <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:14px">Please confirm if they are at the problem site</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button onclick="confirmCustomerArrival('${b.id}', true)" style="flex:1;min-width:120px;padding:10px;border-radius:8px;background:rgba(0,255,136,.15);border:1px solid rgba(0,255,136,.4);color:var(--green);font-weight:700;cursor:pointer">✅ Yes, Arrived</button>
+          <button onclick="confirmCustomerArrival('${b.id}', false)" style="flex:1;min-width:120px;padding:10px;border-radius:8px;background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.35);color:#ff6b6b;font-weight:700;cursor:pointer">✗ Not Arrived</button>
+        </div>
+      </div>`;
+  } else if (b.status === 'arrival_confirmed') {
+    extraActions.style.display = 'block';
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.2);font-size:.82rem;text-align:center">
+        ✅ Arrival confirmed. Your pro will submit the <strong>final price</strong> shortly.
+      </div>`;
+  } else if (b.status === 'final_price_sent' && b.final_price) {
+    const fp = b.final_price;
+    const travel = fp.travel || 25;
+    const mats = Array.isArray(fp.materials) ? fp.materials : [];
+    const service = fp.service || 0;
+    const total = fp.total || b.rawAmount || 0;
+    let matsHtml = mats.map(m => `
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px">
+        <span>${m.name || 'Material'} <span style="color:var(--text-muted)">(${m.warranty || '—'})</span></span>
+        <span>₹${Number(m.price || 0).toFixed(2)}</span>
+      </div>`).join('');
+    if (!matsHtml) matsHtml = '<div style="font-size:.78rem;color:var(--text-muted)">No materials listed</div>';
+
+    let paymentSection = '';
+    if (b.payment === 'Paid (Online)') {
+      paymentSection = `<div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);text-align:center;font-size:.85rem;color:var(--green);font-weight:700">✅ Paid Online</div>`;
+    } else if (b.payment === 'Pending (Offline)') {
+      paymentSection = `<div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(255,179,71,.1);border:1px solid rgba(255,179,71,.3);text-align:center;font-size:.85rem;color:var(--amber);font-weight:700">💵 Offline payment selected</div>`;
+    } else {
+      paymentSection = `
+        <div style="margin-top:14px;font-size:.8rem;font-weight:600;text-align:center;margin-bottom:10px">Select payment mode</div>
+        <div style="display:flex;gap:10px">
+          <button onclick="processCustomerPayment('${b.id}', ${total}, 'online')" style="flex:1;padding:10px;border-radius:8px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.3);color:var(--cyan);font-weight:600;font-size:.8rem;cursor:pointer">💳 Pay Online (₹${total})</button>
+          <button onclick="processCustomerPayment('${b.id}', ${total}, 'offline')" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:var(--text-primary);font-weight:600;font-size:.8rem;cursor:pointer">💵 Pay Offline</button>
+        </div>`;
+    }
+
+    extraActions.style.display = 'block';
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.2)">
+        <div style="font-weight:700;margin-bottom:10px;color:var(--cyan)">💰 Final Price from Pro</div>
+        <div style="font-size:.8rem;display:flex;justify-content:space-between;margin-bottom:6px"><span>Travel</span><span>₹${travel}</span></div>
+        ${matsHtml}
+        <div style="font-size:.8rem;display:flex;justify-content:space-between;margin:8px 0"><span>Service</span><span>₹${service}</span></div>
+        <div style="border-top:1px dashed rgba(255,255,255,.15);padding-top:8px;display:flex;justify-content:space-between;font-weight:800;color:var(--cyan)"><span>Total</span><span>₹${total}</span></div>
+        ${paymentSection}
+      </div>`;
+  } else if (b.status === 'awaiting_completion') {
+    const num = parseInt((b.id || '').replace(/\D/g, '')) || 0;
+    const otp = b.completion_pin || String((num * 73 + 1234) % 10000).padStart(4, '0');
+    extraActions.style.display = 'block';
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(123,97,255,.08),rgba(0,245,255,.05));border:1px solid rgba(123,97,255,.3);text-align:center;width:100%;">
+        <div style="font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Service Completion PIN</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;letter-spacing:0.15em;color:var(--cyan)">${otp}</div>
+        <div style="font-size:.8rem;color:var(--text-primary);margin-top:6px">Share this PIN with your pro after payment to complete the job.</div>
+        ${b.payment === 'Paid (Online)' ? '<div style="margin-top:8px;font-size:.78rem;color:var(--green)">✅ Paid online</div>' : '<div style="margin-top:8px;font-size:.78rem;color:var(--amber)">💵 Offline payment</div>'}
+      </div>`;
   } else if (b.status === 'upcoming' || b.status === 'ongoing') {
     // Use DB-stored completion_pin; fall back to deterministic formula for legacy bookings
     const num = parseInt((b.id || '').replace(/\D/g, '')) || 0;
@@ -753,7 +850,36 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bdBackdro
 
 window.acceptBargainEst = async function(id) {
   await NSStore.acceptEstimate(id);
-  location.reload();
+  const b = BOOKINGS.find(x => x.id === id);
+  if (b) {
+    b.status = 'estimate_accepted';
+    const amt = b.counterBargain ?? b.bargainAmount ?? b.estimate?.total ?? b.rawAmount;
+    if (amt) {
+      b.rawAmount = amt;
+      b.amount = '₹' + amt;
+    }
+  }
+  const currentFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
+  renderBookingsTable(currentFilter);
+  openBookingDetail(id);
+  showToast('✅ Estimate accepted! Your pro can now see full details.', 'success');
+};
+
+window.confirmCustomerArrival = async function(id, arrived) {
+  if (typeof NSStore === 'undefined' || !NSStore.confirmCustomerArrival) return;
+  await NSStore.confirmCustomerArrival(id, arrived);
+  const b = BOOKINGS.find(x => x.id === id);
+  if (b) {
+    b.status = arrived ? 'arrival_confirmed' : 'arrival_disputed';
+    b.arrival_status = arrived ? 'customer_confirmed' : 'customer_declined';
+  }
+  const currentFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
+  renderBookingsTable(currentFilter);
+  openBookingDetail(id);
+  showToast(
+    arrived ? '✅ Arrival confirmed. Pro will submit final price.' : 'Pro notified — please confirm when they arrive.',
+    arrived ? 'success' : 'info'
+  );
 };
 
 window.promptBargain = async function(id) {
@@ -799,12 +925,19 @@ window.processCustomerPayment = async function(orderId, amount, mode) {
     showToast('Updating payment mode...', 'info');
     try {
       if (typeof NSStore !== 'undefined') {
-        await NSStore.updateOrderStatus(orderId, { payment: 'Pending (Offline)' });
+        if (NSStore.markOrderPaymentComplete) {
+          await NSStore.markOrderPaymentComplete(orderId, 'offline');
+        } else {
+          await NSStore.updateOrderStatus(orderId, { payment: 'Pending (Offline)', status: 'awaiting_completion' });
+        }
       }
       const b = BOOKINGS.find(x => x.id === orderId);
-      if (b) b.payment = 'Pending (Offline)';
+      if (b) {
+        b.payment = 'Pending (Offline)';
+        b.status = 'awaiting_completion';
+      }
       openBookingDetail(orderId);
-      showToast('Payment mode set to Offline', 'success');
+      showToast('Offline payment noted. Share your completion PIN with the pro.', 'success');
     } catch(e) {
       showToast('Failed to update payment mode', 'error');
     }
@@ -826,12 +959,19 @@ window.processCustomerPayment = async function(orderId, amount, mode) {
           showToast('Payment successful! Verifying...', 'info');
           try {
             if (typeof NSStore !== 'undefined') {
-              await NSStore.updateOrderStatus(orderId, { payment: 'Paid (Online)' });
+              if (NSStore.markOrderPaymentComplete) {
+                await NSStore.markOrderPaymentComplete(orderId, 'online');
+              } else {
+                await NSStore.updateOrderStatus(orderId, { payment: 'Paid (Online)', status: 'awaiting_completion' });
+              }
             }
             const b = BOOKINGS.find(x => x.id === orderId);
-            if (b) b.payment = 'Paid (Online)';
+            if (b) {
+              b.payment = 'Paid (Online)';
+              b.status = 'awaiting_completion';
+            }
             openBookingDetail(orderId);
-            showToast('✅ Payment Successful!', 'success');
+            showToast('✅ Payment successful! Your completion PIN is ready.', 'success');
           } catch(e) {
             showToast('Payment failed to update in database', 'error');
           }
@@ -1115,6 +1255,12 @@ function statusLabel(s) {
     estimated:          'Estimate Ready',
     bargaining:         'Bargaining',
     counter_bargaining: 'Counter Offer',
+    estimate_accepted:  'Estimate Accepted',
+    awaiting_arrival_confirm: 'Confirm Arrival',
+    arrival_disputed:   'Arrival Check',
+    arrival_confirmed:  'Pro at Site',
+    final_price_sent:   'Final Bill',
+    awaiting_completion:'Ready to Complete',
     upcoming:           'Ongoing',
     ongoing:            'Ongoing',
     completed:          'Completed',

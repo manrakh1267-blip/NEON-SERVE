@@ -1148,21 +1148,64 @@ const NSStore = (() => {
 
     
 
-    const finalAmount = order.bargainAmount !== null ? order.bargainAmount : (order.estimate?.total || order.amount);
-
-
+    const finalAmount =
+      order.bargainAmount !== null && order.bargainAmount !== undefined
+        ? order.bargainAmount
+        : order.counterBargain !== null && order.counterBargain !== undefined
+          ? order.counterBargain
+          : (order.estimate?.total || order.amount);
 
     return updateOrderStatus(orderId, {
-
-      status: 'ongoing',
-
-      amount: finalAmount
-
+      status: 'estimate_accepted',
+      amount: finalAmount,
     });
-
   }
 
+  async function markServicemanArrived(orderId) {
+    return updateOrderStatus(orderId, {
+      status: 'awaiting_arrival_confirm',
+      arrival_status: 'sm_claimed',
+    });
+  }
 
+  async function confirmCustomerArrival(orderId, arrived) {
+    if (arrived) {
+      return updateOrderStatus(orderId, {
+        status: 'arrival_confirmed',
+        arrival_status: 'customer_confirmed',
+      });
+    }
+    return updateOrderStatus(orderId, {
+      status: 'arrival_disputed',
+      arrival_status: 'customer_declined',
+    });
+  }
+
+  async function reconfirmServicemanAtSite(orderId) {
+    return updateOrderStatus(orderId, {
+      status: 'awaiting_arrival_confirm',
+      arrival_status: 'sm_reconfirmed',
+    });
+  }
+
+  async function submitFinalPrice(orderId, finalPriceData) {
+    const total = Number(finalPriceData?.total) || 0;
+    return updateOrderStatus(orderId, {
+      status: 'final_price_sent',
+      final_price: finalPriceData,
+      amount: total,
+      payment: 'Pending',
+    });
+  }
+
+  async function markOrderPaymentComplete(orderId, paymentMode) {
+    const payment =
+      paymentMode === 'online' ? 'Paid (Online)' : 'Pending (Offline)';
+    return updateOrderStatus(orderId, {
+      payment,
+      status: 'awaiting_completion',
+    });
+  }
 
   async function declineBargainAndReassign(orderId, smId, reason) {
 
@@ -2290,6 +2333,16 @@ const NSStore = (() => {
     submitCounterBargain,
 
     acceptEstimate,
+
+    markServicemanArrived,
+
+    confirmCustomerArrival,
+
+    reconfirmServicemanAtSite,
+
+    submitFinalPrice,
+
+    markOrderPaymentComplete,
 
     acceptJob,
 

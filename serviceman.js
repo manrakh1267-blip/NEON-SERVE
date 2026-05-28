@@ -285,6 +285,27 @@ function normalizeSpecKey(spec = '') {
   return String(spec).trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+const SM_CUSTOMER_REVEAL_STATUSES = new Set([
+  'estimate_accepted',
+  'awaiting_arrival_confirm',
+  'arrival_disputed',
+  'arrival_confirmed',
+  'final_price_sent',
+  'awaiting_completion',
+  'upcoming',
+  'ongoing',
+  'completed',
+]);
+
+function smCanViewCustomerDetails(job) {
+  if (job.type === 'Hostel Job' || job.type === 'PG Job') return true;
+  return SM_CUSTOMER_REVEAL_STATUSES.has(job.status);
+}
+
+function smTravelPrice() {
+  return 25;
+}
+
 async function refreshCommissionRateUI() {
   if (typeof NSStore === 'undefined' || typeof NSStore.getAdminSettings !== 'function') return;
   try {
@@ -396,6 +417,9 @@ async function initServicemanDashboard() {
           issue:    o.issue || '',
           pincode:  o.pincode || '',
           estimate: o.estimate,
+          final_price: o.final_price || null,
+          payment: o.payment || null,
+          arrival_status: o.arrival_status || null,
           type:     o.type || 'Standard',
           base_commission_percent: o.base_commission_percent ?? null,
           bargainAmount:  o.bargainAmount,
@@ -464,6 +488,7 @@ async function initServicemanDashboard() {
             issue:    o.issue || '',
             pincode:  o.pincode || '',
             estimate: o.estimate,
+            final_price: o.final_price || null,
             bargainAmount:  o.bargainAmount,
             counterBargain: o.counterBargain,
             rejectionLog:   o.rejectionLog || [],
@@ -471,6 +496,7 @@ async function initServicemanDashboard() {
             assignedAt:     o.assignedAt || null,
             completedAt:    o.completedAt || o.completed_at || null,
             payment:        o.payment || 'Pending',
+            arrival_status: o.arrival_status || null,
             base_commission_percent: o.base_commission_percent ?? null,
             completion_pin: o.completion_pin || null,
           };
@@ -813,6 +839,12 @@ function jobCardHTML(j) {
     </div>`
     : '';
 
+  const arrivalAlert = j.status === 'arrival_disputed'
+    ? `<div style="margin-top:8px;font-size:11px;color:#ff9999;background:rgba(255,77,77,0.12);border:1px solid rgba(255,77,77,0.35);padding:6px 10px;border-radius:6px;line-height:1.4;">
+        Customer declined that you arrived at the problem site. Are you at the problem site?
+      </div>`
+    : '';
+
   return `
   <div class="job-card" id="jcard-${j.id}">
     <div class="job-card-head">
@@ -827,6 +859,7 @@ function jobCardHTML(j) {
     </div>
     ${freeCommBadge}
     ${commissionBadge}
+    ${arrivalAlert}
     <div class="job-card-actions">${actions}</div>
   </div>`;
 }
@@ -871,6 +904,24 @@ function jobActions(j) {
   }
   if (j.status === 'bargaining') {
     return `<button class="btn btn-accept" data-action="detail" data-id="${j.id}">Review Offer</button>`;
+  }
+  if (j.status === 'estimate_accepted') {
+    return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">📍 Arrived at Home</button>`;
+  }
+  if (j.status === 'awaiting_arrival_confirm') {
+    return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}" disabled style="opacity:0.7">⏳ Waiting for customer…</button>`;
+  }
+  if (j.status === 'arrival_disputed') {
+    return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">📍 I'm at the Site</button>`;
+  }
+  if (j.status === 'arrival_confirmed') {
+    return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">💰 Submit Final Price</button>`;
+  }
+  if (j.status === 'final_price_sent') {
+    return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}" disabled style="opacity:0.7">⏳ Awaiting payment</button>`;
+  }
+  if (j.status === 'awaiting_completion') {
+    return `<button class="btn btn-complete" data-action="complete" data-id="${j.id}">✔ Complete (Enter PIN)</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
   }
   if (j.status === 'upcoming') {
     return `<button class="btn btn-primary" data-action="start" data-id="${j.id}">▶ Start Job</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
@@ -949,6 +1000,15 @@ function attachJobActions() {
         showToast(`▶ Job started! Status is now ongoing.`, 'info');
         renderJobs(); renderTodayJobs();
       } else if (action === 'complete') {
+        if (job.status === 'final_price_sent') {
+          showToast('Customer must pay first. You will get the PIN after payment.', 'error');
+          return;
+        }
+        if (!['awaiting_completion', 'ongoing', 'upcoming'].includes(job.status)) {
+          showToast('Complete this job from Details after customer payment.', 'info');
+          openJobModal(id);
+          return;
+        }
         const expectedOTP = job.completion_pin || String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
         const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
         
@@ -994,6 +1054,70 @@ document.querySelectorAll('.jf-tab').forEach(tab => {
 // Must be called AFTER all tab/filter listeners are attached above
 initServicemanDashboard();
 
+function buildFinalPriceFormHTML() {
+  const travel = smTravelPrice();
+  return `
+    <div id="final-price-form" style="margin-top:16px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+      <h4 style="margin-bottom:12px;font-size:0.9rem">Final Price Breakdown</h4>
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:0.85rem">
+        <span>Travel (fixed)</span><strong>₹${travel}</strong>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-s);margin-bottom:8px">Materials used</div>
+      <div id="fp-materials-list"></div>
+      <button type="button" class="btn btn-ghost" id="fp-add-material" style="width:100%;margin:8px 0;font-size:0.8rem">+ Add material</button>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:0.85rem;align-items:center">
+        <span>Service price (₹)</span>
+        <input type="number" id="fp-service" min="0" placeholder="0" style="width:90px;padding:6px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff">
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;font-weight:700">
+        <span>Total</span><span id="fp-total-preview" style="color:var(--cyan)">₹${travel}</span>
+      </div>
+    </div>`;
+}
+
+function initFinalPriceForm() {
+  const list = document.getElementById('fp-materials-list');
+  if (!list) return;
+  const addRow = () => {
+    const row = document.createElement('div');
+    row.className = 'fp-mat-row';
+    row.style.cssText = 'display:grid;grid-template-columns:1.2fr 0.7fr 0.9fr auto;gap:6px;margin-bottom:8px;align-items:center';
+    row.innerHTML = `
+      <input type="text" class="fp-mat-name" placeholder="Material name" style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;font-size:0.75rem">
+      <input type="number" class="fp-mat-price" min="0" placeholder="₹" style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;font-size:0.75rem">
+      <input type="text" class="fp-mat-warranty" placeholder="Warranty" style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;font-size:0.75rem">
+      <button type="button" class="btn btn-reject fp-mat-remove" style="padding:4px 8px;font-size:0.7rem">✕</button>`;
+    row.querySelector('.fp-mat-remove').onclick = () => { row.remove(); updateFinalPricePreview(); };
+    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateFinalPricePreview));
+    list.appendChild(row);
+    updateFinalPricePreview();
+  };
+  document.getElementById('fp-add-material')?.addEventListener('click', addRow);
+  document.getElementById('fp-service')?.addEventListener('input', updateFinalPricePreview);
+  addRow();
+}
+
+function collectFinalPriceData() {
+  const travel = smTravelPrice();
+  const materials = [];
+  document.querySelectorAll('#fp-materials-list .fp-mat-row').forEach(row => {
+    const name = row.querySelector('.fp-mat-name')?.value?.trim();
+    const price = parseFloat(row.querySelector('.fp-mat-price')?.value || 0) || 0;
+    const warranty = row.querySelector('.fp-mat-warranty')?.value?.trim() || '';
+    if (name || price > 0) materials.push({ name: name || 'Material', price, warranty });
+  });
+  const service = parseFloat(document.getElementById('fp-service')?.value || 0) || 0;
+  const materialTotal = materials.reduce((s, m) => s + m.price, 0);
+  const total = travel + materialTotal + service;
+  return { travel, materials, service, materialTotal, total };
+}
+
+function updateFinalPricePreview() {
+  const el = document.getElementById('fp-total-preview');
+  if (!el) return;
+  el.textContent = '₹' + collectFinalPriceData().total.toFixed(2);
+}
+
 /* ── 9. JOB MODAL ── */
 window.openJobModal = function(id) {
   const j = JOBS.find(x => x.id === id);
@@ -1020,19 +1144,32 @@ window.openJobModal = function(id) {
      amountHtml = `<span class="modal-row-val" style="color:var(--amber);font-weight:700">₹${j.bargainAmount} (Customer Offer)</span>`;
   } else if (j.status === 'counter_bargaining') {
      amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${j.counterBargain} (Your Counter-Offer)</span>`;
+  } else if (['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed'].includes(j.status)) {
+     amountHtml = `<span class="modal-row-val" style="color:var(--green);font-weight:700">₹${j.amount || j.estimate?.total || 0} (Agreed)</span>`;
+  } else if (j.status === 'final_price_sent' || j.status === 'awaiting_completion') {
+     const tot = j.final_price?.total || j.amount || 0;
+     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${tot} (Final)</span>`;
   } else {
      amountHtml = `<span class="modal-row-val" style="color:var(--green);font-weight:700">₹${j.amount}</span>`;
   }
 
+  const canSeeCustomer = smCanViewCustomerDetails(j);
+  const customerHtml = canSeeCustomer
+    ? `<span class="modal-row-val">👤 ${j.customer} · ${j.phone}</span>`
+    : `<span class="modal-row-val" style="color:var(--text-s)">🔒 Shown after customer accepts your estimate</span>`;
+  const addressHtml = canSeeCustomer
+    ? `<span class="modal-row-val">📍 ${j.address}</span>`
+    : `<span class="modal-row-val" style="color:var(--text-s)">🔒 Full address after estimate is accepted</span>`;
+
   document.getElementById('modal-body').innerHTML = `
     ${rejLogHtml}
-    <div class="modal-row"><span class="modal-row-label">Customer</span><span class="modal-row-val">👤 ${j.customer} · ${j.phone}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Customer</span>${customerHtml}</div>
     <div class="modal-row"><span class="modal-row-label">Service</span><span class="modal-row-val" style="display:flex;align-items:center;gap:8px;">${smIconHTML(j.service.split(" — ")[0] || "", "24px")} <span>${j.service}</span></span></div>
-    <div class="modal-row"><span class="modal-row-label">Address</span><span class="modal-row-val">📍 ${j.address}</span></div>
+    <div class="modal-row"><span class="modal-row-label">Address</span>${addressHtml}</div>
     <div class="modal-row"><span class="modal-row-label">Date & Time</span><span class="modal-row-val">📅 ${j.date} at ${j.time}</span></div>
     <div class="modal-row"><span class="modal-row-label">Amount</span>${amountHtml}</div>
     <div class="modal-row"><span class="modal-row-label">Status</span><span class="badge-pill ${statusBadge(j.status)}">${statusLabel(j.status)}</span></div>
-    ${(j.status === 'ongoing' || j.status === 'completed' || j.status === 'upcoming') && j.payment ? `<div class="modal-row"><span class="modal-row-label">Payment Mode</span><span class="modal-row-val" style="color:${j.payment.includes('Paid (Online)') ? 'var(--green)' : 'var(--amber)'};font-weight:700">${j.payment.includes('Paid (Online)') ? '💳 Paid Online (No Cash)' : '💵 Collect Cash/Offline'}</span></div>` : ''}
+    ${(j.status === 'ongoing' || j.status === 'completed' || j.status === 'upcoming' || j.status === 'awaiting_completion' || j.status === 'final_price_sent') && j.payment ? `<div class="modal-row"><span class="modal-row-label">Payment</span><span class="modal-row-val" style="color:${j.payment.includes('Paid (Online)') ? 'var(--green)' : 'var(--amber)'};font-weight:700">${j.payment.includes('Paid (Online)') ? '💳 Paid Online' : (j.payment.includes('Offline') ? '💵 Offline' : j.payment)}</span></div>` : ''}
     <div class="modal-row"><span class="modal-row-label">Note</span><span class="modal-row-val" style="color:var(--text-s)">${j.note}</span></div>
   `;
   const actDiv = document.getElementById('modal-actions');
@@ -1125,8 +1262,8 @@ window.openJobModal = function(id) {
     const a = makeBtn('btn-primary','Accept Offer'); 
     a.onclick = async () => { 
       await NSStore.acceptEstimate(j.id);
-      j.status = 'upcoming'; j.amount = j.bargainAmount;
-      closeModal(); renderJobs(); showToast(`Offer accepted! Job is upcoming.`, 'success');
+      j.status = 'estimate_accepted'; j.amount = j.bargainAmount;
+      closeModal(); renderJobs(); showToast(`Offer accepted! Customer details are now visible.`, 'success');
     };
     const c = makeBtn('btn-secondary', 'Counter Bargain');
     c.onclick = async () => {
@@ -1154,6 +1291,72 @@ window.openJobModal = function(id) {
       closeModal(); renderJobs(); showToast('Job declined and reassigned.', 'error');
     };
     actDiv.append(a, c, r);
+  } else if (j.status === 'estimate_accepted') {
+    const arr = makeBtn('btn-primary', '📍 Arrived at Home');
+    arr.onclick = async () => {
+      await NSStore.markServicemanArrived(j.id);
+      j.status = 'awaiting_arrival_confirm';
+      j.arrival_status = 'sm_claimed';
+      closeModal(); renderJobs();
+      showToast('Customer will confirm your arrival.', 'info');
+    };
+    actDiv.append(arr);
+  } else if (j.status === 'awaiting_arrival_confirm') {
+    const wait = makeBtn('btn-ghost', 'Waiting for customer…');
+    wait.disabled = true;
+    actDiv.append(wait);
+  } else if (j.status === 'arrival_disputed') {
+    document.getElementById('modal-body').innerHTML += `
+      <div style="margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,77,77,0.1);border:1px solid rgba(255,77,77,0.3);font-size:0.82rem;color:#ff9999">
+        Customer declined that you arrived at the problem site. Tap below if you are at the site.
+      </div>`;
+    const again = makeBtn('btn-primary', "Yes, I'm at the Problem Site");
+    again.onclick = async () => {
+      await NSStore.reconfirmServicemanAtSite(j.id);
+      j.status = 'awaiting_arrival_confirm';
+      closeModal(); renderJobs();
+      showToast('Sent again for customer confirmation.', 'info');
+    };
+    actDiv.append(again);
+  } else if (j.status === 'arrival_confirmed') {
+    document.getElementById('modal-body').innerHTML += buildFinalPriceFormHTML();
+    initFinalPriceForm();
+    const sub = makeBtn('btn-primary', 'Submit Final Price');
+    sub.onclick = async () => {
+      const fp = collectFinalPriceData();
+      if (fp.total <= smTravelPrice()) {
+        showToast('Add service price and/or materials.', 'error');
+        return;
+      }
+      await NSStore.submitFinalPrice(j.id, fp);
+      j.status = 'final_price_sent';
+      j.final_price = fp;
+      j.amount = fp.total;
+      j.payment = 'Pending';
+      closeModal(); renderJobs();
+      showToast(`Final price ₹${fp.total.toFixed(2)} sent to customer.`, 'success');
+    };
+    actDiv.append(sub);
+  } else if (j.status === 'final_price_sent') {
+    const wait = makeBtn('btn-ghost', 'Awaiting customer payment…');
+    wait.disabled = true;
+    actDiv.append(wait);
+  } else if (j.status === 'awaiting_completion') {
+    const c = makeBtn('btn-complete', '✔ Complete with Customer PIN');
+    c.onclick = async () => {
+      const expectedOTP = j.completion_pin || String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+      const inputOTP = prompt('Ask the customer for their 4-digit completion PIN:');
+      if (!inputOTP) return;
+      if (inputOTP !== expectedOTP) {
+        showToast('❌ Incorrect PIN. Try again.', 'error');
+        return;
+      }
+      await NSStore.updateOrderStatus(j.id, { status: 'completed' });
+      j.status = 'completed';
+      closeModal(); renderJobs();
+      showToast(`🎉 Job completed! ₹${j.amount} earned!`, 'success');
+    };
+    actDiv.append(c);
   } else if (j.status === 'upcoming') {
     const s = makeBtn('btn-primary','▶ Start Job'); 
     s.onclick = async () => { 
@@ -2653,8 +2856,24 @@ function statusClass(s) {
 function statusBadge(s) { return statusClass(s); }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function statusLabel(s) {
-  const labels = { upcoming: 'Ongoing', ongoing: 'In Progress', pending: 'Pending', completed: 'Completed', cancelled: 'Cancelled', bargaining: 'Bargaining', assigned: 'Assigned' };
-  return labels[s] || cap(s);
+  const labels = {
+    upcoming: 'Ongoing',
+    ongoing: 'In Progress',
+    pending: 'Pending',
+    completed: 'Completed',
+    cancelled: 'Cancelled',
+    bargaining: 'Bargaining',
+    assigned: 'Assigned',
+    estimate_accepted: 'Estimate Accepted',
+    awaiting_arrival_confirm: 'Awaiting Arrival',
+    arrival_disputed: 'Arrival Disputed',
+    arrival_confirmed: 'At Site',
+    final_price_sent: 'Final Price Sent',
+    awaiting_completion: 'Ready to Complete',
+    estimated: 'Estimate Sent',
+    counter_bargaining: 'Counter Offer',
+  };
+  return labels[s] || cap(s.replace(/_/g, ' '));
 }
 function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 
