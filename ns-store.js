@@ -2084,6 +2084,56 @@ const NSStore = (() => {
     return !error;
   }
 
+  async function submitCustomerReview(reviewData) {
+    const { error } = await supabase
+      .from('customer_reviews')
+      .upsert([{
+        ...reviewData,
+        updated_at: new Date().toISOString()
+      }], { onConflict: 'order_id' });
+    if (error) {
+      console.error('Error saving customer review:', error);
+      return false;
+    }
+    return true;
+  }
+
+  async function getCustomerReviews() {
+    const { data, error } = await supabase
+      .from('customer_reviews')
+      .select('*')
+      .order('submitted_at', { ascending: false });
+    if (error) {
+      console.error('Error fetching customer reviews:', error);
+      return [];
+    }
+    return data || [];
+  }
+
+  async function getServicemanReviewSummary(smId) {
+    if (!smId) return { averageScore: 0, totalReviews: 0, lowScoreCount: 0, isSafe: true };
+    const { data, error } = await supabase
+      .from('customer_reviews')
+      .select('safety_score')
+      .eq('sm_id', smId);
+    if (error || !data) {
+      return { averageScore: 0, totalReviews: 0, lowScoreCount: 0, isSafe: true };
+    }
+    const totalReviews = data.length;
+    if (!totalReviews) {
+      return { averageScore: 0, totalReviews: 0, lowScoreCount: 0, isSafe: true };
+    }
+    const sum = data.reduce((s, r) => s + Number(r.safety_score || 0), 0);
+    const averageScore = sum / totalReviews;
+    const lowScoreCount = data.filter(r => Number(r.safety_score || 0) < 5).length;
+    return {
+      averageScore,
+      totalReviews,
+      lowScoreCount,
+      isSafe: averageScore >= 5
+    };
+  }
+
   /* ═══════════════════════════════════════════════════════════
      NEON MITRS
   ═══════════════════════════════════════════════════════════ */
@@ -2291,6 +2341,9 @@ const NSStore = (() => {
     authenticateEmployee,
     markOrderFeedbackDone,
     approveOrderFeedback,
+    submitCustomerReview,
+    getCustomerReviews,
+    getServicemanReviewSummary,
   };
 
 

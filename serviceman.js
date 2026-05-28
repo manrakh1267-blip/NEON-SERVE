@@ -686,11 +686,30 @@ async function revealOverview() {
   setEl('stat-today', String(todayEarnings));
   setEl('stat-today-trend', todayEarnings > 0 ? `+₹${todayEarnings.toLocaleString('en-IN')} today` : 'No completed earning today');
 
-  // SM rating from session
-  if (SM_USER?.rating !== undefined) {
-    setEl('ov-rating', '⭐ ' + SM_USER.rating);
-    setEl('stat-rating', String(SM_USER.rating));
-  } else {
+  // Safety score from customer reviews (out of 8)
+  try {
+    if (typeof NSStore !== 'undefined' && typeof NSStore.getServicemanReviewSummary === 'function' && SM_USER?.id) {
+      const reviewSummary = await NSStore.getServicemanReviewSummary(SM_USER.id);
+      const avg = Number(reviewSummary.averageScore || 0);
+      setEl('stat-rating', reviewSummary.totalReviews ? avg.toFixed(2) : '--');
+      setEl('ov-rating', reviewSummary.totalReviews ? `${avg.toFixed(2)}/8` : 'No review score');
+      const ratingTrendEl = document.getElementById('stat-rating-trend');
+      if (ratingTrendEl) {
+        if (!reviewSummary.totalReviews) {
+          ratingTrendEl.textContent = 'No customer reviews yet';
+          ratingTrendEl.className = 'stat-trend neutral';
+        } else if (reviewSummary.isSafe) {
+          ratingTrendEl.textContent = `Safe (>=5). ${reviewSummary.totalReviews} reviews`;
+          ratingTrendEl.className = 'stat-trend up';
+        } else {
+          ratingTrendEl.textContent = `Risk (<5). ${reviewSummary.lowScoreCount} low-score reviews`;
+          ratingTrendEl.className = 'stat-trend down';
+        }
+      }
+    } else {
+      setEl('stat-rating', '--');
+    }
+  } catch (e) {
     setEl('stat-rating', '--');
   }
 

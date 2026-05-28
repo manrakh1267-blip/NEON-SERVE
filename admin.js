@@ -3784,6 +3784,34 @@ async function renderSupportTeam() {
       </tr>`;
     }).join('');
   }
+
+  const reviewsTbody = document.getElementById('tbody-customer-reviews');
+  if (reviewsTbody) {
+    const reviews = await NSStore.getCustomerReviews();
+    if (!reviews.length) {
+      reviewsTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 18px; color: var(--text-s);">No customer reviews submitted yet</td></tr>';
+    } else {
+      reviewsTbody.innerHTML = reviews.slice(0, 200).map(r => {
+        const score = Number(r.safety_score || 0);
+        const low = score < 5;
+        const submitted = r.submitted_at ? new Date(r.submitted_at).toLocaleString() : '—';
+        const scoreStyle = low
+          ? 'color:#ff6b6b;font-weight:800;'
+          : 'color:var(--green);font-weight:800;';
+        const statusHtml = low
+          ? '<span class="adm-badge" style="background:rgba(255,77,77,0.18);color:#ff6b6b;border:1px solid rgba(255,77,77,0.35);">Below Safe</span>'
+          : '<span class="adm-badge adm-badge-green">Safe</span>';
+        return `<tr style="${low ? 'background:rgba(255,77,77,0.06);' : ''}">
+          <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${r.order_id || '—'}</td>
+          <td>${r.sm_name || r.sm_id || '—'}</td>
+          <td>${r.customer_name || r.customer_id || '—'}</td>
+          <td style="${scoreStyle}">${score.toFixed(2)}</td>
+          <td>${statusHtml}</td>
+          <td style="font-size:0.85rem;color:var(--text-s);">${submitted}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
 }
 
 window.approveSupportFeedback = async function(orderId) {
