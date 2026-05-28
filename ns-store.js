@@ -881,37 +881,62 @@ const NSStore = (() => {
       console.warn("Failed to check category commission", e);
     }
 
-    // 3. Issue + Pincode specific commission override (highest priority)
+    // 3. Issue + Pincode commission — locked on this order at booking time
     try {
       const serviceName = (data.service || '').trim();
       const issueName = String(data.issue || '').replace(/^Other:\s*/i, '').trim();
       const pinCode = String(data.pincode || '').trim();
-      if (serviceName && issueName) {
-        let rule = null;
-        if (/^\d{6}$/.test(pinCode)) {
-          const { data: exactRule } = await supabase
-            .from('issue_commission_rules')
-            .select('commission_percent')
-            .eq('category_name', serviceName)
-            .ilike('issue_name', issueName)
-            .eq('pincode', pinCode)
-            .limit(1)
-            .maybeSingle();
-          rule = exactRule || null;
+      const norm = (s) => String(s || '').trim().toLowerCase();
+      const normIssue = (s) => norm(s).replace(/^other:\s*/, '');
+      const isStandardIssueRule = (name) => {
+        const n = norm(name);
+        return n === 'standard' || n === 'default' || n === 'all' || n === '*';
+      };
+
+      if (serviceName) {
+        const { data: categoryRules } = await supabase
+          .from('issue_commission_rules')
+          .select('issue_name, pincode, commission_percent')
+          .eq('category_name', serviceName);
+
+        const rules = categoryRules || [];
+        const issue = normIssue(issueName);
+        const pin = pinCode;
+        let matchedPercent = null;
+
+        if (issue && rules.length) {
+          const pick = (rule) =>
+            rule && rule.commission_percent !== undefined && rule.commission_percent !== null
+              ? parseFloat(rule.commission_percent)
+              : null;
+
+          const exactIssueForPin = rules.find(
+            (r) => normIssue(r.issue_name) === issue && String(r.pincode || '').trim() === pin
+          );
+          matchedPercent = pick(exactIssueForPin);
+          if (matchedPercent === null) {
+            const exactIssueStandard = rules.find(
+              (r) => normIssue(r.issue_name) === issue && !String(r.pincode || '').trim()
+            );
+            matchedPercent = pick(exactIssueStandard);
+          }
         }
-        if (!rule) {
-          const { data: standardRule } = await supabase
-            .from('issue_commission_rules')
-            .select('commission_percent')
-            .eq('category_name', serviceName)
-            .ilike('issue_name', issueName)
-            .is('pincode', null)
-            .limit(1)
-            .maybeSingle();
-          rule = standardRule || null;
+
+        if (matchedPercent === null && rules.length) {
+          const categoryStandardForPin = rules.find(
+            (r) => isStandardIssueRule(r.issue_name) && String(r.pincode || '').trim() === pin
+          );
+          matchedPercent = pick(categoryStandardForPin);
         }
-        if (rule && rule.commission_percent !== undefined && rule.commission_percent !== null) {
-          baseRate = parseFloat(rule.commission_percent);
+        if (matchedPercent === null && rules.length) {
+          const categoryStandard = rules.find(
+            (r) => isStandardIssueRule(r.issue_name) && !String(r.pincode || '').trim()
+          );
+          matchedPercent = pick(categoryStandard);
+        }
+
+        if (matchedPercent !== null) {
+          baseRate = matchedPercent;
         }
       }
     } catch (e) {

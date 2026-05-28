@@ -211,6 +211,18 @@ function resolveJobCommissionRate(job) {
 }
 
 function resolveJobCommissionDetails(job) {
+  const locked =
+    job.base_commission_percent !== undefined &&
+    job.base_commission_percent !== null &&
+    job.base_commission_percent !== '';
+  if (locked) {
+    return {
+      rate: Number(job.base_commission_percent),
+      source: 'booking',
+      isIssueSpecific: false,
+    };
+  }
+
   const fallbackRate = Number(job.base_commission_percent || 0);
   const category = parseJobCategory(job);
   const issue = parseJobIssue(job);
@@ -770,12 +782,24 @@ function renderJobs() {
   attachJobActions();
 }
 
+function jobNeonServeTakeAmount(job) {
+  const rate = resolveJobCommissionRate(job);
+  return Math.round(((Number(job.amount) || 0) * (rate / 100)) * 100) / 100;
+}
+
+function jobCommissionBadgeText(job) {
+  const amount = Number(job.amount) || 0;
+  const neonCut = jobNeonServeTakeAmount(job);
+  if (amount > 0) {
+    return `As per commission for this issue — NeonServe takes ₹${neonCut.toFixed(2)}`;
+  }
+  return 'As per commission for this issue (NeonServe fee on final amount)';
+}
+
 function jobCardHTML(j) {
   const actions = jobActions(j);
   const isStandard = j.type !== 'Hostel Job' && j.type !== 'PG Job';
   const freeJobs = SM_USER.free_commission_jobs || 0;
-  const rate = resolveJobCommissionRate(j);
-  const neonCut = Math.round(((j.amount || 0) * (rate / 100)) * 100) / 100;
   
   let freeCommBadge = '';
   if (isStandard && freeJobs > 0) {
@@ -785,7 +809,7 @@ function jobCardHTML(j) {
   }
   const commissionBadge = isStandard
     ? `<div style="margin-top:8px;font-size:11px;color:var(--amber);background:rgba(255,179,71,0.1);border:1px solid rgba(255,179,71,0.25);padding:4px 8px;border-radius:6px;display:inline-block;font-weight:600;">
-      NeonServe Fee: ${Number(rate || 0).toFixed(2)}%${j.amount ? ` (₹${neonCut.toFixed(2)})` : ''}
+      ${jobCommissionBadgeText(j)}
     </div>`
     : '';
 
