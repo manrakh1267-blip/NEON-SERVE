@@ -3615,6 +3615,69 @@ window.adminMarkReviewedFromModal = async function() {
     });
   }
 
+  function initFinancialSectionTabs() {
+    const panel = document.getElementById('panel-fin-settings');
+    if (!panel) return;
+
+    const cards = [...panel.querySelectorAll(':scope > .adm-card')];
+    if (!cards.length) return;
+
+    let tabsRow = document.getElementById('fin-section-tabs');
+    if (!tabsRow) {
+      tabsRow = document.createElement('div');
+      tabsRow.id = 'fin-section-tabs';
+      tabsRow.style.cssText = [
+        'display:flex',
+        'gap:8px',
+        'flex-wrap:wrap',
+        'margin-bottom:14px',
+        'padding:10px',
+        'border:1px solid rgba(255,255,255,0.08)',
+        'border-radius:12px',
+        'background:rgba(255,255,255,0.02)'
+      ].join(';');
+      panel.insertBefore(tabsRow, cards[0]);
+    }
+
+    if (tabsRow.dataset.ready === '1') return;
+
+    cards.forEach((card, idx) => {
+      const title = card.querySelector('.adm-card-title')?.textContent?.trim() || `Section ${idx + 1}`;
+      card.dataset.finSection = String(idx);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'adm-btn';
+      btn.textContent = title;
+      btn.dataset.finSectionTarget = String(idx);
+      btn.style.cssText = 'padding:6px 12px;font-size:.78rem;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:var(--adm-text-muted);';
+      tabsRow.appendChild(btn);
+    });
+
+    const setActiveSection = (target) => {
+      cards.forEach(card => {
+        card.style.display = card.dataset.finSection === target ? '' : 'none';
+      });
+      [...tabsRow.querySelectorAll('[data-fin-section-target]')].forEach(btn => {
+        const active = btn.dataset.finSectionTarget === target;
+        btn.style.background = active ? 'linear-gradient(135deg,#00f5ff,#00ff88)' : 'rgba(255,255,255,0.04)';
+        btn.style.color = active ? '#050810' : 'var(--adm-text-muted)';
+        btn.style.borderColor = active ? 'transparent' : 'rgba(255,255,255,0.14)';
+        btn.style.fontWeight = active ? '700' : '500';
+      });
+    };
+
+    tabsRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fin-section-target]');
+      if (!btn) return;
+      setActiveSection(btn.dataset.finSectionTarget);
+    });
+
+    setActiveSection('0');
+    tabsRow.dataset.ready = '1';
+  }
+
+  initFinancialSectionTabs();
   document.getElementById('anav-fin-settings')?.addEventListener('click', loadSettings);
 })();
 
