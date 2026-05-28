@@ -2934,10 +2934,18 @@ window.adminMarkReviewedFromModal = async function() {
     
     try {
       const promises = [];
+      const commissionsPayload = {};
+      const defaultRateInput = document.getElementById('fin-comm-default');
+      const defaultRate = parseFloat(defaultRateInput?.value);
+      if (!isNaN(defaultRate)) {
+        commissionsPayload.default = defaultRate;
+      }
+
       document.querySelectorAll('.fin-comm-input').forEach(inp => {
         const cat = inp.dataset.cat;
         const val = parseFloat(inp.value);
         if (!isNaN(val)) {
+          commissionsPayload[cat] = val;
           promises.push(
             NSStore.supabase
               .from('category_commissions')
@@ -2949,6 +2957,11 @@ window.adminMarkReviewedFromModal = async function() {
       const results = await Promise.all(promises);
       const errors = results.filter(r => r.error);
       if (errors.length > 0) throw new Error("Some commissions failed to save");
+
+      if (Object.keys(commissionsPayload).length > 0 && typeof NSStore.updateAdminSettings === 'function') {
+        const ok = await NSStore.updateAdminSettings('commissions', commissionsPayload);
+        if (!ok) throw new Error("Failed to sync commission settings");
+      }
 
       showToast('Commission rates saved to database!', 'success');
       await loadSettings();

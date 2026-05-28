@@ -162,6 +162,33 @@ function setEl(id, text) {
   if (el) el.textContent = text;
 }
 
+function normalizeSpecKey(spec = '') {
+  return String(spec).trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+async function refreshCommissionRateUI() {
+  if (typeof NSStore === 'undefined' || typeof NSStore.getAdminSettings !== 'function') return;
+  try {
+    const settings = await NSStore.getAdminSettings();
+    const commissions = settings.commissions || {};
+    const mySpec = SM_USER?.spec || '';
+    const specKey = normalizeSpecKey(mySpec);
+
+    let myRate = commissions[mySpec];
+    if (myRate === undefined) {
+      const matchedKey = Object.keys(commissions).find(k => normalizeSpecKey(k) === specKey);
+      if (matchedKey) myRate = commissions[matchedKey];
+    }
+    if (myRate === undefined) myRate = commissions.default;
+    if (myRate === undefined) myRate = 3;
+
+    const rateEl = document.getElementById('earn-my-comm-rate');
+    if (rateEl) rateEl.textContent = myRate + '%';
+  } catch (e) {
+    console.warn('Failed to refresh commission rate UI', e);
+  }
+}
+
 /* ── 3. JOBS DATA — live from NSStore ── */
 const SM_USER = JSON.parse(localStorage.getItem('ns_sm_user') || 'null');
 let JOBS = [];
@@ -304,6 +331,23 @@ async function initServicemanDashboard() {
           if (!document.getElementById('job-modal-backdrop').hidden && document.getElementById('jm-id').textContent === mapped.id) {
             openJobModal(mapped.id);
           }
+        }
+      })
+      .subscribe();
+  }
+
+  // Real-time listener for admin commission updates
+  if (typeof NSStore !== 'undefined' && NSStore.supabase && !window.nsCommissionChannelSubscribed) {
+    window.nsCommissionChannelSubscribed = true;
+    NSStore.supabase
+      .channel('serviceman-commission-settings')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, payload => {
+        if (payload?.new?.id === 'commissions' || payload?.old?.id === 'commissions') {
+          refreshCommissionRateUI();
+          if (document.querySelector('[data-panel="earnings"]')?.classList.contains('active')) {
+            renderTransactions();
+          }
+          showToast('Commission rate updated by admin', 'info');
         }
       })
       .subscribe();
@@ -1110,17 +1154,7 @@ function renderTransactions() {
         setEl('earn-pg-count', smData.pg_jobs_completed || 0);
       }
     });
-    // Fetch commission rate for this serviceman's category
-    if (NSStore.getAdminSettings) {
-      NSStore.getAdminSettings().then(settings => {
-        const commissions = settings.commissions || {};
-        const mySpec = SM_USER.spec || '';
-        // Try exact category match, then default
-        const myRate = commissions[mySpec] !== undefined ? commissions[mySpec] : (commissions['default'] || 3);
-        const rateEl = document.getElementById('earn-my-comm-rate');
-        if (rateEl) rateEl.textContent = myRate + '%';
-      });
-    }
+    refreshCommissionRateUI();
   }
   
   // Compute chart total
