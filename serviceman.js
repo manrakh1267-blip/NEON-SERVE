@@ -391,6 +391,7 @@ async function initServicemanDashboard() {
           rejectionLog:   o.rejectionLog || [],
           cancelReason:   o.cancelReason || null,
           assignedAt:     o.assignedAt || null,
+          completedAt:    o.completedAt || o.completed_at || null,
           completion_pin: o.completion_pin || null,
         });
       });
@@ -456,6 +457,7 @@ async function initServicemanDashboard() {
             rejectionLog:   o.rejectionLog || [],
             cancelReason:   o.cancelReason || null,
             assignedAt:     o.assignedAt || null,
+            completedAt:    o.completedAt || o.completed_at || null,
             payment:        o.payment || 'Pending',
             base_commission_percent: o.base_commission_percent ?? null,
             completion_pin: o.completion_pin || null,
@@ -669,15 +671,28 @@ async function revealOverview() {
   const activeJobs    = JOBS.filter(j => !['completed','cancelled'].includes(j.status)).length;
   const pendingAcc    = JOBS.filter(j => j.status === 'assigned').length;
   const totalEarned   = JOBS.filter(j => j.status === 'completed').reduce((s, j) => s + (j.amount || 0), 0);
+  const cancelledJobs = JOBS.filter(j => j.status === 'cancelled').length;
+  const todayEarnings = JOBS.filter(j => j.status === 'completed' && isSameDay(getJobDate(j), new Date()))
+    .reduce((s, j) => s + (j.amount || 0), 0);
 
   setEl('ov-total-jobs',     String(totalJobs));
   setEl('ov-completed-jobs', String(completedJobs));
   setEl('ov-active-jobs',    String(activeJobs));
   setEl('ov-pending-count',  String(pendingAcc));
   setEl('ov-earnings',       '₹' + totalEarned.toLocaleString('en-IN'));
+  setEl('ms-jobs', String(totalJobs));
+  setEl('ms-done', String(completedJobs));
+  setEl('ms-cancelled', String(cancelledJobs));
+  setEl('stat-today', String(todayEarnings));
+  setEl('stat-today-trend', todayEarnings > 0 ? `+₹${todayEarnings.toLocaleString('en-IN')} today` : 'No completed earning today');
 
   // SM rating from session
-  if (SM_USER?.rating !== undefined) setEl('ov-rating', '⭐ ' + SM_USER.rating);
+  if (SM_USER?.rating !== undefined) {
+    setEl('ov-rating', '⭐ ' + SM_USER.rating);
+    setEl('stat-rating', String(SM_USER.rating));
+  } else {
+    setEl('stat-rating', '--');
+  }
 
   renderTodayJobs();
   if (typeof renderTransactions === 'function') renderTransactions();
@@ -1212,6 +1227,24 @@ const EARN_DATA = {
 let earningsChart;
 window.__chartBuilt = false;
 
+function getJobDate(job) {
+  const candidates = [job?.completedAt, job?.assignedAt, job?.date];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    if (raw instanceof Date && !isNaN(raw.getTime())) return raw;
+    const parsed = new Date(raw);
+    if (!isNaN(parsed.getTime())) return parsed;
+  }
+  return null;
+}
+
+function isSameDay(a, b) {
+  return a && b &&
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+}
+
 function buildChart(period = 30) {
   const d = EARN_DATA[period];
   document.getElementById('chart-total-label').textContent = `${d.total} this period`;
@@ -1261,11 +1294,10 @@ function renderTransactions() {
   const completed = JOBS.filter(j => j.status === 'completed');
   
   // Compute totals
-  const totalEarned = completed.reduce((sum, j) => sum + (j.amount || 0), 0);
   const now = new Date();
-  const currentMonth = now.toLocaleString('default', { month: 'short' });
-  
-  let weeks = [0, 0, 0, 0];
+  const rolling7 = [0, 0, 0, 0, 0, 0, 0];
+  const rolling30 = [0, 0, 0, 0];
+  const rolling90 = [0, 0, 0];
   let thisMonth = 0;
   let offlineTotal = 0;
   let onlineTotal = 0;
@@ -1278,22 +1310,34 @@ function renderTransactions() {
       offlineTotal += (j.amount || 0);
     }
 
-    if (!j.date) return;
-    const isThisMonth = j.date.includes(currentMonth) && (j.date.includes(now.getFullYear().toString()) || !j.date.match(/\d{4}/));
-    if (isThisMonth) {
+    const jobDate = getJobDate(j);
+    if (!jobDate) return;
+    const diffDays = Math.floor((now - jobDate) / 86400000);
+    if (diffDays < 0) return;
+
+    if (jobDate.getFullYear() === now.getFullYear() && jobDate.getMonth() === now.getMonth()) {
       thisMonth += (j.amount || 0);
-      const match = j.date.match(/\d+/);
-      let day = 1;
-      if (match) day = parseInt(match[0]);
-      if (day <= 7) weeks[0] += (j.amount || 0);
-      else if (day <= 14) weeks[1] += (j.amount || 0);
-      else if (day <= 21) weeks[2] += (j.amount || 0);
-      else weeks[3] += (j.amount || 0);
+    }
+
+    if (diffDays < 7) {
+      rolling7[6 - diffDays] += (j.amount || 0);
+    }
+    if (diffDays < 30) {
+      const weekSlot = Math.min(3, Math.floor(diffDays / 7));
+      rolling30[3 - weekSlot] += (j.amount || 0);
+    }
+    if (diffDays < 90) {
+      const monthSlot = Math.min(2, Math.floor(diffDays / 30));
+      rolling90[2 - monthSlot] += (j.amount || 0);
     }
   });
   
-  EARN_DATA[30].data = weeks;
-  EARN_DATA[30].total = '₹' + thisMonth.toLocaleString('en-IN');
+  EARN_DATA[7].data = rolling7;
+  EARN_DATA[7].total = '₹' + rolling7.reduce((s, v) => s + v, 0).toLocaleString('en-IN');
+  EARN_DATA[30].data = rolling30;
+  EARN_DATA[30].total = '₹' + rolling30.reduce((s, v) => s + v, 0).toLocaleString('en-IN');
+  EARN_DATA[90].data = rolling90;
+  EARN_DATA[90].total = '₹' + rolling90.reduce((s, v) => s + v, 0).toLocaleString('en-IN');
   
   // Rebuild chart if active
   const periodSel = document.getElementById('earn-period');
@@ -1307,6 +1351,7 @@ function renderTransactions() {
   setEl('earn-total', '₹' + offlineTotal.toLocaleString('en-IN'));
   setEl('earn-month', '₹' + thisMonth.toLocaleString('en-IN'));
   setEl('earn-pending', '₹' + pendingPayoutAmount.toLocaleString('en-IN'));
+  setEl('ms-month-earnings', '₹' + thisMonth.toLocaleString('en-IN'));
 
   // B2B Jobs Earnings & Commission Saved + Commission Rate
   if (typeof NSStore !== 'undefined') {
@@ -1322,7 +1367,11 @@ function renderTransactions() {
   
   // Compute chart total
   const chartTotalEl = document.getElementById('chart-total-label');
-  if (chartTotalEl) chartTotalEl.textContent = '₹' + thisMonth.toLocaleString('en-IN') + ' this period';
+  if (chartTotalEl) {
+    const periodSel = document.getElementById('earn-period');
+    const currentPeriod = periodSel ? Number(periodSel.value || 30) : 30;
+    chartTotalEl.textContent = `${EARN_DATA[currentPeriod].total} this period`;
+  }
   
   const txnEl = document.getElementById('txn-list');
   if (txnEl) {
