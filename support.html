@@ -302,6 +302,7 @@
         <li class="adm-nav-item active" data-tab="ss-offdeal" onclick="switchSupportTab('ss-offdeal', this)">🕵️ Off-Deal Tracking</li>
         <li class="adm-nav-item" data-tab="ss-rejections" onclick="switchSupportTab('ss-rejections', this)">📉 Job Rejections</li>
         <li class="adm-nav-item" data-tab="ss-issues" onclick="switchSupportTab('ss-issues', this)">📞 Serviceman Issues</li>
+        <li class="adm-nav-item" data-tab="ss-feedback-reviews" onclick="switchSupportTab('ss-feedback-reviews', this)">📝 Booking Feedback Scores</li>
         <li class="adm-nav-item" data-tab="ss-my-cases" onclick="switchSupportTab('ss-my-cases', this)">🤝 Staff Chats <span id="badge-ss-my-cases" class="adm-badge" style="display:none; background:var(--cyan); color:#050810; font-size:0.68rem; font-weight:700; padding:2px 6px; border-radius:10px; margin-left:6px; vertical-align:middle;">0</span></li>
         <li class="adm-nav-item" data-tab="ss-lookup" onclick="switchSupportTab('ss-lookup', this)">🔍 Serviceman Lookup</li>
       </ul>
@@ -342,6 +343,19 @@
               <table class="adm-table">
                 <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>SERVICE</th><th>DATE</th><th>STATUS</th></tr></thead>
                 <tbody id="tbody-cs-awaiting"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-card" style="margin-top: 24px;">
+          <div class="adm-card-header"><h2 class="adm-card-title">Customer Review Scores (Out of 8)</h2></div>
+          <div class="adm-card-body" style="padding: 24px;">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">Booking-wise review scores. Any score below 5 is highlighted as risk.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>ORDER ID</th><th>SERVICEMAN</th><th>CUSTOMER</th><th>SCORE / 8</th><th>STATUS</th><th>SUBMITTED</th></tr></thead>
+                <tbody id="tbody-cs-customer-reviews"></tbody>
               </table>
             </div>
           </div>
@@ -486,6 +500,21 @@
               <table class="adm-table">
                 <thead><tr><th>SERVICEMAN</th><th>ISSUE</th><th>ACTION</th></tr></thead>
                 <tbody id="tbody-ss-issues"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ss-feedback-reviews" class="support-tab" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header"><h2 class="adm-card-title">Booking Feedback Scores (Out of 8)</h2></div>
+          <div class="adm-card-body" style="padding: 24px;">
+            <p style="color:var(--text-s);font-size:0.9rem;margin-bottom:20px;margin-top:0;">All booking review scores. Any score below 5 is highlighted as risk.</p>
+            <div class="adm-table-wrapper">
+              <table class="adm-table">
+                <thead><tr><th>ORDER ID</th><th>SERVICEMAN</th><th>CUSTOMER</th><th>SCORE / 8</th><th>STATUS</th><th>SUBMITTED</th></tr></thead>
+                <tbody id="tbody-ss-customer-reviews"></tbody>
               </table>
             </div>
           </div>

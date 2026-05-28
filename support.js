@@ -37,6 +37,7 @@ let allOrders = [];
 let allViolations = [];
 let allServicemen = [];
 let allCustomers = [];
+let allCustomerReviews = [];
 let ordersChannel = null;
 let violationsChannel = null;
 let messagesChannel = null;
@@ -156,6 +157,9 @@ async function loadDashboardData(silent = false) {
   allOrders = await NSStore.getOrders() || [];
   allServicemen = await NSStore.getServicemen() || [];
   allCustomers = await NSStore.getCustomers() || [];
+  allCustomerReviews = (typeof NSStore.getCustomerReviews === 'function')
+    ? (await NSStore.getCustomerReviews() || [])
+    : [];
   
   // Fetch chat violations for safety panel
   try {
@@ -179,11 +183,13 @@ async function loadDashboardData(silent = false) {
 
   if (currentEmployee.role === 'customer_support') {
     renderCSFeedback();
+    renderCSCustomerReviews();
     renderCSCancellations();
     renderCSViolations();
     renderCSEscalations();
     renderCSSupportRequests();
   } else {
+    renderCSCustomerReviews();
     renderSSOffdeal();
     renderSSRejections();
     renderSSIssues();
@@ -196,6 +202,57 @@ async function loadDashboardData(silent = false) {
   if (!silent) {
     showToast('Data refreshed successfully', 'success');
   }
+}
+
+function renderCSCustomerReviews() {
+  const tbodies = [
+    document.getElementById('tbody-cs-customer-reviews'),
+    document.getElementById('tbody-ss-customer-reviews')
+  ].filter(Boolean);
+  if (!tbodies.length) return;
+
+  let rows = allCustomerReviews || [];
+
+  // Fallback: legacy feedback stored only on orders table
+  if (!rows.length) {
+    rows = (allOrders || [])
+      .filter(o => o.feedback && (o.feedback.safetyScore !== undefined || (o.feedback.q1 && o.feedback.q2 && o.feedback.q3 && o.feedback.q4)))
+      .map(o => {
+        const fb = o.feedback || {};
+        const score = fb.safetyScore !== undefined ? Number(fb.safetyScore) : 0;
+        return {
+          order_id: o.id,
+          sm_name: o.smName || o.sm || '—',
+          customer_name: o.customerName || '—',
+          safety_score: score,
+          submitted_at: fb.submittedAt || null
+        };
+      });
+  }
+
+  if (!rows.length) {
+    const empty = '<tr><td colspan="6" style="text-align:center; padding: 24px; color: var(--text-s);">No booking feedback scores found</td></tr>';
+    tbodies.forEach(tbody => { tbody.innerHTML = empty; });
+    return;
+  }
+
+  const html = rows.slice(0, 200).map(r => {
+    const score = Number(r.safety_score || 0);
+    const low = score < 5;
+    const statusChip = low
+      ? '<span class="adm-badge" style="background:rgba(255,77,77,0.18);color:#ff6b6b;border:1px solid rgba(255,77,77,0.35);">Below Safe</span>'
+      : '<span class="adm-badge adm-badge-green">Safe</span>';
+    const submitted = r.submitted_at ? new Date(r.submitted_at).toLocaleString() : '—';
+    return `<tr style="${low ? 'background:rgba(255,77,77,0.06);' : ''}">
+      <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${r.order_id || '—'}</td>
+      <td>${r.sm_name || r.sm_id || '—'}</td>
+      <td>${r.customer_name || r.customer_id || '—'}</td>
+      <td style="${low ? 'color:#ff6b6b' : 'color:var(--green)'};font-weight:800;">${score.toFixed(2)}</td>
+      <td>${statusChip}</td>
+      <td style="font-size:.8rem;color:var(--text-s);">${submitted}</td>
+    </tr>`;
+  }).join('');
+  tbodies.forEach(tbody => { tbody.innerHTML = html; });
 }
 
 // -----------------------------------------
@@ -2091,10 +2148,12 @@ async function handleRealtimeOrderChange(payload) {
   if (currentEmployee) {
     if (currentEmployee.role === 'customer_support') {
       renderCSFeedback();
+      renderCSCustomerReviews();
       renderCSCancellations();
       renderCSViolations();
       renderCSEscalations();
     } else if (currentEmployee.role === 'serviceman_support') {
+      renderCSCustomerReviews();
       renderSSOffdeal();
       renderSSRejections();
       renderSSIssues();
