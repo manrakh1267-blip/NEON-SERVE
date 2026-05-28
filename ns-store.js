@@ -1108,6 +1108,60 @@ const NSStore = (() => {
 
 
 
+  // ── Estimate / bargain pricing (service fee only; travel + material fixed) ──
+
+  function estimateTravel(est) {
+    const t = Number(est?.travel);
+    return Number.isFinite(t) && t >= 0 ? t : 25;
+  }
+
+  function estimateMaterial(est) {
+    const m = Number(est?.material);
+    return Number.isFinite(m) && m >= 0 ? m : 0;
+  }
+
+  function estimateService(est) {
+    const s = Number(est?.service);
+    return Number.isFinite(s) && s >= 0 ? s : 0;
+  }
+
+  function computeEstimateTotal(est) {
+    return estimateTravel(est) + estimateMaterial(est) + estimateService(est);
+  }
+
+  /** Legacy orders may have stored full total in bargain fields — normalize to service fee */
+  function normalizeToServiceCharge(amount, est) {
+    const amt = Number(amount);
+    if (!Number.isFinite(amt)) return 0;
+    const travel = estimateTravel(est);
+    const material = estimateMaterial(est);
+    const service = estimateService(est);
+    const total = travel + material + service;
+    if (amt > service + 0.01 && amt >= total - 0.01) {
+      return Math.max(0, Math.round((amt - travel - material) * 100) / 100);
+    }
+    return amt;
+  }
+
+  function resolveAgreedServiceCharge(order) {
+    if (!order) return 0;
+    const est = order.estimate || {};
+    if (order.counterBargain !== null && order.counterBargain !== undefined && order.counterBargain !== '') {
+      return normalizeToServiceCharge(order.counterBargain, est);
+    }
+    if (order.bargainAmount !== null && order.bargainAmount !== undefined && order.bargainAmount !== '') {
+      return normalizeToServiceCharge(order.bargainAmount, est);
+    }
+    return estimateService(est);
+  }
+
+  function resolveAgreedOrderTotal(order) {
+    const est = order.estimate || {};
+    return estimateTravel(est) + estimateMaterial(est) + resolveAgreedServiceCharge(order);
+  }
+
+
+
   async function submitEstimate(orderId, estimateData) {
 
     return updateOrderStatus(orderId, {
@@ -1116,7 +1170,8 @@ const NSStore = (() => {
 
       estimate: estimateData,
 
-      bargainAmount: null
+      bargainAmount: null,
+      counterBargain: null,
 
     });
 
@@ -1125,6 +1180,7 @@ const NSStore = (() => {
 
 
   async function submitBargain(orderId, amount) {
+    // amount = customer's offered service fee (not total bill)
 
     return updateOrderStatus(orderId, {
 
@@ -1140,24 +1196,28 @@ const NSStore = (() => {
 
   async function acceptEstimate(orderId) {
 
-    // Fetch current order to determine final amount
-
     const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
 
     if (!order) return false;
 
-    
-
-    const finalAmount =
-      order.bargainAmount !== null && order.bargainAmount !== undefined
-        ? order.bargainAmount
-        : order.counterBargain !== null && order.counterBargain !== undefined
-          ? order.counterBargain
-          : (order.estimate?.total || order.amount);
+    const est = order.estimate || {};
+    const agreedService = resolveAgreedServiceCharge(order);
+    const travel = estimateTravel(est);
+    const material = estimateMaterial(est);
+    const finalAmount = travel + material + agreedService;
+    const updatedEstimate = {
+      ...est,
+      travel,
+      material,
+      service: agreedService,
+      total: finalAmount,
+      agreed_service_locked: true,
+    };
 
     return updateOrderStatus(orderId, {
       status: 'estimate_accepted',
       amount: finalAmount,
+      estimate: updatedEstimate,
     });
   }
 
@@ -1189,10 +1249,26 @@ const NSStore = (() => {
   }
 
   async function submitFinalPrice(orderId, finalPriceData) {
-    const total = Number(finalPriceData?.total) || 0;
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    const travel = Number(finalPriceData?.travel) || (order ? estimateTravel(order.estimate) : 25);
+    let service = Number(finalPriceData?.service) || 0;
+    if (order) {
+      const agreed = resolveAgreedServiceCharge(order);
+      if (agreed > 0) service = agreed;
+    }
+    const materials = Array.isArray(finalPriceData?.materials) ? finalPriceData.materials : [];
+    const materialTotal = materials.reduce((s, m) => s + (Number(m.price) || 0), 0);
+    const total = travel + materialTotal + service;
+    const payload = {
+      ...finalPriceData,
+      travel,
+      service,
+      materialTotal,
+      total,
+    };
     return updateOrderStatus(orderId, {
       status: 'final_price_sent',
-      final_price: finalPriceData,
+      final_price: payload,
       amount: total,
       payment: 'Pending',
     });
@@ -1558,6 +1634,7 @@ const NSStore = (() => {
 
 
   async function submitCounterBargain(orderId, amount) {
+    // amount = serviceman's counter service fee (not total bill)
 
     return updateOrderStatus(orderId, {
 
@@ -2333,6 +2410,18 @@ const NSStore = (() => {
     submitCounterBargain,
 
     acceptEstimate,
+
+    estimateTravel,
+
+    estimateMaterial,
+
+    estimateService,
+
+    computeEstimateTotal,
+
+    resolveAgreedServiceCharge,
+
+    resolveAgreedOrderTotal,
 
     markServicemanArrived,
 

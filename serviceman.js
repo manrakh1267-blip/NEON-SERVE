@@ -306,6 +306,32 @@ function smTravelPrice() {
   return 25;
 }
 
+function smEstimateTravel(est) {
+  if (typeof NSStore !== 'undefined' && NSStore.estimateTravel) return NSStore.estimateTravel(est);
+  return Number(est?.travel) || smTravelPrice();
+}
+
+function smEstimateMaterial(est) {
+  if (typeof NSStore !== 'undefined' && NSStore.estimateMaterial) return NSStore.estimateMaterial(est);
+  return Number(est?.material) || 0;
+}
+
+function smEstimateService(est) {
+  if (typeof NSStore !== 'undefined' && NSStore.estimateService) return NSStore.estimateService(est);
+  return Number(est?.service) || 0;
+}
+
+function smAgreedServiceCharge(job) {
+  if (typeof NSStore !== 'undefined' && NSStore.resolveAgreedServiceCharge) {
+    return NSStore.resolveAgreedServiceCharge(job);
+  }
+  return smEstimateService(job.estimate);
+}
+
+function smOrderTotalFromParts(travel, material, service) {
+  return (Number(travel) || 0) + (Number(material) || 0) + (Number(service) || 0);
+}
+
 async function refreshCommissionRateUI() {
   if (typeof NSStore === 'undefined' || typeof NSStore.getAdminSettings !== 'function') return;
   try {
@@ -1071,23 +1097,24 @@ document.querySelectorAll('.jf-tab').forEach(tab => {
 // Must be called AFTER all tab/filter listeners are attached above
 initServicemanDashboard();
 
-function buildFinalPriceFormHTML() {
+function buildFinalPriceFormHTML(lockedService) {
   const travel = smTravelPrice();
+  const svc = Math.max(0, Number(lockedService) || 0);
   return `
     <div id="final-price-form" style="margin-top:16px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
       <h4 style="margin-bottom:12px;font-size:0.9rem">Final Price Breakdown</h4>
       <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:0.85rem">
         <span>Travel (fixed)</span><strong>₹${travel}</strong>
       </div>
-      <div style="font-size:0.8rem;color:var(--text-s);margin-bottom:8px">Materials used</div>
+      <div style="font-size:0.8rem;color:var(--text-s);margin-bottom:8px">Materials used (actual — can differ from estimate)</div>
       <div id="fp-materials-list"></div>
       <button type="button" class="btn btn-ghost" id="fp-add-material" style="width:100%;margin:8px 0;font-size:0.8rem">+ Add material</button>
       <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:0.85rem;align-items:center">
-        <span>Service price (₹)</span>
-        <input type="number" id="fp-service" min="0" placeholder="0" style="width:90px;padding:6px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff">
+        <span>Service charge (agreed, locked)</span>
+        <input type="number" id="fp-service" min="0" value="${svc}" readonly style="width:90px;padding:6px;border-radius:6px;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:#fff;opacity:0.9;cursor:not-allowed">
       </div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;font-weight:700">
-        <span>Total</span><span id="fp-total-preview" style="color:var(--cyan)">₹${travel}</span>
+        <span>Total</span><span id="fp-total-preview" style="color:var(--cyan)">₹${(travel + svc).toFixed(2)}</span>
       </div>
     </div>`;
 }
@@ -1110,7 +1137,6 @@ function initFinalPriceForm() {
     updateFinalPricePreview();
   };
   document.getElementById('fp-add-material')?.addEventListener('click', addRow);
-  document.getElementById('fp-service')?.addEventListener('input', updateFinalPricePreview);
   addRow();
 }
 
@@ -1156,13 +1182,23 @@ window.openJobModal = function(id) {
   } else if (j.status === 'accepted_by_sm') {
      amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate</span>`;
   } else if (j.status === 'estimated') {
-     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${j.estimate.total} (Your Estimate)</span>`;
+     const est = j.estimate || {};
+     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${est.total || 0} (Travel ₹${smEstimateTravel(est)} + Material ₹${smEstimateMaterial(est)} + Service ₹${smEstimateService(est)})</span>`;
   } else if (j.status === 'bargaining') {
-     amountHtml = `<span class="modal-row-val" style="color:var(--amber);font-weight:700">₹${j.bargainAmount} (Customer Offer)</span>`;
+     const est = j.estimate || {};
+     const travel = smEstimateTravel(est);
+     const mat = smEstimateMaterial(est);
+     const svcOffer = Number(j.bargainAmount) || 0;
+     amountHtml = `<span class="modal-row-val" style="color:var(--amber);font-weight:700">Service ₹${svcOffer} → Total ₹${smOrderTotalFromParts(travel, mat, svcOffer)} (customer offer)</span>`;
   } else if (j.status === 'counter_bargaining') {
-     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${j.counterBargain} (Your Counter-Offer)</span>`;
+     const est = j.estimate || {};
+     const travel = smEstimateTravel(est);
+     const mat = smEstimateMaterial(est);
+     const svcCounter = Number(j.counterBargain) || 0;
+     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your counter: service ₹${svcCounter} → Total ₹${smOrderTotalFromParts(travel, mat, svcCounter)}</span>`;
   } else if (['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed'].includes(j.status)) {
-     amountHtml = `<span class="modal-row-val" style="color:var(--green);font-weight:700">₹${j.amount || j.estimate?.total || 0} (Agreed)</span>`;
+     const agreedTotal = j.amount || j.estimate?.total || smOrderTotalFromParts(smEstimateTravel(j.estimate), smEstimateMaterial(j.estimate), smAgreedServiceCharge(j));
+     amountHtml = `<span class="modal-row-val" style="color:var(--green);font-weight:700">₹${agreedTotal} agreed (service ₹${smAgreedServiceCharge(j)} locked)</span>`;
   } else if (j.status === 'final_price_sent' || j.status === 'awaiting_completion') {
      const tot = j.final_price?.total || j.amount || 0;
      amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${tot} (Final)</span>`;
@@ -1276,32 +1312,38 @@ window.openJobModal = function(id) {
     };
     actDiv.append(s);
   } else if (j.status === 'bargaining') {
+    const est = j.estimate || {};
+    const travel = smEstimateTravel(est);
+    const mat = smEstimateMaterial(est);
+    const originalSvc = smEstimateService(est);
+    const customerSvc = Number(j.bargainAmount) || 0;
     const a = makeBtn('btn-primary','Accept Offer'); 
     a.onclick = async () => { 
       await NSStore.acceptEstimate(j.id);
-      j.status = 'estimate_accepted'; j.amount = j.bargainAmount;
-      closeModal(); renderJobs(); showToast(`Offer accepted! Customer details are now visible.`, 'success');
+      j.status = 'estimate_accepted';
+      const agreedSvc = smAgreedServiceCharge(j);
+      j.estimate = { ...est, service: agreedSvc, total: smOrderTotalFromParts(travel, mat, agreedSvc), agreed_service_locked: true };
+      j.amount = j.estimate.total;
+      closeModal(); renderJobs(); showToast(`Service fee ₹${agreedSvc} accepted (total ₹${j.amount}).`, 'success');
     };
     const c = makeBtn('btn-secondary', 'Counter Bargain');
     c.onclick = async () => {
-      // Counter must be between customer's bargain offer and the original estimate
-      const originalEst = j.estimate?.total || j.amount || 0;
-      const customerOffer = j.bargainAmount || 0;
       const amtStr = prompt(
-        `Customer offered ₹${customerOffer}. Your original estimate was ₹${originalEst}.\nEnter a counter-offer between ₹${customerOffer + 1} and ₹${originalEst - 1}:`
+        `Customer offered ₹${customerSvc} service fee (total ₹${smOrderTotalFromParts(travel, mat, customerSvc)}).\n` +
+        `Your original service fee: ₹${originalSvc}.\nEnter counter service fee (₹${customerSvc + 1} – ₹${originalSvc - 1}):`
       );
       if (!amtStr) return;
-      const amt = parseInt(amtStr);
-      if (isNaN(amt) || amt <= 0) { showToast('Enter a valid amount.', 'error'); return; }
-      if (amt >= originalEst) { showToast(`⚠ Counter must be less than your estimate (₹${originalEst}).`, 'error'); return; }
-      if (amt <= customerOffer) { showToast(`⚠ Counter must be higher than the customer's offer (₹${customerOffer}).`, 'error'); return; }
+      const amt = parseInt(amtStr, 10);
+      if (isNaN(amt) || amt <= 0) { showToast('Enter a valid service fee.', 'error'); return; }
+      if (amt >= originalSvc) { showToast(`Counter must be less than your service fee (₹${originalSvc}).`, 'error'); return; }
+      if (amt <= customerSvc) { showToast(`Counter must be higher than customer's service offer (₹${customerSvc}).`, 'error'); return; }
       await NSStore.submitCounterBargain(j.id, amt);
       j.status = 'counter_bargaining'; j.counterBargain = amt;
-      closeModal(); renderJobs(); showToast(`Counter-offer of ₹${amt} sent to customer!`, 'success');
+      closeModal(); renderJobs(); showToast(`Counter service fee ₹${amt} sent (total ₹${smOrderTotalFromParts(travel, mat, amt)}).`, 'success');
     };
     const r = makeBtn('btn-reject','Decline & Release');    
     r.onclick = async () => { 
-      const reason = prompt('Reason for declining this offer? (Customer offered ₹' + j.bargainAmount + ')');
+      const reason = prompt('Reason for declining? (Customer service offer ₹' + customerSvc + ')');
       if (!reason) return;
       await NSStore.declineBargainAndReassign(j.id, SM_USER.id, reason);
       JOBS.splice(JOBS.indexOf(j), 1);
@@ -1336,7 +1378,8 @@ window.openJobModal = function(id) {
     };
     actDiv.append(again);
   } else if (j.status === 'arrival_confirmed') {
-    document.getElementById('modal-body').innerHTML += buildFinalPriceFormHTML();
+    const agreedSvc = smAgreedServiceCharge(j);
+    document.getElementById('modal-body').innerHTML += buildFinalPriceFormHTML(agreedSvc);
     initFinalPriceForm();
     const sub = makeBtn('btn-primary', 'Submit Final Price');
     sub.onclick = async () => {
