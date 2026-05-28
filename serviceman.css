@@ -831,6 +831,87 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
 .modal-actions .btn{flex:1;justify-content:center;}
 
+/* Final price breakdown form */
+#final-price-form{max-width:100%;overflow:hidden;box-sizing:border-box;}
+#fp-materials-list{width:100%;min-width:0;display:flex;flex-direction:column;gap:8px;}
+.fp-mat-row{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border);
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.fp-mat-row-line{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:100%;
+  min-width:0;
+}
+.fp-field{
+  box-sizing:border-box;
+  min-width:0;
+  padding:8px 10px;
+  border-radius:8px;
+  background:rgba(255,255,255,.08);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-size:.8rem;
+  outline:none;
+  transition:border-color var(--t),box-shadow var(--t);
+  -webkit-appearance:none;
+  appearance:none;
+}
+.fp-field::placeholder{color:var(--text-m);opacity:1;}
+.fp-field:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,245,255,.12);}
+.fp-mat-row .fp-mat-name{flex:1 1 auto;}
+.fp-mat-row .fp-mat-price{flex:0 0 64px;width:64px;text-align:center;}
+.fp-mat-row .fp-mat-warranty{flex:1 1 auto;}
+#fp-service.fp-field{
+  flex:0 0 80px;
+  width:80px;
+  text-align:right;
+}
+#fp-service.fp-field[readonly]{opacity:.92;cursor:not-allowed;}
+.fp-mat-row .fp-mat-remove{
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  min-width:30px;
+  padding:0;
+  border-radius:8px;
+  font-size:.7rem;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.fp-field:-webkit-autofill,
+.fp-field:-webkit-autofill:hover,
+.fp-field:-webkit-autofill:focus{
+  -webkit-box-shadow:0 0 0 1000px rgba(255,255,255,.08) inset;
+  -webkit-text-fill-color:var(--text);
+  caret-color:var(--text);
+  transition:background-color 9999s ease-out 0s;
+}
+[data-theme="light"] .fp-field{
+  background:#f0f4f8;
+  color:#0d1117;
+  border-color:rgba(0,0,0,.12);
+}
+[data-theme="light"] .fp-mat-row{background:rgba(0,0,0,.03);}
+[data-theme="light"] .fp-field:-webkit-autofill,
+[data-theme="light"] .fp-field:-webkit-autofill:hover,
+[data-theme="light"] .fp-field:-webkit-autofill:focus{
+  -webkit-box-shadow:0 0 0 1000px #f0f4f8 inset;
+  -webkit-text-fill-color:#0d1117;
+}
+
 
 
 /* ── Toast ── */
