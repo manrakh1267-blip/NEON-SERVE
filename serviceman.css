@@ -832,7 +832,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 .modal-actions .btn{flex:1;justify-content:center;}
 
 /* Final price breakdown form */
-#final-price-form{max-width:100%;overflow:hidden;box-sizing:border-box;}
+#final-price-form{max-width:100%;overflow:hidden;box-sizing:border-box;color-scheme:dark;}
 #fp-materials-list{width:100%;min-width:0;display:flex;flex-direction:column;gap:8px;}
 .fp-mat-row{
   display:flex;
@@ -870,7 +870,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 .fp-field::placeholder{color:var(--text-m);opacity:1;}
 .fp-field:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,245,255,.12);}
 .fp-mat-row .fp-mat-name{flex:1 1 auto;}
-.fp-mat-row .fp-mat-price{flex:0 0 64px;width:64px;text-align:center;}
+.fp-mat-row .fp-mat-price{flex:0 0 76px;width:76px;max-width:76px;text-align:left;}
 .fp-mat-row .fp-mat-warranty{flex:1 1 auto;}
 #fp-service.fp-field{
   flex:0 0 80px;
