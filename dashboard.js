@@ -60,81 +60,74 @@ function setVal(id, val) {
 
 /* â”€â”€ 2. Booking data — live from NSStore â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 let BOOKINGS = [];
+let CUSTOMER_DB_ID = user.id || user.customerId || null;
 
-async function initDashboard() {
-  // Load ALL bookings for this customer live from Supabase via NSStore
-  if (typeof NSStore !== 'undefined') {
-    try {
-      // Primary: fetch by full session context (id/email/name fallbacks in NSStore)
-      const storeBookings = await NSStore.getBookingsForCustomer(user);
-
-      storeBookings.forEach(o => {
-        if (BOOKINGS.find(b => b.id === o.id)) return; // dedupe
-        BOOKINGS.push({
-          id:             o.id,
-          service:        o.service + (o.issue ? ' — ' + o.issue : ''),
-          icon:           o.icon || serviceIcon(o.service),
-          date:           o.date + (o.time && o.time !== '—' ? ' · ' + o.time : ''),
-          tech:           o.smName || 'Pending',
-          status:         o.status,
-          amount:         '₹' + (o.amount || 0),
-          rawAmount:      o.amount || 0,
-          type:           o.type || 'Standard',
-          estimate:       o.estimate,
-          bargainAmount:  o.bargainAmount,
-          counterBargain: o.counterBargain,
-          cancelReason:   o.cancelReason || null,
-          assignedAt:     o.assignedAt || null,
-          smId:           o.smId || null,
-          customerId:     o.customerId || null,
-          customerName:   o.customerName || '',
-          feedback:       o.feedback || null,
-          completion_pin: o.completion_pin || null,
-          final_price:    o.final_price || null,
-          payment:        o.payment || null,
-          arrival_status: o.arrival_status || null,
-        });
-      });
-
-      // Also check localStorage bookings placed this browser session
-      const sessionJobs = JSON.parse(localStorage.getItem('ns_active_jobs') || '[]');
-      const allOrders   = sessionJobs.length ? await NSStore.getOrders() : [];
-      sessionJobs.forEach(j => {
-        if (BOOKINGS.find(b => b.id === j.id)) return; // already loaded above
-        const o = allOrders.find(x => x.id === j.id);
-        if (o) {
-          BOOKINGS.unshift({
-            id:             o.id,
-            service:        o.service + (o.issue ? ' — ' + o.issue : ''),
-            icon:           o.icon || serviceIcon(o.service),
-            date:           o.date + (o.time && o.time !== '—' ? ' · ' + o.time : ''),
-            tech:           o.smName || 'Pending',
-            status:         o.status,
-            amount:         '₹' + (o.amount || 0),
-            rawAmount:      o.amount || 0,
-            type:           o.type || 'Standard',
-            estimate:       o.estimate,
-            bargainAmount:  o.bargainAmount,
-            counterBargain: o.counterBargain,
-            cancelReason:   o.cancelReason || null,
-            assignedAt:     o.assignedAt || null,
-            smId:           o.smId || null,
-            customerId:     o.customerId || null,
-            customerName:   o.customerName || '',
-            feedback:       o.feedback || null,
-            completion_pin: o.completion_pin || null,
-            final_price:    o.final_price || null,
-            payment:        o.payment || null,
-            arrival_status: o.arrival_status || null,
-          });
-        }
-      });
-    } catch(err) {
-      console.warn('Dashboard: failed to load bookings from DB', err);
-    }
+function normalizeOrderRow(o) {
+  if (typeof NSStore !== 'undefined' && NSStore.normalizeOrderRow) {
+    return NSStore.normalizeOrderRow(o);
   }
+  if (!o || typeof o !== 'object') return o;
+  return {
+    ...o,
+    customerId: o.customerId ?? o.customer_id ?? null,
+    smId: o.smId ?? o.sm_id ?? null,
+    customerName: o.customerName ?? o.customer_name ?? '',
+    final_price: o.final_price ?? o.finalPrice ?? null,
+  };
+}
 
-  // Update stat counts
+function mapOrderToBooking(o) {
+  const row = normalizeOrderRow(o);
+  return {
+    id:             row.id,
+    service:        row.service + (row.issue ? ' — ' + row.issue : ''),
+    icon:           o.icon || serviceIcon(o.service),
+    date:           o.date + (o.time && o.time !== '—' ? ' · ' + o.time : ''),
+    tech:           o.smName || 'Pending',
+    status:         o.status,
+    amount:         '₹' + (o.amount || 0),
+    rawAmount:      o.amount || 0,
+    type:           o.type || 'Standard',
+    estimate:       o.estimate,
+    bargainAmount:  o.bargainAmount,
+    counterBargain: o.counterBargain,
+    cancelReason:   o.cancelReason || null,
+    assignedAt:     o.assignedAt || null,
+    smId:           o.smId || null,
+    customerId:     o.customerId || null,
+    customerName:   o.customerName || '',
+    feedback:       o.feedback || null,
+    completion_pin: o.completion_pin || null,
+    final_price:    o.final_price || null,
+    payment:        o.payment || null,
+    arrival_status: o.arrival_status || null,
+  };
+}
+
+function orderBelongsToCustomer(order) {
+  if (!order) return false;
+  if (CUSTOMER_DB_ID && order.customerId === CUSTOMER_DB_ID) return true;
+  if (user.id && order.customerId === user.id) return true;
+  const orderName = String(order.customerName || '').trim().toLowerCase();
+  if (orderName && orderName === fullName.trim().toLowerCase()) return true;
+  if (user.email && order.customerEmail && String(order.customerEmail).toLowerCase() === user.email.toLowerCase()) return true;
+  return BOOKINGS.some(b => b.id === order.id);
+}
+
+function finalPriceMaterialsSnippet(b, maxItems = 2) {
+  const fp = b?.final_price;
+  if (!fp) return '';
+  const mats = Array.isArray(fp.materials) ? fp.materials.filter(m => (m.name && String(m.name).trim()) || Number(m.price) > 0) : [];
+  if (!mats.length) return '';
+  const parts = mats.slice(0, maxItems).map(m => {
+    const w = m.warranty ? ` · ${m.warranty}` : '';
+    return `${m.name || 'Material'}${w} ₹${Number(m.price || 0).toFixed(0)}`;
+  });
+  const more = mats.length > maxItems ? ` +${mats.length - maxItems} more` : '';
+  return `<div class="booking-fp-materials">${parts.join(' · ')}${more}</div>`;
+}
+
+function refreshDashboardViews() {
   const upcoming  = BOOKINGS.filter(b => isUpcoming(b.status)).length;
   const ongoing   = BOOKINGS.filter(b => b.status === 'ongoing').length;
   const completed = BOOKINGS.filter(b => b.status === 'completed').length;
@@ -145,13 +138,11 @@ async function initDashboard() {
   setEl('stat-cancelled', String(cancelled));
   setEl('bookings-badge', String(upcoming + ongoing));
 
-  // Update cancelled trend label
   const cancelledTrend = document.getElementById('stat-cancelled-trend');
   if (cancelledTrend) {
     cancelledTrend.textContent = cancelled === 0 ? 'None yet' : cancelled === 1 ? '1 cancelled' : `${cancelled} cancelled`;
   }
-  
-  // Update filter tab counts
+
   const allTabCount = document.querySelector('.filter-tab[data-filter="all"] .filter-count');
   if (allTabCount) allTabCount.textContent = BOOKINGS.length;
   const upcomingTabCount = document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count');
@@ -163,77 +154,170 @@ async function initDashboard() {
   const cancelledTabCount = document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count');
   if (cancelledTabCount) cancelledTabCount.textContent = cancelled;
 
-  // Render upcoming/active list on overview
   const upcomingList = document.getElementById('upcoming-list');
   if (upcomingList) {
     const activeItems = BOOKINGS.filter(b => b.status !== 'completed' && b.status !== 'cancelled');
     if (activeItems.length === 0) {
       upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No active bookings. Book a service! 🎉</p>';
     } else {
-      upcomingList.innerHTML = '';
-      activeItems.forEach(b => {
-        upcomingList.insertAdjacentHTML('beforeend', bookingItemHTML(b));
-      });
+      upcomingList.innerHTML = activeItems.map(b => bookingItemHTML(b)).join('');
     }
   }
 
-  // Render full bookings table
-  renderBookingsTable('all');
+  const currentFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
+  renderBookingsTable(currentFilter);
+}
 
-  // Real-time listener
-  if (typeof NSStore !== 'undefined' && NSStore.supabase && !window.nsChannelSubscribed) {
-    window.nsChannelSubscribed = true;
-    NSStore.supabase
-      .channel('customer-orders')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
-        if (payload.new && (payload.new.customerId === user.id || payload.new.customerName === fullName)) {
-          showToast('Live Update Received ⚡', 'success');
-          
-          const mapped = {
-            id:             payload.new.id,
-            service:        payload.new.service + (payload.new.issue ? ' — ' + payload.new.issue : ''),
-            icon:           payload.new.icon || '🏠 ',
-            tech:           payload.new.smName || 'Pending',
-            date:           payload.new.date + (payload.new.time && payload.new.time !== '—' ? ' · ' + payload.new.time : ''),
-            status:         payload.new.status,
-            amount:         '₹' + (payload.new.amount || 0),
-            rawAmount:      payload.new.amount || 0,
-            type:           payload.new.type || 'Standard',
-            estimate:       payload.new.estimate,
-            bargainAmount:  payload.new.bargainAmount,
-            counterBargain: payload.new.counterBargain,
-            cancelReason:   payload.new.cancelReason || null,
-            assignedAt:     payload.new.assignedAt || null,
-            smId:           payload.new.smId || null,
-            customerId:     payload.new.customerId || null,
-            customerName:   payload.new.customerName || '',
-            payment:        payload.new.payment,
-            feedback:       payload.new.feedback || null,
-            completion_pin: payload.new.completion_pin || null,
-            final_price:    payload.new.final_price || null,
-            payment:        payload.new.payment || null,
-            arrival_status: payload.new.arrival_status || null,
-          };
+function handleCustomerOrderRealtime(payload) {
+  const row = normalizeOrderRow(payload.new || payload.old);
+  if (!row || !orderBelongsToCustomer(row)) return;
 
-          const existingIdx = BOOKINGS.findIndex(b => b.id === mapped.id);
-          if (existingIdx > -1) {
-             BOOKINGS[existingIdx] = mapped;
-          } else {
-             BOOKINGS.push(mapped);
-          }
-          
-          // Re-render in place
-          const currentFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
-          renderBookingsTable(currentFilter);
-          
-          // If modal is open for this booking, update it
-          if (!document.getElementById('bd-backdrop').hidden && document.getElementById('bd-booking-id').textContent.includes(mapped.id)) {
-            openBookingDetail(mapped.id);
-          }
-        }
-      })
-      .subscribe();
+  const eventType = String(payload.eventType || payload.type || '').toUpperCase();
+
+  if (eventType === 'DELETE') {
+    BOOKINGS = BOOKINGS.filter(b => b.id !== row.id);
+  } else {
+    const mapped = mapOrderToBooking(row);
+    const idx = BOOKINGS.findIndex(b => b.id === mapped.id);
+    if (idx > -1) BOOKINGS[idx] = mapped;
+    else BOOKINGS.unshift(mapped);
   }
+
+  refreshDashboardViews();
+  syncActiveOrderSubscriptions();
+  showToast('Booking updated live', 'success');
+
+  const bd = document.getElementById('bd-backdrop');
+  if (bd && !bd.hidden && document.getElementById('bd-booking-id')?.textContent?.includes(row.id)) {
+    openBookingDetail(row.id);
+  }
+}
+
+function syncActiveOrderSubscriptions() {
+  if (typeof NSStore === 'undefined' || !NSStore.subscribeToOrderUpdates || !NSStore.supabase) return;
+
+  const activeIds = BOOKINGS
+    .filter(b => b.status !== 'completed' && b.status !== 'cancelled')
+    .map(b => b.id);
+
+  window.nsOrderDetailChannels = window.nsOrderDetailChannels || {};
+
+  Object.keys(window.nsOrderDetailChannels).forEach(id => {
+    if (!activeIds.includes(id)) {
+      const ch = window.nsOrderDetailChannels[id];
+      if (ch) NSStore.supabase.removeChannel(ch);
+      delete window.nsOrderDetailChannels[id];
+    }
+  });
+
+  activeIds.forEach(id => {
+    if (window.nsOrderDetailChannels[id]) return;
+    window.nsOrderDetailChannels[id] = NSStore.subscribeToOrderUpdates(id, (updated) => {
+      if (!updated || !orderBelongsToCustomer(updated)) return;
+      handleCustomerOrderRealtime({ eventType: 'UPDATE', new: updated, old: null });
+    });
+  });
+}
+
+let customerBookingsPollTimer = null;
+
+function startCustomerBookingsPoll() {
+  if (customerBookingsPollTimer) return;
+  customerBookingsPollTimer = setInterval(async () => {
+    const hasActive = BOOKINGS.some(b => b.status !== 'completed' && b.status !== 'cancelled');
+    if (!hasActive || typeof NSStore === 'undefined' || !NSStore.getBookingsForCustomer) return;
+
+    try {
+      const fresh = await NSStore.getBookingsForCustomer(user);
+      let changed = false;
+      fresh.forEach(o => {
+        const mapped = mapOrderToBooking(o);
+        const idx = BOOKINGS.findIndex(b => b.id === mapped.id);
+        if (idx === -1) {
+          BOOKINGS.unshift(mapped);
+          changed = true;
+          return;
+        }
+        const prev = BOOKINGS[idx];
+        if (
+          prev.status !== mapped.status ||
+          prev.rawAmount !== mapped.rawAmount ||
+          JSON.stringify(prev.estimate) !== JSON.stringify(mapped.estimate) ||
+          JSON.stringify(prev.final_price) !== JSON.stringify(mapped.final_price) ||
+          prev.payment !== mapped.payment
+        ) {
+          BOOKINGS[idx] = mapped;
+          changed = true;
+        }
+      });
+      if (changed) {
+        refreshDashboardViews();
+        syncActiveOrderSubscriptions();
+      }
+    } catch (e) {
+      console.warn('[NeonServe] Booking poll failed', e);
+    }
+  }, 12000);
+}
+
+function setupCustomerOrdersRealtime() {
+  if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
+
+  if (window.nsCustomerOrdersChannel) {
+    NSStore.supabase.removeChannel(window.nsCustomerOrdersChannel);
+    window.nsCustomerOrdersChannel = null;
+  }
+
+  const onPayload = (payload) => handleCustomerOrderRealtime(payload);
+
+  if (typeof NSStore.subscribeToAllOrderChanges === 'function') {
+    window.nsCustomerOrdersChannel = NSStore.subscribeToAllOrderChanges(onPayload);
+  } else {
+    window.nsCustomerOrdersChannel = NSStore.supabase
+      .channel('customer-orders-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, onPayload)
+      .subscribe((status, err) => {
+        console.log('[NeonServe] Customer orders realtime:', status, err?.message || '');
+      });
+  }
+
+  syncActiveOrderSubscriptions();
+  startCustomerBookingsPoll();
+}
+
+async function initDashboard() {
+  // Load ALL bookings for this customer live from Supabase via NSStore
+  if (typeof NSStore !== 'undefined') {
+    try {
+      if (!CUSTOMER_DB_ID && user.email && NSStore.getCustomerByEmail) {
+        const c = await NSStore.getCustomerByEmail(user.email);
+        if (c?.id) CUSTOMER_DB_ID = c.id;
+      }
+
+      const storeBookings = await NSStore.getBookingsForCustomer(user);
+
+      storeBookings.forEach(o => {
+        if (BOOKINGS.find(b => b.id === o.id)) return;
+        BOOKINGS.push(mapOrderToBooking(o));
+      });
+
+      // Also check localStorage bookings placed this browser session
+      const sessionJobs = JSON.parse(localStorage.getItem('ns_active_jobs') || '[]');
+      const allOrders   = sessionJobs.length ? await NSStore.getOrders() : [];
+      sessionJobs.forEach(j => {
+        if (BOOKINGS.find(b => b.id === j.id)) return; // already loaded above
+        const o = allOrders.find(x => x.id === j.id);
+        if (o) {
+          BOOKINGS.unshift(mapOrderToBooking(o));
+        }
+      });
+    } catch(err) {
+      console.warn('Dashboard: failed to load bookings from DB', err);
+    }
+  }
+
+  refreshDashboardViews();
+  setupCustomerOrdersRealtime();
 }
 
 const isUpcoming = (s) => [
@@ -247,7 +331,7 @@ initDashboard();
 
 function bookingItemHTML(b) {
   const stClass = b.status === 'upcoming' ? 'ongoing' : b.status;
-  // Final agreed price after all bargaining
+  const matsLine = finalPriceMaterialsSnippet(b);
   let priceHtml = '';
   if (['upcoming','ongoing','completed'].includes(b.status)) {
     const finalPrice = b.amount || b.estimate?.total || b.rawAmount;
@@ -262,6 +346,10 @@ function bookingItemHTML(b) {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--purple);font-size:.72rem">Pro service ₹${b.counterBargain} (≈₹${tot})</span>`;
   } else if (b.status === 'estimated') {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">Estimate: ₹${b.estimate?.total || 0}</span>`;
+  } else if (b.status === 'final_price_sent' || (b.final_price && b.status === 'awaiting_completion')) {
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">Final: ₹${b.final_price?.total || b.rawAmount || 0}</span>`;
+  } else if (b.status === 'arrival_confirmed') {
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--amber);font-size:.72rem">Final price pending</span>`;
   } else if (['pending', 'assigned', 'accepted_by_sm'].includes(b.status)) {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--text-muted);font-size:.78rem">TBD</span>`;
   } else {
@@ -273,6 +361,7 @@ function bookingItemHTML(b) {
       <div class="booking-item-center">
         <div class="booking-item-service">${b.service}</div>
         <div class="booking-item-id">${b.id}</div>
+        ${matsLine}
       </div>
       <div class="booking-item-right">
         <span class="booking-status status-${stClass}">${statusLabel(b.status)}</span>
@@ -335,8 +424,9 @@ function renderBookingsTable(filter) {
         ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Service offer ₹' + b.bargainAmount + ' (waiting for pro)</span>' : ''}
         ${b.status === 'counter_bargaining' ? '<span style="color:var(--cyan)">Pro service counter ₹' + b.counterBargain + '</span>' : ''}
         ${b.status === 'estimate_accepted' ? '<span style="color:var(--green);font-size:.82rem">Accepted — awaiting arrival</span>' : ''}
-        ${b.status === 'final_price_sent' ? '<span style="color:var(--cyan)">Final: ₹' + (b.final_price?.total || b.rawAmount || 0) + '</span>' : ''}
-        ${['awaiting_arrival_confirm','arrival_disputed','arrival_confirmed'].includes(b.status) ? '<span style="color:var(--amber);font-size:.82rem">' + statusLabel(b.status) + '</span>' : ''}
+        ${b.status === 'final_price_sent' || (b.final_price && b.status === 'awaiting_completion') ? '<span style="color:var(--cyan)">Final: ₹' + (b.final_price?.total || b.rawAmount || 0) + '</span>' + finalPriceMaterialsSnippet(b, 1) : ''}
+        ${b.status === 'arrival_confirmed' ? '<span style="color:var(--amber);font-size:.82rem">Pro preparing final bill</span>' : ''}
+        ${['awaiting_arrival_confirm','arrival_disputed'].includes(b.status) ? '<span style="color:var(--amber);font-size:.82rem">' + statusLabel(b.status) + '</span>' : ''}
         ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining' && !['estimate_accepted','awaiting_arrival_confirm','arrival_disputed','arrival_confirmed','final_price_sent'].includes(b.status)) ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
       </td>
       <td data-label="Payment">
@@ -443,7 +533,7 @@ function openBookingDetail(id) {
     estimate_accepted: { label:'Estimate Accepted', msg:'Pro is on the way. Confirm when they arrive.',  color:'var(--green)'  },
     awaiting_arrival_confirm: { label:'Confirm Arrival', msg:'Pro says they arrived. Please confirm.', color:'var(--cyan)'   },
     arrival_disputed:  { label:'Arrival Check',     msg:'Please confirm when the pro is at your location.', color:'var(--amber)' },
-    arrival_confirmed: { label:'Pro at Site',       msg:'Pro will submit the final bill shortly.',        color:'var(--green)'  },
+    arrival_confirmed: { label:'Providing Final Price', msg:'Pro is at your site and preparing the final bill.', color:'var(--amber)' },
     final_price_sent:  { label:'Final Bill',        msg:'Review final price and pay online or offline.', color:'var(--cyan)'   },
     awaiting_completion:{ label:'Pay & Complete',   msg:'Share your PIN with the pro to finish.',       color:'var(--purple)' },
     ongoing:           { label:'Ongoing',           msg:'Work is currently in progress.',               color:'var(--green)'  },
@@ -1286,7 +1376,7 @@ function statusLabel(s) {
     estimate_accepted:  'Estimate Accepted',
     awaiting_arrival_confirm: 'Confirm Arrival',
     arrival_disputed:   'Arrival Check',
-    arrival_confirmed:  'Pro at Site',
+    arrival_confirmed:  'Providing Final Price',
     final_price_sent:   'Final Bill',
     awaiting_completion:'Ready to Complete',
     upcoming:           'Ongoing',

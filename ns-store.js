@@ -1692,6 +1692,31 @@ const NSStore = (() => {
 
 
 
+  /** Normalize order row keys from Supabase realtime (camelCase + snake_case). */
+  function normalizeOrderRow(o) {
+    if (!o || typeof o !== 'object') return o;
+    return {
+      ...o,
+      customerId: o.customerId ?? o.customer_id ?? null,
+      smId: o.smId ?? o.sm_id ?? null,
+      customerName: o.customerName ?? o.customer_name ?? '',
+      smName: o.smName ?? o.sm_name ?? '',
+      customerPhone: o.customerPhone ?? o.customer_phone ?? '',
+      customerEmail: o.customerEmail ?? o.customer_email ?? null,
+      final_price: o.final_price ?? o.finalPrice ?? null,
+      bargainAmount: o.bargainAmount ?? o.bargain_amount ?? null,
+      counterBargain: o.counterBargain ?? o.counter_bargain ?? null,
+      arrival_status: o.arrival_status ?? o.arrivalStatus ?? null,
+      completion_pin: o.completion_pin ?? o.completionPin ?? null,
+      assignedAt: o.assignedAt ?? o.assigned_at ?? null,
+      completedAt: o.completedAt ?? o.completed_at ?? null,
+      base_commission_percent: o.base_commission_percent ?? o.baseCommissionPercent ?? null,
+      cancelReason: o.cancelReason ?? o.cancel_reason ?? null,
+    };
+  }
+
+
+
   function subscribeToMessages(orderId, callback) {
 
     return supabase.channel('msgs-' + orderId)
@@ -1706,11 +1731,16 @@ const NSStore = (() => {
 
   function subscribeToOrderUpdates(orderId, callback) {
 
-    return supabase.channel('order-' + orderId)
+    const channel = supabase.channel('order-' + orderId);
 
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` }, p => callback(p.new))
-
+    channel
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` }, p => {
+        const row = normalizeOrderRow(p.new || p.old);
+        callback(row, p);
+      })
       .subscribe();
+
+    return channel;
 
   }
 
@@ -1725,6 +1755,25 @@ const NSStore = (() => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `${filterCol}=eq.${userId}` }, p => callback(p))
 
       .subscribe();
+
+  }
+
+
+
+  /** Broad orders realtime (filter client-side) — reliable with RLS + camelCase columns. */
+  function subscribeToAllOrderChanges(callback) {
+
+    const channel = supabase.channel('orders-all-live');
+
+    channel
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, p => callback(p))
+      .subscribe((status, err) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('[NeonServe] orders-all-live realtime:', status, err?.message || '');
+        }
+      });
+
+    return channel;
 
   }
 
@@ -2450,6 +2499,10 @@ const NSStore = (() => {
     subscribeToOrderUpdates,
 
     subscribeToUserOrders,
+
+    subscribeToAllOrderChanges,
+
+    normalizeOrderRow,
 
     // Session
 
