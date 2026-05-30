@@ -107,10 +107,10 @@ function mapOrderToBooking(o) {
   };
 }
 
-/** free = no charge | hidden = no button | paid = charge applies | paying = awaiting payment | none */
+/** free = no charge | notice = estimate sent, charge warning only | paid | paying | none */
 function getCancellationPolicy(status) {
-  if (['pending', 'assigned'].includes(status)) return 'free';
-  if (['accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining'].includes(status)) return 'hidden';
+  if (['pending', 'assigned', 'accepted_by_sm'].includes(status)) return 'free';
+  if (['estimated', 'bargaining', 'counter_bargaining'].includes(status)) return 'notice';
   if (['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed', 'final_price_sent', 'awaiting_completion'].includes(status)) return 'paid';
   if (status === 'awaiting_cancellation_payment') return 'paying';
   return 'none';
@@ -988,21 +988,33 @@ function openBookingDetail(id) {
   // ── Cancel section ──
   const cancelPolicy = getCancellationPolicy(b.status);
   const cancelSection = document.getElementById('bd-cancel-section');
-  cancelSection.style.display = (cancelPolicy === 'free' || cancelPolicy === 'paid') ? 'block' : 'none';
+  const reasonGrid = document.getElementById('bd-reason-grid');
+  cancelSection.style.display = (cancelPolicy === 'free' || cancelPolicy === 'paid' || cancelPolicy === 'notice') ? 'block' : 'none';
 
+  const cancelHeading = cancelSection.querySelector('.bd-cancel-heading');
   const cancelSub = cancelSection.querySelector('.bd-cancel-sub');
+  if (cancelHeading) {
+    cancelHeading.textContent = cancelPolicy === 'notice'
+      ? 'Cancellation policy'
+      : 'Cancel this booking';
+  }
   if (cancelSub) {
     if (cancelPolicy === 'free') {
-      cancelSub.textContent = 'Free cancellation before estimate. Select a reason:';
+      cancelSub.textContent = 'Free cancellation until your pro sends an estimate. Select a reason:';
+    } else if (cancelPolicy === 'notice') {
+      const preview = computeCancellationPreview(b);
+      cancelSub.innerHTML = `After the estimate is provided, a <strong>cancellation charge will apply</strong> once you accept it: travel (₹${preview.travel}) + 50% of service charge (₹${preview.service_half}). Review or accept the estimate below — you cannot cancel for free anymore.`;
     } else if (cancelPolicy === 'paid') {
       const preview = computeCancellationPreview(b);
-      cancelSub.textContent = `After estimate accepted: cancellation charge = travel (₹${preview.travel}) + 50% service (₹${preview.service_half}). Select a reason:`;
+      cancelSub.textContent = `Cancellation charge = travel (₹${preview.travel}) + 50% service (₹${preview.service_half}). Select a reason:`;
     }
   }
+  if (reasonGrid) reasonGrid.style.display = (cancelPolicy === 'free' || cancelPolicy === 'paid') ? '' : 'none';
 
   // Reset reason selection
   let selectedReason = null;
   const confirmBtn = document.getElementById('bd-confirm-cancel');
+  confirmBtn.style.display = (cancelPolicy === 'free' || cancelPolicy === 'paid') ? '' : 'none';
   confirmBtn.disabled = true;
   confirmBtn.textContent = cancelPolicy === 'paid' ? 'Continue to payment' : 'Confirm Cancellation';
   document.querySelectorAll('.bd-reason-btn').forEach(btn => {
@@ -1025,7 +1037,7 @@ function openBookingDetail(id) {
         if (NSStore.cancelBookingFree) {
           await NSStore.cancelBookingFree(b.id, selectedReason);
         } else {
-          await NSStore.updateOrderStatus(b.id, { status: 'cancelled', cancelReason: selectedReason });
+          await NSStore.updateOrderStatus(b.id, { status: 'cancelled', cancel_reason: selectedReason });
         }
         const bk = BOOKINGS.find(x => x.id === b.id);
         if (bk) { bk.status = 'cancelled'; bk.cancelReason = selectedReason; }

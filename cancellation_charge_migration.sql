@@ -13,6 +13,22 @@ ALTER TABLE public.orders
 ALTER TABLE public.orders
   ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ;
 
+-- Customer-selected cancellation reason (snake_case for Supabase)
+ALTER TABLE public.orders
+  ADD COLUMN IF NOT EXISTS cancel_reason TEXT;
+
+-- Backfill from legacy camelCase column if it ever existed
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'orders' AND column_name = 'cancelreason'
+  ) THEN
+    UPDATE public.orders SET cancel_reason = cancelreason::text
+    WHERE cancel_reason IS NULL AND cancelreason IS NOT NULL;
+  END IF;
+END $$;
+
 -- Optional: index for serviceman batch / admin queries
 CREATE INDEX IF NOT EXISTS idx_orders_cancelled_at ON public.orders (cancelled_at)
   WHERE cancelled_at IS NOT NULL;
@@ -30,3 +46,6 @@ COMMENT ON COLUMN public.orders.cancellation IS
 
 COMMENT ON COLUMN public.orders.cancellation_pin IS
   'Random 4-digit PIN customer gives serviceman for offline cancellation payment confirmation';
+
+COMMENT ON COLUMN public.orders.cancel_reason IS
+  'Customer-selected reason when cancelling a booking';

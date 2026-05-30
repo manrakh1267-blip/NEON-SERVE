@@ -1240,7 +1240,7 @@ const NSStore = (() => {
     const now = new Date().toISOString();
     return updateOrderStatus(orderId, {
       status: 'cancelled',
-      cancelReason: reason,
+      cancel_reason: reason,
       cancelled_at: now,
       cancellation: {
         type: 'free',
@@ -1268,7 +1268,7 @@ const NSStore = (() => {
     };
     await updateOrderStatus(orderId, {
       status: 'awaiting_cancellation_payment',
-      cancelReason: reason,
+      cancel_reason: reason,
       cancellation_pin: pin,
       cancellation,
     });
