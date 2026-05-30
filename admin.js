@@ -1244,7 +1244,12 @@ async function renderRevenue() {
     } else {
       smTbody.innerHTML = Object.entries(bySmId).map(([smId, { name, records }]) => {
         const smOrders   = orders.filter(o => o.smid === smId && o.status === 'completed');
-        const svcValue   = smOrders.reduce((s,o) => s+(o.amount||0), 0);
+        const svcValue   = smOrders.reduce((s,o) => {
+          const svc = (typeof NSStore.resolveCommissionServiceCharge === 'function')
+            ? NSStore.resolveCommissionServiceCharge(o)
+            : (o.final_price?.service ?? o.estimate?.service ?? 0);
+          return s + (Number(svc) || 0);
+        }, 0);
         const totalComm  = records.reduce((s,c) => s+(c.commissionamount||0), 0);
         const paid       = records.filter(r=>r.status==='paid').reduce((s,c)=>s+(c.commissionamount||0),0);
         const pending    = records.filter(r=>r.status==='pending').reduce((s,c)=>s+(c.commissionamount||0),0);

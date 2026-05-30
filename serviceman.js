@@ -351,7 +351,7 @@ async function refreshCommissionRateUI() {
     const rateEl = document.getElementById('earn-my-comm-rate');
     if (rateEl) rateEl.textContent = myRate + '%';
     const rateSubEl = document.getElementById('earn-my-comm-rate-sub');
-    if (rateSubEl) rateSubEl.textContent = 'NeonServe takes on each job';
+    if (rateSubEl) rateSubEl.textContent = 'NeonServe takes % of service charge only';
 
     const smCategory = normalizeText(SM_USER?.spec || SM?.spec || '');
     const smPins = getServicemanPincodes();
@@ -371,7 +371,7 @@ async function refreshCommissionRateUI() {
 
     if (!issueWiseRules.length) {
       if (rateEl) rateEl.textContent = `${Number(standardRate).toFixed(2)}%`;
-      if (rateSubEl) rateSubEl.textContent = 'NeonServe takes on each job';
+      if (rateSubEl) rateSubEl.textContent = 'NeonServe takes % of service charge only';
     } else {
       if (rateEl) rateEl.textContent = `${Number(standardRate).toFixed(2)}%`;
       if (rateSubEl) {
@@ -839,15 +839,19 @@ function jobHasFinalPriceDecided(job) {
   return Number.isFinite(total) && total > 0;
 }
 
-function jobFinalBillableAmount(job) {
-  if (!jobHasFinalPriceDecided(job)) return 0;
-  return Number(job.final_price.total);
+function jobCommissionBaseAmount(job) {
+  if (jobHasFinalPriceDecided(job)) {
+    const svc = Number(job.final_price?.service);
+    if (Number.isFinite(svc) && svc >= 0) return svc;
+  }
+  return smAgreedServiceCharge(job);
 }
 
 function jobNeonServeTakeAmount(job) {
   const rate = resolveJobCommissionRate(job);
-  const billable = jobFinalBillableAmount(job);
-  return Math.round((billable * (rate / 100)) * 100) / 100;
+  const serviceCharge = jobCommissionBaseAmount(job);
+  if (!serviceCharge) return 0;
+  return Math.round((serviceCharge * (rate / 100)) * 100) / 100;
 }
 
 function formatCommissionRatePercent(rate) {
@@ -862,7 +866,7 @@ function jobCommissionBadgeText(job) {
     const neonCut = jobNeonServeTakeAmount(job);
     return `As per commission for this issue — NeonServe takes ₹${neonCut.toFixed(2)}`;
   }
-  return `As per commission for this issue — NeonServe takes ${formatCommissionRatePercent(rate)}%`;
+  return `As per commission for this issue — NeonServe takes ${formatCommissionRatePercent(rate)}% of service charge`;
 }
 
 function jobCardHTML(j) {
@@ -1101,7 +1105,7 @@ function buildFinalPriceFormHTML(lockedService) {
   const travel = smTravelPrice();
   const svc = Math.max(0, Number(lockedService) || 0);
   return `
-    <div id="final-price-form" style="margin-top:16px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+    <div id="final-price-form" style="margin-top:16px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border);color-scheme:dark">
       <h4 style="margin-bottom:12px;font-size:0.9rem">Final Price Breakdown</h4>
       <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:0.85rem">
         <span>Travel (fixed)</span><strong>₹${travel}</strong>
@@ -1109,9 +1113,9 @@ function buildFinalPriceFormHTML(lockedService) {
       <div style="font-size:0.8rem;color:var(--text-s);margin-bottom:8px">Materials used (actual — can differ from estimate)</div>
       <div id="fp-materials-list"></div>
       <button type="button" class="btn btn-ghost" id="fp-add-material" style="width:100%;margin:8px 0;font-size:0.8rem">+ Add material</button>
-      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:0.85rem;align-items:center">
+      <div class="fp-mat-row-line" style="margin-top:12px;font-size:0.85rem;justify-content:space-between">
         <span>Service charge (agreed, locked)</span>
-        <input type="number" id="fp-service" min="0" value="${svc}" readonly style="width:90px;padding:6px;border-radius:6px;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:#fff;opacity:0.9;cursor:not-allowed">
+        <input type="number" id="fp-service" class="fp-field" min="0" value="${svc}" readonly>
       </div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;font-weight:700">
         <span>Total</span><span id="fp-total-preview" style="color:var(--cyan)">₹${(travel + svc).toFixed(2)}</span>
@@ -1125,11 +1129,16 @@ function initFinalPriceForm() {
   const addRow = () => {
     const row = document.createElement('div');
     row.className = 'fp-mat-row';
+    const fpStyle = 'box-sizing:border-box;width:100%;min-width:0;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--text,#fff);font-size:0.8rem';
     row.innerHTML = `
-      <input type="text" class="fp-mat-name" placeholder="Material name">
-      <input type="number" class="fp-mat-price" min="0" placeholder="₹">
-      <input type="text" class="fp-mat-warranty" placeholder="Warranty">
-      <button type="button" class="btn btn-reject fp-mat-remove" aria-label="Remove material">✕</button>`;
+      <div class="fp-mat-row-line">
+        <input type="text" class="fp-field fp-mat-name" placeholder="Material name" style="${fpStyle}">
+        <input type="text" inputmode="decimal" class="fp-field fp-mat-price" placeholder="Price ₹" style="${fpStyle}">
+      </div>
+      <div class="fp-mat-row-line">
+        <input type="text" class="fp-field fp-mat-warranty" placeholder="Warranty (e.g. 30 days)" style="${fpStyle}">
+        <button type="button" class="btn btn-reject fp-mat-remove" aria-label="Remove material">✕</button>
+      </div>`;
     row.querySelector('.fp-mat-remove').onclick = () => { row.remove(); updateFinalPricePreview(); };
     row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateFinalPricePreview));
     list.appendChild(row);
@@ -2910,7 +2919,25 @@ window.addEventListener('storage', (e) => {
 
 /* ── 16. UTILS ── */
 function statusClass(s) {
-  return { pending:'badge-amber', ongoing:'badge-cyan', completed:'badge-green', cancelled:'badge-red' }[s] || '';
+  const map = {
+    pending: 'badge-amber',
+    assigned: 'badge-cyan',
+    accepted_by_sm: 'badge-cyan',
+    estimated: 'badge-cyan',
+    bargaining: 'badge-amber',
+    counter_bargaining: 'badge-purple',
+    estimate_accepted: 'badge-green',
+    awaiting_arrival_confirm: 'badge-cyan',
+    arrival_disputed: 'badge-amber',
+    arrival_confirmed: 'badge-amber',
+    final_price_sent: 'badge-cyan',
+    awaiting_completion: 'badge-purple',
+    upcoming: 'badge-cyan',
+    ongoing: 'badge-cyan',
+    completed: 'badge-green',
+    cancelled: 'badge-red',
+  };
+  return map[s] || 'badge-cyan';
 }
 function statusBadge(s) { return statusClass(s); }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -2926,7 +2953,7 @@ function statusLabel(s) {
     estimate_accepted: 'Estimate Accepted',
     awaiting_arrival_confirm: 'Awaiting Arrival',
     arrival_disputed: 'Arrival Disputed',
-    arrival_confirmed: 'At Site',
+    arrival_confirmed: 'Providing Final Price',
     final_price_sent: 'Final Price Sent',
     awaiting_completion: 'Ready to Complete',
     estimated: 'Estimate Sent',
@@ -3086,11 +3113,14 @@ window.openBatchModal = function(id) {
   (comm.orderids || []).forEach(oid => {
     const j = JOBS.find(x => x.id === oid);
     if (j) {
+      const svcAmt = (typeof NSStore !== 'undefined' && NSStore.resolveCommissionServiceCharge)
+        ? NSStore.resolveCommissionServiceCharge(j)
+        : (j.final_price?.service ?? smAgreedServiceCharge(j));
       jobsHtml += `<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:.85rem; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
         <div><strong style="color:var(--cyan)">${j.id}</strong><br><span style="color:var(--text-s)">${j.service}</span></div>
-        <div style="font-weight:600;">₹${j.amount}</div>
+        <div style="font-weight:600;">₹${Number(svcAmt).toFixed(2)}</div>
       </div>`;
-      calculatedTotal += Number(j.amount);
+      calculatedTotal += Number(svcAmt) || 0;
     } else {
       jobsHtml += `<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:.85rem; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
         <div><strong style="color:var(--cyan)">${oid}</strong><br><span style="color:var(--text-s)">Completed Service</span></div>
@@ -3111,7 +3141,7 @@ window.openBatchModal = function(id) {
     </div>
     <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; margin-top:16px;">
       <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:.85rem;">
-        <span>Total Services Amount</span>
+        <span>Total Service Charge</span>
         <strong>₹${Number(total).toFixed(2)}</strong>
       </div>
       <div style="display:flex; justify-content:space-between; font-size:.9rem; color:var(--green); border-top:1px dashed rgba(255,255,255,0.1); padding-top:6px; margin-top:6px;">

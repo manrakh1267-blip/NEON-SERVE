@@ -1160,6 +1160,17 @@ const NSStore = (() => {
     return estimateTravel(est) + estimateMaterial(est) + resolveAgreedServiceCharge(order);
   }
 
+  /** Commission is taken on service charge only — not travel or materials. */
+  function resolveCommissionServiceCharge(order) {
+    if (!order) return 0;
+    const fp = order.final_price;
+    if (fp && fp.service !== undefined && fp.service !== null && fp.service !== '') {
+      const svc = Number(fp.service);
+      if (Number.isFinite(svc) && svc >= 0) return svc;
+    }
+    return resolveAgreedServiceCharge(order);
+  }
+
 
 
   async function submitEstimate(orderId, estimateData) {
@@ -1779,6 +1790,25 @@ const NSStore = (() => {
 
 
 
+  /** Live serviceman slot / pincode / spec updates for booking page. */
+  function subscribeToServicemenChanges(callback) {
+
+    const channel = supabase.channel('servicemen-live-booking');
+
+    channel
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'servicemen' }, p => callback(p))
+      .subscribe((status, err) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('[NeonServe] servicemen-live-booking:', status, err?.message || '');
+        }
+      });
+
+    return channel;
+
+  }
+
+
+
   /* ═══════════════════════════════════════════════════════════
 
      SESSION HELPERS (Synchronous, local only)
@@ -2126,7 +2156,8 @@ const NSStore = (() => {
         ? parseFloat(completedOrder.base_commission_percent)
         : categoryRate;
       const rateMultiplier = (orderRate || 0) / 100;
-      let thisJobCommission = Math.round((completedOrder.amount || 0) * rateMultiplier * 100) / 100;
+      const serviceCharge = resolveCommissionServiceCharge(completedOrder);
+      let thisJobCommission = Math.round(serviceCharge * rateMultiplier * 100) / 100;
       
       if (freeJobs > 0) {
         // 0% commission applied!
@@ -2144,7 +2175,7 @@ const NSStore = (() => {
       
       // 4. Batch 5 jobs
       const { data: completedOrders } = await supabase
-        .from('orders').select('id, amount, service, type, base_commission_percent').eq('smId', smId).eq('status', 'completed');
+        .from('orders').select('id, amount, service, type, base_commission_percent, estimate, final_price, bargainAmount, counterBargain').eq('smId', smId).eq('status', 'completed');
         
       const stdOrders = (completedOrders || []).filter(o => !o.type || (!o.type.toLowerCase().includes('hostel') && !o.type.toLowerCase().includes('pg')));
       const count = stdOrders.length;
@@ -2163,11 +2194,12 @@ const NSStore = (() => {
         // Let's just use the current category rates for all 5. If freeJobs is still > 0 after this, it means all 5 were free!
         
         for (const o of last5) {
-          batchTotalService += (o.amount || 0);
+          const svcAmt = resolveCommissionServiceCharge(o);
+          batchTotalService += svcAmt;
           const r = (o.base_commission_percent !== undefined && o.base_commission_percent !== null)
             ? parseFloat(o.base_commission_percent)
             : ((commRates[o.service] !== undefined) ? commRates[o.service] : (commRates['default'] || 3));
-          batchCommission += Math.round(((o.amount || 0) * (r / 100)) * 100) / 100;
+          batchCommission += Math.round((svcAmt * (r / 100)) * 100) / 100;
         }
         
         // If they still have free jobs, or just used one, the commission for this batch might be 0.
@@ -2472,6 +2504,8 @@ const NSStore = (() => {
 
     resolveAgreedOrderTotal,
 
+    resolveCommissionServiceCharge,
+
     markServicemanArrived,
 
     confirmCustomerArrival,
@@ -2501,6 +2535,8 @@ const NSStore = (() => {
     subscribeToUserOrders,
 
     subscribeToAllOrderChanges,
+
+    subscribeToServicemenChanges,
 
     normalizeOrderRow,
 

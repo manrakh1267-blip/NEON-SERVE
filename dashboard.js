@@ -127,6 +127,63 @@ function finalPriceMaterialsSnippet(b, maxItems = 2) {
   return `<div class="booking-fp-materials">${parts.join(' · ')}${more}</div>`;
 }
 
+const BOOKING_TIMELINE_STEPS = [
+  { key: 'booked',      label: 'Booking Created' },
+  { key: 'assigned',    label: 'Serviceman Assigned' },
+  { key: 'accepted',    label: 'Pro Accepted' },
+  { key: 'estimated',   label: 'Estimate Sent' },
+  { key: 'arrival',     label: 'Arrival Confirmed' },
+  { key: 'final_price', label: 'Final Price' },
+  { key: 'completed',   label: 'Service Completed' },
+];
+
+const ALL_TIMELINE_STEP_KEYS = BOOKING_TIMELINE_STEPS.map(s => s.key);
+
+function getBookingTimelineState(status) {
+  const map = {
+    pending:                  { done: ['booked'], active: 'booked' },
+    assigned:                 { done: ['booked', 'assigned'], active: 'assigned' },
+    accepted_by_sm:           { done: ['booked', 'assigned', 'accepted'], active: 'accepted' },
+    estimated:                { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'estimated' },
+    bargaining:               { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'estimated' },
+    counter_bargaining:       { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'estimated' },
+    estimate_accepted:        { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'arrival' },
+    awaiting_arrival_confirm: { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'arrival' },
+    arrival_disputed:         { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'arrival' },
+    arrival_confirmed:        { done: ['booked', 'assigned', 'accepted', 'estimated', 'arrival'], active: 'arrival' },
+    final_price_sent:         { done: ['booked', 'assigned', 'accepted', 'estimated', 'arrival', 'final_price'], active: 'final_price' },
+    awaiting_completion:      { done: ['booked', 'assigned', 'accepted', 'estimated', 'arrival', 'final_price'], active: 'completed' },
+    upcoming:                 { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'arrival' },
+    ongoing:                  { done: ['booked', 'assigned', 'accepted', 'estimated', 'arrival'], active: 'final_price' },
+    completed:                { done: ALL_TIMELINE_STEP_KEYS, active: 'completed' },
+    cancelled:                { done: ['booked'], active: 'booked' },
+  };
+  return map[status] || { done: ['booked'], active: 'booked' };
+}
+
+function renderBookingTimeline(status) {
+  const el = document.getElementById('bd-timeline');
+  if (!el) return;
+  const { done, active } = getBookingTimelineState(status);
+  el.innerHTML = BOOKING_TIMELINE_STEPS.map((step, i) => {
+    const isDone = done.includes(step.key);
+    const isActive = active === step.key;
+    return `
+      <div class="bd-tl-item ${isDone ? 'done' : ''} ${isActive ? 'active' : ''}">
+        <div class="bd-tl-dot">${isDone ? '&#10003;' : (i + 1)}</div>
+        <div class="bd-tl-line"></div>
+        <div class="bd-tl-label">${step.label}</div>
+      </div>`;
+  }).join('');
+}
+
+function refreshOpenBookingDetailIfNeeded() {
+  const bd = document.getElementById('bd-backdrop');
+  if (bd && !bd.hidden && window._bdOpenBookingId) {
+    openBookingDetail(window._bdOpenBookingId);
+  }
+}
+
 function refreshDashboardViews() {
   const upcoming  = BOOKINGS.filter(b => isUpcoming(b.status)).length;
   const ongoing   = BOOKINGS.filter(b => b.status === 'ongoing').length;
@@ -187,10 +244,7 @@ function handleCustomerOrderRealtime(payload) {
   syncActiveOrderSubscriptions();
   showToast('Booking updated live', 'success');
 
-  const bd = document.getElementById('bd-backdrop');
-  if (bd && !bd.hidden && document.getElementById('bd-booking-id')?.textContent?.includes(row.id)) {
-    openBookingDetail(row.id);
-  }
+  refreshOpenBookingDetailIfNeeded();
 }
 
 function syncActiveOrderSubscriptions() {
@@ -244,7 +298,8 @@ function startCustomerBookingsPoll() {
           prev.rawAmount !== mapped.rawAmount ||
           JSON.stringify(prev.estimate) !== JSON.stringify(mapped.estimate) ||
           JSON.stringify(prev.final_price) !== JSON.stringify(mapped.final_price) ||
-          prev.payment !== mapped.payment
+          prev.payment !== mapped.payment ||
+          prev.arrival_status !== mapped.arrival_status
         ) {
           BOOKINGS[idx] = mapped;
           changed = true;
@@ -253,6 +308,7 @@ function startCustomerBookingsPoll() {
       if (changed) {
         refreshDashboardViews();
         syncActiveOrderSubscriptions();
+        refreshOpenBookingDetailIfNeeded();
       }
     } catch (e) {
       console.warn('[NeonServe] Booking poll failed', e);
@@ -455,6 +511,7 @@ const bdBackdrop = document.getElementById('bd-backdrop');
 function openBookingDetail(id) {
   const b = BOOKINGS.find(x => x.id === id);
   if (!b) return;
+  window._bdOpenBookingId = id;
 
   // â”€â”€ SM identity: only reveal after acceptance â”€â”€
   const smRevealed = [
@@ -549,38 +606,8 @@ function openBookingDetail(id) {
   pill.style.borderColor  = st.color + '55';
   document.getElementById('bd-status-msg').textContent = st.msg;
 
-  // â”€â”€ Timeline â”€â”€
-  const allSteps = [
-    { key:'booked',    label:'Booking Created'     },
-    { key:'assigned',  label:'Serviceman Assigned' },
-    { key:'accepted',  label:'Pro Accepted'        },
-    { key:'estimated', label:'Estimate Sent'       },
-    { key:'ongoing',   label:'Work In Progress'    },
-    { key:'completed', label:'Service Completed'   },
-  ];
-  const doneKeys = {
-    pending:            ['booked'],
-    assigned:           ['booked','assigned'],
-    accepted_by_sm:     ['booked','assigned','accepted'],
-    estimated:          ['booked','assigned','accepted','estimated'],
-    bargaining:         ['booked','assigned','accepted','estimated'],
-    counter_bargaining: ['booked','assigned','accepted','estimated'],
-    upcoming:           ['booked','assigned','accepted','estimated','ongoing'],
-    ongoing:            ['booked','assigned','accepted','estimated','ongoing'],
-    completed:          ['booked','assigned','accepted','estimated','ongoing','completed'],
-    cancelled:          ['booked'],
-  }[b.status] || ['booked'];
-
-  document.getElementById('bd-timeline').innerHTML = allSteps.map((step, i) => {
-    const done   = doneKeys.includes(step.key);
-    const active = doneKeys[doneKeys.length - 1] === step.key;
-    return `
-      <div class="bd-tl-item ${done ? 'done' : ''} ${active ? 'active' : ''}">
-        <div class="bd-tl-dot">${done ? '&#10003;' : (i+1)}</div>
-        <div class="bd-tl-line"></div>
-        <div class="bd-tl-label">${step.label}</div>
-      </div>`;
-  }).join('');
+  // ── Timeline ──
+  renderBookingTimeline(b.status);
 
   // ——— Warranty Card ———
   const warrCard = document.getElementById('bd-warranty-card');
@@ -944,6 +971,7 @@ function openBookingDetail(id) {
 }
 
 function closeBookingDetail() {
+  window._bdOpenBookingId = null;
   bdBackdrop.hidden = true;
   document.body.style.overflow = '';
 }
