@@ -1171,6 +1171,173 @@ const NSStore = (() => {
     return resolveAgreedServiceCharge(order);
   }
 
+  function randomFourDigitPin() {
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  /** Service charge locked/decided for cancellation fee calculation. */
+  function resolveDecidedServiceCharge(order) {
+    if (!order) return 0;
+    const fromCommission = resolveCommissionServiceCharge(order);
+    if (fromCommission > 0) return fromCommission;
+    const est = order.estimate || {};
+    return estimateService(est);
+  }
+
+  /**
+   * Customer pays: travel + 50% service.
+   * NeonServe: 25% service | Serviceman: travel + 25% service.
+   */
+  function computeCancellationCharges(order) {
+    const travel = estimateTravel(order?.estimate);
+    const service = Math.max(0, resolveDecidedServiceCharge(order));
+    const serviceHalf = Math.round(service * 0.5 * 100) / 100;
+    const neonserveAmount = Math.round(service * 0.25 * 100) / 100;
+    const smAmount = Math.round((travel + service * 0.25) * 100) / 100;
+    const customerCharge = Math.round((travel + serviceHalf) * 100) / 100;
+    return {
+      travel,
+      service,
+      service_half: serviceHalf,
+      customer_charge: customerCharge,
+      neonserve_amount: neonserveAmount,
+      sm_amount: smAmount,
+    };
+  }
+
+  function orderCountsTowardCommissionBatch(order) {
+    if (!order) return false;
+    if (order.type && (String(order.type).toLowerCase().includes('hostel') || String(order.type).toLowerCase().includes('pg'))) {
+      return false;
+    }
+    if (order.status === 'completed') return true;
+    if (order.status === 'cancelled') {
+      const c = order.cancellation;
+      return !!(c && c.type === 'paid' && (c.customer_charge > 0 || c.neonserve_amount > 0));
+    }
+    return false;
+  }
+
+  function resolveOrderBatchServiceAmount(order) {
+    if (order?.status === 'cancelled' && order.cancellation?.service != null) {
+      return Number(order.cancellation.service) || 0;
+    }
+    return resolveCommissionServiceCharge(order);
+  }
+
+  function resolveOrderBatchCommissionAmount(order, commRates) {
+    if (order?.status === 'cancelled' && order.cancellation?.neonserve_amount != null) {
+      return Number(order.cancellation.neonserve_amount) || 0;
+    }
+    const svcAmt = resolveCommissionServiceCharge(order);
+    const r = (order.base_commission_percent !== undefined && order.base_commission_percent !== null)
+      ? parseFloat(order.base_commission_percent)
+      : ((commRates[order.service] !== undefined) ? commRates[order.service] : (commRates.default || 3));
+    return Math.round((svcAmt * ((r || 0) / 100)) * 100) / 100;
+  }
+
+  async function cancelBookingFree(orderId, reason) {
+    const now = new Date().toISOString();
+    return updateOrderStatus(orderId, {
+      status: 'cancelled',
+      cancelReason: reason,
+      cancelled_at: now,
+      cancellation: {
+        type: 'free',
+        reason,
+        customer_charge: 0,
+        initiated_at: now,
+        settled_at: now,
+      },
+    });
+  }
+
+  async function initiatePaidCancellation(orderId, reason) {
+    const { data: order, error } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (error || !order) throw new Error('Order not found');
+    const charges = computeCancellationCharges(order);
+    const pin = randomFourDigitPin();
+    const now = new Date().toISOString();
+    const cancellation = {
+      type: 'paid',
+      reason,
+      ...charges,
+      pin,
+      payment: 'Pending',
+      initiated_at: now,
+    };
+    await updateOrderStatus(orderId, {
+      status: 'awaiting_cancellation_payment',
+      cancelReason: reason,
+      cancellation_pin: pin,
+      cancellation,
+    });
+    if (order.smId) {
+      await pushSmNotification(
+        order.smId,
+        `Customer requested cancellation for ${orderId}. Charge ₹${charges.customer_charge} (travel + 50% service).`
+      );
+    }
+    return { ...charges, pin };
+  }
+
+  async function markCancellationPaymentOffline(orderId) {
+    const { data: order, error } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (error || !order) throw new Error('Order not found');
+    if (order.status !== 'awaiting_cancellation_payment') throw new Error('Not awaiting cancellation payment');
+    const cancellation = {
+      ...(order.cancellation || {}),
+      payment: 'Pending (Offline)',
+    };
+    await updateOrderStatus(orderId, { cancellation });
+    if (order.smId) {
+      await pushSmNotification(
+        order.smId,
+        `Collect ₹${cancellation.customer_charge || 0} for cancellation on ${orderId}, then enter the customer's 4-digit PIN.`
+      );
+    }
+    return order.cancellation_pin || cancellation.pin;
+  }
+
+  async function finalizeCancellation(orderId, paymentLabel) {
+    const { data: order, error } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (error || !order) throw new Error('Order not found');
+    const now = new Date().toISOString();
+    const cancellation = {
+      ...(order.cancellation || {}),
+      payment: paymentLabel,
+      settled_at: now,
+    };
+    await updateOrderStatus(orderId, {
+      status: 'cancelled',
+      cancelled_at: now,
+      cancellation,
+    });
+    const finalized = normalizeOrderRow({ ...order, status: 'cancelled', cancellation, cancelled_at: now });
+    if (finalized.smId) {
+      await checkAndGenerateCommission(finalized.smId, finalized.smName || 'Serviceman', finalized);
+    }
+    return true;
+  }
+
+  async function markCancellationPaymentOnline(orderId) {
+    return finalizeCancellation(orderId, 'Paid (Online)');
+  }
+
+  async function confirmCancellationWithPin(orderId, pin, smId) {
+    const { data: order, error } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (error || !order) throw new Error('Order not found');
+    if (String(order.smId) !== String(smId)) throw new Error('Not authorized for this booking');
+    if (order.status !== 'awaiting_cancellation_payment') throw new Error('Booking is not awaiting cancellation payment');
+    const expected = String(order.cancellation_pin || order.cancellation?.pin || '');
+    if (!expected || String(pin).trim() !== expected) throw new Error('Incorrect cancellation PIN');
+    const pay = order.cancellation?.payment || '';
+    if (pay !== 'Pending (Offline)' && pay !== 'Pending') {
+      throw new Error('Offline cancellation payment was not selected by customer');
+    }
+    return finalizeCancellation(orderId, 'Paid (Offline)');
+  }
+
 
 
   async function submitEstimate(orderId, estimateData) {
@@ -1723,6 +1890,9 @@ const NSStore = (() => {
       completedAt: o.completedAt ?? o.completed_at ?? null,
       base_commission_percent: o.base_commission_percent ?? o.baseCommissionPercent ?? null,
       cancelReason: o.cancelReason ?? o.cancel_reason ?? null,
+      cancellation: o.cancellation ?? null,
+      cancellation_pin: o.cancellation_pin ?? o.cancellationPin ?? null,
+      cancelled_at: o.cancelled_at ?? o.cancelledAt ?? null,
     };
   }
 
@@ -2143,74 +2313,59 @@ const NSStore = (() => {
         return; 
       }
 
-      // 3. Process Standard Job Commission
+      // 3. Process Standard Job Commission (skip free-job quota for paid cancellations)
       const settings = await getAdminSettings();
       const commRates = settings.commissions || { default: 3 };
-      
-      // Get the rate for this specific service category
-      const categoryRate = (commRates[completedOrder.service] !== undefined) 
-        ? commRates[completedOrder.service] 
-        : (commRates['default'] || 3);
-        
-      const orderRate = completedOrder.base_commission_percent !== undefined && completedOrder.base_commission_percent !== null
-        ? parseFloat(completedOrder.base_commission_percent)
-        : categoryRate;
-      const rateMultiplier = (orderRate || 0) / 100;
-      const serviceCharge = resolveCommissionServiceCharge(completedOrder);
-      let thisJobCommission = Math.round(serviceCharge * rateMultiplier * 100) / 100;
-      
-      if (freeJobs > 0) {
-        // 0% commission applied!
-        commSaved += thisJobCommission;
-        thisJobCommission = 0;
-        freeJobs -= 1;
-        
-        await supabase.from('servicemen').update({
-          free_commission_jobs: freeJobs,
-          commission_saved: commSaved
-        }).eq('id', smId);
+      const isCancelledPaid = completedOrder.status === 'cancelled' && orderCountsTowardCommissionBatch(completedOrder);
+
+      if (!isCancelledPaid) {
+        const categoryRate = (commRates[completedOrder.service] !== undefined)
+          ? commRates[completedOrder.service]
+          : (commRates['default'] || 3);
+
+        const orderRate = completedOrder.base_commission_percent !== undefined && completedOrder.base_commission_percent !== null
+          ? parseFloat(completedOrder.base_commission_percent)
+          : categoryRate;
+        const rateMultiplier = (orderRate || 0) / 100;
+        const serviceCharge = resolveCommissionServiceCharge(completedOrder);
+        let thisJobCommission = Math.round(serviceCharge * rateMultiplier * 100) / 100;
+
+        if (freeJobs > 0) {
+          commSaved += thisJobCommission;
+          thisJobCommission = 0;
+          freeJobs -= 1;
+
+          await supabase.from('servicemen').update({
+            free_commission_jobs: freeJobs,
+            commission_saved: commSaved
+          }).eq('id', smId);
+        }
       }
-      
-      // Store the calculated commission on the order (we'll just use a separate metadata table or update the order if column exists, but to be safe without schema changes, we will just keep track of it in the next batch generation)
-      
-      // 4. Batch 5 jobs
-      const { data: completedOrders } = await supabase
-        .from('orders').select('id, amount, service, type, base_commission_percent, estimate, final_price, bargainAmount, counterBargain').eq('smId', smId).eq('status', 'completed');
-        
-      const stdOrders = (completedOrders || []).filter(o => !o.type || (!o.type.toLowerCase().includes('hostel') && !o.type.toLowerCase().includes('pg')));
+
+      // 4. Batch 5 jobs (completed + paid cancellations)
+      const { data: batchOrders } = await supabase
+        .from('orders').select('id, amount, service, type, base_commission_percent, estimate, final_price, bargainAmount, counterBargain, status, cancellation, cancelled_at, completedAt').eq('smId', smId);
+
+      const stdOrders = (batchOrders || []).filter(orderCountsTowardCommissionBatch);
       const count = stdOrders.length;
-      
+
       if (count > 0 && count % 5 === 0) {
         const last5 = stdOrders.slice(-5);
         let batchTotalService = 0;
         let batchCommission = 0;
-        
-        // Re-calculate the batch using current rates (simplified: assumes the last job used up the free quota or standard rate applies)
-        // Note: For perfect precision, we should have stored `commissionAmount` on each order.
-        // For now, we estimate based on the current job's status. If freeJobs was just used, we assume 0 for this job.
-        // To be completely accurate, since we know THIS job was 0, but what about the previous 4?
-        // Since we are updating `freeJobs` linearly, we'll calculate the 5 jobs here:
-        // Wait, to keep it simple, we just generate the batch commission as `thisJobCommission` * 5 as a rough proxy, or actually calculate it.
-        // Let's just use the current category rates for all 5. If freeJobs is still > 0 after this, it means all 5 were free!
-        
+
         for (const o of last5) {
-          const svcAmt = resolveCommissionServiceCharge(o);
-          batchTotalService += svcAmt;
-          const r = (o.base_commission_percent !== undefined && o.base_commission_percent !== null)
-            ? parseFloat(o.base_commission_percent)
-            : ((commRates[o.service] !== undefined) ? commRates[o.service] : (commRates['default'] || 3));
-          batchCommission += Math.round((svcAmt * (r / 100)) * 100) / 100;
+          batchTotalService += resolveOrderBatchServiceAmount(o);
+          batchCommission += resolveOrderBatchCommissionAmount(o, commRates);
         }
-        
-        // If they still have free jobs, or just used one, the commission for this batch might be 0.
-        // Let's assume if freeJobs >= 0 and we just decremented, this batch is completely free if freeJobs >= 4.
+
         if (freeJobs >= 4) {
           batchCommission = 0;
         }
 
         const orderIds = last5.map(o => o.id);
         const { data: existing } = await supabase.from('commissions').select('id').eq('smid', smId).contains('orderids', orderIds).limit(1);
-        
+
         if (!existing || existing.length === 0) {
           if (batchCommission > 0) {
             await supabase.from('commissions').insert([{
@@ -2505,6 +2660,18 @@ const NSStore = (() => {
     resolveAgreedOrderTotal,
 
     resolveCommissionServiceCharge,
+
+    computeCancellationCharges,
+
+    cancelBookingFree,
+
+    initiatePaidCancellation,
+
+    markCancellationPaymentOffline,
+
+    markCancellationPaymentOnline,
+
+    confirmCancellationWithPin,
 
     markServicemanArrived,
 

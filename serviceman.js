@@ -332,6 +332,26 @@ function smOrderTotalFromParts(travel, material, service) {
   return (Number(travel) || 0) + (Number(material) || 0) + (Number(service) || 0);
 }
 
+function jobCompletionPin(job) {
+  const pin = String(job?.completion_pin || '').trim();
+  return pin.length === 4 ? pin : null;
+}
+
+function promptJobCompletionPin(job) {
+  const expected = jobCompletionPin(job);
+  if (!expected) {
+    showToast('Completion PIN not available. Ask customer to refresh their booking.', 'error');
+    return null;
+  }
+  const input = prompt('Ask the customer for their 4-digit completion PIN:');
+  if (!input) return null;
+  if (String(input).trim() !== expected) {
+    showToast('Incorrect PIN. Try again.', 'error');
+    return null;
+  }
+  return expected;
+}
+
 async function refreshCommissionRateUI() {
   if (typeof NSStore === 'undefined' || typeof NSStore.getAdminSettings !== 'function') return;
   try {
@@ -452,6 +472,8 @@ async function initServicemanDashboard() {
           counterBargain: o.counterBargain,
           rejectionLog:   o.rejectionLog || [],
           cancelReason:   o.cancelReason || null,
+          cancellation:   o.cancellation || null,
+          cancellation_pin: o.cancellation_pin || null,
           assignedAt:     o.assignedAt || null,
           completedAt:    o.completedAt || o.completed_at || null,
           completion_pin: o.completion_pin || null,
@@ -525,6 +547,8 @@ async function initServicemanDashboard() {
             arrival_status: o.arrival_status || null,
             base_commission_percent: o.base_commission_percent ?? null,
             completion_pin: o.completion_pin || null,
+            cancellation: o.cancellation || null,
+            cancellation_pin: o.cancellation_pin || null,
           };
 
           const existingIdx = JOBS.findIndex(j => j.id === mapped.id);
@@ -610,9 +634,13 @@ function showCompletionPinModal(jobId, onConfirmed, dbPin) {
   modal.style.display = 'flex';
   document.getElementById('pin-d1').focus();
 
-  // Use DB-stored pin if available, fall back to deterministic formula for legacy
-  const expected = dbPin || window._pendingJobPin || calcJobPin(jobId);
-  window._pendingJobPin = null; // clear after reading
+  // Require DB-stored random PIN only
+  const expected = dbPin || window._pendingJobPin;
+  window._pendingJobPin = null;
+  if (!expected) {
+    showToast('Completion PIN not available for this booking.', 'error');
+    return;
+  }
 
   const close = () => { modal.style.display = 'none'; };
   cancel.onclick = close;
@@ -967,6 +995,9 @@ function jobActions(j) {
   if (j.status === 'final_price_sent') {
     return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}" disabled style="opacity:0.7">⏳ Awaiting payment</button>`;
   }
+  if (j.status === 'awaiting_cancellation_payment') {
+    return `<button class="btn btn-reject" data-action="detail" data-id="${j.id}">🚫 Confirm Cancel PIN</button>`;
+  }
   if (j.status === 'awaiting_completion') {
     return `<button class="btn btn-complete" data-action="complete" data-id="${j.id}">✔ Complete (Enter PIN)</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
   }
@@ -1016,7 +1047,8 @@ function attachJobActions() {
         showToast(`▶ Hostel Job started! Status is now ongoing.`, 'info');
         renderJobs(); renderTodayJobs();
       } else if (action === 'complete-hostel') {
-        const expectedOTP = job.completion_pin || String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+        const expectedOTP = jobCompletionPin(job);
+        if (!expectedOTP) { showToast('Completion PIN missing on booking.', 'error'); return; }
         const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
         
         if (!inputOTP) return;
@@ -1056,7 +1088,8 @@ function attachJobActions() {
           openJobModal(id);
           return;
         }
-        const expectedOTP = job.completion_pin || String((parseInt(job.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
+        const expectedOTP = jobCompletionPin(job);
+        if (!expectedOTP) { showToast('Completion PIN missing on booking.', 'error'); return; }
         const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
         
         if (!inputOTP) return;
@@ -1294,14 +1327,7 @@ window.openJobModal = function(id) {
     } else if (j.status === 'ongoing') {
       const c = makeBtn('btn-complete','✔ Mark Complete'); 
       c.onclick = async () => { 
-        const expectedOTP = j.completion_pin || String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
-        const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
-        if (!inputOTP) return;
-        if (inputOTP !== expectedOTP) {
-          showToast('❌ Incorrect Verification PIN. Try again.', 'error');
-          return;
-        }
-
+        if (!promptJobCompletionPin(j)) return;
         if (typeof NSStore !== 'undefined' && NSStore.updateHostelBookingStatus) await NSStore.updateHostelBookingStatus(j.id, 'completed');
         j.status = 'completed';
         closeModal(); renderJobs(); showToast(`🎉 Hostel Job marked complete!`, 'success');
@@ -1426,6 +1452,39 @@ window.openJobModal = function(id) {
       showToast(`Final price ₹${fp.total.toFixed(2)} sent to customer.`, 'success');
     };
     actDiv.append(sub);
+  } else if (j.status === 'awaiting_cancellation_payment') {
+    const c = j.cancellation || {};
+    document.getElementById('modal-body').innerHTML += `
+      <div style="margin-top:16px;padding:15px;background:rgba(255,77,77,0.08);border-radius:10px;border:1px solid rgba(255,77,77,0.35)">
+        <h4 style="margin-bottom:10px;font-size:0.9rem;color:#ff6b6b">Cancellation payment</h4>
+        <div style="font-size:0.82rem;color:var(--text-s);margin-bottom:10px;line-height:1.5">
+          Collect <strong style="color:var(--text-primary)">₹${Number(c.customer_charge || 0).toFixed(2)}</strong> from customer
+          (travel ₹${Number(c.travel || 25).toFixed(2)} + 50% service).
+          <br>You keep ₹${Number(c.sm_amount || 0).toFixed(2)} · NeonServe fee ₹${Number(c.neonserve_amount || 0).toFixed(2)}.
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-m);margin-bottom:8px">Enter the 4-digit PIN the customer gives you after paying:</div>
+        <input type="text" id="sm-cancel-pin" maxlength="4" inputmode="numeric" placeholder="0000"
+          style="width:100%;padding:10px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;text-align:center;font-size:1.2rem;letter-spacing:.2em;box-sizing:border-box">
+      </div>`;
+    const confirm = makeBtn('btn-reject', 'Confirm cancellation payment');
+    confirm.onclick = async () => {
+      const pin = document.getElementById('sm-cancel-pin')?.value?.trim();
+      if (!pin) { showToast('Enter the customer cancellation PIN.', 'error'); return; }
+      try {
+        const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+        await NSStore.confirmCancellationWithPin(j.id, pin, smUser.id);
+        j.status = 'cancelled';
+        closeModal(); renderJobs();
+        showToast('Cancellation payment confirmed. Booking cancelled.', 'success');
+        if (NSStore.checkAndGenerateCommission) {
+          await NSStore.checkAndGenerateCommission(smUser.id, `${smUser.firstName||''} ${smUser.lastName||''}`.trim(), j);
+          checkDuesBadge();
+        }
+      } catch (e) {
+        showToast(e.message || 'Invalid PIN', 'error');
+      }
+    };
+    actDiv.append(confirm);
   } else if (j.status === 'final_price_sent') {
     const wait = makeBtn('btn-ghost', 'Awaiting customer payment…');
     wait.disabled = true;
@@ -1433,17 +1492,16 @@ window.openJobModal = function(id) {
   } else if (j.status === 'awaiting_completion') {
     const c = makeBtn('btn-complete', '✔ Complete with Customer PIN');
     c.onclick = async () => {
-      const expectedOTP = j.completion_pin || String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
-      const inputOTP = prompt('Ask the customer for their 4-digit completion PIN:');
-      if (!inputOTP) return;
-      if (inputOTP !== expectedOTP) {
-        showToast('❌ Incorrect PIN. Try again.', 'error');
-        return;
-      }
+      if (!promptJobCompletionPin(j)) return;
       await NSStore.updateOrderStatus(j.id, { status: 'completed' });
       j.status = 'completed';
       closeModal(); renderJobs();
       showToast(`🎉 Job completed! ₹${j.amount} earned!`, 'success');
+      if (typeof NSStore !== 'undefined' && NSStore.checkAndGenerateCommission) {
+        const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+        await NSStore.checkAndGenerateCommission(smUser.id, `${smUser.firstName||''} ${smUser.lastName||''}`.trim(), j);
+        checkDuesBadge();
+      }
     };
     actDiv.append(c);
   } else if (j.status === 'upcoming') {
@@ -1457,19 +1515,15 @@ window.openJobModal = function(id) {
   } else if (j.status === 'ongoing') {
     const c = makeBtn('btn-complete','✔ Mark Complete'); 
     c.onclick = async () => { 
-      const expectedOTP = j.completion_pin || String((parseInt(j.id.replace(/\D/g, '')) * 73 + 1234) % 10000).padStart(4, '0');
-      const inputOTP = prompt('Please ask the customer for the 4-digit Verification PIN to complete this job:');
-      
-      if (!inputOTP) return;
-      
-      if (inputOTP !== expectedOTP) {
-        showToast('❌ Incorrect Verification PIN. Try again.', 'error');
-        return;
-      }
-      
+      if (!promptJobCompletionPin(j)) return;
       await NSStore.updateOrderStatus(j.id, {status:'completed'}); 
       j.status='completed'; 
-      closeModal(); renderJobs(); showToast(`🎉 Job completed! ₹${j.amount} earned!`,'success'); 
+      closeModal(); renderJobs(); showToast(`🎉 Job completed! ₹${j.amount} earned!`,'success');
+      if (typeof NSStore !== 'undefined' && NSStore.checkAndGenerateCommission) {
+        const smUser = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
+        await NSStore.checkAndGenerateCommission(smUser.id, `${smUser.firstName||''} ${smUser.lastName||''}`.trim(), j);
+        checkDuesBadge();
+      }
     };
     actDiv.append(c);
   }
@@ -2956,6 +3010,7 @@ function statusClass(s) {
     upcoming: 'badge-cyan',
     ongoing: 'badge-cyan',
     completed: 'badge-green',
+    awaiting_cancellation_payment: 'badge-red',
     cancelled: 'badge-red',
   };
   return map[s] || 'badge-cyan';
@@ -2968,6 +3023,7 @@ function statusLabel(s) {
     ongoing: 'In Progress',
     pending: 'Pending',
     completed: 'Completed',
+    awaiting_cancellation_payment: 'Cancel Payment Due',
     cancelled: 'Cancelled',
     bargaining: 'Bargaining',
     assigned: 'Assigned',
@@ -3134,11 +3190,16 @@ window.openBatchModal = function(id) {
   (comm.orderids || []).forEach(oid => {
     const j = JOBS.find(x => x.id === oid);
     if (j) {
-      const svcAmt = (typeof NSStore !== 'undefined' && NSStore.resolveCommissionServiceCharge)
-        ? NSStore.resolveCommissionServiceCharge(j)
-        : (j.final_price?.service ?? smAgreedServiceCharge(j));
+      const svcAmt = j.status === 'cancelled' && j.cancellation?.service != null
+        ? Number(j.cancellation.service)
+        : ((typeof NSStore !== 'undefined' && NSStore.resolveCommissionServiceCharge)
+          ? NSStore.resolveCommissionServiceCharge(j)
+          : (j.final_price?.service ?? smAgreedServiceCharge(j)));
+      const tag = j.status === 'cancelled'
+        ? `<span style="font-size:.68rem;color:#ff6b6b;display:block;margin-top:2px">Cancelled · charge ₹${Number(j.cancellation?.customer_charge || 0).toFixed(0)}</span>`
+        : '';
       jobsHtml += `<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:.85rem; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:6px;">
-        <div><strong style="color:var(--cyan)">${j.id}</strong><br><span style="color:var(--text-s)">${j.service}</span></div>
+        <div><strong style="color:var(--cyan)">${j.id}</strong><br><span style="color:var(--text-s)">${j.service}</span>${tag}</div>
         <div style="font-weight:600;">₹${Number(svcAmt).toFixed(2)}</div>
       </div>`;
       calculatedTotal += Number(svcAmt) || 0;

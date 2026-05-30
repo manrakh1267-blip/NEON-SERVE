@@ -101,6 +101,35 @@ function mapOrderToBooking(o) {
     final_price:    o.final_price || null,
     payment:        o.payment || null,
     arrival_status: o.arrival_status || null,
+    cancellation:   o.cancellation || null,
+    cancellation_pin: o.cancellation_pin || null,
+    cancelled_at:   o.cancelled_at || null,
+  };
+}
+
+/** free = no charge | hidden = no button | paid = charge applies | paying = awaiting payment | none */
+function getCancellationPolicy(status) {
+  if (['pending', 'assigned'].includes(status)) return 'free';
+  if (['accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining'].includes(status)) return 'hidden';
+  if (['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed', 'final_price_sent', 'awaiting_completion'].includes(status)) return 'paid';
+  if (status === 'awaiting_cancellation_payment') return 'paying';
+  return 'none';
+}
+
+function computeCancellationPreview(booking) {
+  if (typeof NSStore !== 'undefined' && NSStore.computeCancellationCharges) {
+    return NSStore.computeCancellationCharges(booking);
+  }
+  const travel = Number(booking?.estimate?.travel) || 25;
+  const service = Number(booking?.estimate?.service) || 0;
+  const serviceHalf = Math.round(service * 0.5 * 100) / 100;
+  return {
+    travel,
+    service,
+    service_half: serviceHalf,
+    customer_charge: travel + serviceHalf,
+    neonserve_amount: Math.round(service * 0.25 * 100) / 100,
+    sm_amount: Math.round((travel + service * 0.25) * 100) / 100,
   };
 }
 
@@ -299,7 +328,8 @@ function startCustomerBookingsPoll() {
           JSON.stringify(prev.estimate) !== JSON.stringify(mapped.estimate) ||
           JSON.stringify(prev.final_price) !== JSON.stringify(mapped.final_price) ||
           prev.payment !== mapped.payment ||
-          prev.arrival_status !== mapped.arrival_status
+          prev.arrival_status !== mapped.arrival_status ||
+          JSON.stringify(prev.cancellation) !== JSON.stringify(mapped.cancellation)
         ) {
           BOOKINGS[idx] = mapped;
           changed = true;
@@ -379,7 +409,7 @@ async function initDashboard() {
 const isUpcoming = (s) => [
   'pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining',
   'upcoming', 'estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed',
-  'arrival_confirmed', 'final_price_sent', 'awaiting_completion',
+  'arrival_confirmed', 'final_price_sent', 'awaiting_completion', 'awaiting_cancellation_payment',
 ].includes(s);
 
 // Initialize Dashboard
@@ -574,7 +604,11 @@ function openBookingDetail(id) {
   } else if (b.status === 'cancelled') {
     amtEl.innerHTML = `
       <div style="color:#ff6b6b;font-size:.82rem">Cancelled</div>
+      ${b.cancellation?.customer_charge > 0 ? `<div style="font-size:.7rem;color:var(--amber);margin-top:2px">Cancellation charge: ₹${Number(b.cancellation.customer_charge).toFixed(2)}</div>` : ''}
       ${b.cancelReason ? `<div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">Reason: ${b.cancelReason}</div>` : ''}`;
+  } else if (b.status === 'awaiting_cancellation_payment') {
+    const charge = b.cancellation?.customer_charge || computeCancellationPreview(b).customer_charge;
+    amtEl.innerHTML = `<span style="color:#ff6b6b;font-size:.82rem;font-weight:700">Cancellation due: ₹${Number(charge).toFixed(2)}</span>`;
   } else {
     amtEl.textContent = b.amount || '—';
   }
@@ -596,6 +630,7 @@ function openBookingDetail(id) {
     ongoing:           { label:'Ongoing',           msg:'Work is currently in progress.',               color:'var(--green)'  },
     upcoming:          { label:'Ongoing',           msg:'Work is scheduled and active.',                color:'var(--purple)' },
     completed:         { label:'Completed',         msg:'Service completed! Rate your pro.',            color:'var(--green)'  },
+    awaiting_cancellation_payment: { label:'Cancellation Payment', msg:'Pay cancellation charge to confirm.', color:'#ff6b6b' },
     cancelled:         { label:'Cancelled',         msg:'This booking has been cancelled.',             color:'#ff6b6b'       },
   };
   const st = statusMap[b.status] || { label: capitalise(b.status), msg:'—', color:'var(--text-muted)' };
@@ -923,15 +958,53 @@ function openBookingDetail(id) {
     `;
   }
 
-  // â”€â”€ Cancel section (only before acceptance) â”€â”€
-  const cancellable = ['pending', 'assigned'].includes(b.status);
-  document.getElementById('bd-cancel-section').style.display = cancellable ? 'block' : 'none';
+  // ── Cancellation payment (after reason selected) ──
+  if (b.status === 'awaiting_cancellation_payment') {
+    const c = b.cancellation || computeCancellationPreview(b);
+    const pay = c.payment || 'Pending';
+    const pin = b.cancellation_pin || c.pin || '----';
+    extraActions.style.display = 'block';
+    extraActions.innerHTML = `
+      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.35);">
+        <div style="font-weight:700;color:#ff6b6b;margin-bottom:8px;">Cancellation charge</div>
+        <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.5">
+          Travel ₹${Number(c.travel || 25).toFixed(2)} + 50% service (₹${Number(c.service_half || 0).toFixed(2)}) =
+          <strong style="color:var(--text-primary)"> ₹${Number(c.customer_charge || 0).toFixed(2)}</strong>
+        </div>
+        ${pay === 'Pending (Offline)' || pay === 'Paid (Offline)' ? `
+          <div style="margin:12px 0;padding:12px;border-radius:10px;background:rgba(123,97,255,.1);border:1px solid rgba(123,97,255,.3);text-align:center">
+            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px">Give this PIN to your pro after paying</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;letter-spacing:.15em;color:var(--cyan)">${pin}</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:6px">Pro enters PIN to confirm cancellation payment.</div>
+          </div>` : `
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+            <button class="btn btn-primary" style="flex:1" onclick="processCancellationPayment('${b.id}', ${Number(c.customer_charge || 0)}, 'online')">Pay Online ₹${Number(c.customer_charge || 0).toFixed(2)}</button>
+            <button class="btn btn-ghost" style="flex:1" onclick="processCancellationPayment('${b.id}', ${Number(c.customer_charge || 0)}, 'offline')">Pay Offline</button>
+          </div>`}
+        ${pay === 'Pending (Offline)' ? '<div style="font-size:.78rem;color:var(--amber);margin-top:8px">Waiting for pro to confirm your offline payment with PIN.</div>' : ''}
+      </div>`;
+  }
+
+  // ── Cancel section ──
+  const cancelPolicy = getCancellationPolicy(b.status);
+  const cancelSection = document.getElementById('bd-cancel-section');
+  cancelSection.style.display = (cancelPolicy === 'free' || cancelPolicy === 'paid') ? 'block' : 'none';
+
+  const cancelSub = cancelSection.querySelector('.bd-cancel-sub');
+  if (cancelSub) {
+    if (cancelPolicy === 'free') {
+      cancelSub.textContent = 'Free cancellation before estimate. Select a reason:';
+    } else if (cancelPolicy === 'paid') {
+      const preview = computeCancellationPreview(b);
+      cancelSub.textContent = `After estimate accepted: cancellation charge = travel (₹${preview.travel}) + 50% service (₹${preview.service_half}). Select a reason:`;
+    }
+  }
 
   // Reset reason selection
   let selectedReason = null;
   const confirmBtn = document.getElementById('bd-confirm-cancel');
   confirmBtn.disabled = true;
-  confirmBtn.textContent = 'Confirm Cancellation';
+  confirmBtn.textContent = cancelPolicy === 'paid' ? 'Continue to payment' : 'Confirm Cancellation';
   document.querySelectorAll('.bd-reason-btn').forEach(btn => {
     btn.classList.remove('selected');
     btn.onclick = () => {
@@ -944,25 +1017,37 @@ function openBookingDetail(id) {
 
   confirmBtn.onclick = async () => {
     if (!selectedReason) return;
-    confirmBtn.textContent = 'Cancelling…';
+    confirmBtn.textContent = cancelPolicy === 'paid' ? 'Processing…' : 'Cancelling…';
     confirmBtn.disabled = true;
     try {
-      if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) {
-        await NSStore.updateOrderStatus(b.id, { status: 'cancelled' });
+      if (typeof NSStore === 'undefined') throw new Error('Store unavailable');
+      if (cancelPolicy === 'free') {
+        if (NSStore.cancelBookingFree) {
+          await NSStore.cancelBookingFree(b.id, selectedReason);
+        } else {
+          await NSStore.updateOrderStatus(b.id, { status: 'cancelled', cancelReason: selectedReason });
+        }
+        const bk = BOOKINGS.find(x => x.id === b.id);
+        if (bk) { bk.status = 'cancelled'; bk.cancelReason = selectedReason; }
+        closeBookingDetail();
+        refreshDashboardViews();
+        showToast(`Booking ${b.id} cancelled free of charge.`, 'success');
+      } else if (cancelPolicy === 'paid') {
+        const result = await NSStore.initiatePaidCancellation(b.id, selectedReason);
+        const bk = BOOKINGS.find(x => x.id === b.id);
+        if (bk) {
+          bk.status = 'awaiting_cancellation_payment';
+          bk.cancelReason = selectedReason;
+          bk.cancellation = { ...(computeCancellationPreview(b)), ...result, reason: selectedReason, type: 'paid', payment: 'Pending' };
+          bk.cancellation_pin = result.pin;
+        }
+        openBookingDetail(b.id);
+        showToast('Pay the cancellation charge to complete cancellation.', 'info');
       }
-      const bk = BOOKINGS.find(x => x.id === b.id);
-      if (bk) { bk.status = 'cancelled'; bk.cancelReason = selectedReason; }
-      closeBookingDetail();
-      renderBookingsTable(document.querySelector('.filter-tab.active')?.dataset.filter || 'all');
-      const upcoming  = BOOKINGS.filter(x => isUpcoming(x.status)).length;
-      const cancelled = BOOKINGS.filter(x => x.status === 'cancelled').length;
-      document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count')?.textContent && (document.querySelector('.filter-tab[data-filter="cancelled"] .filter-count').textContent = cancelled);
-      document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count')?.textContent && (document.querySelector('.filter-tab[data-filter="upcoming"] .filter-count').textContent = upcoming);
-      showToast(`Booking ${b.id} cancelled — "${selectedReason}"`, 'success');
     } catch(e) {
       alert('Cancel failed: ' + e.message);
       confirmBtn.disabled = false;
-      confirmBtn.textContent = 'Confirm Cancellation';
+      confirmBtn.textContent = cancelPolicy === 'paid' ? 'Continue to payment' : 'Confirm Cancellation';
     }
   };
 
@@ -1138,6 +1223,65 @@ window.processCustomerPayment = async function(orderId, amount, mode) {
       showToast('Payment failed: ' + response.error.description, 'error');
   });
   rzp1.open();
+};
+
+window.processCancellationPayment = async function(orderId, amount, mode) {
+  if (mode === 'offline') {
+    if (!confirm('Pay cancellation charge offline (cash/UPI to pro)? You will receive a 4-digit PIN to give the pro.')) return;
+    try {
+      const pin = await NSStore.markCancellationPaymentOffline(orderId);
+      const b = BOOKINGS.find(x => x.id === orderId);
+      if (b) {
+        if (!b.cancellation) b.cancellation = computeCancellationPreview(b);
+        b.cancellation.payment = 'Pending (Offline)';
+        if (pin) b.cancellation_pin = pin;
+      }
+      openBookingDetail(orderId);
+      showToast('Share your cancellation PIN with the pro after paying.', 'success');
+    } catch (e) {
+      showToast('Failed: ' + e.message, 'error');
+    }
+    return;
+  }
+
+  const user = JSON.parse(localStorage.getItem('ns_session_customer') || localStorage.getItem('ns_user') || '{}');
+  if (!amount || amount <= 0) amount = 100;
+
+  const options = {
+    key: 'rzp_test_SgGT27zqNCMtuH',
+    amount: Math.round(Number(amount) * 100).toString(),
+    currency: 'INR',
+    name: 'NeonServe',
+    description: 'Cancellation Charge - ' + orderId,
+    image: '/assets/ns-logo.jpeg',
+    handler: async function () {
+      try {
+        await NSStore.markCancellationPaymentOnline(orderId);
+        const b = BOOKINGS.find(x => x.id === orderId);
+        if (b) {
+          b.status = 'cancelled';
+          if (b.cancellation) b.cancellation.payment = 'Paid (Online)';
+        }
+        closeBookingDetail();
+        refreshDashboardViews();
+        showToast('Cancellation payment received. Booking cancelled.', 'success');
+      } catch (e) {
+        showToast('Payment recorded but cancel failed: ' + e.message, 'error');
+      }
+    },
+    prefill: {
+      name: (user.firstName || '') + ' ' + (user.lastName || ''),
+      email: user.email || 'customer@neonserve.in',
+      contact: user.phone || '9999999999',
+    },
+    theme: { color: '#050810', backdrop_color: 'rgba(0,0,0,0.8)' },
+  };
+
+  const rzp = new Razorpay(options);
+  rzp.on('payment.failed', function (response) {
+    showToast('Payment failed: ' + response.error.description, 'error');
+  });
+  rzp.open();
 };
 
 /* ── 3. NOTIFICATIONS ── */
