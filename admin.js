@@ -41,10 +41,140 @@ function adminIconHTML(s, size) {
 // These are live arrays re-fetched each time we render
 async function getAllServicemen()  { return typeof NSStore !== 'undefined' ? await NSStore.getServicemen() : []; }
 async function getAllCustomers()   { return typeof NSStore !== 'undefined' ? await NSStore.getCustomers() : []; }
-async function getAllOrders()      { return typeof NSStore !== 'undefined' ? await NSStore.getOrders() : []; }
+async function getAllOrders() {
+  if (typeof NSStore === 'undefined' || !NSStore.getOrders) return [];
+  const rows = await NSStore.getOrders();
+  return (rows || []).map(o => (NSStore.normalizeOrderRow ? NSStore.normalizeOrderRow(o) : o));
+}
 let filteredOrders    = [];
+let allOrdersCache    = [];
 let filteredCustomers = [];
 let filteredSM        = [];
+let cancelPanelTab = 'all';
+
+function adminCancelReason(o) {
+  if (!o) return '';
+  return o.cancel_reason || o.cancelReason || o.cancellation?.reason || '';
+}
+
+function adminCancellationCharge(o) {
+  const c = o?.cancellation;
+  if (!c) return 0;
+  return Number(c.customer_charge) || 0;
+}
+
+function adminCancellationPolicyBadge(o) {
+  if (!o || o.status === 'cancelled' || o.status === 'completed') return '';
+  const postAccept = ['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed', 'final_price_sent', 'awaiting_completion', 'awaiting_cancellation_payment'].includes(o.status);
+  const postEstimate = ['estimated', 'bargaining', 'counter_bargaining'].includes(o.status);
+  if (postAccept) {
+    return '<span class="adm-cancel-policy adm-cancel-policy--fee" title="Customer agreed estimate — paid cancellation applies">⚠️ Cancel fee if cancelled</span>';
+  }
+  if (postEstimate) {
+    return '<span class="adm-cancel-policy adm-cancel-policy--warn" title="After customer accepts estimate, cancellation charge applies">📋 Cancel fee after accept</span>';
+  }
+  if (['pending', 'assigned', 'accepted_by_sm'].includes(o.status)) {
+    return '<span class="adm-cancel-policy adm-cancel-policy--free" title="Free until pro sends estimate">✅ Free cancel</span>';
+  }
+  return '';
+}
+
+function adminCancelledRowClass(o) {
+  if (o?.status !== 'cancelled') return '';
+  return adminCancellationCharge(o) > 0 ? 'adm-row-cancelled-fee' : 'adm-row-cancelled-free';
+}
+
+function adminFormatCancelledAt(o) {
+  const raw = o?.cancelled_at || o?.cancellation?.settled_at || o?.cancellation?.initiated_at;
+  if (!raw) return '—';
+  try {
+    return new Date(raw).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  } catch (e) {
+    return String(raw);
+  }
+}
+
+window.switchCancelTab = function(tab) {
+  cancelPanelTab = tab;
+  document.querySelectorAll('[data-ctab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.ctab === tab);
+  });
+  const allEl = document.getElementById('ctab-all');
+  const feesEl = document.getElementById('ctab-fees');
+  if (allEl) allEl.style.display = tab === 'all' ? 'block' : 'none';
+  if (feesEl) feesEl.style.display = tab === 'fees' ? 'block' : 'none';
+  renderCancellationsPanel();
+};
+
+function renderCancellationsPanel(orders) {
+  const list = orders || allOrdersCache || filteredOrders || [];
+  const cancelled = list.filter(o => o.status === 'cancelled');
+  const withFees = cancelled.filter(o => adminCancellationCharge(o) > 0 || o.cancellation?.type === 'paid');
+  const pendingFee = list.filter(o => o.status === 'awaiting_cancellation_payment');
+  const feeRows = [...withFees, ...pendingFee];
+
+  setTxt('cancel-stat-total', cancelled.length);
+  setTxt('cancel-stat-free', cancelled.filter(o => adminCancellationCharge(o) <= 0).length);
+  setTxt('cancel-stat-fee', withFees.length + pendingFee.length);
+  setTxt('cancel-stat-collected', '₹' + withFees.reduce((s, o) => s + adminCancellationCharge(o), 0).toFixed(0));
+  const badge = document.getElementById('badge-cancellations');
+  if (badge) badge.textContent = String(cancelled.length + pendingFee.length);
+
+  const allTbody = document.getElementById('cancel-all-tbody');
+  const feesTbody = document.getElementById('cancel-fees-tbody');
+  setTxt('cancel-all-count', cancelled.length + ' record' + (cancelled.length === 1 ? '' : 's'));
+  setTxt('cancel-fees-count', feeRows.length + ' record' + (feeRows.length === 1 ? '' : 's'));
+
+  if (allTbody) {
+    if (!cancelled.length) {
+      allTbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--adm-text-muted);">No cancelled bookings yet.</td></tr>';
+    } else {
+      allTbody.innerHTML = cancelled.map(o => {
+        const fee = adminCancellationCharge(o);
+        const feeLabel = fee > 0
+          ? `<span class="adm-cancel-fee-pill">₹${fee.toFixed(2)}</span>`
+          : '<span class="adm-cancel-free-pill">Free</span>';
+        const reason = adminCancelReason(o) || '—';
+        return `<tr class="${adminCancelledRowClass(o)}" style="cursor:pointer" onclick="openOrderModal('${o.id}')">
+          <td><span style="font-family:monospace;font-size:.8rem;color:var(--cyan)">${o.id}</span></td>
+          <td style="font-weight:600">${o.customerName || o.customer || '—'}</td>
+          <td>${o.service || '—'}</td>
+          <td>${o.smName && o.smName !== 'Pending' ? o.smName : '<span style="color:var(--amber)">—</span>'}</td>
+          <td style="font-size:.82rem">${o.date || '—'}</td>
+          <td><span class="adm-cancel-reason" title="${reason.replace(/"/g, '&quot;')}">🚫 ${reason}</span></td>
+          <td>${feeLabel}</td>
+          <td style="font-size:.78rem;color:var(--text-m)">${adminFormatCancelledAt(o)}</td>
+          <td onclick="event.stopPropagation()"><button class="adm-action-btn" onclick="openOrderModal('${o.id}')">Details</button></td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  if (feesTbody) {
+    if (!feeRows.length) {
+      feesTbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--adm-text-muted);">No paid cancellation fees yet.</td></tr>';
+    } else {
+      feesTbody.innerHTML = feeRows.map(o => {
+        const c = o.cancellation || {};
+        const charge = adminCancellationCharge(o) || Number(c.customer_charge) || 0;
+        const isPending = o.status === 'awaiting_cancellation_payment';
+        const pay = c.payment || (isPending ? 'Pending' : '—');
+        const reason = adminCancelReason(o) || '—';
+        return `<tr class="${isPending ? 'adm-row-cancel-pending' : 'adm-row-cancelled-fee'}" style="cursor:pointer" onclick="openOrderModal('${o.id}')">
+          <td><span style="font-family:monospace;font-size:.8rem;color:var(--cyan)">${o.id}</span></td>
+          <td style="font-weight:600">${o.customerName || o.customer || '—'}</td>
+          <td>${o.service || '—'}</td>
+          <td style="font-weight:700;color:#ffb347">₹${charge.toFixed(2)}${isPending ? ' <span style="font-size:.65rem;color:var(--amber)">(due)</span>' : ''}</td>
+          <td style="color:var(--cyan)">₹${Number(c.neonserve_amount || 0).toFixed(2)}</td>
+          <td style="color:var(--green)">₹${Number(c.sm_amount || 0).toFixed(2)}</td>
+          <td><span class="adm-cancel-pay-pill">${pay}</span></td>
+          <td><span class="adm-cancel-reason">${reason}</span></td>
+          <td onclick="event.stopPropagation()"><button class="adm-action-btn" onclick="openOrderModal('${o.id}')">Details</button></td>
+        </tr>`;
+      }).join('');
+    }
+  }
+}
 /* ── ADMIN GATE ──────────────────────────────────────────── */
 const ADMIN_CREDS = { username: 'admin', password: 'admin123' };
 document.getElementById('admin-login-form').addEventListener('submit', (e) => {
@@ -70,12 +200,14 @@ document.getElementById('admin-login-form').addEventListener('submit', (e) => {
 async function initApp() {
   startClock();
   filteredOrders    = await getAllOrders();
+  allOrdersCache    = filteredOrders;
   filteredCustomers = await getAllCustomers();
   filteredSM        = await getAllServicemen();
   renderOverview();
   renderCustomersTable(filteredCustomers);
   renderSMGrid(filteredSM);
   renderOrdersTable(filteredOrders);
+  renderCancellationsPanel(allOrdersCache);
   renderActivity();
   setupNavigation();
   setupSearch();
@@ -124,6 +256,7 @@ const PAGE_TITLES = {
   customers:     ['Customer Accounts', 'Manage and view all customer profiles'],
   servicemen:    ['Serviceman Accounts', 'View all →active and inactive servicemen'],
   orders:        ['Order History', 'All bookings across the platform'],
+  cancellations: ['Cancellations', 'Cancelled bookings, reasons & cancellation fees'],
   'create-sm':   ['Create Serviceman', 'Add a new serviceman account with credentials'],
   revenue:       ['Commission Revenue', 'NeonServe platform fee earnings from servicemen'],
   'assignment-tracking': ['Assignment Audit Trail', 'Track serviceman assignment logic and requests'],
@@ -165,6 +298,7 @@ function switchPanel(name) {
   document.getElementById('adm-sidebar').classList.remove('mobile-open');
   // Load B2B history when panel is opened
   if (name === 'b2b-history') loadB2BHistory();
+  if (name === 'cancellations') renderCancellationsPanel(allOrdersCache);
   // Load Chat Safety when panel is opened
   if (name === 'chat-safety') loadChatViolations();
   // Load Support Team when panel is opened
@@ -324,7 +458,7 @@ async function renderOverview() {
     return;
   }
   tbody.innerHTML = activeOrders.map(o => `
-    <tr style="cursor:pointer;transition:background 0.15s;"
+    <tr class="adm-order-row ${adminCancellationPolicyBadge(o) ? 'adm-row-has-cancel-policy' : ''}" style="cursor:pointer;transition:background 0.15s;"
         onclick="openOrderModal('${o.id}')"
         onmouseenter="this.style.background='rgba(0,245,255,0.04)'"
         onmouseleave="this.style.background=''">
@@ -335,7 +469,12 @@ async function renderOverview() {
       <td>${o.smName || o.sm || '<span style="color:var(--amber)">⏳ Pending</span>'}</td>
       <td>${o.date || '—'}</td>
       <td style="font-weight:600;color:var(--text-p)">₹${o.amount || 0}</td>
-      <td><span class="adm-status adm-status-${o.status}">${cap(o.status)}</span></td>
+      <td>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+          <span class="adm-status adm-status-${o.status}">${cap(o.status)}</span>
+          ${adminCancellationPolicyBadge(o)}
+        </div>
+      </td>
     </tr>
   `).join('');
 }
@@ -653,7 +792,7 @@ function renderOrdersTable(list) {
     return;
   }
   tbody.innerHTML = list.map(o => `
-    <tr class="adm-order-row" style="cursor:pointer" onclick="openOrderModal('${o.id}')">
+    <tr class="adm-order-row ${adminCancelledRowClass(o)}" style="cursor:pointer" onclick="openOrderModal('${o.id}')">
       <td><span style="font-family:monospace;font-size:.8rem;color:var(--cyan)">${o.id}</span></td>
       <td><span style="font-weight:600;color:var(--text-p)">${o.customerName || o.customer || '—'}</span></td>
       <td>
@@ -669,13 +808,15 @@ function renderOrdersTable(list) {
       <td>${(!o.smName || o.smName === 'Pending') ? `<span style="color:var(--amber)">⏳ Pending</span>` : `<span style="color:var(--cyan)">${o.smName}</span>`}</td>
       <td><span style="font-size:.82rem">${o.date}${o.time !== '—' ? ' · '+o.time : ''}</span></td>
       <td><span style="font-size:.8rem;color:var(--text-m)">${o.pincode}</span></td>
-      <td style="font-weight:700;color:var(--text-p)">₹${o.amount}</td>
+      <td style="font-weight:600;color:var(--text-p)">₹${o.amount || 0}</td>
       <td>
         <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
           <span class="adm-status adm-status-${o.status}">${cap(o.status)}</span>
+          ${adminCancellationPolicyBadge(o)}
           ${o.status === 'assigned' && o.assignedAt && !o.type?.includes('Instant') ? `<span class="admin-timer" data-assigned-at="${o.assignedAt}" style="font-size:.7rem;color:var(--amber);font-weight:600">⏳ 10:00</span>` : ''}
           ${o.status === 'assigned' && o.type?.includes('Instant') ? `<span style="font-size:.7rem;color:var(--cyan);font-weight:600">⚡ Instant</span>` : ''}
-          ${o.status === 'cancelled' && o.cancelReason ? `<span style="font-size:.65rem;color:#ff6b6b;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${o.cancelReason}">🚫 ${o.cancelReason}</span>` : ''}
+          ${o.status === 'cancelled' && adminCancelReason(o) ? `<span style="font-size:.65rem;color:#ff6b6b;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${adminCancelReason(o).replace(/"/g, '&quot;')}">🚫 ${adminCancelReason(o)}</span>` : ''}
+          ${o.status === 'cancelled' && adminCancellationCharge(o) > 0 ? `<span class="adm-cancel-fee-pill">💰 ₹${adminCancellationCharge(o).toFixed(0)} fee</span>` : ''}
         </div>
       </td>
       <td onclick="event.stopPropagation()">
@@ -731,13 +872,21 @@ window.openOrderModal = async function(id) {
     ${isCancelled ? `
     <div style="padding:14px 16px;border-radius:12px;background:rgba(255,77,77,.08);border:1.5px dashed rgba(255,77,77,.35);margin-bottom:20px;display:flex;gap:12px;align-items:flex-start">
       <div style="font-size:1.4rem;flex-shrink:0">🚫</div>
-      <div>
+      <div style="flex:1">
         <div style="font-weight:700;color:#ff6b6b;font-size:.88rem;margin-bottom:4px">Booking Cancelled</div>
-        <div style="font-size:.82rem;color:var(--text-s)">
-          <strong>Reason:</strong> ${o.cancelReason || 'No reason provided by customer'}
+        <div style="font-size:.82rem;color:var(--text-s);margin-bottom:6px">
+          <strong>Reason:</strong> ${adminCancelReason(o) || 'No reason provided by customer'}
         </div>
+        ${adminCancellationCharge(o) > 0 ? `
+        <div style="font-size:.8rem;color:var(--text-s);display:grid;gap:4px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,77,77,.25)">
+          <div><strong>Customer paid:</strong> ₹${adminCancellationCharge(o).toFixed(2)}</div>
+          <div><strong>NeonServe (25% service):</strong> ₹${Number(o.cancellation?.neonserve_amount || 0).toFixed(2)}</div>
+          <div><strong>Pro (travel + 25% service):</strong> ₹${Number(o.cancellation?.sm_amount || 0).toFixed(2)}</div>
+          <div><strong>Payment:</strong> ${o.cancellation?.payment || '—'}</div>
+        </div>` : '<div style="font-size:.78rem;color:var(--green);margin-top:4px">✅ Free cancellation (before estimate / no fee)</div>'}
       </div>
-    </div>` : ''}
+    </div>` : adminCancellationPolicyBadge(o) ? `
+    <div class="adm-cancel-notice-banner">${adminCancellationPolicyBadge(o)}</div>` : ''}
     <!-- Info Grid -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px">
       <div style="padding:13px 16px;background:var(--bg-s)">
@@ -968,7 +1117,9 @@ window.adminUpdateOrderStatus = async function(id) {
   await NSStore.updateOrderStatus(id, { status: newStatus });
   document.getElementById('order-modal').classList.add('hidden');
   filteredOrders = await getAllOrders();
+  allOrdersCache = filteredOrders;
   renderOrdersTable(filteredOrders);
+  renderCancellationsPanel(allOrdersCache);
   showToast(`Order ${id} status → ${newStatus}`, 'success');
 };
 /* ── SEARCH & FILTER ─────────────────────────────────────── */

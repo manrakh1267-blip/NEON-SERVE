@@ -81,7 +81,7 @@
 
 
 
-  <link rel="stylesheet" href="admin.css" />
+  <link rel="stylesheet" href="admin.css?v=2.1" />
 
 
 
@@ -438,6 +438,26 @@
 
 
             <span class="adm-badge adm-badge-amber" id="badge-orders">12</span>
+
+
+
+          </button>
+
+
+
+          <button class="adm-nav-item adm-nav-item--cancellations" data-panel="cancellations" id="anav-cancellations">
+
+
+
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clip-rule="evenodd"/></svg>
+
+
+
+            <span>Cancellations</span>
+
+
+
+            <span class="adm-badge adm-badge-red" id="badge-cancellations">0</span>
 
 
 
@@ -1568,6 +1588,80 @@
 
 
 
+
+        <!-- -- CANCELLATIONS PANEL -- -->
+        <section class="adm-panel" id="panel-cancellations">
+          <div class="adm-cancel-stats">
+            <div class="adm-stat-card adm-stat-red">
+              <div class="adm-stat-info">
+                <div class="adm-stat-num" id="cancel-stat-total">0</div>
+                <div class="adm-stat-label">Total Cancelled</div>
+              </div>
+            </div>
+            <div class="adm-stat-card adm-stat-green">
+              <div class="adm-stat-info">
+                <div class="adm-stat-num" id="cancel-stat-free">0</div>
+                <div class="adm-stat-label">Free Cancellations</div>
+              </div>
+            </div>
+            <div class="adm-stat-card adm-stat-amber">
+              <div class="adm-stat-info">
+                <div class="adm-stat-num" id="cancel-stat-fee">0</div>
+                <div class="adm-stat-label">With Cancellation Fee</div>
+              </div>
+            </div>
+            <div class="adm-stat-card adm-stat-cyan">
+              <div class="adm-stat-info">
+                <div class="adm-stat-num" id="cancel-stat-collected">₹0</div>
+                <div class="adm-stat-label">Fees Collected</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-card adm-cancel-policy-card">
+            <div class="adm-cancel-policy-title">📋 Cancellation policy (live booking badges)</div>
+            <ul class="adm-cancel-policy-list">
+              <li><span class="adm-cancel-policy adm-cancel-policy--free">✅ Free cancel</span> Before pro sends estimate</li>
+              <li><span class="adm-cancel-policy adm-cancel-policy--warn">📋 After estimate</span> Fee once customer accepts — travel + 50% service</li>
+              <li><span class="adm-cancel-policy adm-cancel-policy--fee">⚠️ Paid cancel</span> NeonServe 25% service · Pro travel + 25% service</li>
+            </ul>
+          </div>
+
+          <div class="adm-sub-tabs" style="margin-bottom:16px;">
+            <button type="button" class="adm-sub-tab active" data-ctab="all" onclick="switchCancelTab('all')">🚫 All Cancelled</button>
+            <button type="button" class="adm-sub-tab" data-ctab="fees" onclick="switchCancelTab('fees')">💰 With Cancellation Fees</button>
+          </div>
+
+          <div class="adm-card" id="ctab-all">
+            <div class="adm-card-header">
+              <h2 class="adm-card-title">Cancelled Bookings</h2>
+              <span class="adm-card-meta" id="cancel-all-count">0 records</span>
+            </div>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead><tr>
+                  <th>Order ID</th><th>Customer</th><th>Service</th><th>Serviceman</th><th>Date</th><th>Reason</th><th>Fee</th><th>Cancelled</th><th></th>
+                </tr></thead>
+                <tbody id="cancel-all-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="adm-card" id="ctab-fees" style="display:none;">
+            <div class="adm-card-header">
+              <h2 class="adm-card-title">Cancellation Fees</h2>
+              <span class="adm-card-meta" id="cancel-fees-count">0 records</span>
+            </div>
+            <div class="adm-table-wrap">
+              <table class="adm-table">
+                <thead><tr>
+                  <th>Order ID</th><th>Customer</th><th>Service</th><th>Customer paid</th><th>NeonServe</th><th>Pro gets</th><th>Payment</th><th>Reason</th><th></th>
+                </tr></thead>
+                <tbody id="cancel-fees-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
         <!-- -- CREATE SERVICEMAN PANEL -- -->
 
@@ -4079,7 +4173,7 @@
 
 
 
-  <script src="admin.js"></script>
+  <script src="admin.js?v=2.1"></script>
 
 
 
