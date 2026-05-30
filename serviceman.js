@@ -1101,24 +1101,44 @@ document.querySelectorAll('.jf-tab').forEach(tab => {
 // Must be called AFTER all tab/filter listeners are attached above
 initServicemanDashboard();
 
-function buildFinalPriceFormHTML(lockedService) {
+const SM_PRICE_INPUT_STYLE =
+  'width:80px;padding:5px 8px;border-radius:5px;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff;text-align:right;box-sizing:border-box';
+
+function smPriceFormRow(label, rightHtml) {
+  return `<div class="sm-est-row" style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;align-items:center;gap:12px">
+    <span>${label}</span>${rightHtml}
+  </div>`;
+}
+
+function buildEstimateFormHTML() {
+  const travel = smTravelPrice();
+  return `
+    <div class="sm-price-form" style="margin-top:20px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+      <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Estimate</h4>
+      ${smPriceFormRow('Travel Cost (Fixed):', `<span>₹${travel}</span>`)}
+      ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+      ${smPriceFormRow('Service Cost (₹):', `<input type="number" id="est-svc" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+    </div>`;
+}
+
+function buildFinalPriceFormHTML(lockedService, defaultMaterial) {
   const travel = smTravelPrice();
   const svc = Math.max(0, Number(lockedService) || 0);
+  const mat = Math.max(0, Number(defaultMaterial) || 0);
   return `
-    <div id="final-price-form" style="margin-top:16px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border);color-scheme:dark">
-      <h4 style="margin-bottom:12px;font-size:0.9rem">Final Price Breakdown</h4>
-      <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:0.85rem">
-        <span>Travel (fixed)</span><strong>₹${travel}</strong>
+    <div id="final-price-form" class="sm-price-form" style="margin-top:16px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+      <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Final Price</h4>
+      ${smPriceFormRow('Travel Cost (Fixed):', `<span>₹${travel}</span>`)}
+      ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="fp-mat" min="0" placeholder="0" value="${mat || ''}" style="${SM_PRICE_INPUT_STYLE}">`)}
+      ${smPriceFormRow('Service Cost (₹):', `<input type="number" id="fp-service" min="0" value="${svc}" readonly title="Locked from agreed estimate" style="${SM_PRICE_INPUT_STYLE};opacity:0.92;cursor:not-allowed">`)}
+      <div style="font-size:0.72rem;color:var(--text-m);margin-top:-4px;margin-bottom:4px;text-align:right">Agreed service charge — locked</div>
+      <div id="fp-material-details-wrap" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
+        <div style="font-size:0.78rem;color:var(--text-s);margin-bottom:8px">Material line items (optional — name &amp; warranty)</div>
+        <div id="fp-materials-list"></div>
+        <button type="button" class="btn btn-ghost" id="fp-add-material" style="width:100%;margin-top:6px;font-size:0.78rem">+ Add material line</button>
       </div>
-      <div style="font-size:0.8rem;color:var(--text-s);margin-bottom:8px">Materials used (actual — can differ from estimate)</div>
-      <div id="fp-materials-list"></div>
-      <button type="button" class="btn btn-ghost" id="fp-add-material" style="width:100%;margin:8px 0;font-size:0.8rem">+ Add material</button>
-      <div class="fp-mat-row-line" style="margin-top:12px;font-size:0.85rem;justify-content:space-between">
-        <span>Service charge (agreed, locked)</span>
-        <input type="number" id="fp-service" class="fp-field" min="0" value="${svc}" readonly>
-      </div>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;font-weight:700">
-        <span>Total</span><span id="fp-total-preview" style="color:var(--cyan)">₹${(travel + svc).toFixed(2)}</span>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:0.9rem">
+        <span>Total</span><span id="fp-total-preview" style="color:var(--cyan);font-size:1.1rem">₹${(travel + mat + svc).toFixed(2)}</span>
       </div>
     </div>`;
 }
@@ -1126,39 +1146,51 @@ function buildFinalPriceFormHTML(lockedService) {
 function initFinalPriceForm() {
   const list = document.getElementById('fp-materials-list');
   if (!list) return;
-  const addRow = () => {
-    const row = document.createElement('div');
-    row.className = 'fp-mat-row';
-    const fpStyle = 'box-sizing:border-box;width:100%;min-width:0;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--text,#fff);font-size:0.8rem';
-    row.innerHTML = `
-      <div class="fp-mat-row-line">
-        <input type="text" class="fp-field fp-mat-name" placeholder="Material name" style="${fpStyle}">
-        <input type="text" inputmode="decimal" class="fp-field fp-mat-price" placeholder="Price ₹" style="${fpStyle}">
-      </div>
-      <div class="fp-mat-row-line">
-        <input type="text" class="fp-field fp-mat-warranty" placeholder="Warranty (e.g. 30 days)" style="${fpStyle}">
-        <button type="button" class="btn btn-reject fp-mat-remove" aria-label="Remove material">✕</button>
-      </div>`;
-    row.querySelector('.fp-mat-remove').onclick = () => { row.remove(); updateFinalPricePreview(); };
-    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateFinalPricePreview));
-    list.appendChild(row);
+
+  const syncMaterialTotalFromLines = () => {
+    let sum = 0;
+    list.querySelectorAll('.fp-mat-detail-group').forEach(group => {
+      sum += parseFloat(group.querySelector('.fp-mat-price')?.value || 0) || 0;
+    });
+    const matInput = document.getElementById('fp-mat');
+    if (matInput && list.querySelectorAll('.fp-mat-detail-group').length > 0) {
+      matInput.value = sum > 0 ? sum : '';
+    }
     updateFinalPricePreview();
   };
+
+  const addRow = () => {
+    const group = document.createElement('div');
+    group.className = 'fp-mat-detail-group';
+    group.style.cssText = 'margin-bottom:10px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid var(--border)';
+    group.innerHTML = `
+      ${smPriceFormRow('Material name:', `<input type="text" class="fp-mat-name" placeholder="e.g. Pipe" style="${SM_PRICE_INPUT_STYLE};width:120px;text-align:left">`)}
+      ${smPriceFormRow('Price (₹):', `<input type="number" class="fp-mat-price" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+      ${smPriceFormRow('Warranty:', `<input type="text" class="fp-mat-warranty" placeholder="e.g. 30 days" style="${SM_PRICE_INPUT_STYLE};width:120px;text-align:left">`)}
+      <button type="button" class="btn btn-reject fp-mat-remove" style="width:100%;margin-top:4px;font-size:0.75rem;padding:6px">Remove line</button>`;
+    group.querySelector('.fp-mat-remove').onclick = () => { group.remove(); syncMaterialTotalFromLines(); };
+    group.querySelectorAll('input').forEach(inp => inp.addEventListener('input', syncMaterialTotalFromLines));
+    list.appendChild(group);
+    syncMaterialTotalFromLines();
+  };
+
   document.getElementById('fp-add-material')?.addEventListener('click', addRow);
-  addRow();
+  document.getElementById('fp-mat')?.addEventListener('input', updateFinalPricePreview);
 }
 
 function collectFinalPriceData() {
   const travel = smTravelPrice();
   const materials = [];
-  document.querySelectorAll('#fp-materials-list .fp-mat-row').forEach(row => {
-    const name = row.querySelector('.fp-mat-name')?.value?.trim();
-    const price = parseFloat(row.querySelector('.fp-mat-price')?.value || 0) || 0;
-    const warranty = row.querySelector('.fp-mat-warranty')?.value?.trim() || '';
+  document.querySelectorAll('#fp-materials-list .fp-mat-detail-group').forEach(group => {
+    const name = group.querySelector('.fp-mat-name')?.value?.trim();
+    const price = parseFloat(group.querySelector('.fp-mat-price')?.value || 0) || 0;
+    const warranty = group.querySelector('.fp-mat-warranty')?.value?.trim() || '';
     if (name || price > 0) materials.push({ name: name || 'Material', price, warranty });
   });
+  const detailSum = materials.reduce((s, m) => s + m.price, 0);
+  const matInputVal = parseFloat(document.getElementById('fp-mat')?.value || 0) || 0;
+  const materialTotal = detailSum > 0 ? detailSum : matInputVal;
   const service = parseFloat(document.getElementById('fp-service')?.value || 0) || 0;
-  const materialTotal = materials.reduce((s, m) => s + m.price, 0);
   const total = travel + materialTotal + service;
   return { travel, materials, service, materialTotal, total };
 }
@@ -1293,29 +1325,17 @@ window.openJobModal = function(id) {
     };
     actDiv.append(a, r);
   } else if (j.status === 'accepted_by_sm') {
-    document.getElementById('modal-body').innerHTML += `
-      <div style="margin-top:20px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
-        <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Estimate</h4>
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem"><span>Travel Cost (Fixed):</span><span>₹25</span></div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;align-items:center;">
-          <span>Material Cost (₹):</span>
-          <input type="number" id="est-mat" placeholder="0" style="width:80px;padding:5px;border-radius:5px;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff">
-        </div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;align-items:center;">
-          <span>Service Cost (₹):</span>
-          <input type="number" id="est-svc" placeholder="0" style="width:80px;padding:5px;border-radius:5px;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff">
-        </div>
-      </div>
-    `;
+    document.getElementById('modal-body').innerHTML += buildEstimateFormHTML();
     const s = makeBtn('btn-primary','Submit Estimate'); 
     s.onclick = async () => { 
+      const travel = smTravelPrice();
       const mat = parseInt(document.getElementById('est-mat').value || 0);
       const svc = parseInt(document.getElementById('est-svc').value || 0);
-      const tot = 25 + mat + svc;
-      if (tot <= 25) { showToast('Please enter valid costs', 'error'); return; }
+      const tot = travel + mat + svc;
+      if (tot <= travel) { showToast('Please enter valid costs', 'error'); return; }
       
-      await NSStore.submitEstimate(j.id, { travel: 25, material: mat, service: svc, total: tot });
-      j.status = 'estimated'; j.estimate = { travel: 25, material: mat, service: svc, total: tot };
+      await NSStore.submitEstimate(j.id, { travel, material: mat, service: svc, total: tot });
+      j.status = 'estimated'; j.estimate = { travel, material: mat, service: svc, total: tot };
       closeModal(); renderJobs(); showToast(`Estimate of ₹${tot} sent to customer!`, 'success');
     };
     actDiv.append(s);
@@ -1387,7 +1407,8 @@ window.openJobModal = function(id) {
     actDiv.append(again);
   } else if (j.status === 'arrival_confirmed') {
     const agreedSvc = smAgreedServiceCharge(j);
-    document.getElementById('modal-body').innerHTML += buildFinalPriceFormHTML(agreedSvc);
+    const estMat = smEstimateMaterial(j.estimate);
+    document.getElementById('modal-body').innerHTML += buildFinalPriceFormHTML(agreedSvc, estMat);
     initFinalPriceForm();
     const sub = makeBtn('btn-primary', 'Submit Final Price');
     sub.onclick = async () => {
