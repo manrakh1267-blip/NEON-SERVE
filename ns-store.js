@@ -2512,6 +2512,62 @@ const NSStore = (() => {
     return data || [];
   }
 
+  async function getServicemanReviewDetails(smId) {
+    if (!smId) return [];
+    // Primary: structured reviews from customer_reviews table
+    const { data, error } = await supabase
+      .from('customer_reviews')
+      .select('order_id, customer_name, service_name, safety_score, q1_stars, q2_timeliness, q3_stars, q4_quality, comment, submitted_at')
+      .eq('sm_id', smId)
+      .order('submitted_at', { ascending: false });
+    if (!error && Array.isArray(data) && data.length) {
+      return data.map(r => ({
+        orderId: r.order_id,
+        customerName: r.customer_name || 'Customer',
+        serviceName: r.service_name || '—',
+        score: Number(r.safety_score || 0),
+        q1: r.q1_stars,
+        q2: r.q2_timeliness,
+        q3: r.q3_stars,
+        q4: r.q4_quality,
+        comment: r.comment || '',
+        date: r.submitted_at ? new Date(r.submitted_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—',
+      }));
+    }
+    // Fallback: orders.feedback
+    const { data: orders, error: ordErr } = await supabase
+      .from('orders')
+      .select('id, customerName, service, feedback, completed_at')
+      .eq('smId', smId)
+      .not('feedback', 'is', null);
+    if (ordErr || !Array.isArray(orders)) return [];
+    return orders
+      .map(o => {
+        const fb = o.feedback || {};
+        if (fb.safetyScore === undefined && (!fb.q1 || !fb.q2 || !fb.q3 || !fb.q4)) return null;
+        let score = fb.safetyScore;
+        if (score === undefined) {
+          const starScore = (s) => Math.round(((Number(s || 0) / 5) * 2) * 100) / 100;
+          const q2 = String(fb.q2 || '').toLowerCase();
+          const q2Pts = (q2 === 'yes' || q2 === 'yes, on time' || q2 === 'early') ? 2 : 0;
+          const q4 = String(fb.q4 || '').toLowerCase();
+          const q4Pts = q4 === 'excellent' ? 2 : q4 === 'good' ? 1.5 : q4 === 'average' ? 0.5 : 0;
+          score = Math.round((starScore(fb.q1) + q2Pts + starScore(fb.q3) + q4Pts) * 100) / 100;
+        }
+        if (isNaN(Number(score))) return null;
+        return {
+          orderId: o.id,
+          customerName: o.customerName || 'Customer',
+          serviceName: o.service || '—',
+          score: Number(score),
+          q1: fb.q1, q2: fb.q2, q3: fb.q3, q4: fb.q4,
+          comment: fb.comment || '',
+          date: o.completed_at ? new Date(o.completed_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—',
+        };
+      })
+      .filter(Boolean);
+  }
+
   async function getServicemanReviewSummary(smId) {
     if (!smId) return { averageScore: 0, totalReviews: 0, lowScoreCount: 0, isSafe: true };
     const { data, error } = await supabase
@@ -2807,6 +2863,7 @@ const NSStore = (() => {
     submitCustomerReview,
     getCustomerReviews,
     getServicemanReviewSummary,
+    getServicemanReviewDetails,
   };
 
 

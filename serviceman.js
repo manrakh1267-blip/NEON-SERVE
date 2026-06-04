@@ -2145,6 +2145,85 @@ document.getElementById('download-invoice-btn')?.addEventListener('click', () =>
   showToast('📄 Invoice downloaded! Open & press Ctrl+P to save as PDF.', 'success');
 });
 
+/* ── SAFETY SCORE BREAKDOWN MODAL ── */
+async function openSafetyScoreModal() {
+  const modal = document.getElementById('safety-score-modal');
+  const listEl = document.getElementById('ss-reviews-list');
+  const avgVal = document.getElementById('ss-avg-val');
+  const avgBar = document.getElementById('ss-avg-bar');
+  const avgSub = document.getElementById('ss-avg-sub');
+
+  modal.style.display = 'block';
+  listEl.innerHTML = '<div style="text-align:center;padding:32px;color:#8b97a9;font-size:0.85rem;">Loading reviews…</div>';
+  avgVal.textContent = '—';
+  avgBar.style.width = '0%';
+  avgSub.textContent = 'Fetching data…';
+
+  // Close on backdrop click
+  modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+
+  try {
+    if (typeof NSStore === 'undefined' || typeof NSStore.getServicemanReviewDetails !== 'function' || !SM_USER?.id) {
+      listEl.innerHTML = '<div style="text-align:center;padding:32px;color:#8b97a9;">No review data available.</div>';
+      return;
+    }
+
+    const reviews = await NSStore.getServicemanReviewDetails(SM_USER.id);
+
+    if (!reviews.length) {
+      avgVal.textContent = '—';
+      avgSub.textContent = 'No customer reviews yet';
+      avgBar.style.width = '0%';
+      listEl.innerHTML = '<div style="text-align:center;padding:32px;color:#8b97a9;font-size:0.85rem;">No reviews yet. Complete your first job to get rated! 🌟</div>';
+      return;
+    }
+
+    const total = reviews.reduce((s, r) => s + r.score, 0);
+    const avg = total / reviews.length;
+    const isSafe = avg >= 5;
+
+    avgVal.textContent = avg.toFixed(2);
+    avgVal.style.color = isSafe ? '#00ff88' : '#f59e0b';
+    avgBar.style.width = Math.round((avg / 8) * 100) + '%';
+    avgBar.style.background = isSafe
+      ? 'linear-gradient(90deg,#00f5ff,#00ff88)'
+      : 'linear-gradient(90deg,#f59e0b,#ff6b6b)';
+    avgSub.textContent = `${reviews.length} review${reviews.length !== 1 ? 's' : ''} · ${isSafe ? '✅ Safe (≥5)' : '⚠️ At risk (<5)'}`;
+
+    const scoreColor = (s) => s >= 6 ? '#00ff88' : s >= 4 ? '#f59e0b' : '#ff6b6b';
+    const starBar = (pts, max) => {
+      const pct = Math.min(100, Math.round((pts / max) * 100));
+      return `<div style="display:inline-block;width:52px;height:5px;background:rgba(255,255,255,0.1);border-radius:99px;vertical-align:middle;margin-left:6px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:#f59e0b;border-radius:99px;"></div></div>`;
+    };
+
+    listEl.innerHTML = reviews.map(r => `
+      <div style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+          <div style="min-width:0;">
+            <div style="font-family:monospace;font-size:0.78rem;color:#00f5ff;font-weight:700;">${r.orderId}</div>
+            <div style="font-size:0.85rem;font-weight:600;color:#e2e8f0;margin-top:2px;">${r.serviceName}</div>
+            <div style="font-size:0.75rem;color:#8b97a9;">by ${r.customerName} · ${r.date}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:1.4rem;font-weight:900;color:${scoreColor(r.score)};">${r.score.toFixed(2)}</div>
+            <div style="font-size:0.65rem;color:#8b97a9;">/ 8</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:0.74rem;color:#8b97a9;">
+          <div>Work Quality: <strong style="color:#e2e8f0;">★ ${r.q1 || '—'}/5</strong>${r.q1 ? starBar(r.q1, 5) : ''}</div>
+          <div>Timeliness: <strong style="color:#e2e8f0;">${r.q2 || '—'}</strong></div>
+          <div>Behaviour: <strong style="color:#e2e8f0;">★ ${r.q3 || '—'}/5</strong>${r.q3 ? starBar(r.q3, 5) : ''}</div>
+          <div>Overall: <strong style="color:#e2e8f0;">${r.q4 || '—'}</strong></div>
+        </div>
+        ${r.comment ? `<div style="margin-top:8px;font-size:0.78rem;color:#8b97a9;font-style:italic;">"${r.comment}"</div>` : ''}
+      </div>`).join('');
+
+  } catch (e) {
+    console.error('[NeonServe] Safety score modal error', e);
+    listEl.innerHTML = '<div style="text-align:center;padding:32px;color:#ff6b6b;font-size:0.85rem;">Failed to load reviews. Please try again.</div>';
+  }
+}
+
 /* ── 12. MESSAGES / CHAT (Real-time via Supabase) ── */
 let activeOrder  = null;   // { orderId, customerName, initials, status }
 let msgChannel   = null;   // active Supabase real-time channel
