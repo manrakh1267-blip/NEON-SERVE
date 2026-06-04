@@ -1896,6 +1896,8 @@ document.getElementById('download-invoice-btn')?.addEventListener('click', () =>
       ? `<span style="background:rgba(255,179,71,.15);color:#f59e0b;border:1px solid rgba(255,179,71,.3);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;">💳 Online</span>`
       : `<span style="background:rgba(0,255,136,.1);color:#00ff88;border:1px solid rgba(0,255,136,.25);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;">💵 Offline</span>`;
     const rowBg = i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent';
+    const materialCharge = smEstimateMaterial(j.estimate);
+    const serviceCost    = smAgreedServiceCharge(j);
     return `
       <tr style="border-bottom:1px solid rgba(255,255,255,0.06);background:${rowBg};">
         <td style="padding:11px 14px;font-size:13px;color:#8b97a9;">${i+1}</td>
@@ -1904,10 +1906,12 @@ document.getElementById('download-invoice-btn')?.addEventListener('click', () =>
         <td style="padding:11px 14px;font-size:13px;color:#e2e8f0;">${j.customer}</td>
         <td style="padding:11px 14px;font-size:12px;color:#8b97a9;">${j.date}</td>
         <td style="padding:11px 14px;font-size:13px;color:#e2e8f0;">₹${(j.amount||0).toLocaleString('en-IN')}</td>
+        <td style="padding:11px 14px;font-size:13px;color:#a78bfa;">₹${materialCharge.toLocaleString('en-IN')}</td>
+        <td style="padding:11px 14px;font-size:13px;color:#67e8f9;">₹${serviceCost.toLocaleString('en-IN')}</td>
         <td style="padding:11px 14px;">${payBadge}</td>
         <td style="padding:11px 14px;font-size:14px;font-weight:800;color:#00ff88;">₹${payout.toLocaleString('en-IN')}</td>
       </tr>`;
-  }).join('') : `<tr><td colspan="8" style="text-align:center;padding:32px;color:#4a5568;font-size:13px;">No completed jobs yet.</td></tr>`;
+  }).join('') : `<tr><td colspan="10" style="text-align:center;padding:32px;color:#4a5568;font-size:13px;">No completed jobs yet.</td></tr>`;
 
   const html = `<!DOCTYPE html>
 <html>
@@ -2105,13 +2109,13 @@ document.getElementById('download-invoice-btn')?.addEventListener('click', () =>
       <thead>
         <tr>
           <th>#</th><th>Job ID</th><th>Service</th><th>Customer</th>
-          <th>Date</th><th>Amount</th><th>Pay Mode</th><th>Your Payout</th>
+          <th>Date</th><th>Amount</th><th>Material Charge</th><th>Service Cost</th><th>Pay Mode</th><th>Your Payout</th>
         </tr>
       </thead>
       <tbody>
         ${rowsHtml}
         <tr class="total-row">
-          <td colspan="7" style="text-align:right;letter-spacing:.05em;text-transform:uppercase;font-size:12px;color:#00f5ff;">Grand Total Payout</td>
+          <td colspan="9" style="text-align:right;letter-spacing:.05em;text-transform:uppercase;font-size:12px;color:#00f5ff;">Grand Total Payout</td>
           <td style="font-size:18px;font-weight:900;color:#00ff88;text-shadow:0 0 12px rgba(0,255,136,0.4);">₹${grandTotal.toLocaleString('en-IN')}</td>
         </tr>
       </tbody>
