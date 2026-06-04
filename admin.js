@@ -1280,7 +1280,7 @@ function updatePreview() {
   const spec = document.getElementById('csm-spec').value || 'Specialization';
   const role = document.getElementById('csm-role').value.trim() || 'Role';
   const id   = document.getElementById('csm-id').value.trim() || '—';
-  setTxt('pv-avatar', fname ? fname[0].toUpperCase() : '?');
+  setTxt('pv-avatar', fname ? fname[0].toUpperCase() : '👤');
   setTxt('pv-name', name);
   setTxt('pv-role', `${role} · ${spec}`);
   setTxt('pv-id', `ID: ${id}`);
