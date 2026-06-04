@@ -1152,6 +1152,7 @@ function setupSearch() {
   });
   // Orders
   document.getElementById('order-search').addEventListener('input', applyOrderFilters);
+  document.getElementById('order-customer-search').addEventListener('input', applyOrderFilters);
   document.getElementById('order-status-filter').addEventListener('change', applyOrderFilters);
   document.getElementById('order-svc-filter').addEventListener('change', applyOrderFilters);
   // Order filter tabs
@@ -1164,18 +1165,20 @@ function setupSearch() {
   });
 }
 async function applyOrderFilters() {
-  const q       = document.getElementById('order-search').value.toLowerCase();
+  const qId     = document.getElementById('order-search').value.toLowerCase().trim();
+  const qName   = (document.getElementById('order-customer-search')?.value || '').toLowerCase().trim();
   const status  = document.getElementById('order-status-filter').value;
   const svc     = document.getElementById('order-svc-filter').value;
   const tabFilter = document.querySelector('.adm-ftab.active')?.dataset.filter || 'all';
   const orders = await getAllOrders();
   filteredOrders = orders.filter(o => {
     const cName    = (o.customerName || o.customer || '').toLowerCase();
-    const matchQ   = !q || o.id.toLowerCase().includes(q) || cName.includes(q) || o.service.toLowerCase().includes(q);
+    const matchId  = !qId   || o.id.toLowerCase().includes(qId);
+    const matchName = !qName || cName.includes(qName);
     const matchSt  = status === 'all' || o.status === status;
     const matchSvc = svc === 'all' || o.service === svc;
     const matchTab = tabFilter === 'all' || o.status === tabFilter;
-    return matchQ && matchSt && matchSvc && matchTab;
+    return matchId && matchName && matchSt && matchSvc && matchTab;
   });
   renderOrdersTable(filteredOrders);
 }
