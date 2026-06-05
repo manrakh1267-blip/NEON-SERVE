@@ -2304,9 +2304,9 @@
           <div style="margin: 0 24px 24px; padding: 16px 20px; background: rgba(0,245,255,0.05); border: 1px solid rgba(0,245,255,0.15); border-radius: 12px;">
             <h3 style="color: var(--cyan); margin-top: 0; margin-bottom: 12px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-              Smart Standard Assignment Engine (5-Tier Logic)
+              Smart Standard Assignment Engine (6-Tier Logic)
             </h3>
-            <p style="color: var(--adm-text-secondary); font-size: 13px; margin: 0 0 12px; line-height: 1.5;">This section logs the result of the intelligent assignment model for Standard bookings. The engine automatically filters and ranks servicemen using the following sequential steps to guarantee the best fit and fair distribution:</p>
+            <p style="color: var(--adm-text-secondary); font-size: 13px; margin: 0 0 12px; line-height: 1.5;">This section logs the result of the intelligent assignment model for Standard bookings. The engine automatically filters and ranks servicemen using the following sequential steps to guarantee the best fit and fair distribution. If no local SM is found, a <strong>City Broadcast</strong> is triggered:</p>
             
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
               <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
@@ -2317,17 +2317,21 @@
                 <div style="font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--text-m); margin-bottom: 6px;">Tier 2: Load Limit</div>
                 <div style="font-size: 12px; color: var(--text-p);">Excludes servicemen with <strong>&ge; 2 active Standard jobs</strong>.</div>
               </div>
-              <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
-                <div style="font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--text-m); margin-bottom: 6px;">Tier 3: Fair Distribution</div>
-                <div style="font-size: 12px; color: var(--text-p);">Prioritizes workers with the <strong>fewest completed jobs</strong>.</div>
+              <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(0,255,136,0.2);">
+                <div style="font-weight: 700; font-size: 11px; text-transform: uppercase; color: #00ff88; margin-bottom: 6px;">Tier 3: Quality Rank ⭐</div>
+                <div style="font-size: 12px; color: var(--text-p);">Prioritizes the <strong>highest customer safety rating</strong> first.</div>
               </div>
               <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
                 <div style="font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--text-m); margin-bottom: 6px;">Tier 4: Priority Load</div>
                 <div style="font-size: 12px; color: var(--text-p);">Tiebreaker prioritizing those with fewest <strong>Instant/Priority jobs</strong>.</div>
               </div>
-              <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
-                <div style="font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--text-m); margin-bottom: 6px;">Tier 5: Quality Rank</div>
-                <div style="font-size: 12px; color: var(--text-p);">Final tiebreaker prioritizing the <strong>highest customer rating</strong>.</div>
+              <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(0,245,255,0.2);">
+                <div style="font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--cyan); margin-bottom: 6px;">Tier 5: Fair Distribution 🔄</div>
+                <div style="font-size: 12px; color: var(--text-p);">Final tiebreaker gives priority to SM with the <strong>fewest completed jobs</strong>.</div>
+              </div>
+              <div style="background: rgba(255,179,71,0.06); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,179,71,0.25);">
+                <div style="font-weight: 700; font-size: 11px; text-transform: uppercase; color: #f59e0b; margin-bottom: 6px;">Tier 6: City Broadcast 📡</div>
+                <div style="font-size: 12px; color: var(--text-p);">No local SM found — <strong>all matching SMs in the same city</strong> receive the request. Each submits their own estimate (with custom travel cost). Customer selects the preferred one.</div>
               </div>
             </div>
           </div>

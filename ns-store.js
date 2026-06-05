@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
 
    NEONSERVE — ns-store.js (Supabase Real-Time DB)
 
@@ -1635,7 +1635,7 @@ const NSStore = (() => {
 
 
 
-      // Tier 2-5 sort: load limit → fewest completed → fewest IP → highest rating
+      // Tier 2-5 sort: load limit → highest rating → fewest IP → fewest completed
 
       const sorted = [...pool]
 
@@ -1643,15 +1643,17 @@ const NSStore = (() => {
 
         .sort((a, b) => {
 
-          const ca = smStats[a.id]?.completed || 0, cb = smStats[b.id]?.completed || 0;
+          const ra = a.rating || 0, rb = b.rating || 0;
 
-          if (ca !== cb) return ca - cb;                    // Tier 3: fewest completed
+          if (ra !== rb) return rb - ra;                    // Tier 3: highest rating (swapped from Tier 5)
 
           const ia = smStats[a.id]?.ipActive  || 0, ib = smStats[b.id]?.ipActive  || 0;
 
           if (ia !== ib) return ia - ib;                    // Tier 4: fewest IP jobs
 
-          return (b.rating || 0) - (a.rating || 0);         // Tier 5: highest rating
+          const ca = smStats[a.id]?.completed || 0, cb = smStats[b.id]?.completed || 0;
+
+          return ca - cb;                                   // Tier 5: fewest completed (swapped from Tier 3)
 
         });
 
@@ -1811,7 +1813,97 @@ const NSStore = (() => {
 
 
 
-  async function submitCounterBargain(orderId, amount) {
+  
+  // ── CITY-BROADCAST MULTI-ESTIMATE ENGINE ──
+  // When no SM matches pincode+spec, the order is broadcast city-wide.
+  // All matching SMs in the same city can submit estimates (with custom travel).
+  // Customer picks one estimate to accept — job then assigned to that SM.
+
+  const CITY_PINCODE_MAP = {
+    '400058':'Mumbai','400051':'Mumbai','400001':'Mumbai','400070':'Mumbai',
+    '400002':'Mumbai','400069':'Mumbai','400053':'Mumbai','400052':'Mumbai',
+    '400050':'Mumbai','400060':'Mumbai','400063':'Mumbai','400068':'Mumbai',
+    '110001':'New Delhi','110011':'New Delhi','110020':'New Delhi',
+    '560001':'Bengaluru','560008':'Bengaluru','560037':'Bengaluru',
+    '600001':'Chennai','700001':'Kolkata',
+    '388315':'Anand','388001':'Anand','388120':'Anand','388430':'Anand',
+  };
+
+  function resolveCityFromPincode(pincode) {
+    return CITY_PINCODE_MAP[String(pincode || '').trim()] || null;
+  }
+
+  function getCityPincodes(city) {
+    if (!city) return [];
+    return Object.entries(CITY_PINCODE_MAP).filter(([,c]) => c === city).map(([p]) => p);
+  }
+
+  async function triggerCityBroadcast(orderId) {
+    const { data: order, error: ordErr } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (ordErr || !order) return { success: false, reason: 'order_not_found' };
+    const city = resolveCityFromPincode(order.pincode);
+    if (!city) return { success: false, reason: 'city_unknown' };
+    const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    const svcName = (order.service || '').split(' — ')[0].trim().toLowerCase();
+    const cityPins = getCityPincodes(city);
+    const cityPool = (activeSMs || []).filter(s => {
+      if (s.is_online === false) return false;
+      const specMatch = s.spec && (svcName.includes(s.spec.toLowerCase()) || s.spec.toLowerCase().includes(svcName.split(' ')[0]));
+      if (!specMatch) return false;
+      const smPins = Array.isArray(s.pincs) ? s.pincs : String(s.pincs || '').split(',').map(p => p.trim()).filter(Boolean);
+      return !smPins.length || smPins.some(p => cityPins.includes(p));
+    });
+    if (!cityPool.length) return { success: false, reason: 'no_city_sm' };
+    const notifiedSMs = cityPool.map(s => s.id);
+    await supabase.from('orders').update({
+      status: 'city_broadcast',
+      city_broadcast: { city, notifiedSMs, estimates: [], broadcastAt: new Date().toISOString() },
+      smId: null, smName: null,
+    }).eq('id', orderId);
+    for (const sm of cityPool) {
+      await pushSmNotification(sm.id,
+        `�� City Broadcast: Customer needs ${order.service} in ${city}. No local pro — submit your estimate with your travel cost! Job: ${orderId}`
+      );
+    }
+    return { success: true, city, notifiedCount: notifiedSMs.length };
+  }
+
+  async function submitCityBroadcastEstimate(orderId, smId, smName, travelCost, materialCost, serviceCost) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) throw new Error('Order not found');
+    if (order.status !== 'city_broadcast') throw new Error('Not a city broadcast order');
+    const cb = order.city_broadcast || {};
+    const filtered = (Array.isArray(cb.estimates) ? cb.estimates : []).filter(e => e.smId !== smId);
+    const travel = Number(travelCost) || 0, material = Number(materialCost) || 0, service = Number(serviceCost) || 0;
+    filtered.push({ smId, smName, travel, material, service, total: travel + material + service, submittedAt: new Date().toISOString() });
+    await supabase.from('orders').update({ city_broadcast: { ...cb, estimates: filtered } }).eq('id', orderId);
+    return { success: true, total: travel + material + service };
+  }
+
+  async function acceptCityBroadcastEstimate(orderId, smId) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) throw new Error('Order not found');
+    if (order.status !== 'city_broadcast') throw new Error('Not a city broadcast order');
+    const cb = order.city_broadcast || {};
+    const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
+    const chosen = estimates.find(e => e.smId === smId);
+    if (!chosen) throw new Error('Estimate not found');
+    const { data: smData } = await supabase.from('servicemen').select('name,firstName,lastName').eq('id', smId).single();
+    const smName = smData ? (`${smData.firstName||''} ${smData.lastName||''}`.trim() || smData.name || chosen.smName) : chosen.smName;
+    const completionPin = String(Math.floor(1000 + Math.random() * 9000));
+    await supabase.from('orders').update({
+      status: 'accepted_by_sm', smId, smName, amount: chosen.total,
+      estimate: { travel: chosen.travel, material: chosen.material, service: chosen.service, total: chosen.total, agreed_service_locked: true },
+      assignedAt: new Date().toISOString(), completion_pin: completionPin,
+      city_broadcast: { ...cb, acceptedSmId: smId, acceptedAt: new Date().toISOString() },
+    }).eq('id', orderId);
+    await pushSmNotification(smId, `✅ Customer accepted your estimate for job ${orderId}! Job is now yours.`);
+    for (const e of estimates) {
+      if (e.smId !== smId) await pushSmNotification(e.smId, `ℹ️ Job ${orderId}: Customer chose another pro. Better luck next time!`);
+    }
+    return { success: true, smId, smName, amount: chosen.total };
+  }
+async function submitCounterBargain(orderId, amount) {
     // amount = serviceman's counter service fee (not total bill)
 
     return updateOrderStatus(orderId, {
@@ -2700,6 +2792,12 @@ const NSStore = (() => {
     submitBargain,
 
     submitCounterBargain,
+
+    triggerCityBroadcast,
+
+    submitCityBroadcastEstimate,
+
+    acceptCityBroadcastEstimate,
 
     acceptEstimate,
 
