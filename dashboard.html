@@ -911,6 +911,27 @@
         overflow-y: auto !important;
       }
     }
+    @media (max-width: 768px) {
+      #bargain-backdrop.bd-backdrop:not([hidden]) {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 16px !important;
+      }
+      #bargain-backdrop .bd-modal {
+        position: relative !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        border-radius: 20px !important;
+        max-height: 85vh !important;
+        width: calc(100% - 32px) !important;
+        max-width: 440px !important;
+        margin: auto !important;
+        overflow-y: auto !important;
+      }
+    }
   </style>
 
 
@@ -3256,6 +3277,46 @@
         </button>
         <button class="btn btn-primary" id="edit-address-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #00f5ff, #00ff88); color:#050810; border:none; box-shadow: 0 4px 15px rgba(0,245,255,0.2);">
           Save Address
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- -- BARGAIN MODAL -- -->
+  <div class="bd-backdrop" id="bargain-backdrop" hidden>
+    <div class="bd-modal glass-card" style="max-width:440px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center;">
+      <h2 class="bd-title" style="font-size:1.3rem; margin-bottom:10px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">💰 Bargain Offer</h2>
+      <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.5; margin-bottom:16px; text-align:left;" id="bargain-description">
+        You are bargaining on the service fee only. Travel and material charges are fixed.
+      </p>
+      
+      <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:14px 16px; margin-bottom:20px; text-align:left;">
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
+          <span style="color:var(--text-muted)">🚗 Travel Charge (Fixed)</span>
+          <span style="font-weight:600; color:var(--text-primary)" id="bargain-travel-val">₹0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
+          <span style="color:var(--text-muted)">🛠️ Material Charge (Fixed)</span>
+          <span style="font-weight:600; color:var(--text-primary)" id="bargain-material-val">₹0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; border-top:1px solid rgba(255,255,255,0.08); padding-top:6px; margin-top:6px;">
+          <span style="color:var(--text-muted)" id="bargain-ref-label">Original Service Fee</span>
+          <span style="font-weight:600; color:var(--amber)" id="bargain-ref-val">₹0</span>
+        </div>
+      </div>
+
+      <div style="text-align:left; margin-bottom:24px;">
+        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Enter your service fee offer (₹)</label>
+        <input type="number" id="bargain-input" style="width:100%; padding:12px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:1.1rem; font-weight:700; box-sizing:border-box; outline:none; text-align:center; font-family:'Space Grotesk',sans-serif;" placeholder="0" />
+        <div id="bargain-limit-hint" style="font-size:0.72rem; color:var(--text-muted); margin-top:6px; text-align:left;"></div>
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-ghost" id="bargain-btn-cancel" style="flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
+          Cancel
+        </button>
+        <button class="btn btn-primary" id="bargain-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #ffb347, #ffcc33); color:#050810; border:none; box-shadow: 0 4px 15px rgba(255,179,71,0.2);">
+          Submit Offer
         </button>
       </div>
     </div>

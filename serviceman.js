@@ -1386,18 +1386,84 @@ window.openJobModal = function(id) {
     };
     const c = makeBtn('btn-secondary', 'Counter Bargain');
     c.onclick = async () => {
-      const amtStr = prompt(
-        `Customer offered ₹${customerSvc} service fee (total ₹${smOrderTotalFromParts(travel, mat, customerSvc)}).\n` +
-        `Your original service fee: ₹${originalSvc}.\nEnter counter service fee (₹${customerSvc + 1} – ₹${originalSvc - 1}):`
-      );
-      if (!amtStr) return;
-      const amt = parseInt(amtStr, 10);
-      if (isNaN(amt) || amt <= 0) { showToast('Enter a valid service fee.', 'error'); return; }
-      if (amt >= originalSvc) { showToast(`Counter must be less than your service fee (₹${originalSvc}).`, 'error'); return; }
-      if (amt <= customerSvc) { showToast(`Counter must be higher than customer's service offer (₹${customerSvc}).`, 'error'); return; }
-      await NSStore.submitCounterBargain(j.id, amt);
-      j.status = 'counter_bargaining'; j.counterBargain = amt;
-      closeModal(); renderJobs(); showToast(`Counter service fee ₹${amt} sent (total ₹${smOrderTotalFromParts(travel, mat, amt)}).`, 'success');
+      const modal = document.getElementById('sm-bargain-modal');
+      const desc = document.getElementById('sm-bargain-desc');
+      const custVal = document.getElementById('sm-bargain-cust-val');
+      const origVal = document.getElementById('sm-bargain-orig-val');
+      const input = document.getElementById('sm-bargain-input');
+      const hint = document.getElementById('sm-bargain-hint');
+      const confirmBtn = document.getElementById('sm-bargain-btn-confirm');
+      const cancelBtn = document.getElementById('sm-bargain-btn-cancel');
+
+      if (!modal || !desc || !custVal || !origVal || !input || !hint || !confirmBtn || !cancelBtn) return;
+
+      desc.textContent = `Customer offered a service fee of ₹${customerSvc} (total ₹${smOrderTotalFromParts(travel, mat, customerSvc)}). Submit a counter offer to negotiate.`;
+      custVal.textContent = `₹${customerSvc}`;
+      origVal.textContent = `₹${originalSvc}`;
+      hint.textContent = `Counter service fee must be between ₹${customerSvc + 1} and ₹${originalSvc - 1}`;
+      
+      input.value = '';
+      input.placeholder = Math.round((customerSvc + originalSvc) / 2);
+      input.min = customerSvc + 1;
+      input.max = originalSvc - 1;
+
+      modal.style.display = 'flex';
+
+      return new Promise((resolve) => {
+        const cleanup = () => {
+          confirmBtn.removeEventListener('click', onConfirm);
+          cancelBtn.removeEventListener('click', onCancel);
+          modal.style.display = 'none';
+        };
+
+        const onConfirm = async () => {
+          const amtStr = input.value.trim();
+          if (!amtStr) {
+            showToast('Enter a counter service fee.', 'error');
+            return;
+          }
+          const amt = parseInt(amtStr, 10);
+          if (isNaN(amt) || amt <= 0) {
+            showToast('Enter a valid service fee.', 'error');
+            return;
+          }
+          if (amt >= originalSvc) {
+            showToast(`Counter must be less than your service fee (₹${originalSvc}).`, 'error');
+            return;
+          }
+          if (amt <= customerSvc) {
+            showToast(`Counter must be higher than customer's service offer (₹${customerSvc}).`, 'error');
+            return;
+          }
+
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = 'Sending...';
+
+          try {
+            await NSStore.submitCounterBargain(j.id, amt);
+            j.status = 'counter_bargaining';
+            j.counterBargain = amt;
+            closeModal();
+            renderJobs();
+            showToast(`Counter service fee ₹${amt} sent (total ₹${smOrderTotalFromParts(travel, mat, amt)}).`, 'success');
+            cleanup();
+            resolve(true);
+          } catch(e) {
+            showToast('Failed to submit counter: ' + e.message, 'error');
+          } finally {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Send Counter';
+          }
+        };
+
+        const onCancel = () => {
+          cleanup();
+          resolve(false);
+        };
+
+        confirmBtn.addEventListener('click', onConfirm);
+        cancelBtn.addEventListener('click', onCancel);
+      });
     };
     const r = makeBtn('btn-reject','Decline & Release');    
     r.onclick = async () => { 

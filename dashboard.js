@@ -1201,30 +1201,92 @@ window.promptBargain = async function(id) {
     ? Number(booking.counterBargain)
     : originalService;
 
-  const amtStr = prompt(
-    `Bargain on service fee only (travel ₹${travel} + material ₹${material} are fixed).\n` +
-    (booking?.status === 'counter_bargaining'
-      ? `Pro countered service fee at ₹${ceiling}. Enter a lower service fee (₹):`
-      : `Original service fee ₹${originalService}. Enter your offered service fee (₹):`)
-  );
+  const backdrop = document.getElementById('bargain-backdrop');
+  const input = document.getElementById('bargain-input');
+  const travelVal = document.getElementById('bargain-travel-val');
+  const materialVal = document.getElementById('bargain-material-val');
+  const refLabel = document.getElementById('bargain-ref-label');
+  const refVal = document.getElementById('bargain-ref-val');
+  const limitHint = document.getElementById('bargain-limit-hint');
+  const desc = document.getElementById('bargain-description');
+  
+  const confirmBtn = document.getElementById('bargain-btn-confirm');
+  const cancelBtn = document.getElementById('bargain-btn-cancel');
 
-  if (!amtStr) return;
-  const amt = parseInt(amtStr, 10);
+  if (!backdrop || !input || !travelVal || !materialVal || !refLabel || !refVal || !confirmBtn || !cancelBtn) return;
 
-  if (isNaN(amt) || amt <= 0) {
-    showToast('Please enter a valid service fee.', 'error');
-    return;
+  travelVal.textContent = `₹${travel}`;
+  materialVal.textContent = `₹${material}`;
+  
+  if (booking?.status === 'counter_bargaining') {
+    desc.textContent = "Your pro counter-offered. Submit a lower service fee to bargain again.";
+    refLabel.textContent = "Pro Countered Service";
+    refVal.textContent = `₹${ceiling}`;
+    limitHint.textContent = `Your offer must be between ₹1 and ₹${ceiling - 1}`;
+    input.max = ceiling - 1;
+  } else {
+    desc.textContent = "Bargain on the service fee only. Travel and material charges are fixed.";
+    refLabel.textContent = "Original Service Fee";
+    refVal.textContent = `₹${originalService}`;
+    limitHint.textContent = `Your offer must be less than ₹${ceiling}`;
+    input.max = ceiling - 1;
   }
+  
+  input.value = "";
+  input.placeholder = Math.round(ceiling * 0.9);
+  
+  backdrop.hidden = false;
+  document.body.style.overflow = 'hidden';
 
-  if (Number.isFinite(ceiling) && amt >= ceiling) {
-    showToast(`Service fee must be less than ₹${ceiling}.`, 'error');
-    return;
-  }
+  return new Promise((resolve) => {
+    const cleanup = () => {
+      confirmBtn.removeEventListener('click', onConfirm);
+      cancelBtn.removeEventListener('click', onCancel);
+      backdrop.hidden = true;
+      document.body.style.overflow = '';
+    };
 
-  const estTotal = travel + material + amt;
-  await NSStore.submitBargain(id, amt);
-  showToast(`Service fee ₹${amt} sent (estimated total ₹${estTotal}).`, 'success');
-  setTimeout(() => location.reload(), 1200);
+    const onConfirm = async () => {
+      const amtStr = input.value.trim();
+      if (!amtStr) {
+        showToast('Please enter an offer.', 'error');
+        return;
+      }
+      const amt = parseInt(amtStr, 10);
+      if (isNaN(amt) || amt <= 0) {
+        showToast('Please enter a valid service fee.', 'error');
+        return;
+      }
+      if (Number.isFinite(ceiling) && amt >= ceiling) {
+        showToast(`Service fee must be less than ₹${ceiling}.`, 'error');
+        return;
+      }
+      
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Submitting...';
+      try {
+        const estTotal = travel + material + amt;
+        await NSStore.submitBargain(id, amt);
+        showToast(`Service fee ₹${amt} sent (estimated total ₹${estTotal}).`, 'success');
+        cleanup();
+        setTimeout(() => location.reload(), 1200);
+        resolve(true);
+      } catch (e) {
+        showToast('Failed to submit offer: ' + e.message, 'error');
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Submit Offer';
+      }
+    };
+
+    const onCancel = () => {
+      cleanup();
+      resolve(false);
+    };
+
+    confirmBtn.addEventListener('click', onConfirm);
+    cancelBtn.addEventListener('click', onCancel);
+  });
 };
 
 window.rejectBargainEst = async function(id) {
