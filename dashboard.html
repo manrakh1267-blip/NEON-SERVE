@@ -3031,11 +3031,14 @@
           <div class="bd-info-val" id="bd-type">Standard</div>
         </div>
 
-        <div class="bd-info-cell" style="grid-column: span 2; display: flex; flex-direction: column; justify-content: center; border-right: none; border-bottom: none;">
-          <div class="bd-info-label">📍 Address Details</div>
-          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px;">
-            <div class="bd-info-val" id="bd-address-val" style="font-size:0.85rem; line-height:1.4; font-weight:normal;"></div>
-            <button id="bd-edit-address-btn" class="action-btn" style="padding:4px 8px; font-size:0.72rem; flex-shrink:0;">✏️ Edit</button>
+        <div class="bd-info-cell" style="grid-column: span 2; display: flex; flex-direction: column; justify-content: center; border-right: none; border-bottom: none; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; width: 100%;">
+            <div class="bd-info-label" style="margin: 0;">📍 Address Details</div>
+            <button id="bd-edit-address-btn" class="action-btn" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 8px; background: rgba(0, 245, 255, 0.1); border: 1px solid rgba(0, 245, 255, 0.3); color: var(--cyan); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(0, 245, 255, 0.2)'" onmouseout="this.style.background='rgba(0, 245, 255, 0.1)'">✏️ Edit</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+            <div id="bd-address-val" style="font-size: 0.88rem; color: var(--text-primary); line-height: 1.45; font-weight: 500; text-align: left;"></div>
+            <div id="bd-pincode-val" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;"></div>
           </div>
         </div>
       </div>

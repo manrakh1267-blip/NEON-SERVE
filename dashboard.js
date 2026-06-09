@@ -582,7 +582,13 @@ function openBookingDetail(id) {
 
   const addrValEl = document.getElementById('bd-address-val');
   if (addrValEl) {
-    addrValEl.textContent = `${b.address || ''}${b.area ? ', ' + b.area : ''} ${b.pincode ? '(Pincode: ' + b.pincode + ')' : ''}` || '—';
+    addrValEl.textContent = `${b.address || ''}${b.area ? ', ' + b.area : ''}` || 'No address details';
+  }
+  const pinValEl = document.getElementById('bd-pincode-val');
+  if (pinValEl) {
+    pinValEl.innerHTML = b.pincode
+      ? `<span style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px;">📌 Pincode: <strong style="color: var(--text-primary); font-family: 'Space Grotesk', sans-serif;">${b.pincode}</strong></span><span style="font-size: 0.72rem; color: var(--amber); opacity: 0.85;">🔒 Locked</span>`
+      : `<span style="font-size: 0.8rem; color: var(--amber);">⚠️ Pincode Missing</span>`;
   }
   const editAddressBtn = document.getElementById('bd-edit-address-btn');
   if (editAddressBtn) {
@@ -1051,6 +1057,7 @@ function openBookingDetail(id) {
 
   confirmBtn.onclick = async () => {
     if (!selectedReason) return;
+    if (!confirm("Are you sure you want to cancel this booking?")) return;
     confirmBtn.textContent = cancelPolicy === 'paid' ? 'Processing…' : 'Cancelling…';
     confirmBtn.disabled = true;
     try {
