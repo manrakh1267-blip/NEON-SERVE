@@ -1286,12 +1286,16 @@ window.openJobModal = function(id) {
   const addressHtml = canSeeCustomer
     ? `<span class="modal-row-val">📍 ${j.address}</span>`
     : `<span class="modal-row-val" style="color:var(--text-s)">🔒 Full address after estimate is accepted</span>`;
+  const pincodeHtml = canSeeCustomer
+    ? `<span class="modal-row-val">📌 ${j.pincode || '—'}</span>`
+    : `<span class="modal-row-val" style="color:var(--text-s)">🔒 Pincode after estimate is accepted</span>`;
 
   document.getElementById('modal-body').innerHTML = `
     ${rejLogHtml}
     <div class="modal-row"><span class="modal-row-label">Customer</span>${customerHtml}</div>
     <div class="modal-row"><span class="modal-row-label">Service</span><span class="modal-row-val" style="display:flex;align-items:center;gap:8px;">${smIconHTML(j.service.split(" — ")[0] || "", "24px")} <span>${j.service}</span></span></div>
     <div class="modal-row"><span class="modal-row-label">Address</span>${addressHtml}</div>
+    <div class="modal-row"><span class="modal-row-label">Pincode</span>${pincodeHtml}</div>
     <div class="modal-row"><span class="modal-row-label">Date & Time</span><span class="modal-row-val">📅 ${j.date} at ${j.time}</span></div>
     <div class="modal-row"><span class="modal-row-label">Amount</span>${amountHtml}</div>
     <div class="modal-row"><span class="modal-row-label">Status</span><span class="badge-pill ${statusBadge(j.status)}">${statusLabel(j.status)}</span></div>

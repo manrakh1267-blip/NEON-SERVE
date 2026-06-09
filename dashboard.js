@@ -1079,8 +1079,22 @@ bdBackdrop?.addEventListener('click', e => { if (e.target === bdBackdrop) closeB
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bdBackdrop?.hidden) closeBookingDetail(); });
 
 window.acceptBargainEst = async function(id) {
-  await NSStore.acceptEstimate(id);
   const b = BOOKINGS.find(x => x.id === id);
+  if (b) {
+    const preview = computeCancellationPreview(b);
+    const charge = preview.customer_charge || 0;
+    const travel = preview.travel || 0;
+    const serviceHalf = preview.service_half || 0;
+    
+    const confirmMessage = `⚠️ Cancellation Charge Warning!\n\nIf you cancel this booking after accepting the estimate, a cancellation charge will apply:\n- Travel Charge: ₹${travel.toFixed(2)}\n- 50% Service Fee: ₹${serviceHalf.toFixed(2)}\n- Total Charge to Pay: ₹${charge.toFixed(2)}\n\nDo you want to accept the estimate and proceed?`;
+    
+    if (!confirm(confirmMessage)) {
+      openBookingDetail(id);
+      return;
+    }
+  }
+
+  await NSStore.acceptEstimate(id);
   if (b) {
     b.status = 'estimate_accepted';
     const amt = typeof NSStore.resolveAgreedOrderTotal === 'function'
