@@ -104,6 +104,9 @@ function mapOrderToBooking(o) {
     cancellation:   o.cancellation || null,
     cancellation_pin: o.cancellation_pin || null,
     cancelled_at:   o.cancelled_at || null,
+    address:        o.address || '',
+    area:           o.area || '',
+    pincode:        o.pincode || '',
   };
 }
 
@@ -473,7 +476,9 @@ function renderBookingsTable(filter) {
     // Determine what to show in the Technician column
     const smAccepted = ['accepted_by_sm','estimated','bargaining','counter_bargaining','upcoming','ongoing','completed'].includes(b.status);
     let techCell = '';
-    if (smAccepted) {
+    if (['cancelled', 'awaiting_cancellation_payment'].includes(b.status)) {
+      techCell = `<span style="color:var(--text-muted);font-size:.82rem">${b.tech && b.tech !== 'Pending' ? b.tech : '—'}</span>`;
+    } else if (smAccepted) {
       techCell = `<span style="font-weight:600">${b.tech}</span>`;
     } else if (b.status === 'pending') {
       techCell = `<span style="color:var(--text-muted);font-size:.82rem">🔍 Finding a pro…</span>`;
@@ -519,9 +524,11 @@ function renderBookingsTable(filter) {
       </td>
       <td data-label="Action">
         ${b.status === 'estimated' || b.status === 'counter_bargaining'
-          ? `<button class="action-btn" style="color:var(--green);border-color:var(--green);padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();acceptBargainEst('${b.id}')">Accept</button>
-             <button class="action-btn" style="color:var(--amber);border-color:var(--amber);margin-top:4px;padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();promptBargain('${b.id}')">Bargain</button>
-             <button class="action-btn" style="color:#ff6b6b;border-color:#ff6b6b;margin-top:4px;padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();rejectBargainEst('${b.id}')">Reject</button>`
+          ? `<div style="display:flex; gap:6px; flex-wrap:wrap; width:100%; justify-content:flex-start;">
+               <button class="action-btn" style="color:var(--green);border-color:var(--green);padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();acceptBargainEst('${b.id}')">Accept</button>
+               <button class="action-btn" style="color:var(--amber);border-color:var(--amber);padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();promptBargain('${b.id}')">Bargain</button>
+               <button class="action-btn" style="color:#ff6b6b;border-color:#ff6b6b;padding:4px 8px;font-size:0.75rem" onclick="event.stopPropagation();rejectBargainEst('${b.id}')">🙏 Reject</button>
+             </div>`
           : `<span class="action-view-hint">View →</span>`}
       </td>
     </tr>`;
@@ -572,6 +579,17 @@ function openBookingDetail(id) {
   document.getElementById('bd-tech').textContent    = techDisplay;
   document.getElementById('bd-tech').style.color    = smRevealed ? '' : 'var(--amber)';
   document.getElementById('bd-type').textContent    = b.type || 'Standard';
+
+  const addrValEl = document.getElementById('bd-address-val');
+  if (addrValEl) {
+    addrValEl.textContent = `${b.address || ''}${b.area ? ', ' + b.area : ''} ${b.pincode ? '(Pincode: ' + b.pincode + ')' : ''}` || '—';
+  }
+  const editAddressBtn = document.getElementById('bd-edit-address-btn');
+  if (editAddressBtn) {
+    const editable = ['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining'].includes(b.status);
+    editAddressBtn.style.display = editable ? 'inline-block' : 'none';
+    editAddressBtn.onclick = () => window.editBookingAddress(b.id);
+  }
 
   // â”€â”€ Amount display by status â”€â”€
   const amtEl = document.getElementById('bd-amount');
@@ -758,7 +776,7 @@ function openBookingDetail(id) {
           <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
             onmouseover="this.style.background='rgba(255,77,77,.18)'" onmouseout="this.style.background='rgba(255,77,77,.08)'">
-            ❌ Reject
+            🙏 Reject
           </button>
         </div>
       </div>`;
@@ -807,6 +825,11 @@ function openBookingDetail(id) {
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer"
             onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
             💰 Lower Service Fee
+          </button>
+          <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
+            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
+            onmouseover="this.style.background='rgba(255,77,77,.18)'" onmouseout="this.style.background='rgba(255,77,77,.08)'">
+            🙏 Reject
           </button>
         </div>
       </div>`;
@@ -1337,6 +1360,36 @@ window.processCancellationPayment = async function(orderId, amount, mode) {
     showToast('Payment failed: ' + response.error.description, 'error');
   });
   rzp.open();
+};
+
+/* ── Edit Booking Address (before estimate accepted) ── */
+window.editBookingAddress = async function(id) {
+  const b = BOOKINGS.find(x => x.id === id);
+  if (!b) return;
+  const editable = ['estimated', 'bargaining', 'counter_bargaining'].includes(b.status);
+  if (!editable) {
+    showToast('Address can only be changed before accepting the estimate.', 'error');
+    return;
+  }
+  const newAddr = prompt(
+    `Edit your address (pincode cannot be changed).\n\nCurrent address: ${b.address || ''}${b.area ? ', ' + b.area : ''}\nPincode: ${b.pincode || 'N/A'} (locked)\n\nEnter new address:`,
+    b.address || ''
+  );
+  if (newAddr === null) return;
+  if (!newAddr.trim()) {
+    showToast('Address cannot be empty.', 'error');
+    return;
+  }
+  try {
+    if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) {
+      await NSStore.updateOrderStatus(id, { address: newAddr.trim() });
+    }
+    b.address = newAddr.trim();
+    openBookingDetail(id);
+    showToast('✅ Address updated successfully!', 'success');
+  } catch(e) {
+    showToast('Failed to update address: ' + e.message, 'error');
+  }
 };
 
 /* ── 3. NOTIFICATIONS ── */

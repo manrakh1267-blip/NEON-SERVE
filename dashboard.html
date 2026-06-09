@@ -863,7 +863,9 @@
 
     @media (max-width: 768px) {
       #estimate-warning-backdrop.bd-backdrop {
+        display: flex !important;
         align-items: center !important;
+        justify-content: center !important;
         padding: 16px !important;
       }
       #estimate-warning-backdrop .bd-modal {
@@ -871,9 +873,13 @@
         bottom: auto !important;
         left: auto !important;
         right: auto !important;
+        top: auto !important;
         border-radius: 20px !important;
-        max-height: 90vh !important;
-        width: 100% !important;
+        max-height: 85vh !important;
+        width: calc(100% - 32px) !important;
+        max-width: 440px !important;
+        margin: auto !important;
+        overflow-y: auto !important;
       }
     }
   </style>
@@ -3013,21 +3019,17 @@
 
 
         <div class="bd-info-cell">
-
-
-
           <div class="bd-info-label">📋 Booking Type</div>
-
-
-
           <div class="bd-info-val" id="bd-type">Standard</div>
-
-
-
         </div>
 
-
-
+        <div class="bd-info-cell" style="grid-column: span 2; display: flex; flex-direction: column; justify-content: center; border-right: none; border-bottom: none;">
+          <div class="bd-info-label">📍 Address Details</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:8px;">
+            <div class="bd-info-val" id="bd-address-val" style="font-size:0.85rem; line-height:1.4; font-weight:normal;"></div>
+            <button id="bd-edit-address-btn" class="action-btn" style="padding:4px 8px; font-size:0.72rem; flex-shrink:0;">✏️ Edit</button>
+          </div>
+        </div>
       </div>
 
 
@@ -3183,7 +3185,8 @@
       </div>
       
       <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.5; margin-bottom:24px; text-align:center;">
-        Do you want to accept the estimate and proceed?
+        Do you want to accept the estimate and proceed?<br/>
+        <span style="font-size:0.75rem; color:var(--amber); display:inline-block; margin-top:6px;">⚠️ You will not be able to edit your address after accepting. Change it now if needed.</span>
       </p>
       
       <div style="display:flex; gap:12px;">

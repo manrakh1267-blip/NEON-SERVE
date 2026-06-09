@@ -634,6 +634,10 @@ body {
 
 
 
+  #panel-bookings.active {
+    display: block !important;
+  }
+
   /* Bookings table → card view on mobile */
 
   .table-wrap { border: none !important; border-radius: 0 !important; overflow-x: hidden !important; width: 100% !important; }
