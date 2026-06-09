@@ -109,8 +109,7 @@ function mapOrderToBooking(o) {
 
 /** free = no charge | notice = estimate sent, charge warning only | paid | paying | none */
 function getCancellationPolicy(status) {
-  if (['pending', 'assigned', 'accepted_by_sm'].includes(status)) return 'free';
-  if (['estimated', 'bargaining', 'counter_bargaining'].includes(status)) return 'notice';
+  if (['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining'].includes(status)) return 'free';
   if (['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed', 'final_price_sent', 'awaiting_completion'].includes(status)) return 'paid';
   if (status === 'awaiting_cancellation_payment') return 'paying';
   return 'none';
@@ -759,7 +758,7 @@ function openBookingDetail(id) {
           <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
             style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
             onmouseover="this.style.background='rgba(255,77,77,.18)'" onmouseout="this.style.background='rgba(255,77,77,.08)'">
-            âŒ Reject
+            ❌ Reject
           </button>
         </div>
       </div>`;
