@@ -890,6 +890,27 @@
         justify-content: center !important;
       }
     }
+    @media (max-width: 768px) {
+      #edit-address-backdrop.bd-backdrop:not([hidden]) {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 16px !important;
+      }
+      #edit-address-backdrop .bd-modal {
+        position: relative !important;
+        bottom: auto !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        border-radius: 20px !important;
+        max-height: 85vh !important;
+        width: calc(100% - 32px) !important;
+        max-width: 440px !important;
+        margin: auto !important;
+        overflow-y: auto !important;
+      }
+    }
   </style>
 
 
@@ -3206,6 +3227,35 @@
         </button>
         <button class="btn btn-primary" id="warn-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #00f5ff, #00ff88); color:#050810; border:none; box-shadow: 0 4px 15px rgba(0,245,255,0.2);">
           Accept & Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- -- EDIT ADDRESS MODAL -- -->
+  <div class="bd-backdrop" id="edit-address-backdrop" hidden>
+    <div class="bd-modal glass-card" style="max-width:440px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center;">
+      <h2 class="bd-title" style="font-size:1.3rem; margin-bottom:10px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">Update Address</h2>
+      <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.5; margin-bottom:16px; text-align:left;">
+        Update your service address below. Note that you cannot change the pincode.
+      </p>
+      
+      <div style="text-align:left; margin-bottom:20px;">
+        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Current Pincode (Locked)</label>
+        <div id="edit-address-pincode-locked" style="padding:10px 14px; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); font-size:0.9rem; color:var(--text-secondary); font-weight:600; font-family:'Space Grotesk',sans-serif;"></div>
+      </div>
+
+      <div style="text-align:left; margin-bottom:24px;">
+        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">New Address Details</label>
+        <textarea id="edit-address-textarea" style="width:100%; min-height:80px; padding:12px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:0.9rem; resize:vertical; box-sizing:border-box; outline:none; font-family:inherit; transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--cyan)'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'"></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-ghost" id="edit-address-btn-cancel" style="flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
+          Cancel
+        </button>
+        <button class="btn btn-primary" id="edit-address-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #00f5ff, #00ff88); color:#050810; border:none; box-shadow: 0 4px 15px rgba(0,245,255,0.2);">
+          Save Address
         </button>
       </div>
     </div>

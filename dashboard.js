@@ -1378,25 +1378,62 @@ window.editBookingAddress = async function(id) {
     showToast('Address can only be changed before accepting the estimate.', 'error');
     return;
   }
-  const newAddr = prompt(
-    `Edit your address (pincode cannot be changed).\n\nCurrent address: ${b.address || ''}${b.area ? ', ' + b.area : ''}\nPincode: ${b.pincode || 'N/A'} (locked)\n\nEnter new address:`,
-    b.address || ''
-  );
-  if (newAddr === null) return;
-  if (!newAddr.trim()) {
-    showToast('Address cannot be empty.', 'error');
-    return;
-  }
-  try {
-    if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) {
-      await NSStore.updateOrderStatus(id, { address: newAddr.trim() });
-    }
-    b.address = newAddr.trim();
-    openBookingDetail(id);
-    showToast('✅ Address updated successfully!', 'success');
-  } catch(e) {
-    showToast('Failed to update address: ' + e.message, 'error');
-  }
+  
+  const backdrop = document.getElementById('edit-address-backdrop');
+  const textarea = document.getElementById('edit-address-textarea');
+  const pincodeEl = document.getElementById('edit-address-pincode-locked');
+  const confirmBtn = document.getElementById('edit-address-btn-confirm');
+  const cancelBtn = document.getElementById('edit-address-btn-cancel');
+  
+  if (!backdrop || !textarea || !pincodeEl || !confirmBtn || !cancelBtn) return;
+  
+  pincodeEl.textContent = b.pincode || 'N/A';
+  textarea.value = b.address || '';
+  
+  backdrop.hidden = false;
+  document.body.style.overflow = 'hidden';
+  
+  return new Promise((resolve) => {
+    const cleanup = () => {
+      confirmBtn.removeEventListener('click', onConfirm);
+      cancelBtn.removeEventListener('click', onCancel);
+      backdrop.hidden = true;
+      document.body.style.overflow = '';
+    };
+    
+    const onConfirm = async () => {
+      const newAddr = textarea.value.trim();
+      if (!newAddr) {
+        showToast('Address cannot be empty.', 'error');
+        return;
+      }
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Saving...';
+      try {
+        if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) {
+          await NSStore.updateOrderStatus(id, { address: newAddr });
+        }
+        b.address = newAddr;
+        openBookingDetail(id);
+        showToast('✅ Address updated successfully!', 'success');
+        cleanup();
+        resolve(true);
+      } catch(e) {
+        showToast('Failed to update address: ' + e.message, 'error');
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Save Address';
+      }
+    };
+    
+    const onCancel = () => {
+      cleanup();
+      resolve(false);
+    };
+    
+    confirmBtn.addEventListener('click', onConfirm);
+    cancelBtn.addEventListener('click', onCancel);
+  });
 };
 
 /* ── 3. NOTIFICATIONS ── */
