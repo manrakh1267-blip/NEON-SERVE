@@ -1373,7 +1373,7 @@ window.processCancellationPayment = async function(orderId, amount, mode) {
 window.editBookingAddress = async function(id) {
   const b = BOOKINGS.find(x => x.id === id);
   if (!b) return;
-  const editable = ['estimated', 'bargaining', 'counter_bargaining'].includes(b.status);
+  const editable = ['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining'].includes(b.status);
   if (!editable) {
     showToast('Address can only be changed before accepting the estimate.', 'error');
     return;
