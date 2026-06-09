@@ -3144,9 +3144,46 @@
 
 
 
+  <!-- -- ESTIMATE WARNING MODAL -- -->
+  <div class="bd-backdrop" id="estimate-warning-backdrop" hidden>
+    <div class="bd-modal glass-card" style="max-width:440px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center;">
+      <div style="font-size:3rem; margin-bottom:12px;">⚠️</div>
+      <h2 class="bd-title" style="font-size:1.3rem; margin-bottom:10px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">Cancellation Charge Warning</h2>
+      <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.5; margin-bottom:20px; text-align:left;">
+        If you cancel this booking after accepting the estimate, a cancellation charge will apply:
+      </p>
+      
+      <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:14px 16px; margin-bottom:24px; text-align:left;">
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:8px;">
+          <span style="color:var(--text-muted)">🚗 Travel Charge</span>
+          <span style="font-weight:600; color:var(--text-primary)" id="warn-travel-amt">₹0.00</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:8px;">
+          <span style="color:var(--text-muted)">🛠️ 50% Service Fee</span>
+          <span style="font-weight:600; color:var(--text-primary)" id="warn-service-amt">₹0.00</span>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:10px; margin-top:10px; display:flex; justify-content:space-between; font-size:0.95rem; font-weight:700;">
+          <span style="color:var(--cyan)">💰 Total Charge to Pay</span>
+          <span style="color:var(--cyan)" id="warn-total-amt">₹0.00</span>
+        </div>
+      </div>
+      
+      <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.5; margin-bottom:24px; text-align:center;">
+        Do you want to accept the estimate and proceed?
+      </p>
+      
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-ghost" id="warn-btn-cancel" style="flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
+          Go Back
+        </button>
+        <button class="btn btn-primary" id="warn-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #00f5ff, #00ff88); color:#050810; border:none; box-shadow: 0 4px 15px rgba(0,245,255,0.2);">
+          Accept & Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- -- FEEDBACK MODAL -- -->
-
-
 
   <div class="bd-backdrop" id="feedback-backdrop" hidden>
 

@@ -1086,9 +1086,39 @@ window.acceptBargainEst = async function(id) {
     const travel = preview.travel || 0;
     const serviceHalf = preview.service_half || 0;
     
-    const confirmMessage = `⚠️ Cancellation Charge Warning!\n\nIf you cancel this booking after accepting the estimate, a cancellation charge will apply:\n- Travel Charge: ₹${travel.toFixed(2)}\n- 50% Service Fee: ₹${serviceHalf.toFixed(2)}\n- Total Charge to Pay: ₹${charge.toFixed(2)}\n\nDo you want to accept the estimate and proceed?`;
+    document.getElementById('warn-travel-amt').textContent = `₹${travel.toFixed(2)}`;
+    document.getElementById('warn-service-amt').textContent = `₹${serviceHalf.toFixed(2)}`;
+    document.getElementById('warn-total-amt').textContent = `₹${charge.toFixed(2)}`;
     
-    if (!confirm(confirmMessage)) {
+    const backdrop = document.getElementById('estimate-warning-backdrop');
+    backdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    
+    const userChoice = await new Promise((resolve) => {
+      const confirmBtn = document.getElementById('warn-btn-confirm');
+      const cancelBtn = document.getElementById('warn-btn-cancel');
+      
+      const onConfirm = () => {
+        confirmBtn.removeEventListener('click', onConfirm);
+        cancelBtn.removeEventListener('click', onCancel);
+        backdrop.hidden = true;
+        document.body.style.overflow = '';
+        resolve(true);
+      };
+      
+      const onCancel = () => {
+        confirmBtn.removeEventListener('click', onConfirm);
+        cancelBtn.removeEventListener('click', onCancel);
+        backdrop.hidden = true;
+        document.body.style.overflow = '';
+        resolve(false);
+      };
+      
+      confirmBtn.addEventListener('click', onConfirm);
+      cancelBtn.addEventListener('click', onCancel);
+    });
+    
+    if (!userChoice) {
       openBookingDetail(id);
       return;
     }
