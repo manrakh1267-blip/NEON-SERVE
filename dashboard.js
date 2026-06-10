@@ -47,7 +47,10 @@ setEl('profile-avatar-large',initials);
 setVal('pf-fname',  user.firstName);
 setVal('pf-lname',  user.lastName);
 setVal('pf-email',  user.email);
-setVal('pf-phone',  user.phone || '');
+const _profilePhone = (user.phone || '').replace(/\D/g, '').slice(-10);
+setVal('pf-phone',  _profilePhone);
+// Auto-populate sessionStorage so booking page can pick up phone immediately
+if (_profilePhone.length === 10) sessionStorage.setItem('ns_profile_phone', _profilePhone);
 
 function setEl(id, text) {
   const el = document.getElementById(id);
@@ -1571,6 +1574,30 @@ document.getElementById('sidebar-collapse')?.addEventListener('click', () => {
   sidebar.classList.toggle('collapsed');
 });
 
+/* ── 8. THEME TOGGLE ── */
+const html = document.documentElement;
+const dashThemeBtn = document.getElementById('dash-theme-toggle');
+
+const saved = localStorage.getItem('ns-theme') || 'dark';
+html.setAttribute('data-theme', saved);
+updateThemeIcon();
+
+// Sync toggle state on settings switch on load
+const settingDarkmode = document.getElementById('setting-darkmode');
+if (settingDarkmode) {
+  settingDarkmode.checked = (saved === 'dark');
+}
+
+dashThemeBtn?.addEventListener('click', () => {
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('ns-theme', next);
+  updateThemeIcon();
+  if (settingDarkmode) {
+    settingDarkmode.checked = (next === 'dark');
+  }
+});
+
 /* â”€â”€ 7. MOBILE TOPBAR MENU â”€â”€ */
 document.getElementById('topbar-menu')?.addEventListener('click', () => {
   const isOpen = sidebar.classList.toggle('mobile-open');
@@ -1580,21 +1607,6 @@ document.getElementById('topbar-menu')?.addEventListener('click', () => {
 document.getElementById('sidebar-overlay')?.addEventListener('click', () => {
   sidebar.classList.remove('mobile-open');
   document.getElementById('sidebar-overlay').classList.remove('active');
-});
-
-/* â”€â”€ 8. THEME TOGGLE â”€â”€ */
-const html = document.documentElement;
-const dashThemeBtn = document.getElementById('dash-theme-toggle');
-
-const saved = localStorage.getItem('ns-theme') || 'dark';
-html.setAttribute('data-theme', saved);
-updateThemeIcon();
-
-dashThemeBtn?.addEventListener('click', () => {
-  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  html.setAttribute('data-theme', next);
-  localStorage.setItem('ns-theme', next);
-  updateThemeIcon();
 });
 
 function updateThemeIcon() {
@@ -1662,15 +1674,30 @@ document.querySelectorAll('.quick-book-btn').forEach(btn => {
   });
 });
 
-/* â”€â”€ 12. PROFILE FORM SAVE â”€â”€ */
+/* ── 12. PROFILE FORM SAVE ── */
+
+// Phone field: enforce only digits, max 10
+document.getElementById('pf-phone')?.addEventListener('input', e => {
+  let val = e.target.value.replace(/\D/g, '');
+  if (val.length > 10) val = val.slice(0, 10);
+  e.target.value = val;
+});
+
 document.getElementById('profile-form')?.addEventListener('submit', async e => {
   e.preventDefault();
   const btn = document.getElementById('profile-save-btn');
-  btn.textContent = 'Saving…'; btn.disabled = true;
-  await new Promise(r => setTimeout(r, 900));
   const fn = document.getElementById('pf-fname').value.trim();
   const ln = document.getElementById('pf-lname').value.trim();
-  const ph = document.getElementById('pf-phone')?.value.trim() || '';
+  const ph = document.getElementById('pf-phone')?.value.replace(/\D/g, '').slice(-10) || '';
+
+  // Validate phone
+  if (ph.length > 0 && ph.length !== 10) {
+    showToast('⚠️ Phone number must be exactly 10 digits.', 'error');
+    return;
+  }
+
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  await new Promise(r => setTimeout(r, 600));
   const name = `${fn} ${ln}`.trim();
   // Persist to NSStore if user has email
   if (user.email) {
@@ -1685,6 +1712,10 @@ document.getElementById('profile-form')?.addEventListener('submit', async e => {
       localStorage.setItem('ns_session_customer', JSON.stringify(sess));
     }
   }
+  // Store phone for auto-transfer to booking page
+  if (ph.length === 10) {
+    sessionStorage.setItem('ns_profile_phone', ph);
+  }
   setEl('profile-fullname', name);
   setEl('user-name-sm', name);
   setEl('greeting-name', fn);
@@ -1697,21 +1728,74 @@ document.getElementById('profile-form')?.addEventListener('submit', async e => {
 });
 
 /* ── 13. PASSWORD FORM ── (connected to Supabase) */
-document.getElementById('pwd-form')?.addEventListener('submit', async e => {
-  e.preventDefault();
+
+// Inline confirm-password mismatch feedback
+document.getElementById('pwd-confirm')?.addEventListener('input', () => {
   const np = document.getElementById('pwd-new').value;
   const cp = document.getElementById('pwd-confirm').value;
-  if (np.length < 8) { showToast('⚠️ Password must be at least 8 characters.', 'error'); return; }
-  if (np !== cp)     { showToast('⚠️ Passwords do not match.', 'error'); return; }
+  const confirmInput = document.getElementById('pwd-confirm');
+  if (cp.length > 0 && np !== cp) {
+    confirmInput.style.borderColor = 'var(--red, #ff4d4d)';
+    confirmInput.style.boxShadow = '0 0 0 3px rgba(255,77,77,0.15)';
+  } else if (cp.length > 0 && np === cp) {
+    confirmInput.style.borderColor = 'var(--green, #00ff88)';
+    confirmInput.style.boxShadow = '0 0 0 3px rgba(0,255,136,0.12)';
+  } else {
+    confirmInput.style.borderColor = '';
+    confirmInput.style.boxShadow = '';
+  }
+});
+
+// Eye toggles for password fields
+['pwd-current', 'pwd-new', 'pwd-confirm'].forEach(id => {
+  const toggleBtn = document.getElementById(id + '-toggle');
+  if (!toggleBtn) return;
+  toggleBtn.addEventListener('click', () => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    const isPass = input.type === 'password';
+    input.type = isPass ? 'text' : 'password';
+    toggleBtn.style.color = isPass ? 'var(--cyan)' : '';
+    // Swap icon
+    toggleBtn.innerHTML = isPass
+      ? `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clip-rule="evenodd"/><path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z"/></svg>`
+      : `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>`;
+  });
+});
+
+document.getElementById('pwd-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const cur = document.getElementById('pwd-current').value;
+  const np  = document.getElementById('pwd-new').value;
+  const cp  = document.getElementById('pwd-confirm').value;
+  if (!cur) { showToast('⚠️ Please enter your current password.', 'error'); return; }
+  if (np.length < 8) { showToast('⚠️ New password must be at least 8 characters.', 'error'); return; }
+  if (np !== cp)     { showToast('⚠️ New passwords do not match.', 'error'); return; }
+  // Verify current password against stored session
+  if (user.password && cur !== user.password) {
+    showToast('❌ Current password is incorrect.', 'error');
+    return;
+  }
   const btn = e.submitter;
   btn.textContent = 'Updating…'; btn.disabled = true;
   try {
     if (user.email && typeof NSStore !== 'undefined') {
+      // Update in Supabase customers table
       const ok = await NSStore.updatePassword(user.email, np);
       if (!ok) throw new Error('DB update failed');
+      // Update cached session password so verify works after page reload
+      const sess = NSStore.getCurrentCustomer();
+      if (sess) {
+        sess.password = np;
+        localStorage.setItem('ns_user', JSON.stringify(sess));
+        localStorage.setItem('ns_session_customer', JSON.stringify(sess));
+      }
     }
     document.getElementById('pwd-form').reset();
-    showToast('✅ Password updated successfully!', 'success');
+    // Reset confirm field styles
+    const confirmEl = document.getElementById('pwd-confirm');
+    if (confirmEl) { confirmEl.style.borderColor = ''; confirmEl.style.boxShadow = ''; }
+    showToast('✅ Password updated successfully in your account!', 'success');
   } catch {
     showToast('❌ Failed to update password. Try again.', 'error');
   } finally {
@@ -1725,6 +1809,8 @@ document.getElementById('setting-darkmode')?.addEventListener('change', e => {
   html.setAttribute('data-theme', next);
   localStorage.setItem('ns-theme', next);
   updateThemeIcon();
+  // Sync theme toggle switch in sidebar
+  if (settingDarkmode) settingDarkmode.checked = (next === 'dark');
 });
 
 

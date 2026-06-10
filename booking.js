@@ -127,6 +127,86 @@ async function initBookingData() {
 
 initBookingData();
 
+let bookingSlotsRealtimeChannel = null;
+let bookingSlotsPollTimer = null;
+let lastCoveredSlotCount = 0;
+
+function normalizeServicemanRow(row) {
+  if (!row || typeof row !== 'object') return null;
+  return {
+    ...row,
+    slots: Array.isArray(row.slots) ? row.slots : [],
+    pincs: Array.isArray(row.pincs) ? row.pincs : [],
+    spec: row.spec || '',
+    status: row.status || 'inactive',
+  };
+}
+
+function mergeServicemanIntoPool(row) {
+  const sm = normalizeServicemanRow(row);
+  if (!sm || !sm.id) return;
+  const idx = SERVICEMEN.findIndex(s => s.id === sm.id);
+  if (sm.status !== 'active') {
+    if (idx > -1) SERVICEMEN.splice(idx, 1);
+    return;
+  }
+  if (idx > -1) SERVICEMEN[idx] = { ...SERVICEMEN[idx], ...sm };
+  else SERVICEMEN.push(sm);
+}
+
+async function refreshServicemenPool() {
+  if (typeof NSStore !== 'undefined' && NSStore.getActiveServicemen) {
+    SERVICEMEN = await NSStore.getActiveServicemen();
+  }
+}
+
+function isOnTimeslotStep() {
+  return String(CS.step) === '4' || document.getElementById('step-4')?.classList.contains('active');
+}
+
+function handleServicemenRealtime(payload) {
+  if (!isOnTimeslotStep()) return;
+  const eventType = String(payload.eventType || payload.type || '').toUpperCase();
+  const row = payload.new || payload.old;
+  if (eventType === 'DELETE') {
+    if (row?.id) SERVICEMEN = SERVICEMEN.filter(s => s.id !== row.id);
+  } else if (row) {
+    mergeServicemanIntoPool(row);
+  }
+  renderSlots(true);
+}
+
+function startBookingSlotsLive() {
+  stopBookingSlotsLive();
+
+  if (typeof NSStore !== 'undefined' && NSStore.subscribeToServicemenChanges) {
+    bookingSlotsRealtimeChannel = NSStore.subscribeToServicemenChanges(handleServicemenRealtime);
+  } else if (typeof NSStore !== 'undefined' && NSStore.supabase) {
+    bookingSlotsRealtimeChannel = NSStore.supabase
+      .channel('booking-servicemen-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'servicemen' }, handleServicemenRealtime)
+      .subscribe();
+  }
+
+  bookingSlotsPollTimer = setInterval(async () => {
+    if (!isOnTimeslotStep()) return;
+    const before = JSON.stringify(SERVICEMEN);
+    await refreshServicemenPool();
+    if (JSON.stringify(SERVICEMEN) !== before) renderSlots(true);
+  }, 10000);
+}
+
+function stopBookingSlotsLive() {
+  if (bookingSlotsRealtimeChannel && typeof NSStore !== 'undefined' && NSStore.supabase) {
+    NSStore.supabase.removeChannel(bookingSlotsRealtimeChannel);
+    bookingSlotsRealtimeChannel = null;
+  }
+  if (bookingSlotsPollTimer) {
+    clearInterval(bookingSlotsPollTimer);
+    bookingSlotsPollTimer = null;
+  }
+}
+
 
 
 
@@ -200,6 +280,16 @@ function goToStep(target, dir = 'forward') {
 
     if (target === 6) renderSummary();
 
+  }
+
+  if (String(target) === '4') {
+    setTimeout(() => {
+      renderMockCal();
+      renderSlots();
+      startBookingSlotsLive();
+    }, 50);
+  } else {
+    stopBookingSlotsLive();
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -911,8 +1001,6 @@ if (dropStateInput) dropStateInput.addEventListener('input', e => { CS.dropState
 
 s2Next.addEventListener('click', () => {
   goToStep(4);
-  // Re-render calendar and slots every time step 4 is entered
-  setTimeout(() => { renderMockCal(); renderSlots(); }, 50);
 });
 
 
@@ -1026,11 +1114,11 @@ renderSlots();
 
 
 
-function renderSlots() {
+function renderSlots(liveRefresh = false) {
 
   const msgEl = document.getElementById('slot-avail-msg');
 
-  if (msgEl) msgEl.style.display = 'none';
+  if (msgEl && !liveRefresh) msgEl.style.display = 'none';
 
   if (!CS.date) return;
 
@@ -1045,8 +1133,6 @@ function renderSlots() {
   const currentMin  = now.getMinutes();
 
 
-
-  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ Build set of slots covered by matching servicemen ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
 
   const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
 
@@ -1076,9 +1162,7 @@ function renderSlots() {
 
     });
 
-  } else {
-
-    // No service/pincode selected yet ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â show all as available
+  } else if (!svc || !CS.pincode) {
 
     ALL_SLOTS.forEach(s => coveredSlots.add(s));
 
@@ -1086,13 +1170,49 @@ function renderSlots() {
 
 
 
-  const noSlotsAtAll = coveredSlots.size === 0;
+  const noSlotsAtAll = svc && CS.pincode && coveredSlots.size === 0;
+
+  const prevCovered = lastCoveredSlotCount;
+
+  lastCoveredSlotCount = coveredSlots.size;
+
+
+
+  if (msgEl) {
+
+    if (noSlotsAtAll) {
+
+      msgEl.textContent = '⚠️ No serviceman is available in pincode ' + (CS.pincode || '—') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later — we will update slots live if a pro becomes available.';
+
+      msgEl.style.display = 'block';
+
+      msgEl.style.color = 'var(--amber, #ffb347)';
+
+    } else if (liveRefresh && prevCovered === 0 && coveredSlots.size > 0) {
+
+      msgEl.textContent = '✅ A professional just became available — time slots updated!';
+
+      msgEl.style.display = 'block';
+
+      msgEl.style.color = 'var(--green, #00ff88)';
+
+      setTimeout(() => { if (msgEl && !noSlotsAtAll) msgEl.style.display = 'none'; }, 5000);
+
+    } else if (!noSlotsAtAll && !liveRefresh) {
+
+      msgEl.style.display = 'none';
+
+    } else if (!noSlotsAtAll && liveRefresh) {
+
+      msgEl.style.display = 'none';
+
+    }
+
+  }
 
 
 
   DOM.slotsGrid.innerHTML = ALL_SLOTS.map(s => {
-
-    // Check if past
 
     let isPast = false;
 
@@ -1126,7 +1246,7 @@ function renderSlots() {
 
     if (isPast) {
 
-      return `<button class="slot-btn past" disabled style="opacity:0.3;cursor:not-allowed;" title="Time passed">${s}</button>`;
+      return `<button class="slot-btn past" disabled style="opacity:0.3;cursor:not-allowed;" title="Time passed" data-slot="${s}">${s}</button>`;
 
     }
 
@@ -1140,7 +1260,7 @@ function renderSlots() {
 
     if (isSel) {
 
-      return `<button class="slot-btn selected">${s}</button>`;
+      return `<button class="slot-btn selected" data-slot="${s}">${s}</button>`;
 
     }
 
@@ -1148,11 +1268,7 @@ function renderSlots() {
 
     if (!isCovered) {
 
-      // No matching serviceman right now ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â  still bookable, but warn customer
-
-      // A new serviceman may be added by admin to fulfil this slot
-
-      return `<button class="slot-btn available slot-no-sm"
+      return `<button class="slot-btn available slot-no-sm" data-slot="${s}"
 
         style="border-color:rgba(255,179,71,.35);color:rgba(255,179,71,.85);background:rgba(255,179,71,.06);"
 
@@ -1162,21 +1278,9 @@ function renderSlots() {
 
 
 
-    return `<button class="slot-btn available">${s}</button>`;
+    return `<button class="slot-btn available" data-slot="${s}">${s}</button>`;
 
   }).join('');
-
-
-
-  // Show info message if no slots are covered at all
-
-  if (noSlotsAtAll && msgEl) {
-
-    msgEl.textContent = '⚠️ No serviceman is available in pincode ' + (CS.pincode || '—') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later.';
-
-    msgEl.style.display = 'block';
-
-  }
 
 
 
@@ -1188,7 +1292,7 @@ function renderSlots() {
 
       b.classList.add('selected');
 
-      CS.timeSlot = b.textContent.trim();
+      CS.timeSlot = b.dataset.slot || b.textContent.replace(/\s*⚠️\s*/g, '').trim();
 
       s3Next.disabled = false;
 
@@ -1296,7 +1400,17 @@ function updateDetailsStep() {
     const u = JSON.parse(stored);
     if (u.firstName && !fnIn.value) fnIn.value = u.firstName;
     if (u.lastName  && !lnIn.value) lnIn.value = u.lastName;
-    if (u.phone     && !phIn.value) phIn.value = u.phone;
+    if (!phIn.value) {
+      // Priority 1: sessionStorage phone (set from profile save — already 10 digits)
+      const profilePhone = sessionStorage.getItem('ns_profile_phone');
+      if (profilePhone && profilePhone.length === 10) {
+        phIn.value = profilePhone;
+      } else if (u.phone) {
+        // Priority 2: localStorage phone — extract last 10 digits
+        const rawPhone = String(u.phone).replace(/\D/g, '');
+        phIn.value = rawPhone.slice(-10);
+      }
+    }
   }
 
   checkS5(); // Re-evaluate button state after auto-fill
