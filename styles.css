@@ -91,24 +91,24 @@
 /* Light mode override */
 
 [data-theme="light"] {
-  --cyan: #0284c7;
+  --cyan: #0369a1;
   --green: #15803d;
   --purple: #4f46e5;
   --amber: #b45309;
   --red: #b91c1c;
-  --bg-base: #ebf4fc;
-  --bg-surface: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f1f5f9;
-  --border: rgba(15, 32, 67, 0.08);
-  --border-accent: rgba(2, 132, 199, 0.25);
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --grad-primary: linear-gradient(135deg, #0284c7, #6366f1);
-  --glow-cyan: 0 4px 14px rgba(2, 132, 199, 0.2);
+  --bg-base: #dff0fb;
+  --bg-surface: #eaf5fd;
+  --bg-card: #f5faff;
+  --bg-card-hover: #e3f2fc;
+  --border: rgba(3, 105, 161, 0.12);
+  --border-accent: rgba(3, 105, 161, 0.3);
+  --text-primary: #0c1a2e;
+  --text-secondary: #1e3a5f;
+  --text-muted: #4a6b8a;
+  --grad-primary: linear-gradient(135deg, #0369a1, #4f46e5);
+  --glow-cyan: 0 4px 14px rgba(3, 105, 161, 0.2);
   --glow-green: 0 4px 14px rgba(21, 128, 61, 0.15);
-  --glow-btn: 0 4px 14px rgba(2, 132, 199, 0.25), 0 0 28px rgba(2, 132, 199, 0.15);
+  --glow-btn: 0 4px 14px rgba(3, 105, 161, 0.3), 0 0 28px rgba(3, 105, 161, 0.15);
 }
 
 /* Light mode legibility overrides */
@@ -117,7 +117,8 @@
 }
 
 [data-theme="light"] .navbar.scrolled {
-  background: rgba(235, 244, 252, 0.85) !important;
+  background: rgba(223, 240, 251, 0.92) !important;
+  border-bottom: 1px solid rgba(3, 105, 161, 0.15) !important;
 }
 
 /* Light mode floating elements & card enhancements */
@@ -130,38 +131,38 @@
 [data-theme="light"] .service-card,
 [data-theme="light"] .testimonial-card,
 [data-theme="light"] .trust-card {
-  border: 1px solid rgba(15, 32, 67, 0.15) !important;
-  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.06), 0 1px 3px rgba(15, 32, 67, 0.04) !important;
-  background: #ffffff !important;
+  border: 1px solid rgba(3, 105, 161, 0.15) !important;
+  box-shadow: 0 10px 30px rgba(3, 105, 161, 0.07), 0 1px 3px rgba(3, 105, 161, 0.04) !important;
+  background: #f5faff !important;
 }
 
 [data-theme="light"] .service-card:hover,
 [data-theme="light"] .testimonial-card:hover,
 [data-theme="light"] .trust-card:hover {
   border-color: var(--cyan) !important;
-  box-shadow: 0 16px 40px rgba(15, 32, 67, 0.12) !important;
+  box-shadow: 0 16px 40px rgba(3, 105, 161, 0.14) !important;
 }
 
 [data-theme="light"] .step-app-mockup {
-  border: 1px solid rgba(15, 32, 67, 0.12) !important;
-  box-shadow: 0 20px 40px rgba(15, 32, 67, 0.08) !important;
-  background: #ffffff !important;
+  border: 1px solid rgba(3, 105, 161, 0.15) !important;
+  box-shadow: 0 20px 40px rgba(3, 105, 161, 0.08) !important;
+  background: #f5faff !important;
 }
 
 [data-theme="light"] #step-2 .step-app-mockup {
-  box-shadow: 0 20px 40px rgba(2, 132, 199, 0.15), 0 0 0 1px rgba(2, 132, 199, 0.25) !important;
+  box-shadow: 0 20px 40px rgba(3, 105, 161, 0.18), 0 0 0 1px rgba(3, 105, 161, 0.25) !important;
 }
 
 [data-theme="light"] .glass {
-  background: rgba(255, 255, 255, 0.85) !important;
-  border: 1px solid rgba(15, 32, 67, 0.15) !important;
-  box-shadow: 0 24px 80px rgba(15, 32, 67, 0.08) !important;
+  background: rgba(234, 245, 253, 0.88) !important;
+  border: 1px solid rgba(3, 105, 161, 0.18) !important;
+  box-shadow: 0 24px 80px rgba(3, 105, 161, 0.09) !important;
 }
 
 [data-theme="light"] .issue-chip {
-  background: #ffffff !important;
-  border: 1px solid rgba(15, 32, 67, 0.15) !important;
-  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.05), 0 1px 3px rgba(15, 32, 67, 0.02) !important;
+  background: #eaf5fd !important;
+  border: 1px solid rgba(3, 105, 161, 0.18) !important;
+  box-shadow: 0 10px 30px rgba(3, 105, 161, 0.06), 0 1px 3px rgba(3, 105, 161, 0.03) !important;
 }
 
 [data-theme="light"] .guarantee-bar {
@@ -174,19 +175,68 @@
 }
 
 [data-theme="light"] .hero-stats {
-  background: #ffffff !important;
-  border: 1px solid rgba(15, 32, 67, 0.15) !important;
-  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.06), 0 1px 3px rgba(15, 32, 67, 0.04) !important;
+  background: #eaf5fd !important;
+  border: 1px solid rgba(3, 105, 161, 0.18) !important;
+  box-shadow: 0 10px 30px rgba(3, 105, 161, 0.07), 0 1px 3px rgba(3, 105, 161, 0.04) !important;
 }
 
 [data-theme="light"] .stat-divider {
-  background: rgba(15, 32, 67, 0.15) !important;
+  background: rgba(3, 105, 161, 0.18) !important;
 }
 
 [data-theme="light"] .faq-item[open],
 [data-theme="light"] .faq-item.active {
-  border-color: rgba(15, 32, 67, 0.15) !important;
+  border-color: rgba(3, 105, 161, 0.18) !important;
 }
+
+/* Light theme: navbar default state */
+[data-theme="light"] .navbar {
+  background: rgba(223, 240, 251, 0.95) !important;
+  border-bottom: 1px solid rgba(3, 105, 161, 0.1) !important;
+}
+
+/* Light theme: hero background gradient */
+[data-theme="light"] .hero {
+  background: linear-gradient(160deg, #c8e8f8 0%, #dff0fb 40%, #e8f4fd 100%) !important;
+}
+
+/* Light theme: footer */
+[data-theme="light"] footer {
+  background: #c2dff0 !important;
+  border-top: 1px solid rgba(3, 105, 161, 0.15) !important;
+}
+
+/* Light theme: nav links */
+[data-theme="light"] .nav-link {
+  color: #1e3a5f !important;
+}
+[data-theme="light"] .nav-link:hover {
+  color: #0369a1 !important;
+}
+
+/* Light theme: section backgrounds */
+[data-theme="light"] .services-section,
+[data-theme="light"] .how-it-works,
+[data-theme="light"] .testimonials-section,
+[data-theme="light"] .guarantee-section,
+[data-theme="light"] .faq-section {
+  background: linear-gradient(180deg, #dff0fb 0%, #eaf5fd 100%) !important;
+}
+
+/* Light theme: theme toggle tooltip label */
+[data-theme="light"] .theme-toggle::after {
+  content: 'Dark Mode';
+  position: absolute;
+  right: 0; top: 38px;
+  font-size: 10px;
+  color: #4a6b8a;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+[data-theme="light"] .theme-toggle:hover::after { opacity: 1; }
+[data-theme="dark"]  .theme-toggle::after { content: 'Light Mode'; color: #8b97a9; }
 
 
 /* ── Reset ── */
@@ -822,6 +872,16 @@ input, select, textarea { font-family: inherit; }
 }
 
 [data-theme="dark"] .toggle-track { background: rgba(0,245,255,0.15); border-color: var(--border-accent); }
+
+[data-theme="light"] .toggle-track {
+  background: rgba(3, 105, 161, 0.12);
+  border-color: rgba(3, 105, 161, 0.3);
+}
+
+[data-theme="light"] .toggle-sun  { opacity: 1; }
+[data-theme="light"] .toggle-moon { opacity: 0.3; }
+[data-theme="dark"]  .toggle-sun  { opacity: 0.3; }
+[data-theme="dark"]  .toggle-moon { opacity: 1; }
 
 .toggle-thumb {
 

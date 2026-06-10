@@ -408,7 +408,7 @@ const html = document.documentElement;
 
 // Persist preference
 
-const savedTheme = localStorage.getItem('ns-theme') || 'dark';
+const savedTheme = localStorage.getItem('ns-theme') || 'light';
 
 html.setAttribute('data-theme', savedTheme);
 
