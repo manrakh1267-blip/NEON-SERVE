@@ -39,37 +39,37 @@
 
 [data-theme="light"] {
   --cyan:    #0284c7;
-  --green:   #15803d;
+  --green:   #16a34a;
   --purple:  #4f46e5;
-  --amber:   #b45309;
-  --red:     #b91c1c;
+  --amber:   #d97706;
+  --red:     #dc2626;
 
-  --bg-base:    #ebf4fc;
+  --bg-base:    #f8fafc;
   --bg-surface: #ffffff;
   --bg-card:    #ffffff;
-  --bg-card2:   #f0f7fe;
-  --bg-input:   rgba(15, 32, 67, 0.05);
+  --bg-card2:   #f1f5f9;
+  --bg-input:   #f8fafc;
 
-  --border:        rgba(15, 32, 67, 0.08);
-  --border-accent: rgba(2, 132, 199, 0.25);
+  --border:        rgba(15, 23, 42, 0.08);
+  --border-accent: rgba(2, 132, 199, 0.2);
 
   --text-p: #0f172a;
-  --text-s: #334155;
+  --text-s: #475569;
   --text-m: #64748b;
 
-  --grad-primary: linear-gradient(135deg, #0284c7, #6366f1);
-  --grad-sm:      linear-gradient(135deg, #6366f1, #0284c7);
-  --glow-cyan:    0 4px 14px rgba(2, 132, 199, 0.25);
-  --glow-green:   0 4px 14px rgba(21, 128, 61, 0.15);
+  --grad-primary: linear-gradient(135deg, #0284c7, #4f46e5);
+  --grad-sm:      linear-gradient(135deg, #4f46e5, #0284c7);
+  --glow-cyan:    0 4px 14px rgba(2, 132, 199, 0.1);
+  --glow-green:   0 4px 14px rgba(22, 163, 74, 0.1);
 }
 
 /* Light Mode Overrides for Support/Admin layouts */
 [data-theme="light"] .gate-card,
 [data-theme="light"] .login-card {
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
   border-color: rgba(2, 132, 199, 0.2) !important;
   color: var(--text-p) !important;
-  box-shadow: 0 32px 80px rgba(15, 32, 67, 0.1), inset 0 1px 0 rgba(255,255,255,0.8) !important;
+  box-shadow: 0 32px 80px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255,255,255,0.8) !important;
 }
 
 [data-theme="light"] .gate-btn,
@@ -79,11 +79,11 @@
 }
 
 [data-theme="light"] .adm-table tbody tr:hover {
-  background: rgba(15, 32, 67, 0.03) !important;
+  background: rgba(15, 23, 42, 0.02) !important;
 }
 
 [data-theme="light"] .adm-status-inactive {
-  background: rgba(15, 32, 67, 0.04) !important;
+  background: rgba(15, 23, 42, 0.04) !important;
   color: var(--text-m) !important;
   border-color: var(--border) !important;
 }
@@ -882,7 +882,8 @@ select.adm-input option { background: var(--bg-card2); }
 .adm-status-ongoing            { background: rgba(123,97,255,.1); color: var(--purple); border: 1px solid rgba(123,97,255,.2); }
 .adm-status-bargaining         { background: rgba(255,179,71,.1); color: var(--amber);  border: 1px solid rgba(255,179,71,.2); }
 .adm-status-counter_bargaining { background: rgba(123,97,255,.1); color: var(--purple); border: 1px solid rgba(123,97,255,.2); }
-.adm-status-estimated          { background: rgba(0,245,255,.1);  color: var(--cyan);   border: 1px solid rgba(0,245,255,.2); }
+.adm-status-estimated          { background: rgba(0,245,255,.1);  color: var(--cyan);   border: 1px solid rgba(0,245,255,.2); }
+
 
 /* ── Hostel Panel ── */
 .adm-section-card {
@@ -1114,15 +1115,15 @@ select.adm-input option { background: var(--bg-card2); }
 [data-theme="light"] .adm-sm-card,
 [data-theme="light"] .adm-section-card,
 [data-theme="light"] .adm-modal {
-  border: 1px solid rgba(15, 32, 67, 0.15) !important;
-  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.05), 0 1px 3px rgba(15, 32, 67, 0.02) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02) !important;
   background: #ffffff !important;
 }
 
 [data-theme="light"] .adm-stat-card:hover,
 [data-theme="light"] .adm-sm-card:hover {
   border-color: var(--cyan) !important;
-  box-shadow: 0 16px 40px rgba(15, 32, 67, 0.1) !important;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08) !important;
 }
 
 /* Secondary nested surfaces to prevent white-on-white flat layering */
@@ -1130,16 +1131,16 @@ select.adm-input option { background: var(--bg-card2); }
 [data-theme="light"] .adm-recent-item,
 [data-theme="light"] .adm-preview-sm-card {
   background: #f8fafc !important;
-  border-color: rgba(15, 32, 67, 0.1) !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
 }
 
 [data-theme="light"] .adm-cred-box {
-  background: rgba(21, 128, 61, 0.05) !important;
-  border-color: rgba(21, 128, 61, 0.15) !important;
+  background: rgba(22, 163, 74, 0.04) !important;
+  border-color: rgba(22, 163, 74, 0.12) !important;
 }
 
 [data-theme="light"] .adm-table-wrap {
-  border-color: rgba(15, 32, 67, 0.15) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
 /* Button & interactive states overrides */
@@ -1148,9 +1149,9 @@ select.adm-input option { background: var(--bg-card2); }
 }
 
 [data-theme="light"] .adm-btn {
-  background: rgba(15, 32, 67, 0.05) !important;
+  background: rgba(15, 23, 42, 0.04) !important;
   color: var(--text-s) !important;
-  border-color: rgba(15, 32, 67, 0.1) !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
 }
 
 [data-theme="light"] .adm-btn:hover {
@@ -1161,24 +1162,24 @@ select.adm-input option { background: var(--bg-card2); }
 
 [data-theme="light"] .adm-hamburger {
   background: #ffffff !important;
-  border-color: rgba(15, 32, 67, 0.12) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
 [data-theme="light"] .adm-topbar-time,
 [data-theme="light"] .adm-admin-chip {
   background: #ffffff !important;
-  border-color: rgba(15, 32, 67, 0.12) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
 [data-theme="light"] .adm-toast {
   background: rgba(255, 255, 255, 0.95) !important;
-  border-color: rgba(15, 32, 67, 0.15) !important;
-  box-shadow: 0 10px 30px rgba(15, 32, 67, 0.15) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08) !important;
 }
 
 [data-theme="light"] .adm-divider-line::before,
 [data-theme="light"] .adm-divider-line::after {
-  background: rgba(15, 32, 67, 0.1) !important;
+  background: rgba(15, 23, 42, 0.08) !important;
 }
 
 /* ── Cancellations panel & booking policy badges ── */
