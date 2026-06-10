@@ -1149,4 +1149,37 @@ button, nav, .nav-item, .mobile-nav-tab,
   }
 }
 
+/* ============================================================
+   LIGHT MODE MOBILE BACKGROUND FIX
+   (body:has(.sidebar) forces block display — bg must be explicitly set)
+   ============================================================ */
+@media (max-width: 768px) {
+  /* Ensure body background respects theme variable in mobile lock mode */
+  body:has(.sidebar) {
+    background: var(--bg-base) !important;
+    color: var(--text-pri) !important;
+  }
 
+  /* Light mode explicit overrides */
+  [data-theme="light"] body:has(.sidebar) {
+    background: #f8fafc !important;
+  }
+
+  [data-theme="light"] .main-wrap {
+    background: #f8fafc !important;
+  }
+
+  [data-theme="light"] .panel {
+    background: #f8fafc !important;
+  }
+
+  [data-theme="light"] .sidebar {
+    background: #ffffff !important;
+    border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
+  }
+
+  [data-theme="light"] .topbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+  }
+}
