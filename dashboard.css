@@ -60,15 +60,15 @@
   --purple: #4f46e5;
   --amber: #d97706;
   --red: #dc2626;
-  --bg-base: #f8fafc;
-  --bg-surface: #ffffff;
+  --bg-base: #F5F0E8;
+  --bg-surface: #EDE8DF;
   --bg-card: #ffffff;
   --border: rgba(15, 23, 42, 0.08);
   --border-acc: rgba(2, 132, 199, 0.2);
   --text-pri: #0f172a;
   --text-sec: #475569;
   --text-muted: #64748b;
-  --shadow-card: 0 8px 30px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
+  --shadow-card: 0 1px 4px rgba(0,0,0,0.08);
   --grad-pri: linear-gradient(135deg, #0284c7, #4f46e5);
   --glow-btn: 0 4px 14px rgba(2, 132, 199, 0.1);
 }
@@ -93,13 +93,13 @@
 [data-theme="light"] .chat-contacts,
 [data-theme="light"] .chat-main {
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
 }
 
 [data-theme="light"] .booking-item,
 [data-theme="light"] .booking-item-compact,
 [data-theme="light"] .quick-book-btn {
-  background: #f8fafc !important;
+  background: #ffffff !important;
 }
 
 [data-theme="light"] .table-wrap {
@@ -111,7 +111,7 @@
 [data-theme="light"] .quick-book-btn:hover,
 [data-theme="light"] .stat-card:hover {
   border-color: var(--cyan) !important;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
 }
 
 /* ============================================================
@@ -1106,6 +1106,22 @@ input,select,textarea{font-family:inherit;}
 }
 
 .form-group input::placeholder,.form-group textarea::placeholder{color:var(--text-muted);}
+
+/* ── Input wrap with eye toggle ── */
+.form-group .input-wrap{position:relative;display:flex;align-items:center;}
+
+.form-group .input-wrap input{
+  width:100%;padding-right:38px;
+}
+
+.form-group .input-wrap .pass-toggle{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  color:var(--text-muted);padding:4px;background:none;border:none;
+  cursor:pointer;transition:color var(--t);display:flex;align-items:center;
+  flex-shrink:0;
+}
+
+.form-group .input-wrap .pass-toggle:hover{color:var(--cyan);}
 
 .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 

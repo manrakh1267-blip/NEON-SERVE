@@ -44,11 +44,11 @@
   --amber:   #d97706;
   --red:     #dc2626;
 
-  --bg-base:    #f8fafc;
-  --bg-surface: #ffffff;
+  --bg-base:    #F5F0E8;
+  --bg-surface: #EDE8DF;
   --bg-card:    #ffffff;
-  --bg-card2:   #f1f5f9;
-  --bg-input:   #f8fafc;
+  --bg-card2:   #EDE8DF;
+  --bg-input:   #F5F0E8;
 
   --border:        rgba(15, 23, 42, 0.08);
   --border-accent: rgba(2, 132, 199, 0.2);
@@ -1116,21 +1116,21 @@ select.adm-input option { background: var(--bg-card2); }
 [data-theme="light"] .adm-section-card,
 [data-theme="light"] .adm-modal {
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
   background: #ffffff !important;
 }
 
 [data-theme="light"] .adm-stat-card:hover,
 [data-theme="light"] .adm-sm-card:hover {
   border-color: var(--cyan) !important;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
 }
 
 /* Secondary nested surfaces to prevent white-on-white flat layering */
 [data-theme="light"] .adm-sm-stat,
 [data-theme="light"] .adm-recent-item,
 [data-theme="light"] .adm-preview-sm-card {
-  background: #f8fafc !important;
+  background: #EDE8DF !important;
   border-color: rgba(15, 23, 42, 0.06) !important;
 }
 

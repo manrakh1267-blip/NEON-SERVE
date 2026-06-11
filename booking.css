@@ -28,8 +28,8 @@
   --purple: #4f46e5;
   --amber: #d97706;
   --red: #dc2626;
-  --bg:#f8fafc;
-  --bg-s:#ffffff;
+  --bg:#F5F0E8;
+  --bg-s:#EDE8DF;
   --bg-c:#ffffff;
   --border:rgba(15, 23, 42, 0.08);
   --border-a:rgba(2, 132, 199, 0.2);
@@ -57,18 +57,18 @@
 [data-theme="light"] .assigned-sm-card,
 [data-theme="light"] .issue-pick-item {
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
 }
 
 [data-theme="light"] .issue-pick-item {
-  background: #f8fafc !important;
+  background: #ffffff !important;
 }
 
 [data-theme="light"] .svc-card:hover,
 [data-theme="light"] .btype-card:hover,
 [data-theme="light"] .issue-pick-item:hover {
   border-color: var(--cyan) !important;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
 }
 
 [data-theme="light"] .svc-card.selected {
