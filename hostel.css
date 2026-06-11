@@ -22,9 +22,9 @@
 
   --orange: #ff6f00;
 
-  --cyan: #00f5ff;
+  --cyan: #FF6B35;
 
-  --green: #00ff88;
+  --green: #FF8C5A;
 
   --red: #ff4f4f;
 
@@ -34,11 +34,11 @@
 
   --bg-sidebar: rgba(10,8,12,0.98);
 
-  --bg-hover: rgba(255,179,0,0.06);
+  --bg-hover: rgba(255,107,53,0.06);
 
   --border: rgba(255,255,255,0.07);
 
-  --border-accent: rgba(255,179,0,0.22);
+  --border-accent: rgba(255,107,53,0.25);
 
   --text-primary: #f8f0ff;
 
@@ -46,11 +46,11 @@
 
   --text-muted: #4a4060;
 
-  --grad-primary: linear-gradient(135deg, #ffb300, #ff6f00);
+  --grad-primary: linear-gradient(135deg, #FF6B35, #FF8C5A);
 
-  --grad-card: linear-gradient(135deg, rgba(255,179,0,0.08), rgba(255,111,0,0.04));
+  --grad-card: linear-gradient(135deg, rgba(255,107,53,0.08), rgba(255,140,90,0.04));
 
-  --glow-btn: 0 4px 24px rgba(255,179,0,0.4), 0 0 48px rgba(255,100,0,0.15);
+  --glow-btn: 0 4px 24px rgba(255,107,53,0.45), 0 0 48px rgba(255,100,0,0.18);
 
   --sidebar-w: 240px;
 

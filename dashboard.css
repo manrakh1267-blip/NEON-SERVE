@@ -6,9 +6,9 @@
 
 :root {
 
-  --cyan:    #00f5ff;
+  --cyan:    #FF6B35;
 
-  --green:   #00ff88;
+  --green:   #FF8C5A;
 
   --purple:  #7b61ff;
 
@@ -26,7 +26,7 @@
 
   --border:     rgba(255,255,255,0.07);
 
-  --border-acc: rgba(0,245,255,0.18);
+  --border-acc: rgba(255,107,53,0.25);
 
   --text-pri:   #f0f6ff;
 
@@ -36,9 +36,9 @@
 
 
 
-  --grad-pri: linear-gradient(135deg, var(--cyan), var(--green));
+  --grad-pri: linear-gradient(135deg, #FF6B35, #FF8C5A);
 
-  --glow-btn: 0 4px 20px rgba(0,245,255,0.4);
+  --glow-btn: 0 4px 20px rgba(255,107,53,0.45);
 
 
 
