@@ -1172,13 +1172,34 @@ body {
 
 
 [data-theme="light"] {
-  --cyan: #0284c7; --green: #16a34a; --purple: #4f46e5; --amber: #d97706; --red: #dc2626;
-  --bg-base: #F5F0E8; --bg-card: #ffffff; --bg-sidebar: #EDE8DF;
-  --border: rgba(15, 32, 67, 0.08); --border-accent: rgba(2, 132, 199, .25); 
-  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #64748b;
-  --grad-primary: linear-gradient(135deg, #0284c7, #0ea5e9);
-  --grad-card: linear-gradient(135deg, rgba(2,132,199,.08), rgba(14,165,233,.04));
-  --glow-btn: 0 4px 14px rgba(2,132,199,.25), 0 0 28px rgba(2,132,199,.15);
+  --primary: #FF6B35;
+  --primary-dark: #E85520;
+  --primary-light: #FF8C5A;
+  --primary-bg: #FFF4EF;
+  --bg-main: #F4F6F8;
+  --bg-section-alt: #FFF4EF;
+  --bg-card: #FFFFFF;
+  --border-color: #FFE0D3;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --shadow-card: 0 1px 6px rgba(255,107,53,0.08);
+
+  --cyan: var(--primary);
+  --green: #16a34a;
+  --purple: #4f46e5;
+  --amber: #d97706;
+  --red: #dc2626;
+  --bg-base: var(--bg-main);
+  --bg-card: var(--bg-card);
+  --bg-sidebar: var(--bg-section-alt);
+  --border: var(--border-color);
+  --border-accent: var(--border-color); 
+  --text-primary: var(--text-primary);
+  --text-secondary: var(--text-secondary);
+  --text-muted: var(--text-secondary);
+  --grad-primary: linear-gradient(135deg, var(--primary), var(--primary-light));
+  --grad-card: linear-gradient(135deg, rgba(255,107,53,.08), rgba(255,140,90,.04));
+  --glow-btn: 0 4px 14px rgba(255,107,53,.25), 0 0 28px rgba(255,107,53,.15);
 }
 
 /* ── Light Mode Premium Overrides ── */
@@ -1191,30 +1212,31 @@ body {
 [data-theme="light"] .glass-card,
 [data-theme="light"] .h-stat-card,
 [data-theme="light"] .bd-modal {
-  border: 1px solid rgba(15, 32, 67, 0.15) !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
+  border: 1px solid #FFE0D3 !important;
+  box-shadow: 0 1px 6px rgba(255,107,53,0.08) !important;
   background: #ffffff !important;
+  border-radius: 12px !important;
 }
 
 [data-theme="light"] .plan-card.selected,
 [data-theme="light"] .svc-card.selected {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border-color: var(--cyan) !important;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15), 0 1px 4px rgba(0,0,0,0.08) !important;
+  background: #FFF4EF !important;
+  border-color: #FF6B35 !important;
+  box-shadow: 0 0 0 3px rgba(255,107,53,0.15), 0 1px 6px rgba(255,107,53,0.08) !important;
 }
 
 [data-theme="light"] .svc-card:hover,
 [data-theme="light"] .plan-card:hover,
 [data-theme="light"] .h-stat-card:hover {
-  border-color: var(--cyan) !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
+  border-color: #FF6B35 !important;
+  box-shadow: 0 4px 12px rgba(255,107,53,0.15) !important;
 }
 
 /* Secondary nested surfaces to prevent white-on-white flat layering */
 [data-theme="light"] .h-issue-chip,
 [data-theme="light"] .rooms-btn {
-  background: #EDE8DF !important;
-  border-color: rgba(15, 32, 67, 0.1) !important;
+  background: #FFF4EF !important;
+  border-color: #FFE0D3 !important;
 }
 
 [data-theme="light"] .h-table-wrap {

@@ -55,22 +55,33 @@
 }
 
 [data-theme="light"] {
-  --cyan: #0284c7;
+  --primary: #FF6B35;
+  --primary-dark: #E85520;
+  --primary-light: #FF8C5A;
+  --primary-bg: #FFF4EF;
+  --bg-main: #F4F6F8;
+  --bg-section-alt: #FFF4EF;
+  --bg-card: #FFFFFF;
+  --border-color: #FFE0D3;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --shadow-card: 0 1px 6px rgba(255,107,53,0.08);
+
+  --cyan: var(--primary);
   --green: #16a34a;
   --purple: #4f46e5;
   --amber: #d97706;
   --red: #dc2626;
-  --bg-base: #F5F0E8;
-  --bg-surface: #EDE8DF;
-  --bg-card: #ffffff;
-  --border: rgba(15, 23, 42, 0.08);
-  --border-acc: rgba(2, 132, 199, 0.2);
-  --text-pri: #0f172a;
-  --text-sec: #475569;
-  --text-muted: #64748b;
-  --shadow-card: 0 1px 4px rgba(0,0,0,0.08);
-  --grad-pri: linear-gradient(135deg, #0284c7, #4f46e5);
-  --glow-btn: 0 4px 14px rgba(2, 132, 199, 0.1);
+  --bg-base: var(--bg-main);
+  --bg-surface: var(--bg-section-alt);
+  --bg-card: var(--bg-card);
+  --border: var(--border-color);
+  --border-acc: var(--border-color);
+  --text-pri: var(--text-primary);
+  --text-sec: var(--text-secondary);
+  --text-muted: var(--text-secondary);
+  --grad-pri: linear-gradient(135deg, var(--primary), var(--primary-light));
+  --glow-btn: 0 4px 14px rgba(255, 107, 53, 0.1);
 }
 
 /* Light mode legibility overrides */
@@ -92,8 +103,9 @@
 [data-theme="light"] .glass-card,
 [data-theme="light"] .chat-contacts,
 [data-theme="light"] .chat-main {
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
+  border: 1px solid #FFE0D3 !important;
+  box-shadow: 0 1px 6px rgba(255,107,53,0.08) !important;
+  border-radius: 12px !important;
 }
 
 [data-theme="light"] .booking-item,
@@ -103,15 +115,15 @@
 }
 
 [data-theme="light"] .table-wrap {
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid #FFE0D3 !important;
 }
 
 [data-theme="light"] .booking-item:hover,
 [data-theme="light"] .booking-item-compact:hover,
 [data-theme="light"] .quick-book-btn:hover,
 [data-theme="light"] .stat-card:hover {
-  border-color: var(--cyan) !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
+  border-color: #FF6B35 !important;
+  box-shadow: 0 4px 12px rgba(255,107,53,0.15) !important;
 }
 
 /* ============================================================

@@ -55,23 +55,35 @@
 }
 
 [data-theme="light"] {
-  --cyan: #0284c7;
+  --primary: #FF6B35;
+  --primary-dark: #E85520;
+  --primary-light: #FF8C5A;
+  --primary-bg: #FFF4EF;
+  --bg-main: #F4F6F8;
+  --bg-section-alt: #FFF4EF;
+  --bg-card: #FFFFFF;
+  --border-color: #FFE0D3;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --shadow-card: 0 1px 6px rgba(255,107,53,0.08);
+
+  --cyan: #FF6B35;
   --green: #15803d;
   --purple: #4f46e5;
   --amber: #b45309;
   --red: #b91c1c;
   --blue: #2563eb;
-  --bg:#F5F0E8;
-  --bg-s:#EDE8DF;
-  --bg-c:#ffffff;
-  --border:rgba(15, 32, 67, 0.08);
-  --border-a:rgba(2, 132, 199, 0.2);
-  --text:#0f172a;
-  --text-s:#334155;
-  --text-m:#64748b;
-  --shadow-card: 0 1px 4px rgba(0,0,0,0.08);
-  --grad: linear-gradient(135deg, #0284c7, #6366f1);
-  --glow: 0 4px 14px rgba(2, 132, 199, 0.25);
+  --bg: var(--bg-main);
+  --bg-s: var(--bg-section-alt);
+  --bg-c: var(--bg-card);
+  --border: var(--border-color);
+  --border-a: var(--border-color);
+  --text: var(--text-primary);
+  --text-s: var(--text-secondary);
+  --text-m: var(--text-secondary);
+  --shadow-card: var(--shadow-card);
+  --grad: linear-gradient(135deg, var(--primary), var(--primary-light));
+  --glow: 0 4px 14px rgba(255, 107, 53, 0.25);
 }
 
 /* Light mode legibility overrides */
@@ -98,8 +110,9 @@
 [data-theme="light"] .chat-contacts,
 [data-theme="light"] .chat-window,
 [data-theme="light"] .sm-modal {
-  border: 1px solid rgba(15, 32, 67, 0.14) !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
+  border: 1px solid #FFE0D3 !important;
+  box-shadow: 0 1px 6px rgba(255,107,53,0.08) !important;
+  border-radius: 12px !important;
 }
 
 [data-theme="light"] .tj-item,
@@ -115,8 +128,8 @@
 [data-theme="light"] .sm-stat-card:hover,
 [data-theme="light"] .contact-item:hover,
 [data-theme="light"] .contact-item.active {
-  border-color: var(--cyan) !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
+  border-color: #FF6B35 !important;
+  box-shadow: 0 4px 12px rgba(255,107,53,0.15) !important;
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}

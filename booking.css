@@ -6,38 +6,50 @@
 
 :root{
 
-  --cyan:#00f5ff; --green:#00ff88; --purple:#7b61ff; --amber:#ffb347; --red:#ff4d4d;
+  --cyan:#FF6B35; --green:#FF8C5A; --purple:#7b61ff; --amber:#ffb347; --red:#ff4d4d;
 
   --bg:#050810; --bg-s:#0d1117; --bg-c:#111827;
 
-  --border:rgba(255,255,255,.07); --border-a:rgba(0,245,255,.18);
+  --border:rgba(255,255,255,.07); --border-a:rgba(255,107,53,.18);
 
   --text:#f0f6ff; --text-s:#8b97a9; --text-m:#4a5568;
 
   --grad:linear-gradient(135deg,var(--cyan),var(--green));
 
-  --glow:0 4px 24px rgba(0,245,255,.35);
+  --glow:0 4px 24px rgba(255,107,53,.35);
 
   --t:260ms cubic-bezier(.4,0,.2,1);
 
 }
 
 [data-theme="light"]{
-  --cyan: #0284c7;
+  --primary: #FF6B35;
+  --primary-dark: #E85520;
+  --primary-light: #FF8C5A;
+  --primary-bg: #FFF4EF;
+  --bg-main: #F4F6F8;
+  --bg-section-alt: #FFF4EF;
+  --bg-card: #FFFFFF;
+  --border-color: #FFE0D3;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --shadow-card: 0 1px 6px rgba(255,107,53,0.08);
+
+  --cyan: var(--primary);
   --green: #16a34a;
   --purple: #4f46e5;
   --amber: #d97706;
   --red: #dc2626;
-  --bg:#F5F0E8;
-  --bg-s:#EDE8DF;
-  --bg-c:#ffffff;
-  --border:rgba(15, 23, 42, 0.08);
-  --border-a:rgba(2, 132, 199, 0.2);
-  --text:#0f172a;
-  --text-s:#475569;
-  --text-m:#64748b;
-  --grad:linear-gradient(135deg, #0284c7, #4f46e5);
-  --glow:0 4px 14px rgba(2, 132, 199, 0.1);
+  --bg: var(--bg-main);
+  --bg-s: var(--bg-section-alt);
+  --bg-c: var(--bg-card);
+  --border: var(--border-color);
+  --border-a: var(--border-color);
+  --text: var(--text-primary);
+  --text-s: var(--text-secondary);
+  --text-m: var(--text-secondary);
+  --grad: linear-gradient(135deg, var(--primary), var(--primary-light));
+  --glow: 0 4px 14px rgba(255, 107, 53, 0.1);
 }
 
 /* Light mode legibility overrides */
@@ -56,8 +68,9 @@
 [data-theme="light"] .bk-form-card,
 [data-theme="light"] .assigned-sm-card,
 [data-theme="light"] .issue-pick-item {
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
+  border: 1px solid #FFE0D3 !important;
+  box-shadow: 0 1px 6px rgba(255,107,53,0.08) !important;
+  border-radius: 12px !important;
 }
 
 [data-theme="light"] .issue-pick-item {
@@ -67,8 +80,8 @@
 [data-theme="light"] .svc-card:hover,
 [data-theme="light"] .btype-card:hover,
 [data-theme="light"] .issue-pick-item:hover {
-  border-color: var(--cyan) !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
+  border-color: #FF6B35 !important;
+  box-shadow: 0 4px 12px rgba(255,107,53,0.15) !important;
 }
 
 [data-theme="light"] .svc-card.selected {
@@ -241,9 +254,9 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   padding:.75rem 1.8rem;border-radius:50px;font-weight:700;font-size:.95rem;
 
-  background:var(--grad);color:#050810;border:none;cursor:pointer;
+  background:var(--grad);color:#ffffff;border:none;cursor:pointer;
 
-  box-shadow:0 4px 20px rgba(0,245,255,.25);transition:all var(--t);
+  box-shadow:0 4px 20px rgba(255,107,53,.25);transition:all var(--t);
 
 }
 
@@ -731,9 +744,9 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   width:100%;padding:13px;border-radius:14px;font-weight:700;font-size:.95rem;
 
-  background:var(--grad);color:#050810;border:none;cursor:pointer;
+  background:var(--grad);color:#ffffff;border:none;cursor:pointer;
 
-  box-shadow:0 4px 20px rgba(0,245,255,.25);transition:all var(--t);margin-top:4px;
+  box-shadow:0 4px 20px rgba(255,107,53,.25);transition:all var(--t);margin-top:4px;
 
 }
 
@@ -1387,4 +1400,48 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   .issue-pick-item { padding: 12px 14px; }
   .issue-pick-name { font-size: .85rem; }
   .issue-cat-badge { font-size: .82rem; }
+}
+
+/* Light mode overrides for header, badges, and strips */
+[data-theme="light"] .bk-topbar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #FFE0D3 !important;
+}
+
+[data-theme="light"] .bk-logo {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: #FF6B35 !important;
+  color: #FF6B35 !important;
+}
+
+[data-theme="light"] .bk-step-strip {
+  background: #ffffff !important;
+  border-bottom: 1px solid #FFE0D3 !important;
+}
+
+[data-theme="light"] .issue-cat-badge {
+  background: #FFF4EF !important;
+  border: 1.5px solid #FFD5C2 !important;
+  color: #FF6B35 !important;
+}
+
+[data-theme="light"] .summary-pill {
+  background: #ffffff !important;
+  border: 1px solid #FFE0D3 !important;
+  box-shadow: 0 4px 16px rgba(255,107,53,0.15) !important;
+}
+
+[data-theme="light"] .sp-service {
+  color: #FF6B35 !important;
+}
+
+[data-theme="light"] .sp-sep {
+  color: #FFE0D3 !important;
+}
+
+[data-theme="light"] .sp-pin,
+[data-theme="light"] .sp-time {
+  color: #1A1A1A !important;
 }
