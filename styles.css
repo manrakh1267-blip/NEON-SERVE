@@ -131,8 +131,9 @@
   background: #E85520 !important;
 }
 
+/* Light theme: navbar scrolled state */
 [data-theme="light"] .navbar.scrolled {
-  background: #ffffff !important;
+  background: #FFFAF7 !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   border-bottom: 1px solid #FFE0D3 !important;
 }
@@ -147,9 +148,9 @@
 [data-theme="light"] .service-card,
 [data-theme="light"] .testimonial-card,
 [data-theme="light"] .trust-card {
-  border: 1px solid #FFE0D3 !important;
-  box-shadow: 0 1px 6px rgba(255,107,53,0.08) !important;
-  background: #ffffff !important;
+  border: 1px solid #FFE8DC !important;
+  box-shadow: 0 1px 6px rgba(255,107,53,0.07) !important;
+  background: #FFF8F5 !important;
   border-radius: 12px !important;
 }
 
@@ -157,7 +158,8 @@
 [data-theme="light"] .testimonial-card:hover,
 [data-theme="light"] .trust-card:hover {
   border-color: #FF6B35 !important;
-  box-shadow: 0 4px 12px rgba(255,107,53,0.15) !important;
+  box-shadow: 0 4px 14px rgba(255,107,53,0.14) !important;
+  transform: translateY(-4px) !important;
 }
 
 [data-theme="light"] .step-app-mockup {
@@ -212,7 +214,7 @@
 
 /* Light theme: navbar default state */
 [data-theme="light"] .navbar {
-  background: #ffffff !important;
+  background: #FFFAF7 !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   border-bottom: 1px solid #FFE0D3 !important;
 }
@@ -234,17 +236,42 @@
 
 /* Light theme: footer */
 [data-theme="light"] footer {
-  background: #1A1A1A !important;
-  border-top: 1px solid #FFE0D3 !important;
-  color: #8b97a9 !important;
+  background: #FFFAF7 !important;
+  border-top: 1px solid #FFE8DC !important;
+  color: #555555 !important;
 }
 
-[data-theme="light"] footer a {
+[data-theme="light"] .footer-brand p {
+  color: #555555 !important;
+}
+
+[data-theme="light"] .footer-links-col h4 {
+  color: #111111 !important;
+}
+
+[data-theme="light"] .footer-links-col a {
+  color: #6B6B6B !important;
+}
+
+[data-theme="light"] .footer-links-col a:hover {
   color: #FF6B35 !important;
 }
 
-[data-theme="light"] footer a:hover {
-  color: #E85520 !important;
+[data-theme="light"] .social-link {
+  background: rgba(255, 107, 53, 0.05) !important;
+  border: 1px solid #FFE8DC !important;
+  color: #FF6B35 !important;
+}
+
+[data-theme="light"] .social-link:hover {
+  background: #FF6B35 !important;
+  color: #FFFFFF !important;
+  border-color: #FF6B35 !important;
+}
+
+[data-theme="light"] .footer-bottom {
+  border-top: 1px solid #FFE8DC !important;
+  color: #777777 !important;
 }
 
 /* Light theme: nav links */
@@ -265,6 +292,59 @@
 [data-theme="light"] .how-it-works,
 [data-theme="light"] .guarantee-section {
   background: #FFF4EF !important;
+}
+
+/* ── Light mode: global text readability fixes ── */
+[data-theme="light"] body,
+[data-theme="light"] p,
+[data-theme="light"] li,
+[data-theme="light"] span:not(.gradient-text):not(.badge-dot):not(.stat-suffix),
+[data-theme="light"] label,
+[data-theme="light"] td,
+[data-theme="light"] th {
+  color: var(--text-primary, #1A1A1A);
+}
+
+[data-theme="light"] h1,
+[data-theme="light"] h2,
+[data-theme="light"] h3,
+[data-theme="light"] h4,
+[data-theme="light"] h5,
+[data-theme="light"] h6 {
+  color: #111111 !important;
+}
+
+/* Legal pages (terms & privacy) — force readable dark text */
+[data-theme="light"] .legal-content,
+[data-theme="light"] .legal-content p,
+[data-theme="light"] .legal-content li,
+[data-theme="light"] .legal-content ul,
+[data-theme="light"] .legal-content ol {
+  color: #2D2D2D !important;
+}
+
+[data-theme="light"] .legal-content h1,
+[data-theme="light"] .legal-content h2 {
+  color: #111111 !important;
+}
+
+/* Dashboard light-mode text fixes */
+[data-theme="light"] .section-title,
+[data-theme="light"] .panel-title,
+[data-theme="light"] .card-title,
+[data-theme="light"] .stat-value,
+[data-theme="light"] .booking-id,
+[data-theme="light"] .sum-row-val,
+[data-theme="light"] .confirm-section-title {
+  color: #111111 !important;
+}
+
+[data-theme="light"] .card-desc,
+[data-theme="light"] .panel-sub,
+[data-theme="light"] .stat-label,
+[data-theme="light"] .sum-row-label,
+[data-theme="light"] .text-muted {
+  color: #555555 !important;
 }
 
 /* Light theme: theme toggle tooltip label */
@@ -1321,6 +1401,8 @@ input, select, textarea { font-family: inherit; }
 
   color: var(--text-primary);
 
+  margin-top: 48px;
+
   margin-bottom: 20px;
 
 }
@@ -1838,15 +1920,19 @@ section { padding: 100px 0; }
 
 .card-cta {
 
-  font-size: 0.875rem; font-weight: 600; color: var(--cyan);
+  font-size: 0.875rem; font-weight: 600; color: var(--text-secondary);
 
   display: inline-flex; align-items: center; gap: 4px;
 
-  transition: gap var(--t-fast), opacity var(--t-fast);
+  transition: gap var(--t-fast), color var(--t-fast), opacity var(--t-fast);
 
 }
 
-.service-card:hover .card-cta { gap: 10px; }
+.service-card:hover .card-cta,
+.card-cta:hover {
+  color: var(--cyan) !important;
+  gap: 10px;
+}
 
 
 
@@ -2188,7 +2274,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
 .footer-grid {
 
-  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px;
 
   padding-bottom: 56px;
 

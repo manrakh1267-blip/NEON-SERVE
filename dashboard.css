@@ -118,6 +118,7 @@
   border: 1px solid #FFE0D3 !important;
 }
 
+/* Light mode card hover */
 [data-theme="light"] .booking-item:hover,
 [data-theme="light"] .booking-item-compact:hover,
 [data-theme="light"] .quick-book-btn:hover,
@@ -125,6 +126,73 @@
   border-color: #FF6B35 !important;
   box-shadow: 0 4px 12px rgba(255,107,53,0.15) !important;
 }
+
+/* ── Light mode: text readability fixes for dashboard ── */
+[data-theme="light"] .dash-main,
+[data-theme="light"] .dash-sidebar,
+[data-theme="light"] .section-block,
+[data-theme="light"] .glass-card {
+  color: #1A1A1A !important;
+}
+
+/* Headings & titles */
+[data-theme="light"] .section-title,
+[data-theme="light"] .section-block h2,
+[data-theme="light"] .section-block h3,
+[data-theme="light"] .booking-item h3,
+[data-theme="light"] .booking-item-compact h3,
+[data-theme="light"] .stat-card h3,
+[data-theme="light"] .stat-card .stat-num,
+[data-theme="light"] .stat-value,
+[data-theme="light"] .bk-service-name,
+[data-theme="light"] .bk-status-label,
+[data-theme="light"] .booking-detail strong {
+  color: #111111 !important;
+}
+
+/* Secondary/muted text */
+[data-theme="light"] .bk-date,
+[data-theme="light"] .bk-sub,
+[data-theme="light"] .stat-label,
+[data-theme="light"] .booking-item p,
+[data-theme="light"] .booking-item-compact p,
+[data-theme="light"] .booking-detail,
+[data-theme="light"] .profile-field-label,
+[data-theme="light"] .profile-field-value,
+[data-theme="light"] .chat-contacts .contact-name,
+[data-theme="light"] .chat-contacts .contact-preview {
+  color: #444444 !important;
+}
+
+/* Table text */
+[data-theme="light"] .bookings-table th,
+[data-theme="light"] .bookings-table td {
+  color: #1A1A1A !important;
+}
+
+[data-theme="light"] .bookings-table th {
+  background: #FFF4EF !important;
+  border-bottom: 1px solid #FFE0D3 !important;
+}
+
+/* Sidebar nav text */
+[data-theme="light"] .dash-sidebar .nav-item,
+[data-theme="light"] .dash-sidebar .nav-label {
+  color: #444444 !important;
+}
+
+[data-theme="light"] .dash-sidebar .nav-item.active,
+[data-theme="light"] .dash-sidebar .nav-item:hover {
+  color: #FF6B35 !important;
+}
+
+/* Quick-book labels */
+[data-theme="light"] .quick-book-btn span,
+[data-theme="light"] .quick-book-btn p {
+  color: #1A1A1A !important;
+}
+
+
 
 /* ============================================================
    TABLE ZOOM RESPONSIVENESS AND SCROLLBAR
