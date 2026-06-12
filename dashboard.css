@@ -84,8 +84,6 @@
 }
 
 /* Light mode legibility overrides */
-[data-theme="light"] .btn-primary,
-[data-theme="light"] .sidebar-book-btn,
 [data-theme="light"] .user-avatar-sm,
 [data-theme="light"] .topbar-avatar,
 [data-theme="light"] .profile-avatar-large,
@@ -284,7 +282,24 @@
   background: #e2e8f0 !important;
 }
 
-/* ── Light mode: booking status badges ── */
+/* ── Light mode: timeline dot — orange tick when done ── */
+[data-theme="light"] .bd-tl-item.done .bd-tl-dot {
+  background: linear-gradient(135deg, #FF6B35, #FF8C5A) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+[data-theme="light"] .bd-tl-item.active .bd-tl-dot {
+  border-color: #FF6B35 !important;
+  background: rgba(255, 107, 53, 0.12) !important;
+  color: #FF6B35 !important;
+  box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1) !important;
+}
+[data-theme="light"] .bd-tl-item.done .bd-tl-line {
+  background: linear-gradient(90deg, #FF6B35, #FF8C5A) !important;
+}
+[data-theme="light"] .bd-tl-item.done .bd-tl-label {
+  color: #FF6B35 !important;
+}
 [data-theme="light"] .booking-status {
   font-size: 0.72rem !important;
   font-weight: 600 !important;
@@ -651,7 +666,8 @@ input,select,textarea{font-family:inherit;}
 
 .btn-outline:hover{border-color:var(--cyan);color:var(--cyan);}
 
-.link-btn{background:none;border:none;color:var(--cyan);font-size:.83rem;font-weight:600;cursor:pointer;transition:opacity var(--t);}
+/* ── Dark mode: "View all" — plain light text, not orange ── */
+.link-btn{background:none;border:none;color:var(--text-pri);font-size:.83rem;font-weight:600;cursor:pointer;transition:opacity var(--t);}
 
 .link-btn:hover{opacity:.75;}
 

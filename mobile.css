@@ -570,19 +570,19 @@ body {
 
   .mobile-nav-tab svg { width: 20px; height: 20px; }
 
-  .mobile-nav-tab.active { color: #00f5ff; }
+  .mobile-nav-tab.active { color: #FF6B35; }
 
-  .mobile-nav-tab.active svg { filter: drop-shadow(0 0 6px rgba(0,245,255,0.6)); }
+  .mobile-nav-tab.active svg { filter: drop-shadow(0 0 6px rgba(255,107,53,0.6)); }
 
   .mobile-nav-tab:active { transform: scale(0.88); }
 
   /* ── Center Book button circle ── */
   .mob-book-circle {
     width: 48px; height: 48px; border-radius: 50%;
-    background: linear-gradient(135deg, #00f5ff, #00ff88);
+    background: linear-gradient(135deg, #FF6B35, #FF8C5A);
     display: flex; align-items: center; justify-content: center;
     margin-top: -16px;
-    box-shadow: 0 4px 20px rgba(0, 245, 255, 0.5);
+    box-shadow: 0 4px 20px rgba(255, 107, 53, 0.5);
   }
 
   .mob-nav-badge {
