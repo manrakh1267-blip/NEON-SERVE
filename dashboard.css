@@ -224,24 +224,20 @@
   color: #FF6B35 !important;
 }
 
-/* ── Light mode: stat numbers — Total Bookings & Completed in orange, others in dark ── */
+/* ── Light mode: stat numbers — black in light mode ── */
 [data-theme="light"] .stat-num,
 [data-theme="light"] .stat-value,
 [data-theme="light"] .stat-card .stat-num {
   color: #0f172a !important;
 }
-/* Total Bookings (first stat card) and Completed (second) — orange numbers */
+/* All stat numbers: solid black in light mode */
+[data-theme="light"] .stat-card-num,
 [data-theme="light"] #stat-total,
-[data-theme="light"] #stat-completed {
-  color: #FF6B35 !important;
-  -webkit-text-fill-color: #FF6B35 !important;
-  background: none !important;
-}
-/* Upcoming and Cancelled remain dark/readable */
+[data-theme="light"] #stat-completed,
 [data-theme="light"] #stat-upcoming,
 [data-theme="light"] #stat-cancelled {
-  color: #1e293b !important;
-  -webkit-text-fill-color: #1e293b !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
   background: none !important;
 }
 
@@ -293,6 +289,32 @@
   font-size: 0.72rem !important;
   font-weight: 600 !important;
 }
+/* Individual status colours in light mode */
+[data-theme="light"] .status-upcoming {
+  background: rgba(59, 130, 246, 0.1) !important;
+  color: #1d4ed8 !important;
+}
+[data-theme="light"] .status-completed {
+  background: rgba(22, 163, 74, 0.1) !important;
+  color: #15803d !important;
+}
+[data-theme="light"] .status-cancelled {
+  background: rgba(220, 38, 38, 0.1) !important;
+  color: #b91c1c !important;
+}
+[data-theme="light"] .status-inprogress {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: #6d28d9 !important;
+}
+[data-theme="light"] .status-pending {
+  background: rgba(245, 158, 11, 0.1) !important;
+  color: #92400e !important;
+}
+
+/* ── Light mode: toggle switch — orange when checked ── */
+[data-theme="light"] input:checked + .toggle-slider {
+  background: linear-gradient(135deg, #FF6B35, #FF8C5A) !important;
+}
 
 /* ── Light mode: avatar — use amber (not dark orange) ── */
 [data-theme="light"] .user-avatar-sm,
@@ -311,37 +333,37 @@
   background: #f8fafc !important;
 }
 
-/* ── Light mode: btn-primary uses blue ── */
+/* ── Light mode: btn-primary and Book a Service button — orange ── */
 [data-theme="light"] .btn-primary,
 [data-theme="light"] .sidebar-book-btn {
-  background: linear-gradient(135deg, #0369a1, #4f46e5) !important;
+  background: linear-gradient(135deg, #FF6B35, #FF8C5A) !important;
   color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(255, 107, 53, 0.35) !important;
 }
 
-/* ── Light mode: "View all" links ── */
+/* ── Light mode: "View all" links — black/dark, not orange ── */
 [data-theme="light"] .link-btn,
 [data-theme="light"] .filter-tab.active .filter-label {
-  color: #FF6B35 !important;
+  color: #1e293b !important;
 }
 
-/* ── Light mode: stat card icons — Total Bookings & Completed match icon bg ── */
+/* ── Light mode: stat card icons — Total Bookings = blue, Completed = green ── */
 [data-theme="light"] .stat-card-icon.cyan {
-  background: rgba(255, 107, 53, 0.12) !important;
-  color: #FF6B35 !important;
+  background: rgba(59, 130, 246, 0.12) !important;
+  color: #3b82f6 !important;
 }
 [data-theme="light"] .stat-card-icon.green {
-  background: rgba(255, 107, 53, 0.1) !important;
-  color: #FF6B35 !important;
+  background: rgba(34, 197, 94, 0.12) !important;
+  color: #16a34a !important;
 }
 
-/* ── Light mode: stat-card-num gradient override ── */
-/* The base class uses gradient background-clip which can render invisible */
+/* ── Light mode: stat-card-num — solid black, no gradient clip ── */
 [data-theme="light"] .stat-card-num {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  -webkit-text-fill-color: #1e293b !important;
-  color: #1e293b !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
 }
 
 
@@ -1037,9 +1059,9 @@ input,select,textarea{font-family:inherit;}
 
 }
 
-.stat-card-icon.cyan  {background:rgba(0,245,255,.12);color:var(--cyan);}
+.stat-card-icon.cyan  {background:rgba(59,130,246,.15);color:#3b82f6;}
 
-.stat-card-icon.green {background:rgba(0,255,136,.12);color:var(--green);}
+.stat-card-icon.green {background:rgba(34,197,94,.15);color:#22c55e;}
 
 .stat-card-icon.purple{background:rgba(123,97,255,.12);color:var(--purple);}
 
@@ -1051,7 +1073,7 @@ input,select,textarea{font-family:inherit;}
 
   font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;
 
-  background:var(--grad-pri);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  color:#ffffff;
 
 }
 
