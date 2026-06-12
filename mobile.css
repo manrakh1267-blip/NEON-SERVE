@@ -1137,8 +1137,8 @@ button, nav, .nav-item, .mobile-nav-tab,
 
   [data-theme="light"] .mobile-bottom-nav {
     background: rgba(255, 255, 255, 0.96) !important;
-    border-top: 1px solid #FFE0D3 !important;
-    box-shadow: 0 -4px 24px rgba(255, 107, 53, 0.04) !important;
+    border-top: 1px solid rgba(200, 190, 175, 0.6) !important;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.06) !important;
   }
 
   [data-theme="light"] .mobile-nav-tab {
@@ -1183,24 +1183,24 @@ button, nav, .nav-item, .mobile-nav-tab,
 
   /* Light mode explicit overrides */
   [data-theme="light"] body:has(.sidebar) {
-    background: #F4F6F8 !important;
+    background: #F5F0E8 !important;
   }
 
   [data-theme="light"] .main-wrap {
-    background: #F4F6F8 !important;
+    background: #F5F0E8 !important;
   }
 
   [data-theme="light"] .panel {
-    background: #F4F6F8 !important;
+    background: #F5F0E8 !important;
   }
 
   [data-theme="light"] .sidebar {
-    background: #ffffff !important;
-    border-right: 1px solid #FFE0D3 !important;
+    background: #EDE8DF !important;
+    border-right: 1px solid rgba(200, 190, 175, 0.6) !important;
   }
 
   [data-theme="light"] .topbar {
     background: #ffffff !important;
-    border-bottom: 1px solid #FFE0D3 !important;
+    border-bottom: 1px solid rgba(200, 190, 175, 0.5) !important;
   }
 }

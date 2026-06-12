@@ -59,8 +59,8 @@
   --primary-dark: #d97706;
   --primary-light: #fbbf24;
   --primary-bg: #fffbeb;
-  --bg-main: #f8fafc;
-  --bg-section-alt: #f1f5f9;
+  --bg-main: #F5F0E8;
+  --bg-section-alt: #EDE8DF;
   --bg-card: #ffffff;
   --border-color: rgba(15, 23, 42, 0.1);
   --text-primary: #0f172a;
@@ -168,7 +168,7 @@
 }
 
 [data-theme="light"] .bookings-table th {
-  background: #f1f5f9 !important;
+  background: #EDE8DF !important;
   border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
 }
 
@@ -194,7 +194,7 @@
   background: #ffffff !important;
 }
 [data-theme="light"] .bookings-table tbody tr:hover {
-  background: #f1f5f9 !important;
+  background: #EDE8DF !important;
 }
 [data-theme="light"] .bookings-table td {
   border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
@@ -242,11 +242,11 @@
 /* ── Light mode: stat trend badges ── */
 [data-theme="light"] .stat-trend {
   color: #475569 !important;
-  background: #f1f5f9 !important;
+  background: #EDE8DF !important;
 }
 [data-theme="light"] .stat-card-trend {
   color: #475569 !important;
-  background: #f1f5f9 !important;
+  background: #EDE8DF !important;
 }
 [data-theme="light"] .stat-card-trend.up {
   color: #16a34a !important;
@@ -275,11 +275,11 @@
   color: #0f172a !important;
 }
 [data-theme="light"] .bd-close-btn {
-  background: #f1f5f9 !important;
+  background: #EDE8DF !important;
   color: #475569 !important;
 }
 [data-theme="light"] .bd-close-btn:hover {
-  background: #e2e8f0 !important;
+  background: #d9d3c9 !important;
 }
 
 /* ── Light mode: timeline dot — orange tick when done ── */
@@ -341,11 +341,11 @@
 
 /* ── Light mode: sidebar ── */
 [data-theme="light"] .dash-sidebar {
-  background: #ffffff !important;
-  border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: #EDE8DF !important;
+  border-right: 1px solid rgba(200, 190, 175, 0.6) !important;
 }
 [data-theme="light"] .dash-main {
-  background: #f8fafc !important;
+  background: #F5F0E8 !important;
 }
 
 /* ── Light mode: btn-primary and Book a Service button — orange ── */
@@ -428,7 +428,7 @@
   transition: all 0.2s ease !important;
 }
 [data-theme="light"] #cust-chat-back:hover {
-  background: #f1f5f9 !important;
+  background: #EDE8DF !important;
   border-color: #0284c7 !important;
   color: #0284c7 !important;
   transform: translateY(-1px);
@@ -483,7 +483,7 @@
 
 /* Message Input Text Box */
 [data-theme="light"] #cust-chat-input {
-  background: #f8fafc !important;
+  background: #F5F0E8 !important;
   border: 1px solid rgba(15, 23, 42, 0.1) !important;
   color: #0f172a !important;
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02) !important;
@@ -510,8 +510,8 @@
   transform: translateY(-1px);
 }
 [data-theme="light"] #cust-send-btn:disabled {
-  background: #f1f5f9 !important;
-  border: 1px solid #e2e8f0 !important;
+  background: #EDE8DF !important;
+  border: 1px solid #d4cfc6 !important;
   color: #94a3b8 !important;
   box-shadow: none !important;
   cursor: not-allowed !important;
