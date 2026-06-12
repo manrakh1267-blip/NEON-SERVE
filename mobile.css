@@ -526,23 +526,44 @@ body {
     align-items: flex-end;
     justify-content: space-around;
     z-index: 400;
+    overflow: visible !important;
   }
 
-  /* The actual nav bar background — split left and right of the notch */
+  /* Notched bar background via SVG — curves down around the Book button */
   .mobile-bottom-nav::before {
     content: '';
     position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 100%;
-    background: rgba(13,17,23,0.97);
+    bottom: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(13,17,23,0.97);
     backdrop-filter: blur(20px);
-    box-shadow: 0 -4px 24px rgba(0,0,0,0.4);
-    /* Notch cutout using radial gradient mask */
-    -webkit-mask:
-      radial-gradient(circle 38px at 50% 0, transparent 36px, black 37px);
-    mask:
-      radial-gradient(circle 38px at 50% 0, transparent 36px, black 37px);
+    box-shadow: 0 -2px 20px rgba(0,0,0,0.4);
+    /* SVG mask punches a smooth circular notch at center-top */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='60' viewBox='0 0 390 60'%3E%3Cpath d='M0 0 L155 0 Q170 0 175 10 Q185 40 195 40 Q205 40 215 10 Q220 0 235 0 L390 0 L390 60 L0 60 Z' fill='white'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='60' viewBox='0 0 390 60'%3E%3Cpath d='M0 0 L155 0 Q170 0 175 10 Q185 40 195 40 Q205 40 215 10 Q220 0 235 0 L390 0 L390 60 L0 60 Z' fill='white'/%3E%3C/svg%3E");
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
     z-index: -1;
+  }
+
+  /* Visible top-edge border that follows the notch curve */
+  .mobile-bottom-nav::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: transparent;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='60' viewBox='0 0 390 60'%3E%3Cpath d='M0 0 L155 0 Q170 0 175 10 Q185 40 195 40 Q205 40 215 10 Q220 0 235 0 L390 0 L390 60 L0 60 Z' fill='white'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='60' viewBox='0 0 390 60'%3E%3Cpath d='M0 0 L155 0 Q170 0 175 10 Q185 40 195 40 Q205 40 215 10 Q220 0 235 0 L390 0 L390 60 L0 60 Z' fill='white'/%3E%3C/svg%3E");
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    z-index: -1;
+    pointer-events: none;
   }
 
   .mobile-nav-tab {
@@ -574,23 +595,23 @@ body {
   .mobile-nav-tab.active svg { filter: drop-shadow(0 0 6px rgba(255,107,53,0.6)); }
   .mobile-nav-tab:active { transform: scale(0.88); }
 
-  /* Center Book tab — sits above the notch */
-  .mob-book-center {
-    margin-bottom: 6px;
-    position: relative;
-    z-index: 5;
-  }
-
   /* ── Center Book button circle ── */
   .mob-book-circle {
-    width: 56px; height: 56px; border-radius: 50%;
+    width: 54px; height: 54px; border-radius: 50%;
     background: linear-gradient(135deg, #FF6B35, #FF8C5A);
     display: flex; align-items: center; justify-content: center;
-    margin-top: -28px;
-    box-shadow: 0 4px 20px rgba(255, 107, 53, 0.5);
+    margin-top: -34px;
+    box-shadow: 0 4px 20px rgba(255, 107, 53, 0.55);
     border: 3px solid rgba(13,17,23,0.97);
     position: relative;
-    z-index: 1;
+    z-index: 2;
+  }
+
+  /* Center Book tab — lifted above notch */
+  .mob-book-center {
+    position: relative;
+    z-index: 5;
+    margin-bottom: 4px;
   }
 
   .mob-nav-badge {
@@ -1150,8 +1171,12 @@ button, nav, .nav-item, .mobile-nav-tab,
   }
 
   [data-theme="light"] .mobile-bottom-nav::before {
-    background: rgba(255, 255, 255, 0.97) !important;
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.06) !important;
+    background-color: rgba(255, 255, 255, 0.97) !important;
+    box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  [data-theme="light"] .mobile-bottom-nav::after {
+    border-top-color: rgba(200, 190, 175, 0.5) !important;
   }
 
   [data-theme="light"] .mobile-nav-tab {
@@ -1174,7 +1199,7 @@ button, nav, .nav-item, .mobile-nav-tab,
   [data-theme="light"] .mob-book-circle {
     background: linear-gradient(135deg, #FF6B35, #FF8C5A) !important;
     box-shadow: 0 4px 18px rgba(255, 107, 53, 0.45) !important;
-    border-color: rgba(245, 240, 232, 0.97) !important;
+    border-color: #F5F0E8 !important;
   }
 
   /* Book label text under the button */
