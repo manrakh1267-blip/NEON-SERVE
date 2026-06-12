@@ -55,33 +55,32 @@
 }
 
 [data-theme="light"] {
-  --primary: #FF6B35;
-  --primary-dark: #E85520;
-  --primary-light: #FF8C5A;
-  --primary-bg: #FFF4EF;
-  --bg-main: #F4F6F8;
-  --bg-section-alt: #FFF4EF;
-  --bg-card: #FFFFFF;
-  --border-color: #FFE0D3;
-  --text-primary: #1A1A1A;
-  --text-secondary: #6B6B6B;
-  --shadow-card: 0 1px 6px rgba(255,107,53,0.08);
+  --primary: #f59e0b;
+  --primary-dark: #d97706;
+  --primary-light: #fbbf24;
+  --primary-bg: #fffbeb;
+  --bg-main: #f8fafc;
+  --bg-section-alt: #f1f5f9;
+  --bg-card: #ffffff;
+  --border-color: rgba(15, 23, 42, 0.1);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --shadow-card: 0 1px 6px rgba(15, 23, 42, 0.06);
 
-  --cyan: var(--primary);
+  --cyan: #0369a1;
   --green: #16a34a;
   --purple: #4f46e5;
-  --amber: #d97706;
+  --amber: #f59e0b;
   --red: #dc2626;
   --bg-base: var(--bg-main);
   --bg-surface: var(--bg-section-alt);
-  --bg-card: var(--bg-card);
   --border: var(--border-color);
-  --border-acc: var(--border-color);
+  --border-acc: rgba(3, 105, 161, 0.2);
   --text-pri: var(--text-primary);
   --text-sec: var(--text-secondary);
-  --text-muted: var(--text-secondary);
-  --grad-pri: linear-gradient(135deg, var(--primary), var(--primary-light));
-  --glow-btn: 0 4px 14px rgba(255, 107, 53, 0.1);
+  --text-muted: #94a3b8;
+  --grad-pri: linear-gradient(135deg, #0369a1, #4f46e5);
+  --glow-btn: 0 4px 14px rgba(3, 105, 161, 0.15);
 }
 
 /* Light mode legibility overrides */
@@ -103,8 +102,8 @@
 [data-theme="light"] .glass-card,
 [data-theme="light"] .chat-contacts,
 [data-theme="light"] .chat-main {
-  border: 1px solid #FFE0D3 !important;
-  box-shadow: 0 1px 6px rgba(255,107,53,0.08) !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.06) !important;
   border-radius: 12px !important;
 }
 
@@ -115,7 +114,7 @@
 }
 
 [data-theme="light"] .table-wrap {
-  border: 1px solid #FFE0D3 !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
 }
 
 /* Light mode card hover */
@@ -123,8 +122,8 @@
 [data-theme="light"] .booking-item-compact:hover,
 [data-theme="light"] .quick-book-btn:hover,
 [data-theme="light"] .stat-card:hover {
-  border-color: #FF6B35 !important;
-  box-shadow: 0 4px 12px rgba(255,107,53,0.15) !important;
+  border-color: #0369a1 !important;
+  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.12) !important;
 }
 
 /* ── Light mode: text readability fixes for dashboard ── */
@@ -171,25 +170,127 @@
 }
 
 [data-theme="light"] .bookings-table th {
-  background: #FFF4EF !important;
-  border-bottom: 1px solid #FFE0D3 !important;
+  background: #f1f5f9 !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
 }
 
 /* Sidebar nav text */
 [data-theme="light"] .dash-sidebar .nav-item,
 [data-theme="light"] .dash-sidebar .nav-label {
-  color: #444444 !important;
+  color: #475569 !important;
 }
 
 [data-theme="light"] .dash-sidebar .nav-item.active,
 [data-theme="light"] .dash-sidebar .nav-item:hover {
-  color: #FF6B35 !important;
+  color: #0369a1 !important;
 }
 
 /* Quick-book labels */
 [data-theme="light"] .quick-book-btn span,
 [data-theme="light"] .quick-book-btn p {
-  color: #1A1A1A !important;
+  color: #0f172a !important;
+}
+
+/* ── Light mode: booking table rows (fix dark background leak) ── */
+[data-theme="light"] .bookings-table tbody tr {
+  background: #ffffff !important;
+}
+[data-theme="light"] .bookings-table tbody tr:hover {
+  background: #f1f5f9 !important;
+}
+[data-theme="light"] .bookings-table td {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+  color: #0f172a !important;
+}
+
+/* ── Light mode: filter tabs ── */
+[data-theme="light"] .filter-tab {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+[data-theme="light"] .filter-tab.active {
+  background: rgba(3, 105, 161, 0.08) !important;
+  border-color: #0369a1 !important;
+  color: #0369a1 !important;
+}
+[data-theme="light"] .filter-count {
+  background: rgba(3, 105, 161, 0.1) !important;
+  color: #0369a1 !important;
+}
+
+/* ── Light mode: stat numbers — use dark not orange ── */
+[data-theme="light"] .stat-num,
+[data-theme="light"] .stat-value,
+[data-theme="light"] .stat-card .stat-num {
+  color: #0f172a !important;
+}
+
+/* ── Light mode: stat trend badges ── */
+[data-theme="light"] .stat-trend {
+  color: #475569 !important;
+  background: #f1f5f9 !important;
+}
+
+/* ── Light mode: booking detail modal ── */
+[data-theme="light"] .bd-modal {
+  background: #ffffff !important;
+}
+[data-theme="light"] .bd-header,
+[data-theme="light"] .bd-body {
+  background: #ffffff !important;
+}
+[data-theme="light"] .bd-detail-row {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+}
+[data-theme="light"] .bd-detail-label {
+  color: #64748b !important;
+}
+[data-theme="light"] .bd-detail-val {
+  color: #0f172a !important;
+}
+[data-theme="light"] .bd-close-btn {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+}
+[data-theme="light"] .bd-close-btn:hover {
+  background: #e2e8f0 !important;
+}
+
+/* ── Light mode: booking status badges ── */
+[data-theme="light"] .booking-status {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+}
+
+/* ── Light mode: avatar — use amber (not dark orange) ── */
+[data-theme="light"] .user-avatar-sm,
+[data-theme="light"] .topbar-avatar,
+[data-theme="light"] .profile-avatar-large {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
+  color: #ffffff !important;
+}
+
+/* ── Light mode: sidebar ── */
+[data-theme="light"] .dash-sidebar {
+  background: #ffffff !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+[data-theme="light"] .dash-main {
+  background: #f8fafc !important;
+}
+
+/* ── Light mode: btn-primary uses blue ── */
+[data-theme="light"] .btn-primary,
+[data-theme="light"] .sidebar-book-btn {
+  background: linear-gradient(135deg, #0369a1, #4f46e5) !important;
+  color: #ffffff !important;
+}
+
+/* ── Light mode: "View all" links ── */
+[data-theme="light"] .link-btn,
+[data-theme="light"] .filter-tab.active .filter-label {
+  color: #0369a1 !important;
 }
 
 
