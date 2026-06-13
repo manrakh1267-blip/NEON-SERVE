@@ -366,11 +366,21 @@ const NSStore = (() => {
 
     const { data, error } = await supabase.from('servicemen').update(updates).eq('id', id).select();
 
-    if (error) console.error('updateServiceman Error:', error);
+    if (error) {
+      console.error('updateServiceman Error:', error);
+      // If unknown column error, retry without pincs_with_city (graceful degradation)
+      if (error.message && error.message.includes('pincs_with_city')) {
+        const safeUpdates = { ...updates };
+        delete safeUpdates.pincs_with_city;
+        const { data: d2, error: e2 } = await supabase.from('servicemen').update(safeUpdates).eq('id', id).select();
+        if (e2) { console.error('updateServiceman retry Error:', e2); return false; }
+        if (!d2 || d2.length === 0) return false;
+        return true;
+      }
+      return false;
+    }
 
     if (!data || data.length === 0) console.warn('updateServiceman: No rows updated for ID:', id);
-
-    if (error) return false;
 
     if (!data || data.length === 0) return false;
 
@@ -1814,10 +1824,10 @@ const NSStore = (() => {
 
 
   
-  // ── CITY-BROADCAST MULTI-ESTIMATE ENGINE ──
+  // -- CITY-BROADCAST MULTI-ESTIMATE ENGINE --
   // When no SM matches pincode+spec, the order is broadcast city-wide.
   // All matching SMs in the same city can submit estimates (with custom travel).
-  // Customer picks one estimate to accept — job then assigned to that SM.
+  // City matching uses SM's saved pincs_with_city data (set during profile update).
 
   const CITY_PINCODE_MAP = {
     '400058':'Mumbai','400051':'Mumbai','400001':'Mumbai','400070':'Mumbai',
@@ -1833,40 +1843,65 @@ const NSStore = (() => {
     return CITY_PINCODE_MAP[String(pincode || '').trim()] || null;
   }
 
-  function getCityPincodes(city) {
-    if (!city) return [];
-    return Object.entries(CITY_PINCODE_MAP).filter(([,c]) => c === city).map(([p]) => p);
+  // Get all cities an SM covers, using pincs_with_city (new) or fallback CITY_PINCODE_MAP (legacy)
+  function getSmCities(sm) {
+    const cities = new Set();
+    // Primary: use pincs_with_city saved during SM profile update
+    const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
+    pwc.forEach(entry => {
+      const c = (typeof entry === 'object' ? entry.city : String(entry || ''));
+      const mainCity = (c.split(',')[0] || '').trim().toLowerCase();
+      if (mainCity) cities.add(mainCity);
+    });
+    // Fallback: check hardcoded map for plain pincs (legacy profiles without pincs_with_city)
+    const smPins = Array.isArray(sm.pincs) ? sm.pincs : String(sm.pincs || '').split(',').map(p => p.trim()).filter(Boolean);
+    smPins.forEach(p => {
+      const mc = resolveCityFromPincode(p);
+      if (mc) cities.add(mc.toLowerCase());
+    });
+    return [...cities];
   }
 
   async function triggerCityBroadcast(orderId) {
     const { data: order, error: ordErr } = await supabase.from('orders').select('*').eq('id', orderId).single();
     if (ordErr || !order) return { success: false, reason: 'order_not_found' };
-    const city = resolveCityFromPincode(order.pincode);
-    if (!city) return { success: false, reason: 'city_unknown' };
+
+    // Resolve customer city — prefer order.city (set during booking), fallback to pincode map
+    const orderCityRaw = (order.city || resolveCityFromPincode(order.pincode) || '').trim();
+    if (!orderCityRaw) return { success: false, reason: 'city_unknown' };
+    const orderCity = orderCityRaw.toLowerCase();
+
     const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
-    const svcName = (order.service || '').split(' — ')[0].trim().toLowerCase();
-    const cityPins = getCityPincodes(city);
+    const svcName = (order.service || '').split(' ')[0].trim().toLowerCase();
+
     const cityPool = (activeSMs || []).filter(s => {
       if (s.is_online === false) return false;
-      const specMatch = s.spec && (svcName.includes(s.spec.toLowerCase()) || s.spec.toLowerCase().includes(svcName.split(' ')[0]));
+      // Specialization match
+      const specMatch = s.spec && (
+        svcName.includes(s.spec.toLowerCase()) ||
+        s.spec.toLowerCase().includes(svcName)
+      );
       if (!specMatch) return false;
-      const smPins = Array.isArray(s.pincs) ? s.pincs : String(s.pincs || '').split(',').map(p => p.trim()).filter(Boolean);
-      return !smPins.length || smPins.some(p => cityPins.includes(p));
+      // City match: SM must cover the customer's city
+      const smCities = getSmCities(s);
+      if (!smCities.length) return true; // SM with no city data — include as fallback
+      return smCities.some(c => c.includes(orderCity) || orderCity.includes(c));
     });
+
     if (!cityPool.length) return { success: false, reason: 'no_city_sm' };
     const notifiedSMs = cityPool.map(s => s.id);
     await supabase.from('orders').update({
       status: 'city_broadcast',
-      city_broadcast: { city, notifiedSMs, estimates: [], broadcastAt: new Date().toISOString() },
+      city_broadcast: { city: orderCityRaw, notifiedSMs, estimates: [], broadcastAt: new Date().toISOString() },
       smId: null, smName: null,
     }).eq('id', orderId);
     for (const sm of cityPool) {
       await pushSmNotification(sm.id,
-        `�� City Broadcast: Customer needs ${order.service} in ${city}. No local pro — submit your estimate with your travel cost! Job: ${orderId}`
+        City Broadcast: Customer needs  in . No local pro available — submit your estimate with your travel cost! Job: 
       );
     }
-    return { success: true, city, notifiedCount: notifiedSMs.length };
-  }
+    return { success: true, city: orderCityRaw, notifiedCount: notifiedSMs.length };
+  }}
 
   async function submitCityBroadcastEstimate(orderId, smId, smName, travelCost, materialCost, serviceCost) {
     const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
