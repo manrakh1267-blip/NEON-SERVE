@@ -1187,12 +1187,17 @@ button, nav, .nav-item, .mobile-nav-tab,
   }
 
   [data-theme="light"] .mobile-bottom-nav::before {
-    background-color: #F5F0E8 !important;
-    box-shadow: 0 -1px 0 rgba(200, 190, 175, 0.4) !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 -1px 0 rgba(200, 190, 175, 0.35) !important;
+    /* Remove SVG mask — fill full rectangle edge to edge */
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
   }
 
   [data-theme="light"] .mobile-bottom-nav::after {
     border-top-color: transparent !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
   }
 
   [data-theme="light"] .mobile-nav-tab {
@@ -1215,7 +1220,7 @@ button, nav, .nav-item, .mobile-nav-tab,
   [data-theme="light"] .mob-book-circle {
     background: linear-gradient(135deg, #FF6B35, #FF8C5A) !important;
     box-shadow: 0 4px 18px rgba(255, 107, 53, 0.45) !important;
-    border-color: #F5F0E8 !important;
+    border-color: #ffffff !important;
   }
 
   /* Book label text under the button */
