@@ -115,6 +115,15 @@
   border: 1px solid rgba(15, 23, 42, 0.1) !important;
 }
 
+/* Light mode: kill table-wrap border on mobile so the red line doesn't appear */
+@media (max-width: 768px) {
+  [data-theme="light"] .table-wrap {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
 /* Light mode card hover */
 [data-theme="light"] .booking-item:hover,
 [data-theme="light"] .booking-item-compact:hover,

@@ -506,7 +506,7 @@ body {
 
     overflow-y: auto;
 
-    padding: 14px 12px 160px !important; /* generous bottom padding so content clears mobile nav */
+    padding: 14px 12px 90px !important; /* clears bottom nav (~60px) with small gap */
 
     -webkit-overflow-scrolling: touch;
 
