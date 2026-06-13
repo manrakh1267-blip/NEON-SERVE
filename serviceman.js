@@ -2988,7 +2988,7 @@ pinIn.addEventListener('input', async e => {
   }
 });
 
-pinAdd.addEventListener('click', () => {
+pinAdd.addEventListener('click', async () => {
   const val = pinIn.value;
   const area = pinArea.value;
   if (!val || area === 'Unknown Area' || area === 'Detecting…' || !area) {
@@ -2998,21 +2998,78 @@ pinAdd.addEventListener('click', () => {
   if ([...pinList.querySelectorAll('.pf-pin-chip')].some(c => c.dataset.pin === val)) {
     showToast('Pincode already added', 'warn'); return;
   }
-  const span = document.createElement('span');
-  span.className = 'pf-pin-chip';
-  span.dataset.pin = val;
-  span.dataset.city = area; // save city alongside pincode
-  span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
-  pinList.appendChild(span);
-  pinIn.value = '';
-  pinArea.value = '';
+
+  // Disable button and show saving state
   pinAdd.disabled = true;
+  pinAdd.textContent = '…';
+
+  try {
+    // Build updated arrays from current chips + new entry
+    const currentPincs = [...pinList.querySelectorAll('.pf-pin-chip')].map(c => c.dataset.pin);
+    const currentPWC   = [...pinList.querySelectorAll('.pf-pin-chip')].map(c => ({ pin: c.dataset.pin, city: c.dataset.city || '' }));
+    const newPincs     = [...currentPincs, val];
+    const newPWC       = [...currentPWC, { pin: val, city: area }];
+
+    if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
+      const ok = await NSStore.updateServiceman(SM.id, { pincs: newPincs, pincs_with_city: newPWC });
+      if (!ok) throw new Error('DB rejected');
+    }
+
+    // Add chip to UI only after successful save
+    const span = document.createElement('span');
+    span.className = 'pf-pin-chip';
+    span.dataset.pin = val;
+    span.dataset.city = area;
+    span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
+    pinList.appendChild(span);
+
+    // Update in-memory SM state
+    SM.pincs = newPincs;
+    SM.pincs_with_city = newPWC;
+
+    pinIn.value = '';
+    pinArea.value = '';
+    showToast('✅ Pincode added', 'success');
+  } catch (err) {
+    console.error('Failed to add pincode:', err);
+    showToast('❌ Failed to save pincode — try again', 'error');
+  }
+
+  pinAdd.textContent = 'Add';
+  pinAdd.disabled = false;
 });
 
-// Remove pincode
-pinList.addEventListener('click', e => {
-  if (e.target.classList.contains('rm-pin')) {
-    e.target.parentElement.remove();
+// Remove pincode — immediately sync to Supabase
+pinList.addEventListener('click', async e => {
+  if (!e.target.classList.contains('rm-pin')) return;
+  const chip = e.target.parentElement;
+  const removedPin = chip.dataset.pin;
+
+  // Optimistically remove from UI
+  chip.remove();
+
+  // Build updated arrays without the removed pin
+  const newPincs = [...pinList.querySelectorAll('.pf-pin-chip')].map(c => c.dataset.pin);
+  const newPWC   = [...pinList.querySelectorAll('.pf-pin-chip')].map(c => ({ pin: c.dataset.pin, city: c.dataset.city || '' }));
+
+  try {
+    if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
+      const ok = await NSStore.updateServiceman(SM.id, { pincs: newPincs, pincs_with_city: newPWC });
+      if (!ok) throw new Error('DB rejected');
+    }
+    SM.pincs = newPincs;
+    SM.pincs_with_city = newPWC;
+    showToast('Pincode removed', 'success');
+  } catch (err) {
+    console.error('Failed to remove pincode:', err);
+    // Re-add chip to UI if save failed
+    const span = document.createElement('span');
+    span.className = 'pf-pin-chip';
+    span.dataset.pin = removedPin;
+    span.dataset.city = chip.dataset.city || '';
+    span.innerHTML = `${removedPin} — ${chip.dataset.city || ''} <button type="button" class="rm-pin">✕</button>`;
+    pinList.appendChild(span);
+    showToast('❌ Failed to remove — try again', 'error');
   }
 });
 
