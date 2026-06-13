@@ -2892,6 +2892,11 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   const slots = [...document.querySelectorAll('#pf-slots-grid input[type="checkbox"]:checked')].map(cb => cb.value);
 
   const pincs = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => c.dataset.pin);
+  // Also save city alongside each pincode for Tier 6 city-broadcast matching
+  const pincsWithCity = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => ({
+    pin: c.dataset.pin,
+    city: c.dataset.city || ''
+  }));
   const skills = document.getElementById('pf-skills')?.value?.trim() || '';
   const exp    = document.getElementById('pf-exp')?.value?.trim()    || '';
   const rate   = document.getElementById('pf-rate')?.value?.trim()   || '';
@@ -2900,7 +2905,7 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   try {
     // ── Save to Supabase ──
     if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
-      const updates = { spec, slots, pincs };
+      const updates = { spec, slots, pincs, pincs_with_city: pincsWithCity };
       if (skills) updates.skills = skills;
       if (exp)    updates.experience = exp;
       if (rate)   updates.hourlyRate = rate;
@@ -2914,6 +2919,7 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
     SM.spec  = spec;
     SM.slots = slots;
     SM.pincs = pincs;
+    SM.pincs_with_city = pincsWithCity;
 
     // Update localStorage session cache
     try {
@@ -2921,6 +2927,7 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
       parsed.spec  = spec;
       parsed.slots = slots;
       parsed.pincs = pincs;
+      parsed.pincs_with_city = pincsWithCity;
       localStorage.setItem('ns_sm_user', JSON.stringify(parsed));
     } catch(err) {}
 
@@ -2945,26 +2952,48 @@ const pinArea = document.getElementById('pf-pin-area');
 const pinAdd = document.getElementById('pf-pin-add');
 const pinList = document.getElementById('pf-pincodes-list');
 
-pinIn.addEventListener('input', e => {
+// Auto-fetch city from pincode API
+async function fetchCityForPin(val) {
+  // 1. Local fallback first
+  if (SM_PINDATA[val]) return SM_PINDATA[val];
+  // 2. India Post API
+  try {
+    const r = await fetch(`https://api.postalpincode.in/pincode/${val}`);
+    const data = await r.json();
+    if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
+      const po = data[0].PostOffice[0];
+      return (po.District || po.Division || po.Name) + ', ' + po.State;
+    }
+  } catch (e) {}
+  return null;
+}
+
+pinIn.addEventListener('input', async e => {
   const val = e.target.value.replace(/\D/g, '');
   e.target.value = val;
+  pinArea.value = '';
+  pinAdd.disabled = true;
+
   if (val.length === 6) {
-    if (SM_PINDATA[val]) {
-      pinArea.value = SM_PINDATA[val];
+    pinArea.value = 'Detecting…';
+    const city = await fetchCityForPin(val);
+    if (pinIn.value !== val) return; // input changed while fetching
+    if (city) {
+      pinArea.value = city;
       pinAdd.disabled = false;
     } else {
       pinArea.value = 'Unknown Area';
       pinAdd.disabled = true;
     }
-  } else {
-    pinArea.value = '';
-    pinAdd.disabled = true;
   }
 });
 
 pinAdd.addEventListener('click', () => {
   const val = pinIn.value;
   const area = pinArea.value;
+  if (!val || area === 'Unknown Area' || area === 'Detecting…' || !area) {
+    showToast('Enter a valid 6-digit pincode first', 'error'); return;
+  }
   // avoid duplicates
   if ([...pinList.querySelectorAll('.pf-pin-chip')].some(c => c.dataset.pin === val)) {
     showToast('Pincode already added', 'warn'); return;
@@ -2972,6 +3001,7 @@ pinAdd.addEventListener('click', () => {
   const span = document.createElement('span');
   span.className = 'pf-pin-chip';
   span.dataset.pin = val;
+  span.dataset.city = area; // save city alongside pincode
   span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
   pinList.appendChild(span);
   pinIn.value = '';
