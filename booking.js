@@ -867,10 +867,11 @@ pinInput.addEventListener('input', e => {
   // Reset
   pinArea.className = 'pincode-area';
   pinLabel.textContent = 'Enter pincode to detect area';
-  document.getElementById('bk-city').value = '';
+  const _cityEl  = document.getElementById('bk-city');
+  const _stateEl = document.getElementById('bk-state');
+  if (_cityEl)  { _cityEl.value  = ''; _cityEl.disabled  = true; _cityEl.style.opacity  = '0.6'; _cityEl.style.cursor = 'not-allowed'; }
+  if (_stateEl) { _stateEl.value = ''; _stateEl.disabled = true; _stateEl.style.opacity = '0.6'; _stateEl.style.cursor = 'not-allowed'; }
   CS.city = '';
-  const sEl = document.getElementById('bk-state');
-  if (sEl) sEl.value = '';
   CS.state = '';
   checkS3(); updatePill();
 
@@ -888,6 +889,10 @@ pinInput.addEventListener('input', e => {
       if (pinInput.value !== val) return;
 
       if (geoData) {
+        const cityEl  = document.getElementById('bk-city');
+        const stateEl = document.getElementById('bk-state');
+        if (cityEl)  { cityEl.value  = geoData.city;  cityEl.disabled  = false; cityEl.style.opacity  = '1'; cityEl.style.cursor = ''; }
+        if (stateEl) { stateEl.value = geoData.state; stateEl.disabled = false; stateEl.style.opacity = '1'; stateEl.style.cursor = ''; }
         document.getElementById('bk-city').value = geoData.city;
         CS.city = geoData.city;
         const stateInput = document.getElementById('bk-state');
@@ -896,7 +901,11 @@ pinInput.addEventListener('input', e => {
 
         renderPincodeUI(val, zoneInfo, geoData.city, geoData.state, geoData.area);
       } else {
-        // Validation failed or invalid PIN
+        // Validation failed or invalid PIN — lock fields again
+        const cityEl  = document.getElementById('bk-city');
+        const stateEl = document.getElementById('bk-state');
+        if (cityEl)  { cityEl.disabled  = true; cityEl.style.opacity  = '0.6'; cityEl.style.cursor = 'not-allowed'; }
+        if (stateEl) { stateEl.disabled = true; stateEl.style.opacity = '0.6'; stateEl.style.cursor = 'not-allowed'; }
         pinArea.className = 'pincode-area error';
         pinLabel.textContent = '✖ Invalid PIN code — please check and try again';
         CS.city = ''; CS.state = '';

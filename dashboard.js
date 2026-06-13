@@ -249,7 +249,7 @@ function refreshDashboardViews() {
   if (upcomingList) {
     const activeItems = BOOKINGS.filter(b => b.status !== 'completed' && b.status !== 'cancelled');
     if (activeItems.length === 0) {
-      upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No active bookings. Book a service! 🎉</p>';
+      upcomingList.innerHTML = '<p style="color:var(--text-muted);font-size:.875rem;padding:8px 0">No active bookings. Book a service!</p>';
     } else {
       upcomingList.innerHTML = activeItems.map(b => bookingItemHTML(b)).join('');
     }

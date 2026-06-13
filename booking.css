@@ -1206,7 +1206,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 /* Only show circles in strip, no labels */
 .bk-step-strip .step-item { flex-shrink: 0; gap: 0; }
 .bk-step-strip .step-label { display: none !important; }
-.bk-step-strip .step-line { width: 30px !important; flex-shrink: 0 !important; margin-bottom: 0 !important; }
+.bk-step-strip .step-line { width: 50px !important; flex-shrink: 0 !important; margin-bottom: 0 !important; }
 .bk-step-strip .step-circle { width: 28px; height: 28px; font-size: .72rem; }
 
 @media(max-width:900px){
