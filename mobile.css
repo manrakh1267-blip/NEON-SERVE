@@ -518,12 +518,12 @@ body {
   .mobile-bottom-nav {
     position: fixed !important;
     bottom: 0 !important; left: 0 !important; right: 0 !important;
-    height: calc(var(--mob-nav-h) + var(--safe-bottom));
-    padding-bottom: var(--safe-bottom);
+    height: var(--mob-nav-h);
+    padding-bottom: 0;
     background: transparent;
     border-top: none;
     display: flex !important;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-around;
     z-index: 400;
     overflow: visible !important;
