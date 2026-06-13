@@ -13,6 +13,9 @@
     (function(){
       var t = localStorage.getItem('ns-theme') || 'dark';
       document.documentElement.setAttribute('data-theme', t);
+      /* Update theme-color meta so Android system nav bar matches */
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', t === 'light' ? '#F5F0E8' : '#050810');
     })();
   </script>
 

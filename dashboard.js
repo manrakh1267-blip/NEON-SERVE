@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* ============================================================
    NEONSERVE — DASHBOARD JS
    ============================================================ */
@@ -540,7 +540,18 @@ function renderBookingsTable(filter) {
 
   // Row click â†’ open detail modal
   tbody.querySelectorAll('.booking-row').forEach(row => {
-    row.addEventListener('click', () => openBookingDetail(row.dataset.id));
+    row.addEventListener('click', () => {
+      if (window.innerWidth <= 768) {
+        if (!row.classList.contains('mob-expanded')) {
+          tbody.querySelectorAll('.booking-row.mob-expanded').forEach(r => r.classList.remove('mob-expanded'));
+          row.classList.add('mob-expanded');
+        } else {
+          openBookingDetail(row.dataset.id);
+        }
+      } else {
+        openBookingDetail(row.dataset.id);
+      }
+    });
   });
 }
 
@@ -1615,6 +1626,9 @@ function updateThemeIcon() {
   dashThemeBtn.innerHTML = isDark
     ? `<svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>`
     : `<svg viewBox="0 0 20 20" fill="currentColor" width="18"><circle cx="10" cy="10" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5"><line x1="10" y1="1" x2="10" y2="3"/><line x1="10" y1="17" x2="10" y2="19"/><line x1="1" y1="10" x2="3" y2="10"/><line x1="17" y1="10" x2="19" y2="10"/><line x1="3.5" y1="3.5" x2="5" y2="5"/><line x1="15" y1="15" x2="16.5" y2="16.5"/><line x1="16.5" y1="3.5" x2="15" y2="5"/><line x1="5" y1="15" x2="3.5" y2="16.5"/></g></svg>`;
+  // Sync Android system nav bar color with current theme
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute('content', isDark ? '#050810' : '#F5F0E8');
 }
 
 /* ── 9. LOGOUT ── */
