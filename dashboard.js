@@ -751,10 +751,16 @@ function openBookingDetail(id) {
       estsHtml = `<div style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:10px 0;">⏳ Waiting for professionals to submit estimates…</div>`;
     } else {
       estsHtml = estimates.map((est, index) => {
+        const travel = Number(est.travel) || 0;
+        const material = Number(est.material) || 0;
+        const service = Number(est.service) || 0;
+        const total = Number(est.total) || (travel + material + service);
+        const pct = (v) => Math.round((v / (total || 1)) * 100) || 0;
+
         const actionHtml = est.counterStatus === 'pending'
           ? `<div style="font-size:0.75rem;color:var(--amber);margin-top:6px;font-weight:600;text-align:center;">⏳ Awaiting response to counter-offer ₹${est.counterOffer}...</div>`
           : `
-            <div style="display:flex;gap:8px;margin-top:8px;">
+            <div style="display:flex;gap:8px;margin-top:12px;">
               <button onclick="acceptCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
                 style="flex:1.2;padding:8px;border-radius:8px;background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.35);color:var(--green);font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s"
                 onmouseover="this.style.background='rgba(0,255,136,0.22)'" onmouseout="this.style.background='rgba(0,255,136,0.12)'">
@@ -768,14 +774,48 @@ function openBookingDetail(id) {
             </div>
           `;
         return `
-          <div style="margin-bottom:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(0,245,255,0.15)">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <span style="font-weight:700;color:var(--text-primary)">👤 Service Professional ${index + 1}: ${est.smName || est.smId}</span>
-              <span style="font-weight:800;color:var(--cyan);font-size:1.1rem">₹${est.total}</span>
+          <div style="margin-bottom:12px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.02);border:1.5px solid rgba(0,245,255,0.2)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <span style="font-weight:700;color:var(--text-primary)">👤 Pro: ${est.smName || est.smId}</span>
+              <span style="font-weight:800;color:var(--cyan);font-size:1.25rem">₹${total}</span>
             </div>
-            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px">
-              Travel: ₹${est.travel || 0} | Material: ₹${est.material || 0} | Service: ₹${est.service || 0}
+            
+            <!-- Travel cost row -->
+            <div style="margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px">
+                <span style="color:var(--text-muted)">🚗 Travel Charge</span>
+                <span style="font-weight:600;color:var(--text-primary)">₹${travel}</span>
+              </div>
+              <div style="height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
+                <div style="height:100%;width:${pct(travel)}%;background:rgba(0,245,255,.6);border-radius:99px;"></div>
+              </div>
             </div>
+
+            <!-- Material cost row -->
+            <div style="margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px">
+                <span style="color:var(--text-muted)">🔩 Material Cost</span>
+                <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
+              </div>
+              <div style="height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
+                <div style="height:100%;width:${pct(material)}%;background:rgba(255,179,71,.7);border-radius:99px;"></div>
+              </div>
+            </div>
+
+            <!-- Service cost row -->
+            <div style="margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px">
+                <span style="color:var(--text-muted)">
+                  🛠 Service Fee
+                  ${est.counterStatus === 'accepted' ? `<span style="margin-left: 6px; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; background: rgba(0, 255, 136, 0.2); color: var(--green); border: 1px solid rgba(0, 255, 136, 0.45); display: inline-block; vertical-align: middle;">Bargain Applied</span>` : ''}
+                </span>
+                <span style="font-weight:600;color:${est.counterStatus === 'accepted' ? 'var(--green)' : 'var(--text-primary)'}">₹${service}</span>
+              </div>
+              <div style="height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
+                <div style="height:100%;width:${pct(service)}%;background:${est.counterStatus === 'accepted' ? 'var(--green)' : 'rgba(0,255,136,.7)'};border-radius:99px;"></div>
+              </div>
+            </div>
+
             ${actionHtml}
           </div>
         `;
@@ -942,6 +982,9 @@ function openBookingDetail(id) {
     extraActions.innerHTML = `
       <div style="margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.25);font-size:.82rem;text-align:center">
         ⏳ Waiting for your pro to mark <strong>Arrived at home</strong>. You will be asked to confirm arrival.
+        <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,77,77,0.1);border:1px dashed rgba(255,77,77,0.3);color:#ff6b6b;font-size:0.75rem;font-weight:700;">
+          ⚠️ Cancellation charge applied: travel cost + 50% service fee
+        </div>
       </div>`;
   } else if (b.status === 'awaiting_arrival_confirm' || b.status === 'arrival_disputed') {
     extraActions.style.display = 'block';
@@ -1291,31 +1334,101 @@ window.acceptCityBroadcastEstimateWrapper = async function(orderId, smId) {
 };
 
 window.bargainCityBroadcastEstimateWrapper = async function(orderId, smId, currentSvc) {
-  const input = prompt(`Enter your counter offer for the service fee (Current: ₹${currentSvc}):`);
-  if (!input) return;
-  const num = parseInt(input);
-  if (isNaN(num) || num <= 0) {
-    alert('Please enter a valid counter offer amount.');
-    return;
-  }
-  try {
-    if (typeof NSStore !== 'undefined' && NSStore.submitCityBroadcastBargain) {
-      await NSStore.submitCityBroadcastBargain(orderId, smId, num);
-      showToast('Counter offer sent to professional!', 'success');
-      // Update local state to show bargain offer in open detail modal
-      const b = BOOKINGS.find(x => x.id === orderId);
-      if (b && b.city_broadcast && Array.isArray(b.city_broadcast.estimates)) {
-        const est = b.city_broadcast.estimates.find(e => String(e.smId).toLowerCase() === String(smId).toLowerCase());
-        if (est) {
-          est.counterOffer = num;
-          est.counterStatus = 'pending';
-        }
+  const booking = BOOKINGS.find(x => x.id === orderId);
+  if (!booking) return;
+  const cb = booking.city_broadcast || {};
+  const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
+  const est = estimates.find(e => String(e.smId).toLowerCase() === String(smId).toLowerCase());
+  if (!est) return;
+
+  const travel = Number(est.travel) || 0;
+  const material = Number(est.material) || 0;
+  const originalService = Number(est.service) || 0;
+  const ceiling = originalService;
+
+  const backdrop = document.getElementById('bargain-backdrop');
+  const input = document.getElementById('bargain-input');
+  const travelVal = document.getElementById('bargain-travel-val');
+  const materialVal = document.getElementById('bargain-material-val');
+  const refLabel = document.getElementById('bargain-ref-label');
+  const refVal = document.getElementById('bargain-ref-val');
+  const limitHint = document.getElementById('bargain-limit-hint');
+  const desc = document.getElementById('bargain-description');
+  
+  const confirmBtn = document.getElementById('bargain-btn-confirm');
+  const cancelBtn = document.getElementById('bargain-btn-cancel');
+
+  if (!backdrop || !input || !travelVal || !materialVal || !refLabel || !refVal || !confirmBtn || !cancelBtn) return;
+
+  travelVal.textContent = `₹${travel}`;
+  materialVal.textContent = `₹${material}`;
+  
+  desc.textContent = "Bargain on the service fee only. Travel and material charges are fixed.";
+  refLabel.textContent = "Original Service Fee";
+  refVal.textContent = `₹${originalService}`;
+  limitHint.textContent = `Your offer must be less than ₹${ceiling}`;
+  input.max = ceiling - 1;
+  
+  input.value = "";
+  input.placeholder = Math.round(ceiling * 0.9);
+  
+  backdrop.hidden = false;
+  document.body.style.overflow = 'hidden';
+
+  return new Promise((resolve) => {
+    const cleanup = () => {
+      confirmBtn.removeEventListener('click', onConfirm);
+      cancelBtn.removeEventListener('click', onCancel);
+      backdrop.hidden = true;
+      document.body.style.overflow = '';
+    };
+
+    const onConfirm = async () => {
+      const amtStr = input.value.trim();
+      if (!amtStr) {
+        showToast('Please enter an offer.', 'error');
+        return;
       }
-      refreshOpenBookingDetailIfNeeded();
-    }
-  } catch (e) {
-    showToast('Bargain failed: ' + e.message, 'error');
-  }
+      const amt = parseInt(amtStr, 10);
+      if (isNaN(amt) || amt <= 0) {
+        showToast('Please enter a valid service fee.', 'error');
+        return;
+      }
+      if (Number.isFinite(ceiling) && amt >= ceiling) {
+        showToast(`Service fee must be less than ₹${ceiling}.`, 'error');
+        return;
+      }
+      
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Submitting...';
+      try {
+        const estTotal = travel + material + amt;
+        if (typeof NSStore !== 'undefined' && NSStore.submitCityBroadcastBargain) {
+          await NSStore.submitCityBroadcastBargain(orderId, smId, amt);
+          showToast(`Service fee counter-offer ₹${amt} sent to pro (estimated total ₹${estTotal}).`, 'success');
+          
+          est.counterOffer = amt;
+          est.counterStatus = 'pending';
+          refreshOpenBookingDetailIfNeeded();
+        }
+        cleanup();
+        resolve(true);
+      } catch (e) {
+        showToast('Failed to submit offer: ' + e.message, 'error');
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Submit Offer';
+      }
+    };
+
+    const onCancel = () => {
+      cleanup();
+      resolve(false);
+    };
+
+    confirmBtn.addEventListener('click', onConfirm);
+    cancelBtn.addEventListener('click', onCancel);
+  });
 };
 
 window.confirmCustomerArrival = async function(id, arrived) {
