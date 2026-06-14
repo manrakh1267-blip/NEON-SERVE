@@ -577,11 +577,13 @@ function openBookingDetail(id) {
   ].includes(b.status);
   const techDisplay = smRevealed
     ? b.tech
-    : b.status === 'pending'
-      ? '🔍 Finding a professional…'
-      : b.status === 'city_broadcast'
-        ? '📡 Broadcasting to City'
-        : '⏳ Awaiting acceptance';
+    : b.status === 'cancelled'
+      ? (b.tech && b.tech !== 'Pending' ? b.tech : '—')
+      : b.status === 'pending'
+        ? '🔍 Finding a professional…'
+        : b.status === 'city_broadcast'
+          ? '📡 Broadcasting to City'
+          : '⏳ Awaiting acceptance';
 
   const _bdIconEl = document.getElementById('bd-icon');
   if (_bdIconEl) {

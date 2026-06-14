@@ -202,8 +202,10 @@
 [data-theme="light"] .bookings-table tbody tr {
   background: #ffffff !important;
 }
-[data-theme="light"] .bookings-table tbody tr:hover {
-  background: #EDE8DF !important;
+@media (hover: hover) {
+  [data-theme="light"] .bookings-table tbody tr:hover {
+    background: #EDE8DF !important;
+  }
 }
 [data-theme="light"] .bookings-table td {
   border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
@@ -1270,7 +1272,9 @@ input,select,textarea{font-family:inherit;}
 
 .bookings-table tbody tr{transition:background var(--t);}
 
-.bookings-table tbody tr:hover{background:rgba(255,255,255,.03);}
+@media (hover: hover) {
+  .bookings-table tbody tr:hover{background:rgba(255,255,255,.03);}
+}
 
 .service-cell{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;}
 
@@ -1646,7 +1650,9 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
 .action-view-hint{font-size:.75rem;color:var(--text-muted);font-weight:500;white-space:nowrap;}
 
-.booking-row:hover .action-view-hint{color:var(--cyan);}
+@media (hover: hover) {
+  .booking-row:hover .action-view-hint{color:var(--cyan);}
+}
 
 
 
