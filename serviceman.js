@@ -3982,7 +3982,7 @@ document.addEventListener('click', (e) => {
     btn.addEventListener('click', showHostelSection);
   });
 
-  // Load SM hostel unlock status from DB on boot
+  // Load SM hostel & profile status from DB on boot
   async function syncHostelStatus() {
     try {
       if (!SM.id || typeof NSStore === 'undefined') return;
@@ -3990,12 +3990,48 @@ document.addEventListener('click', (e) => {
       if (smData) {
         SM.hostelUnlocked = smData.hostel_unlocked || false;
         SM.hostelUnlockStatus = smData.hostel_unlock_status || 'none';
+        SM.pgUnlocked = smData.pg_unlocked || false;
+        SM.pgUnlockStatus = smData.pg_unlock_status || 'none';
+        
+        if (smData.pincs) SM.pincs = smData.pincs;
+        if (smData.slots) SM.slots = smData.slots;
+        if (smData.spec) SM.spec = smData.spec;
+        
         const stored = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
         stored.hostelUnlocked = SM.hostelUnlocked;
         stored.hostelUnlockStatus = SM.hostelUnlockStatus;
+        stored.pgUnlocked = SM.pgUnlocked;
+        stored.pgUnlockStatus = SM.pgUnlockStatus;
+        stored.pincs = SM.pincs;
+        stored.slots = SM.slots;
+        stored.spec = SM.spec;
         localStorage.setItem('ns_sm_user', JSON.stringify(stored));
+
+        // Re-render the pincodes list in UI if it exists
+        const pinList = document.getElementById('pf-pincodes-list');
+        if (pinList && SM.pincs && SM.pincs.length > 0) {
+          pinList.innerHTML = '';
+          SM.pincs.forEach(val => {
+            const area = (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) ? SM_PINDATA[val] : 'Designated Area';
+            const span = document.createElement('span');
+            span.className = 'pf-pin-chip';
+            span.dataset.pin = val;
+            span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
+            pinList.appendChild(span);
+          });
+        }
+
+        // Re-check slot checkboxes if slots grid exists
+        const slotsGrid = document.getElementById('pf-slots-grid');
+        if (slotsGrid && SM.slots && SM.slots.length > 0) {
+          slotsGrid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = SM.slots.includes(cb.value);
+          });
+        }
       }
-    } catch(e) {}
+    } catch(e) {
+      console.error('Failed to sync profile and hostel status:', e);
+    }
   }
   syncHostelStatus();
 })();
