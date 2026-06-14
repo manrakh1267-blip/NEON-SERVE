@@ -282,6 +282,14 @@ function goToStep(target, dir = 'forward') {
 
   }
 
+  if (String(target) === '2') {
+    // Ensure service grid is rendered when navigating to step 2
+    setTimeout(() => {
+      DOM.svGrid = document.getElementById('service-grid');
+      renderServiceGrid();
+    }, 50);
+  }
+
   if (String(target) === '4') {
     setTimeout(() => {
       renderMockCal();
@@ -414,55 +422,221 @@ document.querySelectorAll('.btype-card').forEach(card => {
 document.getElementById('s0-next').addEventListener('click', () => goToStep(2));
 
 function renderServiceGrid() {
-  if (!window.NS_SERVICES || !window.NS_SERVICES.length) {
-    setTimeout(renderServiceGrid, 300);
+  // Debug: Check if DOM element exists
+  if (!DOM.svGrid) {
+    console.error('[NeonServe] service-grid element not found');
+    DOM.svGrid = document.getElementById('service-grid');
+    if (!DOM.svGrid) {
+      console.error('[NeonServe] Still cannot find service-grid element');
+      return;
+    }
+  }
+
+  // Debug: Check if NS_SERVICES is loaded
+  if (!window.NS_SERVICES) {
+    console.error('[NeonServe] NS_SERVICES not defined');
+    DOM.svGrid.innerHTML = '<div style="padding:20px;text-align:center;color:red;">Loading services... Please wait.</div>';
+    setTimeout(renderServiceGrid, 500);
     return;
   }
 
-  if (DOM.svGrid && DOM.svGrid.children.length > 0) return; // already rendered
+  if (!window.NS_SERVICES.length) {
+    console.warn('[NeonServe] NS_SERVICES is empty, retrying...');
+    DOM.svGrid.innerHTML = '<div style="padding:20px;text-align:center;color:orange;">Loading services... Please wait.</div>';
+    setTimeout(renderServiceGrid, 500);
+    return;
+  }
 
-  DOM.svGrid.innerHTML = window.NS_SERVICES.map(s => {
-  const issues = window.NS_RATE_CARD_ISSUES[s.name] || [];
-  const issueHtml = issues.map(iss => {
-    return '<div class="svc-issue-item" data-iid="' + iss.id + '" data-price="' + iss.defaultPrice + '" data-title="' + iss.title + '"><span class="issue-title">' + iss.title + '</span></div>';
-  }).join('');
+  // Check if already rendered
+  if (DOM.svGrid.children.length > 0) return;
 
-  const iconContent = s.image
-    ? `<img src="${s.image}" alt="${s.name}" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" />`
-    : s.icon;
-  const iconStyle = s.image
-    ? `style="background:transparent;border:none;padding:0;overflow:hidden;"`
-    : '';
+  console.log('[NeonServe] Rendering service grid with', window.NS_SERVICES.length, 'services');
 
-  return `
+  try {
+    DOM.svGrid.innerHTML = window.NS_SERVICES.map(s => {
+      const issues = window.NS_RATE_CARD_ISSUES[s.name] || [];
+      const issueHtml = issues.map(iss => {
+        return '<div class="svc-issue-item" data-iid="' + iss.id + '" data-price="' + iss.defaultPrice + '" data-title="' + iss.title + '"><span class="issue-title">' + iss.title + '</span></div>';
+      }).join('');
 
-  <div class="svc-card toggle-card" data-sid="${s.id}">
+      // Use emoji icon as fallback if image fails
+      const iconContent = s.image
+        ? `<img src="${s.image}" alt="${s.name}" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span style="display:none;font-size:2rem;">${s.icon}</span>`
+        : `<span style="font-size:2rem;">${s.icon}</span>`;
+      const iconStyle = s.image
+        ? `style="background:transparent;border:none;padding:0;overflow:hidden;"`
+        : '';
 
-    <div class="svc-card-inner">
+      return `
 
-      <div class="svc-check">\u2713</div>
+      <div class="svc-card toggle-card" data-sid="${s.id}">
 
-      <div class="svc-icon" ${iconStyle}>${iconContent}</div>
+        <div class="svc-card-inner">
 
-      <div class="svc-name">${s.name}</div>
+          <div class="svc-check">\u2713</div>
 
-      <div class="svc-desc">${s.desc}</div>
+          <div class="svc-icon" ${iconStyle}>${iconContent}</div>
 
-    </div>
+          <div class="svc-name">${s.name}</div>
 
-    <div class="svc-issues-drawer">
+          <div class="svc-desc">${s.desc}</div>
 
-      <div class="svc-issues-t">Select your issue:</div>
+        </div>
 
-      ${issueHtml}
+        <div class="svc-issues-drawer">
 
-    </div>
+          <div class="svc-issues-t">Select your issue:</div>
 
-  </div>`;
+          ${issueHtml}
 
-}).join('');
+        </div>
+
+      </div>`;
+
+    }).join('');
+  } catch (e) {
+    console.error('[NeonServe] Error rendering service grid:', e);
+    DOM.svGrid.innerHTML = '<div style="padding:20px;text-align:center;color:red;">Error loading services. Please refresh the page.</div>';
+  }
 }
+
+// Initial render attempt
 renderServiceGrid();
+
+// Fallback: Force render after DOM is fully loaded
+document.addEventListener('DOMContentLoaded', () => {
+  DOM.svGrid = document.getElementById('service-grid');
+  setTimeout(renderServiceGrid, 100);
+});
+
+// Additional fallback: Force render after window load (handles all resources)
+window.addEventListener('load', () => {
+  DOM.svGrid = document.getElementById('service-grid');
+  setTimeout(renderServiceGrid, 200);
+});
+
+// Diagnostic: Log when scripts load
+console.log('[NeonServe] booking.js loaded');
+console.log('[NeonServe] NS_SERVICES available:', typeof window.NS_SERVICES !== 'undefined');
+console.log('[NeonServe] NS_SERVICES length:', window.NS_SERVICES ? window.NS_SERVICES.length : 'N/A');
+console.log('[NeonServe] service-grid element:', document.getElementById('service-grid'));
+
+// Fallback: If NS_SERVICES not loaded from ns-store.js, define it here
+if (!window.NS_SERVICES) {
+  console.warn('[NeonServe] NS_SERVICES not loaded, using fallback data');
+  window.NS_SERVICES = [
+    { id:'elec',  name:'Electrical',   desc:'Wiring, switchboards, MCB, fans',     icon:'⚡', image:'assets/icons/electrical.png', price:599,  spec:'Electrical'   },
+    { id:'plum',  name:'Plumbing',     desc:'Pipe leaks, taps, motors, tanks',     icon:'🔧', image:'assets/icons/plumbing.png', price:499,  spec:'Plumbing'     },
+    { id:'ac',    name:'AC Servicing', desc:'Gas refill, filter cleaning, repair', icon:'❄️', image:'assets/icons/ac-service.png', price:899,  spec:'AC Servicing' },
+    { id:'carp',  name:'Carpentry',    desc:'Doors, locks, hinges, furniture',     icon:'🪵', image:'assets/icons/carpentry.png', price:699,  spec:'Carpentry'    },
+    { id:'clean', name:'Deep Cleaning',desc:'Full home, kitchen, bathroom',        icon:'✨', image:'assets/icons/deep-cleaning.png', price:1499, spec:'Deep Cleaning'     },
+    { id:'ref',   name:'Refrigerator Repair', desc:'Cooling issue, gas refill, compressor', icon:'🧊', image:'assets/icons/refrigerator.png', price:400, spec:'Refrigerator Repair' },
+    { id:'gey',   name:'Geyser Repair', desc:'Not heating, leakage, thermostat', icon:'🚿', image:'assets/icons/geyser.png', price:400, spec:'Geyser Repair' },
+    { id:'ro',    name:'Water Purifier Repair', desc:'Filter change, RO service, leak', icon:'💧', image:'assets/icons/water-purifier.png', price:450, spec:'Water Purifier Repair' },
+    { id:'wash',  name:'Washing Machine Repair', desc:'Not spinning, motor, drum issue', icon:'🫧', image:'assets/icons/washing-machine.png', price:400, spec:'Washing Machine Repair' },
+    { id:'move',  name:'Residential Relocation', desc:'Home shifting, mini trucks, labor', icon:'🚚', image:'assets/icons/relocation.png', price:1000, spec:'Relocation' },
+    { id:'solar', name:'Solar',        desc:'Rooftop panels, invertor, repair',    icon:'☀️', image:'assets/icons/solar.png', price:1899, spec:'Solar' },
+    { id:'pump',  name:'Water Pump',   desc:'Motor repair, winding, borewell check',icon:'🚜', image:'assets/icons/pump.png', price:699,  spec:'Water Pump' },
+  ];
+}
+
+// Fallback: If NS_RATE_CARD_ISSUES not loaded, define it here
+if (!window.NS_RATE_CARD_ISSUES) {
+  console.warn('[NeonServe] NS_RATE_CARD_ISSUES not loaded, using fallback data');
+  window.NS_RATE_CARD_ISSUES = {
+    'Electrical': [
+      { id: 'elec_1',  title: 'Ceiling Fan Installation',        priceRange: '₹300 – ₹450',  defaultPrice: 375,  remark: 'Customer fan + basic wiring' },
+      { id: 'elec_2',  title: 'Ceiling Fan Repair / Speed Fix',  priceRange: '₹200 – ₹350',  defaultPrice: 275,  remark: 'Capacitor, bearing, wiring check' },
+      { id: 'elec_3',  title: 'Wall Fan / Exhaust Fan Fitting',  priceRange: '₹250 – ₹400',  defaultPrice: 325,  remark: 'Customer provided' },
+      { id: 'elec_4',  title: 'Tube Light / LED Light Fitting',  priceRange: '₹120 – ₹200 per light', defaultPrice: 160, remark: 'Simple point + fitting' },
+      { id: 'elec_5',  title: 'Fancy Light / Chandelier Fitting',priceRange: '₹350 – ₹700',  defaultPrice: 525,  remark: 'Size & height dependent' },
+      { id: 'elec_6',  title: 'Switch / Socket Replacement',     priceRange: '₹80 – ₹150 per piece', defaultPrice: 115, remark: '5A or 15A normal switch' },
+      { id: 'elec_7',  title: 'New Switch Board Installation',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: '4–8 switches (board by customer)' },
+      { id: 'elec_8',  title: 'Power Point (15A) Installation',  priceRange: '₹350 – ₹550',  defaultPrice: 450,  remark: 'For AC, geyser, fridge etc.' },
+      { id: 'elec_9',  title: 'Fault Finding + Repair',          priceRange: '₹250 – ₹500',  defaultPrice: 375,  remark: 'Per visit (fixed within 1 hour)' },
+      { id: 'elec_10', title: 'Full Room Wiring (new points)',   priceRange: '₹900 – ₹1800 per room', defaultPrice: 1350, remark: '4–6 points, labour only' },
+      { id: 'elec_11', title: 'Inverter / Battery Connection',   priceRange: '₹600 – ₹1200', defaultPrice: 900,  remark: 'Connection & testing' },
+      { id: 'elec_12', title: 'MCB / Main Switch Change',        priceRange: '₹350 – ₹650',  defaultPrice: 500,  remark: 'Customer MCB provided' },
+      { id: 'elec_13', title: 'Geyser / AC Wiring & Point',     priceRange: '₹500 – ₹900',  defaultPrice: 700,  remark: 'Heavy duty labour only' },
+      { id: 'elec_14', title: 'Motor / Pump Connection',         priceRange: '₹400 – ₹750',  defaultPrice: 575,  remark: 'Connection, testing & safety check' },
+    ],
+    'Plumbing': [
+      { id: 'plum_1', title: 'Tap & Sink Leakage Fix',       priceRange: '₹150 – ₹300', defaultPrice: 200 },
+      { id: 'plum_2', title: 'Motor Pump Install/Repair',     priceRange: '₹500 – ₹900', defaultPrice: 700 },
+      { id: 'plum_3', title: 'Drain/Pipe Unclogging',         priceRange: '₹300 – ₹600', defaultPrice: 400 },
+      { id: 'plum_4', title: 'Flush/Commode Repair',          priceRange: '₹250 – ₹500', defaultPrice: 350 },
+      { id: 'plum_5', title: 'Bathroom Fittings Install',     priceRange: '₹350 – ₹600', defaultPrice: 450 },
+      { id: 'plum_6', title: 'Water Tank Installation',       priceRange: '₹900 – ₹1500', defaultPrice: 1200 },
+      { id: 'plum_7', title: 'Concealed Pipeline Work',       priceRange: '₹1200 – ₹2500', defaultPrice: 1800 }
+    ],
+    'AC Servicing': [
+      { id: 'ac_1', title: 'Split AC Regular Service',   priceRange: '₹399 – ₹599', defaultPrice: 499 },
+      { id: 'ac_2', title: 'Window AC Regular Service',  priceRange: '₹299 – ₹499', defaultPrice: 399 },
+      { id: 'ac_3', title: 'AC Gas Refill',              priceRange: '₹900 – ₹1500', defaultPrice: 1200 },
+      { id: 'ac_4', title: 'PCB Circuit Repair',         priceRange: '₹1000 – ₹2000', defaultPrice: 1500 },
+      { id: 'ac_5', title: 'AC Install / Dismantle',     priceRange: '₹600 – ₹1000', defaultPrice: 800 },
+      { id: 'ac_6', title: 'Water Leakage Fix',          priceRange: '₹300 – ₹500', defaultPrice: 400 },
+      { id: 'ac_7', title: 'Compressor Replacement',     priceRange: '₹2000 – ₹3000', defaultPrice: 2500 }
+    ],
+    'Carpentry': [
+      { id: 'carp_1', title: 'Door Lock/Hinge Fix',          priceRange: '₹150 – ₹350', defaultPrice: 250 },
+      { id: 'carp_2', title: 'Furniture Assembly',            priceRange: '₹400 – ₹800', defaultPrice: 600 },
+      { id: 'carp_3', title: 'Bed / Sofa Repair',            priceRange: '₹600 – ₹1000', defaultPrice: 800 },
+      { id: 'carp_4', title: 'Window Mosquito Net Fix',       priceRange: '₹300 – ₹500', defaultPrice: 400 },
+      { id: 'carp_5', title: 'Custom Wardrobe Work',          priceRange: '₹2500 – ₹5000', defaultPrice: 3500 },
+      { id: 'carp_6', title: 'Modular Kitchen Repairs',       priceRange: '₹800 – ₹1500', defaultPrice: 1200 },
+      { id: 'carp_7', title: 'Wood Polishing',                priceRange: '₹1500 – ₹2500', defaultPrice: 2000 }
+    ],
+    'Deep Cleaning': [
+      { id: 'clean_1', title: '1 BHK Full Deep Clean',     priceRange: '₹1299 – ₹1699', defaultPrice: 1499 },
+      { id: 'clean_2', title: '2 BHK Full Deep Clean',     priceRange: '₹1999 – ₹2399', defaultPrice: 2199 },
+      { id: 'clean_3', title: '3 BHK Full Deep Clean',     priceRange: '₹2699 – ₹3099', defaultPrice: 2899 }
+    ],
+    'Refrigerator Repair': [
+      { id: 'ref_1', title: 'General Inspection & Service', priceRange: '₹300 – ₹500', defaultPrice: 400 },
+      { id: 'ref_2', title: 'Compressor Repair/Replacement', priceRange: '₹1500 – ₹3500', defaultPrice: 2000 },
+      { id: 'ref_3', title: 'Gas Refill', priceRange: '₹1200 – ₹2000', defaultPrice: 1500 },
+      { id: 'ref_4', title: 'Thermostat Issue', priceRange: '₹500 – ₹1000', defaultPrice: 800 }
+    ],
+    'Geyser Repair': [
+      { id: 'gey_1', title: 'Not Heating Water', priceRange: '₹400 – ₹800', defaultPrice: 600 },
+      { id: 'gey_2', title: 'Water Leakage', priceRange: '₹300 – ₹700', defaultPrice: 500 },
+      { id: 'gey_3', title: 'Thermostat/Coil Replacement', priceRange: '₹800 – ₹1500', defaultPrice: 1000 },
+      { id: 'gey_4', title: 'General Servicing', priceRange: '₹300 – ₹500', defaultPrice: 400 }
+    ],
+    'Water Purifier Repair': [
+      { id: 'ro_1', title: 'Filter Replacement', priceRange: '₹500 – ₹1500', defaultPrice: 1000 },
+      { id: 'ro_2', title: 'Membrane Change', priceRange: '₹1200 – ₹2500', defaultPrice: 1800 },
+      { id: 'ro_3', title: 'Water Leakage/Motor Issue', priceRange: '₹600 – ₹1200', defaultPrice: 800 },
+      { id: 'ro_4', title: 'General RO Servicing', priceRange: '₹350 – ₹600', defaultPrice: 450 }
+    ],
+    'Washing Machine Repair': [
+      { id: 'wash_1', title: 'Not Spinning/Draining', priceRange: '₹500 – ₹1000', defaultPrice: 800 },
+      { id: 'wash_2', title: 'Drum/Motor Repair', priceRange: '₹1500 – ₹3000', defaultPrice: 2000 },
+      { id: 'wash_3', title: 'Panel/PCB Repair', priceRange: '₹1000 – ₹2500', defaultPrice: 1500 },
+      { id: 'wash_4', title: 'General Inspection', priceRange: '₹300 – ₹500', defaultPrice: 400 }
+    ],
+    'Residential Relocation': [
+      { id: 'move_1', title: '1 BHK Shifting',            priceRange: '₹3500 - ₹5000', defaultPrice: 4000 },
+      { id: 'move_2', title: '2 BHK Shifting',            priceRange: '₹5500 - ₹8000', defaultPrice: 6500 },
+      { id: 'move_3', title: '3 BHK Shifting',            priceRange: '₹8500 - ₹12000', defaultPrice: 10000 },
+      { id: 'move_4', title: 'Mini Truck (Tata Ace)',     priceRange: '₹800 - ₹1500', defaultPrice: 1000, remark: 'Transport only (no labor)' },
+      { id: 'move_5', title: 'Labor Only (Loading/Unloading)', priceRange: '₹500 - ₹800', defaultPrice: 600, remark: 'Per person' }
+    ],
+    'Solar': [
+      { id: 'solar_1', title: 'Solar Roof-top Panel Installation', priceRange: '₹3000 – ₹5000', defaultPrice: 4000, remark: 'Full panels & connection setup', warranty: '30–90 days workmanship warranty' },
+      { id: 'solar_2', title: 'Solar Inverter / Battery Repair', priceRange: '₹1200 – ₹2500', defaultPrice: 1800, remark: 'Charge controller / battery check', warranty: '15–30 days service warranty' },
+      { id: 'solar_3', title: 'Solar Panel General Cleaning & Inspection', priceRange: '₹500 – ₹900', defaultPrice: 600, remark: 'Removal of dust / voltage check', warranty: 'No warranty OR 3-day revisit guarantee' },
+      { id: 'solar_4', title: 'General Fault Diagnosis', priceRange: '₹300 – ₹500', defaultPrice: 400, warranty: 'No warranty on diagnosis, only on repaired part/work' }
+    ],
+    'Water Pump': [
+      { id: 'pump_1', title: 'Submersible Motor Pump Repair', priceRange: '₹800 – ₹1500', defaultPrice: 1100, remark: 'Winding, bearing & electrical check' },
+      { id: 'pump_2', title: 'Borewell Motor Setup & Install', priceRange: '₹1500 – ₹3000', defaultPrice: 2200, remark: 'Heavy-duty installation' },
+      { id: 'pump_3', title: 'Pump Control Panel Replacement', priceRange: '₹500 – ₹1000', defaultPrice: 750, remark: 'Starter / capacitor board change' },
+      { id: 'pump_4', title: 'General Service & Pressure Test', priceRange: '₹300 – ₹500', defaultPrice: 400 }
+    ]
+  };
+}
 
 
 

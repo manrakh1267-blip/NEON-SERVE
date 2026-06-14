@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
 
    NEONSERVE — ns-store.js (Supabase Real-Time DB)
 
@@ -1897,11 +1897,11 @@ const NSStore = (() => {
     }).eq('id', orderId);
     for (const sm of cityPool) {
       await pushSmNotification(sm.id,
-        City Broadcast: Customer needs  in . No local pro available — submit your estimate with your travel cost! Job: 
+        `City Broadcast: Customer needs ${order.service} in ${orderCityRaw}. No local pro available — submit your estimate with your travel cost! Job: ${orderId}`
       );
     }
     return { success: true, city: orderCityRaw, notifiedCount: notifiedSMs.length };
-  }}
+  }
 
   async function submitCityBroadcastEstimate(orderId, smId, smName, travelCost, materialCost, serviceCost) {
     const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
