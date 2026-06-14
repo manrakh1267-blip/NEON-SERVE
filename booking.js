@@ -2577,6 +2577,10 @@ async function showConfirmation() {
 
       });
 
+      if (!match) {
+        await NSStore.triggerCityBroadcast(bId);
+      }
+
     }
 
   } catch(e) {
