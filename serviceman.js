@@ -97,6 +97,7 @@ try {
     SM.phone = data.phone || '';
     SM.pincs = data.pincs || [];
     SM.slots = data.slots || [];
+    SM.pincs_with_city = data.pincs_with_city || [];
   }
 } catch(e) {}
 
@@ -135,14 +136,22 @@ setTimeout(() => {
 
   if (SM.pincs && SM.pincs.length > 0) {
     const pinList = document.getElementById('pf-pincodes-list');
-    // SM_PINDATA might be further down, but we define default if not found
     if (pinList) {
       pinList.innerHTML = '';
       SM.pincs.forEach(val => {
-        const area = (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) ? SM_PINDATA[val] : 'Designated Area';
+        // Look up city from pincs_with_city first, then SM_PINDATA fallback
+        const pwcEntry = Array.isArray(SM.pincs_with_city)
+          ? SM.pincs_with_city.find(e => (typeof e === 'object' ? e.pin : e) === val)
+          : null;
+        const area = (pwcEntry && typeof pwcEntry === 'object' && pwcEntry.city)
+          ? pwcEntry.city
+          : (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val])
+            ? SM_PINDATA[val]
+            : 'Designated Area';
         const span = document.createElement('span');
         span.className = 'pf-pin-chip';
         span.dataset.pin = val;
+        span.dataset.city = area;
         span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
         pinList.appendChild(span);
       });
@@ -704,6 +713,32 @@ function switchPanel(name) {
   if (name === 'schedule') renderCalendar();
   if (name === 'pg-jobs' && typeof window.__showPgSection === 'function') window.__showPgSection();
   if (name === 'hostel-jobs' && typeof window.__showHostelSection === 'function') window.__showHostelSection();
+
+  // Refresh pincode chips from DB when opening profile panel
+  if (name === 'profile' && typeof NSStore !== 'undefined' && NSStore.getServicemanById && SM.id) {
+    NSStore.getServicemanById(SM.id).then(fresh => {
+      if (!fresh) return;
+      const newPincs = fresh.pincs || [];
+      const newPWC   = fresh.pincs_with_city || [];
+      SM.pincs = newPincs;
+      SM.pincs_with_city = newPWC;
+      const pinList = document.getElementById('pf-pincodes-list');
+      if (!pinList) return;
+      pinList.innerHTML = '';
+      newPincs.forEach(val => {
+        const pwcEntry = newPWC.find(e => (typeof e === 'object' ? e.pin : e) === val);
+        const area = (pwcEntry && typeof pwcEntry === 'object' && pwcEntry.city)
+          ? pwcEntry.city
+          : (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) ? SM_PINDATA[val] : 'Designated Area';
+        const span = document.createElement('span');
+        span.className = 'pf-pin-chip';
+        span.dataset.pin = val;
+        span.dataset.city = area;
+        span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
+        pinList.appendChild(span);
+      });
+    }).catch(() => {});
+  }
 }
 navItems.forEach(btn => btn.addEventListener('click', () => switchPanel(btn.dataset.panel)));
 
