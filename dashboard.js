@@ -762,22 +762,22 @@ function openBookingDetail(id) {
           : `
             <div style="display:flex;gap:8px;margin-top:12px;">
               <button onclick="acceptCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
-                style="flex:1.2;padding:12px;border-radius:10px;background:rgba(0,255,136,0.12);border:2.5px solid #00ff88;color:#00ff88;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
-                onmouseover="this.style.background='rgba(0,255,136,0.22)'" onmouseout="this.style.background='rgba(0,255,136,0.12)'">
+                style="flex:1.2;padding:12px;border-radius:10px;background:rgba(0,85,255,0.12);border:1.5px solid #0055ff;color:#0055ff;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
+                onmouseover="this.style.background='rgba(0,85,255,0.22)'" onmouseout="this.style.background='rgba(0,85,255,0.12)'">
                 Accept &amp; Assign
               </button>
               <button onclick="bargainCityBroadcastEstimateWrapper('${b.id}', '${est.smId}', ${est.service})"
-                style="flex:1;padding:12px;border-radius:10px;background:rgba(255,179,71,0.12);border:2.5px solid #ffb347;color:#ffb347;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
+                style="flex:1;padding:12px;border-radius:10px;background:rgba(255,179,71,0.12);border:1.5px solid #ffb347;color:#ffb347;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
                 onmouseover="this.style.background='rgba(255,179,71,0.22)'" onmouseout="this.style.background='rgba(255,179,71,0.12)'">
                 ${est.counterStatus === 'declined' ? 'Re-bargain' : 'Bargain'}
               </button>
             </div>
           `;
         return `
-          <div style="margin-bottom:12px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.02);border:2.5px solid #00f5ff;box-shadow: 0 4px 15px rgba(0,245,255,0.15)">
+          <div style="margin-bottom:12px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.02);border:1.5px solid #ff9f43;box-shadow: 0 4px 12px rgba(255,159,67,0.1)">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
               <span style="font-weight:800;color:var(--text-primary);font-size:1rem;">👤 Pro: ${est.smName || est.smId}</span>
-              <span style="font-weight:900;color:#00f5ff;font-size:1.35rem">₹${total}</span>
+              <span style="font-weight:900;color:#0055ff;font-size:1.35rem">₹${total}</span>
             </div>
             
             <!-- Travel cost row -->
