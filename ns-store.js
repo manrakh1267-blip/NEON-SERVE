@@ -800,33 +800,27 @@ const NSStore = (() => {
 
 
   async function getBookingsForServiceman(smId) {
-
-    const { data, error } = await supabase.from('orders')
-
+    const { data: assignedOrders, error } = await supabase.from('orders')
       .select('*')
-
       .eq('smId', smId)
-
       .order('createdAt', { ascending: false });
 
-    if (error) {
+    const { data: broadcastOrders } = await supabase.from('orders')
+      .select('*')
+      .eq('status', 'city_broadcast')
+      .order('createdAt', { ascending: false });
 
-      // Fallback: try ilike in case of case mismatch
-
-      const { data: d2 } = await supabase.from('orders')
-
-        .select('*')
-
-        .ilike('smId', smId)
-
-        .order('createdAt', { ascending: false });
-
-      return d2 || [];
-
+    let merged = assignedOrders || [];
+    if (broadcastOrders) {
+      const matchedBroadcasts = broadcastOrders.filter(o => {
+        const cb = o.city_broadcast || {};
+        const notified = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs : [];
+        return notified.map(id => String(id).toLowerCase()).includes(String(smId).toLowerCase());
+      });
+      merged = [...merged, ...matchedBroadcasts];
+      merged.sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at));
     }
-
-    return data || [];
-
+    return merged;
   }
 
 

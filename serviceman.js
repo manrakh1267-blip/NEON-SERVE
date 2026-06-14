@@ -97,7 +97,6 @@ try {
     SM.phone = data.phone || '';
     SM.pincs = data.pincs || [];
     SM.slots = data.slots || [];
-    SM.pincs_with_city = data.pincs_with_city || [];
   }
 } catch(e) {}
 
@@ -136,22 +135,14 @@ setTimeout(() => {
 
   if (SM.pincs && SM.pincs.length > 0) {
     const pinList = document.getElementById('pf-pincodes-list');
+    // SM_PINDATA might be further down, but we define default if not found
     if (pinList) {
       pinList.innerHTML = '';
       SM.pincs.forEach(val => {
-        // Look up city from pincs_with_city first, then SM_PINDATA fallback
-        const pwcEntry = Array.isArray(SM.pincs_with_city)
-          ? SM.pincs_with_city.find(e => (typeof e === 'object' ? e.pin : e) === val)
-          : null;
-        const area = (pwcEntry && typeof pwcEntry === 'object' && pwcEntry.city)
-          ? pwcEntry.city
-          : (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val])
-            ? SM_PINDATA[val]
-            : 'Designated Area';
+        const area = (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) ? SM_PINDATA[val] : 'Designated Area';
         const span = document.createElement('span');
         span.className = 'pf-pin-chip';
         span.dataset.pin = val;
-        span.dataset.city = area;
         span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
         pinList.appendChild(span);
       });
@@ -486,6 +477,7 @@ async function initServicemanDashboard() {
           assignedAt:     o.assignedAt || null,
           completedAt:    o.completedAt || o.completed_at || null,
           completion_pin: o.completion_pin || null,
+          city_broadcast: o.city_broadcast || null,
         });
       });
       
@@ -526,7 +518,8 @@ async function initServicemanDashboard() {
     NSStore.supabase
       .channel('serviceman-orders')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, payload => {
-        if (payload.new && payload.new.smId === SM_USER?.id) {
+        const isNotifiedCB = payload.new?.status === 'city_broadcast' && Array.isArray(payload.new.city_broadcast?.notifiedSMs) && payload.new.city_broadcast.notifiedSMs.map(id => String(id).toLowerCase()).includes(String(SM_USER?.id).toLowerCase());
+        if (payload.new && (payload.new.smId === SM_USER?.id || isNotifiedCB)) {
           showToast('Live Update Received ⚡', 'info');
           
           const o = payload.new;
@@ -558,6 +551,7 @@ async function initServicemanDashboard() {
             completion_pin: o.completion_pin || null,
             cancellation: o.cancellation || null,
             cancellation_pin: o.cancellation_pin || null,
+            city_broadcast: o.city_broadcast || null,
           };
 
           const existingIdx = JOBS.findIndex(j => j.id === mapped.id);
@@ -713,32 +707,6 @@ function switchPanel(name) {
   if (name === 'schedule') renderCalendar();
   if (name === 'pg-jobs' && typeof window.__showPgSection === 'function') window.__showPgSection();
   if (name === 'hostel-jobs' && typeof window.__showHostelSection === 'function') window.__showHostelSection();
-
-  // Refresh pincode chips from DB when opening profile panel
-  if (name === 'profile' && typeof NSStore !== 'undefined' && NSStore.getServicemanById && SM.id) {
-    NSStore.getServicemanById(SM.id).then(fresh => {
-      if (!fresh) return;
-      const newPincs = fresh.pincs || [];
-      const newPWC   = fresh.pincs_with_city || [];
-      SM.pincs = newPincs;
-      SM.pincs_with_city = newPWC;
-      const pinList = document.getElementById('pf-pincodes-list');
-      if (!pinList) return;
-      pinList.innerHTML = '';
-      newPincs.forEach(val => {
-        const pwcEntry = newPWC.find(e => (typeof e === 'object' ? e.pin : e) === val);
-        const area = (pwcEntry && typeof pwcEntry === 'object' && pwcEntry.city)
-          ? pwcEntry.city
-          : (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) ? SM_PINDATA[val] : 'Designated Area';
-        const span = document.createElement('span');
-        span.className = 'pf-pin-chip';
-        span.dataset.pin = val;
-        span.dataset.city = area;
-        span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
-        pinList.appendChild(span);
-      });
-    }).catch(() => {});
-  }
 }
 navItems.forEach(btn => btn.addEventListener('click', () => switchPanel(btn.dataset.panel)));
 
@@ -796,7 +764,7 @@ async function revealOverview() {
   const totalJobs     = JOBS.length;
   const completedJobs = JOBS.filter(j => j.status === 'completed').length;
   const activeJobs    = JOBS.filter(j => !['completed','cancelled'].includes(j.status)).length;
-  const pendingAcc    = JOBS.filter(j => j.status === 'assigned').length;
+  const pendingAcc    = JOBS.filter(j => ['assigned', 'city_broadcast', 'pending'].includes(j.status)).length;
   const totalEarned   = JOBS.filter(j => j.status === 'completed').reduce((s, j) => s + (j.amount || 0), 0);
   const cancelledJobs = JOBS.filter(j => j.status === 'cancelled').length;
   const todayEarnings = JOBS.filter(j => j.status === 'completed' && isSameDay(getJobDate(j), new Date()))
@@ -880,7 +848,12 @@ let jobFilter = 'all';
 
 function renderJobs() {
   const grid = document.getElementById('jobs-grid');
-  let filtered = jobFilter === 'all' ? JOBS : JOBS.filter(j => j.status === jobFilter);
+  let filtered = jobFilter === 'all' ? JOBS : JOBS.filter(j => {
+    if (jobFilter === 'pending') {
+      return j.status === 'pending' || j.status === 'city_broadcast';
+    }
+    return j.status === jobFilter;
+  });
   
   // Exclude B2B jobs from the main My Jobs tab
   filtered = filtered.filter(j => j.type !== 'Hostel Job' && j.type !== 'PG Job');
@@ -993,6 +966,17 @@ function jobActions(j) {
       return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}">📋 View Summary</button>`;
     }
     return '';
+  }
+
+  if (j.status === 'city_broadcast') {
+    const cb = j.city_broadcast || {};
+    const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
+    const alreadyBid = estimates.some(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
+    if (alreadyBid) {
+      return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}" style="width:100%">Estimate Sent (Awaiting Customer)</button>`;
+    } else {
+      return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}" style="width:100%">📡 Submit Estimate</button>`;
+    }
   }
 
   // --- Normal flow for regular customers ---
@@ -1189,6 +1173,17 @@ function buildEstimateFormHTML() {
     </div>`;
 }
 
+function buildCityBroadcastEstimateFormHTML() {
+  const travel = smTravelPrice();
+  return `
+    <div class="sm-price-form" style="margin-top:20px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+      <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Estimate (City Broadcast)</h4>
+      ${smPriceFormRow('Travel Cost (₹):', `<input type="number" id="est-travel" min="0" value="${travel}" style="${SM_PRICE_INPUT_STYLE}">`)}
+      ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+      ${smPriceFormRow('Service Cost (₹):', `<input type="number" id="est-svc" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+    </div>`;
+}
+
 function buildFinalPriceFormHTML(lockedService, defaultMaterial) {
   const travel = smTravelPrice();
   const svc = Math.max(0, Number(lockedService) || 0);
@@ -1289,6 +1284,15 @@ window.openJobModal = function(id) {
      amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">TBD (Accept Job First)</span>`;
   } else if (j.status === 'accepted_by_sm') {
      amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate</span>`;
+  } else if (j.status === 'city_broadcast') {
+     const cb = j.city_broadcast || {};
+     const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
+     const myEst = estimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
+     if (myEst) {
+        amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your Bid: ₹${myEst.total || 0} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`;
+     } else {
+        amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate Submission</span>`;
+     }
   } else if (j.status === 'estimated') {
      const est = j.estimate || {};
      amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${est.total || 0} (Travel ₹${smEstimateTravel(est)} + Material ₹${smEstimateMaterial(est)} + Service ₹${smEstimateService(est)})</span>`;
@@ -1373,6 +1377,39 @@ window.openJobModal = function(id) {
       };
       actDiv.append(c);
     }
+  } else if (j.status === 'city_broadcast') {
+     const cb = j.city_broadcast || {};
+     const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
+     const myEst = estimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
+     if (myEst) {
+       const w = document.createElement('span');
+       w.style.color = 'var(--text-s)';
+       w.style.fontSize = '0.85rem';
+       w.innerHTML = '📡 Estimate Sent. Awaiting customer choice.';
+       actDiv.append(w);
+     } else {
+       const formContainer = document.createElement('div');
+       formContainer.innerHTML = buildCityBroadcastEstimateFormHTML();
+       document.getElementById('modal-body').appendChild(formContainer);
+
+       const s = makeBtn('btn-primary','📡 Submit Estimate'); 
+       s.onclick = async () => { 
+         const travel = parseInt(document.getElementById('est-travel').value || 0);
+         const mat = parseInt(document.getElementById('est-mat').value || 0);
+         const svc = parseInt(document.getElementById('est-svc').value || 0);
+         const tot = travel + mat + svc;
+         if (tot <= 0) { showToast('Please enter valid costs', 'error'); return; }
+         
+         await NSStore.submitCityBroadcastEstimate(j.id, SM_USER.id, SM_USER.name || SM.name, travel, mat, svc);
+         
+         if (!j.city_broadcast) j.city_broadcast = { estimates: [] };
+         if (!Array.isArray(j.city_broadcast.estimates)) j.city_broadcast.estimates = [];
+         j.city_broadcast.estimates.push({ smId: SM_USER.id, smName: SM_USER.name || SM.name, travel, material: mat, service: svc, total: tot, submittedAt: new Date().toISOString() });
+         
+         closeModal(); renderJobs(); showToast(`Broadcast estimate of ₹${tot} sent to customer!`, 'success');
+       };
+       actDiv.append(s);
+     }
   } else if (j.status === 'assigned') {
     const a = makeBtn('btn-accept','Accept Job'); 
     a.onclick = async () => { 
@@ -2927,11 +2964,6 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   const slots = [...document.querySelectorAll('#pf-slots-grid input[type="checkbox"]:checked')].map(cb => cb.value);
 
   const pincs = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => c.dataset.pin);
-  // Also save city alongside each pincode for Tier 6 city-broadcast matching
-  const pincsWithCity = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => ({
-    pin: c.dataset.pin,
-    city: c.dataset.city || ''
-  }));
   const skills = document.getElementById('pf-skills')?.value?.trim() || '';
   const exp    = document.getElementById('pf-exp')?.value?.trim()    || '';
   const rate   = document.getElementById('pf-rate')?.value?.trim()   || '';
@@ -2940,7 +2972,7 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   try {
     // ── Save to Supabase ──
     if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
-      const updates = { spec, slots, pincs, pincs_with_city: pincsWithCity };
+      const updates = { spec, slots, pincs };
       if (skills) updates.skills = skills;
       if (exp)    updates.experience = exp;
       if (rate)   updates.hourlyRate = rate;
@@ -2954,7 +2986,6 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
     SM.spec  = spec;
     SM.slots = slots;
     SM.pincs = pincs;
-    SM.pincs_with_city = pincsWithCity;
 
     // Update localStorage session cache
     try {
@@ -2962,7 +2993,6 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
       parsed.spec  = spec;
       parsed.slots = slots;
       parsed.pincs = pincs;
-      parsed.pincs_with_city = pincsWithCity;
       localStorage.setItem('ns_sm_user', JSON.stringify(parsed));
     } catch(err) {}
 
@@ -2987,124 +3017,44 @@ const pinArea = document.getElementById('pf-pin-area');
 const pinAdd = document.getElementById('pf-pin-add');
 const pinList = document.getElementById('pf-pincodes-list');
 
-// Auto-fetch city from pincode API
-async function fetchCityForPin(val) {
-  // 1. Local fallback first
-  if (SM_PINDATA[val]) return SM_PINDATA[val];
-  // 2. India Post API
-  try {
-    const r = await fetch(`https://api.postalpincode.in/pincode/${val}`);
-    const data = await r.json();
-    if (data[0].Status === 'Success' && data[0].PostOffice?.length > 0) {
-      const po = data[0].PostOffice[0];
-      return (po.District || po.Division || po.Name) + ', ' + po.State;
-    }
-  } catch (e) {}
-  return null;
-}
-
-pinIn.addEventListener('input', async e => {
+pinIn.addEventListener('input', e => {
   const val = e.target.value.replace(/\D/g, '');
   e.target.value = val;
-  pinArea.value = '';
-  pinAdd.disabled = true;
-
   if (val.length === 6) {
-    pinArea.value = 'Detecting…';
-    const city = await fetchCityForPin(val);
-    if (pinIn.value !== val) return; // input changed while fetching
-    if (city) {
-      pinArea.value = city;
+    if (SM_PINDATA[val]) {
+      pinArea.value = SM_PINDATA[val];
       pinAdd.disabled = false;
     } else {
       pinArea.value = 'Unknown Area';
       pinAdd.disabled = true;
     }
+  } else {
+    pinArea.value = '';
+    pinAdd.disabled = true;
   }
 });
 
-pinAdd.addEventListener('click', async () => {
+pinAdd.addEventListener('click', () => {
   const val = pinIn.value;
   const area = pinArea.value;
-  if (!val || area === 'Unknown Area' || area === 'Detecting…' || !area) {
-    showToast('Enter a valid 6-digit pincode first', 'error'); return;
-  }
   // avoid duplicates
   if ([...pinList.querySelectorAll('.pf-pin-chip')].some(c => c.dataset.pin === val)) {
     showToast('Pincode already added', 'warn'); return;
   }
-
-  // Disable button and show saving state
+  const span = document.createElement('span');
+  span.className = 'pf-pin-chip';
+  span.dataset.pin = val;
+  span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
+  pinList.appendChild(span);
+  pinIn.value = '';
+  pinArea.value = '';
   pinAdd.disabled = true;
-  pinAdd.textContent = '…';
-
-  try {
-    // Build updated arrays from current chips + new entry
-    const currentPincs = [...pinList.querySelectorAll('.pf-pin-chip')].map(c => c.dataset.pin);
-    const currentPWC   = [...pinList.querySelectorAll('.pf-pin-chip')].map(c => ({ pin: c.dataset.pin, city: c.dataset.city || '' }));
-    const newPincs     = [...currentPincs, val];
-    const newPWC       = [...currentPWC, { pin: val, city: area }];
-
-    if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
-      const ok = await NSStore.updateServiceman(SM.id, { pincs: newPincs, pincs_with_city: newPWC });
-      if (!ok) throw new Error('DB rejected');
-    }
-
-    // Add chip to UI only after successful save
-    const span = document.createElement('span');
-    span.className = 'pf-pin-chip';
-    span.dataset.pin = val;
-    span.dataset.city = area;
-    span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
-    pinList.appendChild(span);
-
-    // Update in-memory SM state
-    SM.pincs = newPincs;
-    SM.pincs_with_city = newPWC;
-
-    pinIn.value = '';
-    pinArea.value = '';
-    showToast('✅ Pincode added', 'success');
-  } catch (err) {
-    console.error('Failed to add pincode:', err);
-    showToast('❌ Failed to save pincode — try again', 'error');
-  }
-
-  pinAdd.textContent = 'Add';
-  pinAdd.disabled = false;
 });
 
-// Remove pincode — immediately sync to Supabase
-pinList.addEventListener('click', async e => {
-  if (!e.target.classList.contains('rm-pin')) return;
-  const chip = e.target.parentElement;
-  const removedPin = chip.dataset.pin;
-
-  // Optimistically remove from UI
-  chip.remove();
-
-  // Build updated arrays without the removed pin
-  const newPincs = [...pinList.querySelectorAll('.pf-pin-chip')].map(c => c.dataset.pin);
-  const newPWC   = [...pinList.querySelectorAll('.pf-pin-chip')].map(c => ({ pin: c.dataset.pin, city: c.dataset.city || '' }));
-
-  try {
-    if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
-      const ok = await NSStore.updateServiceman(SM.id, { pincs: newPincs, pincs_with_city: newPWC });
-      if (!ok) throw new Error('DB rejected');
-    }
-    SM.pincs = newPincs;
-    SM.pincs_with_city = newPWC;
-    showToast('Pincode removed', 'success');
-  } catch (err) {
-    console.error('Failed to remove pincode:', err);
-    // Re-add chip to UI if save failed
-    const span = document.createElement('span');
-    span.className = 'pf-pin-chip';
-    span.dataset.pin = removedPin;
-    span.dataset.city = chip.dataset.city || '';
-    span.innerHTML = `${removedPin} — ${chip.dataset.city || ''} <button type="button" class="rm-pin">✕</button>`;
-    pinList.appendChild(span);
-    showToast('❌ Failed to remove — try again', 'error');
+// Remove pincode
+pinList.addEventListener('click', e => {
+  if (e.target.classList.contains('rm-pin')) {
+    e.target.parentElement.remove();
   }
 });
 
@@ -3272,6 +3222,7 @@ function statusClass(s) {
   const map = {
     pending: 'badge-amber',
     assigned: 'badge-cyan',
+    city_broadcast: 'badge-purple',
     accepted_by_sm: 'badge-cyan',
     estimated: 'badge-cyan',
     bargaining: 'badge-amber',
@@ -3297,6 +3248,7 @@ function statusLabel(s) {
     upcoming: 'Ongoing',
     ongoing: 'In Progress',
     pending: 'Pending',
+    city_broadcast: '📡 City Broadcast',
     completed: 'Completed',
     awaiting_cancellation_payment: 'Cancel Payment Due',
     cancelled: 'Cancelled',
