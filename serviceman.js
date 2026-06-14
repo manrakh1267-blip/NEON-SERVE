@@ -960,7 +960,7 @@ function jobActions(j) {
       return `<button class="btn btn-primary" data-action="start-hostel" data-id="${j.id}">▶ Start Job</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
     }
     if (j.status === 'ongoing') {
-      return `<button class="btn btn-complete" data-action="complete-hostel" data-id="${j.id}">✔ Mark Complete</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+      return `<button class="btn btn-complete" data-action="complete-hostel" data-id="${j.id}">✔ Mark Complete</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">📋 View Summary</button>`;
     }
     if (j.status === 'completed') {
       return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}">📋 View Summary</button>`;
@@ -1289,7 +1289,12 @@ window.openJobModal = function(id) {
      const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
      const myEst = estimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
      if (myEst) {
-        amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your Bid: ₹${myEst.total || 0} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`;
+        if (myEst.counterStatus === 'pending') {
+          const totalWithCounter = myEst.travel + myEst.material + myEst.counterOffer;
+          amountHtml = `<span class="modal-row-val" style="color:var(--amber);font-weight:700">Counter offer: ₹${myEst.counterOffer} service fee (Total: ₹${totalWithCounter})</span>`;
+        } else {
+          amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your Bid: ₹${myEst.total || 0} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`;
+        }
      } else {
         amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate Submission</span>`;
      }
@@ -1382,11 +1387,31 @@ window.openJobModal = function(id) {
      const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
      const myEst = estimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
      if (myEst) {
-       const w = document.createElement('span');
-       w.style.color = 'var(--text-s)';
-       w.style.fontSize = '0.85rem';
-       w.innerHTML = '📡 Estimate Sent. Awaiting customer choice.';
-       actDiv.append(w);
+       if (myEst.counterStatus === 'pending') {
+         const a = makeBtn('btn-accept', '✓ Accept Counter');
+         a.onclick = async () => {
+           await NSStore.respondToCityBroadcastBargain(j.id, SM_USER.id, true);
+           myEst.service = myEst.counterOffer;
+           myEst.total = myEst.travel + myEst.material + myEst.service;
+           myEst.counterStatus = 'accepted';
+           closeModal(); renderJobs(); showToast('✅ Counter offer accepted! Customer notified.', 'success');
+         };
+         const d = makeBtn('btn-reject', '✗ Decline');
+         d.onclick = async () => {
+           await NSStore.respondToCityBroadcastBargain(j.id, SM_USER.id, false);
+           myEst.counterStatus = 'declined';
+           closeModal(); renderJobs(); showToast('Counter offer declined.', 'info');
+         };
+         actDiv.append(a, d);
+       } else {
+         const w = document.createElement('span');
+         w.style.color = 'var(--text-s)';
+         w.style.fontSize = '0.85rem';
+         w.innerHTML = myEst.counterStatus === 'declined'
+           ? '❌ Counter offer declined. Awaiting customer choice.'
+           : '📡 Estimate Sent. Awaiting customer choice.';
+         actDiv.append(w);
+       }
      } else {
        const formContainer = document.createElement('div');
        formContainer.innerHTML = buildCityBroadcastEstimateFormHTML();

@@ -751,6 +751,22 @@ function openBookingDetail(id) {
       estsHtml = `<div style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:10px 0;">⏳ Waiting for professionals to submit estimates…</div>`;
     } else {
       estsHtml = estimates.map((est, index) => {
+        const actionHtml = est.counterStatus === 'pending'
+          ? `<div style="font-size:0.75rem;color:var(--amber);margin-top:6px;font-weight:600;text-align:center;">⏳ Awaiting response to counter-offer ₹${est.counterOffer}...</div>`
+          : `
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button onclick="acceptCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
+                style="flex:1.2;padding:8px;border-radius:8px;background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.35);color:var(--green);font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s"
+                onmouseover="this.style.background='rgba(0,255,136,0.22)'" onmouseout="this.style.background='rgba(0,255,136,0.12)'">
+                Accept &amp; Assign
+              </button>
+              <button onclick="bargainCityBroadcastEstimateWrapper('${b.id}', '${est.smId}', ${est.service})"
+                style="flex:1;padding:8px;border-radius:8px;background:rgba(255,179,71,0.12);border:1px solid rgba(255,179,71,0.35);color:var(--amber);font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s"
+                onmouseover="this.style.background='rgba(255,179,71,0.22)'" onmouseout="this.style.background='rgba(255,179,71,0.12)'">
+                ${est.counterStatus === 'declined' ? 'Re-bargain' : 'Bargain'}
+              </button>
+            </div>
+          `;
         return `
           <div style="margin-bottom:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(0,245,255,0.15)">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -760,11 +776,7 @@ function openBookingDetail(id) {
             <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px">
               Travel: ₹${est.travel || 0} | Material: ₹${est.material || 0} | Service: ₹${est.service || 0}
             </div>
-            <button onclick="acceptCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
-              style="width:100%;padding:8px;border-radius:8px;background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.35);color:var(--green);font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s"
-              onmouseover="this.style.background='rgba(0,255,136,0.22)'" onmouseout="this.style.background='rgba(0,255,136,0.12)'">
-              Accept Estimate & Assign
-            </button>
+            ${actionHtml}
           </div>
         `;
       }).join('');
@@ -781,8 +793,8 @@ function openBookingDetail(id) {
 
     estCard.style.display = 'block';
     estCard.innerHTML = `
-      <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(0,245,255,.03),rgba(123,97,255,.03));border:1.5px solid rgba(0,245,255,.2)">
-        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px;color:var(--cyan)">📡 City Broadcast Estimates</div>
+      <div style="margin:16px 0;padding:18px;border-radius:14px;background:rgba(255,159,67,0.05);border:1.5px solid #ff9f43">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px;color:#ff9f43">📡 City Broadcast Estimates</div>
         ${estsHtml}
         ${pendingMsgHtml}
       </div>
@@ -1261,7 +1273,7 @@ window.acceptCityBroadcastEstimateWrapper = async function(orderId, smId) {
         // Update local booking state
         const b = BOOKINGS.find(x => x.id === orderId);
         if (b) {
-          b.status = 'accepted_by_sm';
+          b.status = 'estimate_accepted';
           b.smId = res.smId;
           b.smName = res.smName;
           b.tech = res.smName;
@@ -1275,6 +1287,34 @@ window.acceptCityBroadcastEstimateWrapper = async function(orderId, smId) {
     }
   } catch (e) {
     showToast('Failed to accept estimate: ' + e.message, 'error');
+  }
+};
+
+window.bargainCityBroadcastEstimateWrapper = async function(orderId, smId, currentSvc) {
+  const input = prompt(`Enter your counter offer for the service fee (Current: ₹${currentSvc}):`);
+  if (!input) return;
+  const num = parseInt(input);
+  if (isNaN(num) || num <= 0) {
+    alert('Please enter a valid counter offer amount.');
+    return;
+  }
+  try {
+    if (typeof NSStore !== 'undefined' && NSStore.submitCityBroadcastBargain) {
+      await NSStore.submitCityBroadcastBargain(orderId, smId, num);
+      showToast('Counter offer sent to professional!', 'success');
+      // Update local state to show bargain offer in open detail modal
+      const b = BOOKINGS.find(x => x.id === orderId);
+      if (b && b.city_broadcast && Array.isArray(b.city_broadcast.estimates)) {
+        const est = b.city_broadcast.estimates.find(e => String(e.smId).toLowerCase() === String(smId).toLowerCase());
+        if (est) {
+          est.counterOffer = num;
+          est.counterStatus = 'pending';
+        }
+      }
+      refreshOpenBookingDetailIfNeeded();
+    }
+  } catch (e) {
+    showToast('Bargain failed: ' + e.message, 'error');
   }
 };
 

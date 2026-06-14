@@ -1831,6 +1831,7 @@ const NSStore = (() => {
     '560001':'Bengaluru','560008':'Bengaluru','560037':'Bengaluru',
     '600001':'Chennai','700001':'Kolkata',
     '388315':'Anand','388001':'Anand','388120':'Anand','388430':'Anand',
+    '395006':'Surat','395010':'Surat',
   };
 
   function resolveCityFromPincode(pincode) {
@@ -1856,12 +1857,12 @@ const NSStore = (() => {
     return [...cities];
   }
 
-  async function triggerCityBroadcast(orderId) {
+  async function triggerCityBroadcast(orderId, cityName = null) {
     const { data: order, error: ordErr } = await supabase.from('orders').select('*').eq('id', orderId).single();
     if (ordErr || !order) return { success: false, reason: 'order_not_found' };
 
-    // Resolve customer city — prefer order.city (set during booking), fallback to pincode map
-    const orderCityRaw = (order.city || resolveCityFromPincode(order.pincode) || '').trim();
+    // Resolve customer city — prefer passed cityName, fallback to order.city, fallback to pincode map
+    const orderCityRaw = (cityName || order.city || resolveCityFromPincode(order.pincode) || '').trim();
     if (!orderCityRaw) return { success: false, reason: 'city_unknown' };
     const orderCity = orderCityRaw.toLowerCase();
 
@@ -1921,7 +1922,7 @@ const NSStore = (() => {
     const smName = smData ? (`${smData.firstName||''} ${smData.lastName||''}`.trim() || smData.name || chosen.smName) : chosen.smName;
     const completionPin = String(Math.floor(1000 + Math.random() * 9000));
     await supabase.from('orders').update({
-      status: 'accepted_by_sm', smId, smName, amount: chosen.total,
+      status: 'estimate_accepted', smId, smName, amount: chosen.total,
       estimate: { travel: chosen.travel, material: chosen.material, service: chosen.service, total: chosen.total, agreed_service_locked: true },
       assignedAt: new Date().toISOString(), completion_pin: completionPin,
       city_broadcast: { ...cb, acceptedSmId: smId, acceptedAt: new Date().toISOString() },
@@ -1931,6 +1932,45 @@ const NSStore = (() => {
       if (e.smId !== smId) await pushSmNotification(e.smId, `ℹ️ Job ${orderId}: Customer chose another pro. Better luck next time!`);
     }
     return { success: true, smId, smName, amount: chosen.total };
+  }
+
+  async function submitCityBroadcastBargain(orderId, smId, bargainServiceFee) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) throw new Error('Order not found');
+    const cb = order.city_broadcast || {};
+    const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
+    const est = estimates.find(e => e.smId === smId);
+    if (!est) throw new Error('Estimate not found');
+    
+    est.counterOffer = Number(bargainServiceFee) || 0;
+    est.counterStatus = 'pending';
+    
+    await supabase.from('orders').update({ city_broadcast: { ...cb, estimates } }).eq('id', orderId);
+    await pushSmNotification(smId, `💬 Job ${orderId}: Customer countered your estimate with service fee ₹${bargainServiceFee}.`);
+    return { success: true };
+  }
+
+  async function respondToCityBroadcastBargain(orderId, smId, accept) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) throw new Error('Order not found');
+    const cb = order.city_broadcast || {};
+    const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
+    const est = estimates.find(e => e.smId === smId);
+    if (!est) throw new Error('Estimate not found');
+    
+    if (accept) {
+      est.service = est.counterOffer;
+      est.total = est.travel + est.material + est.service;
+      est.counterStatus = 'accepted';
+      await pushSmNotification(smId, `✅ You accepted the counter-offer for job ${orderId}! Awaiting customer confirmation.`);
+    } else {
+      est.counterStatus = 'declined';
+      await pushSmNotification(smId, `❌ You declined the counter-offer for job ${orderId}.`);
+    }
+    
+    delete est.counterOffer;
+    await supabase.from('orders').update({ city_broadcast: { ...cb, estimates } }).eq('id', orderId);
+    return { success: true };
   }
 async function submitCounterBargain(orderId, amount) {
     // amount = serviceman's counter service fee (not total bill)
@@ -2827,6 +2867,10 @@ async function submitCounterBargain(orderId, amount) {
     submitCityBroadcastEstimate,
 
     acceptCityBroadcastEstimate,
+
+    submitCityBroadcastBargain,
+
+    respondToCityBroadcastBargain,
 
     acceptEstimate,
 
