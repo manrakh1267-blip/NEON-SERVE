@@ -3034,7 +3034,14 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
 const SM_PINDATA = {
   '400058': 'Andheri West', '400051': 'Bandra East', '400001': 'Fort / CST',
   '400070': 'Kurla West',   '400002': 'Kalbadevi',   '400069': 'Andheri East',
-  '400053': 'Andheri West (Ext)', '400052': 'Khar West', '400050': 'Bandra West'
+  '400053': 'Andheri West (Ext)', '400052': 'Khar West', '400050': 'Bandra West',
+  '395006': 'Varachha, Surat', '395010': 'Ghod Dod Road, Surat',
+  '388315': 'Dharampur, Anand', '388001': 'Anand Town', '388120': 'Anklav, Anand',
+  '388430': 'Borsad, Anand', '110001': 'Connaught Place, New Delhi',
+  '110011': 'Rashtrapati Bhawan, New Delhi', '110020': 'Okhla, New Delhi',
+  '560001': 'Bangalore G.P.O., Bengaluru', '560008': 'Halasuru, Bengaluru',
+  '560037': 'Marathahalli, Bengaluru', '600001': 'Chennai G.P.O., Chennai',
+  '700001': 'Kolkata G.P.O., Kolkata'
 };
 
 const pinIn = document.getElementById('pf-pin-input');
@@ -3042,7 +3049,7 @@ const pinArea = document.getElementById('pf-pin-area');
 const pinAdd = document.getElementById('pf-pin-add');
 const pinList = document.getElementById('pf-pincodes-list');
 
-pinIn.addEventListener('input', e => {
+pinIn.addEventListener('input', async e => {
   const val = e.target.value.replace(/\D/g, '');
   e.target.value = val;
   if (val.length === 6) {
@@ -3050,8 +3057,43 @@ pinIn.addEventListener('input', e => {
       pinArea.value = SM_PINDATA[val];
       pinAdd.disabled = false;
     } else {
-      pinArea.value = 'Unknown Area';
+      pinArea.value = 'Resolving Area...';
       pinAdd.disabled = true;
+      try {
+        const r = await fetch(`https://api.postalpincode.in/pincode/${val}`);
+        const data = await r.json();
+        if (data && data[0] && data[0].Status === 'Success') {
+          const post = data[0].PostOffice[0];
+          const areaName = `${post.Name}, ${post.District}`;
+          if (pinIn.value === val) {
+            pinArea.value = areaName;
+            pinAdd.disabled = false;
+            SM_PINDATA[val] = areaName;
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn("Postal API failed, trying fallback", err);
+      }
+      
+      // Fallback to resolveCityFromPincode
+      if (typeof NSStore !== 'undefined' && NSStore.resolveCityFromPincode) {
+        const city = NSStore.resolveCityFromPincode(val);
+        if (city) {
+          const fallbackArea = `Designated Area (${city})`;
+          if (pinIn.value === val) {
+            pinArea.value = fallbackArea;
+            pinAdd.disabled = false;
+            SM_PINDATA[val] = fallbackArea;
+          }
+          return;
+        }
+      }
+      
+      if (pinIn.value === val) {
+        pinArea.value = 'Unknown Area';
+        pinAdd.disabled = true;
+      }
     }
   } else {
     pinArea.value = '';
