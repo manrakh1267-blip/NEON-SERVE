@@ -758,61 +758,62 @@ function openBookingDetail(id) {
         const pct = (v) => Math.round((v / (total || 1)) * 100) || 0;
 
         const actionHtml = est.counterStatus === 'pending'
-          ? `<div style="font-size:0.75rem;color:var(--amber);margin-top:6px;font-weight:600;text-align:center;">⏳ Awaiting response to counter-offer ₹${est.counterOffer}...</div>`
+          ? `<div style="font-size:0.85rem;color:#ffb347;margin-top:8px;font-weight:800;text-align:center;">⏳ Awaiting response to counter-offer ₹${est.counterOffer}...</div>`
           : `
             <div style="display:flex;gap:8px;margin-top:12px;">
               <button onclick="acceptCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
-                style="flex:1.2;padding:8px;border-radius:8px;background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.35);color:var(--green);font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s"
+                style="flex:1.2;padding:12px;border-radius:10px;background:rgba(0,255,136,0.12);border:2.5px solid #00ff88;color:#00ff88;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
                 onmouseover="this.style.background='rgba(0,255,136,0.22)'" onmouseout="this.style.background='rgba(0,255,136,0.12)'">
                 Accept &amp; Assign
               </button>
               <button onclick="bargainCityBroadcastEstimateWrapper('${b.id}', '${est.smId}', ${est.service})"
-                style="flex:1;padding:8px;border-radius:8px;background:rgba(255,179,71,0.12);border:1px solid rgba(255,179,71,0.35);color:var(--amber);font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s"
+                style="flex:1;padding:12px;border-radius:10px;background:rgba(255,179,71,0.12);border:2.5px solid #ffb347;color:#ffb347;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
                 onmouseover="this.style.background='rgba(255,179,71,0.22)'" onmouseout="this.style.background='rgba(255,179,71,0.12)'">
                 ${est.counterStatus === 'declined' ? 'Re-bargain' : 'Bargain'}
               </button>
             </div>
           `;
         return `
-          <div style="margin-bottom:12px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.02);border:1.5px solid rgba(0,245,255,0.2)">
+          <div style="margin-bottom:12px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.02);border:2.5px solid #00f5ff;box-shadow: 0 4px 15px rgba(0,245,255,0.15)">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-              <span style="font-weight:700;color:var(--text-primary)">👤 Pro: ${est.smName || est.smId}</span>
-              <span style="font-weight:800;color:var(--cyan);font-size:1.25rem">₹${total}</span>
+              <span style="font-weight:800;color:var(--text-primary);font-size:1rem;">👤 Pro: ${est.smName || est.smId}</span>
+              <span style="font-weight:900;color:#00f5ff;font-size:1.35rem">₹${total}</span>
             </div>
             
             <!-- Travel cost row -->
-            <div style="margin-bottom:8px">
-              <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px">
-                <span style="color:var(--text-muted)">🚗 Travel Charge</span>
-                <span style="font-weight:600;color:var(--text-primary)">₹${travel}</span>
+            <div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px">
+                <span style="color:var(--text-muted);font-weight:700">🚗 Travel Charge</span>
+                <span style="font-weight:800;color:var(--text-primary)">₹${travel}</span>
               </div>
-              <div style="height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-                <div style="height:100%;width:${pct(travel)}%;background:rgba(0,245,255,.6);border-radius:99px;"></div>
+              <div style="height:7px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden">
+                <div style="height:100%;width:${pct(travel)}%;background:#00f5ff;border-radius:99px;"></div>
               </div>
             </div>
 
             <!-- Material cost row -->
-            <div style="margin-bottom:8px">
-              <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px">
-                <span style="color:var(--text-muted)">🔩 Material Cost</span>
-                <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
+            <div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px">
+                <span style="color:var(--text-muted);font-weight:700">🔩 Material Cost</span>
+                <span style="font-weight:800;color:var(--text-primary)">₹${material}</span>
               </div>
-              <div style="height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-                <div style="height:100%;width:${pct(material)}%;background:rgba(255,179,71,.7);border-radius:99px;"></div>
+              <div style="height:7px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden">
+                <div style="height:100%;width:${pct(material)}%;background:#ffb347;border-radius:99px;"></div>
               </div>
             </div>
 
             <!-- Service cost row -->
-            <div style="margin-bottom:8px">
-              <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px">
-                <span style="color:var(--text-muted)">
+            <div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px;align-items:center;">
+                <span style="color:var(--text-muted);font-weight:700;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
                   🛠 Service Fee
-                  ${est.counterStatus === 'accepted' ? `<span style="margin-left: 6px; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; background: rgba(0, 255, 136, 0.2); color: var(--green); border: 1px solid rgba(0, 255, 136, 0.45); display: inline-block; vertical-align: middle;">Bargain Applied</span>` : ''}
+                  ${est.counterStatus === 'accepted' ? `<span style="padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 800; background: rgba(0, 255, 136, 0.2); color: #00ff88; border: 1.5px solid #00ff88; display: inline-block;">Bargain Applied</span>` : ''}
+                  ${est.counterStatus === 'declined' ? `<span style="padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 800; background: rgba(255, 77, 77, 0.2); color: #ff4d4d; border: 1.5px solid #ff4d4d; display: inline-block;">Bargain Rejected</span>` : ''}
                 </span>
-                <span style="font-weight:600;color:${est.counterStatus === 'accepted' ? 'var(--green)' : 'var(--text-primary)'}">₹${service}</span>
+                <span style="font-weight:800;color:${est.counterStatus === 'accepted' ? '#00ff88' : (est.counterStatus === 'declined' ? '#ff4d4d' : 'var(--text-primary)')}">₹${service}</span>
               </div>
-              <div style="height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-                <div style="height:100%;width:${pct(service)}%;background:${est.counterStatus === 'accepted' ? 'var(--green)' : 'rgba(0,255,136,.7)'};border-radius:99px;"></div>
+              <div style="height:7px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden">
+                <div style="height:100%;width:${pct(service)}%;background:${est.counterStatus === 'accepted' ? '#00ff88' : (est.counterStatus === 'declined' ? '#ff4d4d' : '#00ff88')};border-radius:99px;"></div>
               </div>
             </div>
 
