@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-  <link rel="stylesheet" href="booking.css?v=1.3"/>
-  <link rel="stylesheet" href="mobile.css" />
+  <link rel="stylesheet" href="booking.css?v=1.4"/>
+  <link rel="stylesheet" href="mobile.css?v=1.1" />
   <link rel="icon" type="image/jpeg" href="assets/ns-logo.jpeg">
   <link rel="apple-touch-icon" href="assets/ns-logo.jpeg">
   <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('ns-theme') || 'light');</script>
@@ -508,8 +508,17 @@
   <div class="bk-toast" id="bk-toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="ns-store.js"></script>
+  <script src="ns-store.js?v=1.5"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="booking.js?v=2.0"></script>
+  <script>
+    // Safety guard: if NS_SERVICES failed to load, show error
+    if (!window.NS_SERVICES || !window.NS_SERVICES.length) {
+      console.error('[NeonServe] NS_SERVICES not loaded from ns-store.js');
+    }
+    if (!window.NS_RATE_CARD_ISSUES) {
+      console.error('[NeonServe] NS_RATE_CARD_ISSUES not loaded from ns-store.js');
+    }
+  </script>
+  <script src="booking.js?v=2.3"></script>
 </body>
 </html>

@@ -413,8 +413,15 @@ document.querySelectorAll('.btype-card').forEach(card => {
 
 document.getElementById('s0-next').addEventListener('click', () => goToStep(2));
 
+function renderServiceGrid() {
+  if (!window.NS_SERVICES || !window.NS_SERVICES.length) {
+    setTimeout(renderServiceGrid, 300);
+    return;
+  }
 
-DOM.svGrid.innerHTML = window.NS_SERVICES.map(s => {
+  if (DOM.svGrid && DOM.svGrid.children.length > 0) return; // already rendered
+
+  DOM.svGrid.innerHTML = window.NS_SERVICES.map(s => {
   const issues = window.NS_RATE_CARD_ISSUES[s.name] || [];
   const issueHtml = issues.map(iss => {
     return '<div class="svc-issue-item" data-iid="' + iss.id + '" data-price="' + iss.defaultPrice + '" data-title="' + iss.title + '"><span class="issue-title">' + iss.title + '</span></div>';
@@ -454,6 +461,8 @@ DOM.svGrid.innerHTML = window.NS_SERVICES.map(s => {
   </div>`;
 
 }).join('');
+}
+renderServiceGrid();
 
 
 
