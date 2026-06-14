@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* ============================================================
    NEONSERVE — DASHBOARD JS
    ============================================================ */
@@ -110,12 +110,14 @@ function mapOrderToBooking(o) {
     address:        o.address || '',
     area:           o.area || '',
     pincode:        o.pincode || '',
+    city_broadcast: o.city_broadcast || null,
+    warranty:       o.warranty || null,
   };
 }
 
 /** free = no charge | notice = estimate sent, charge warning only | paid | paying | none */
 function getCancellationPolicy(status) {
-  if (['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining'].includes(status)) return 'free';
+  if (['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining', 'city_broadcast'].includes(status)) return 'free';
   if (['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed', 'final_price_sent', 'awaiting_completion'].includes(status)) return 'paid';
   if (status === 'awaiting_cancellation_payment') return 'paying';
   return 'none';
@@ -415,6 +417,7 @@ const isUpcoming = (s) => [
   'pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining',
   'upcoming', 'estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed',
   'arrival_confirmed', 'final_price_sent', 'awaiting_completion', 'awaiting_cancellation_payment',
+  'city_broadcast',
 ].includes(s);
 
 // Initialize Dashboard
@@ -441,8 +444,8 @@ function bookingItemHTML(b) {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">Final: ₹${b.final_price?.total || b.rawAmount || 0}</span>`;
   } else if (b.status === 'arrival_confirmed') {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--amber);font-size:.72rem">Final price pending</span>`;
-  } else if (['pending', 'assigned', 'accepted_by_sm'].includes(b.status)) {
-    priceHtml = `<span class="booking-amount-sm" style="color:var(--text-muted);font-size:.78rem">TBD</span>`;
+  } else if (['pending', 'assigned', 'accepted_by_sm', 'city_broadcast'].includes(b.status)) {
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">${b.status === 'city_broadcast' ? '📡 Broadcasting' : 'TBD'}</span>`;
   } else {
     priceHtml = `<span class="booking-amount-sm">${b.amount || '—'}</span>`;
   }
@@ -485,6 +488,8 @@ function renderBookingsTable(filter) {
       techCell = `<span style="font-weight:600">${b.tech}</span>`;
     } else if (b.status === 'pending') {
       techCell = `<span style="color:var(--text-muted);font-size:.82rem">🔍 Finding a pro…</span>`;
+    } else if (b.status === 'city_broadcast') {
+      techCell = `<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting to City</span>`;
     } else { // assigned
       if (b.type?.includes('Instant') || b.type?.includes('Preferred')) {
         techCell = `<span style="color:var(--amber);font-size:.82rem">⏳ Awaiting acceptance</span>`;
@@ -512,6 +517,7 @@ function renderBookingsTable(filter) {
         ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
         ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
+        ${b.status === 'city_broadcast' ? '<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting…</span>' : ''}
         ${b.status === 'accepted_by_sm' ? '<span style="color:var(--text-muted)">Awaiting Estimate</span>' : ''}
         ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: ₹' + (b.estimate?.total || 0) + '</span>' : ''}
         ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Service offer ₹' + b.bargainAmount + ' (waiting for pro)</span>' : ''}
@@ -520,7 +526,7 @@ function renderBookingsTable(filter) {
         ${b.status === 'final_price_sent' || (b.final_price && b.status === 'awaiting_completion') ? '<span style="color:var(--cyan)">Final: ₹' + (b.final_price?.total || b.rawAmount || 0) + '</span>' + finalPriceMaterialsSnippet(b, 1) : ''}
         ${b.status === 'arrival_confirmed' ? '<span style="color:var(--amber);font-size:.82rem">Pro preparing final bill</span>' : ''}
         ${['awaiting_arrival_confirm','arrival_disputed'].includes(b.status) ? '<span style="color:var(--amber);font-size:.82rem">' + statusLabel(b.status) + '</span>' : ''}
-        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining' && !['estimate_accepted','awaiting_arrival_confirm','arrival_disputed','arrival_confirmed','final_price_sent'].includes(b.status)) ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
+        ${(b.status !== 'assigned' && b.status !== 'pending' && b.status !== 'city_broadcast' && b.status !== 'accepted_by_sm' && b.status !== 'estimated' && b.status !== 'bargaining' && b.status !== 'counter_bargaining' && !['estimate_accepted','awaiting_arrival_confirm','arrival_disputed','arrival_confirmed','final_price_sent'].includes(b.status)) ? (typeof b.amount === 'number' ? '₹'+b.amount : b.amount) : ''}
       </td>
       <td data-label="Payment">
         ${(b.status === 'ongoing' || b.status === 'completed' || b.status === 'upcoming') ? (b.payment?.includes('Paid (Online)') ? '<span style="color:var(--green);font-size:.82rem">💳 Online</span>' : (b.payment?.includes('Offline') ? '<span style="color:var(--text-primary);font-size:.82rem">💵 Offline</span>' : '<span style="color:var(--text-muted);font-size:.82rem">Pending</span>')) : '<span style="color:var(--text-muted);font-size:.82rem">—</span>'}
@@ -573,7 +579,9 @@ function openBookingDetail(id) {
     ? b.tech
     : b.status === 'pending'
       ? '🔍 Finding a professional…'
-      : '⏳ Awaiting acceptance';
+      : b.status === 'city_broadcast'
+        ? '📡 Broadcasting to City'
+        : '⏳ Awaiting acceptance';
 
   const _bdIconEl = document.getElementById('bd-icon');
   if (_bdIconEl) {
@@ -606,15 +614,19 @@ function openBookingDetail(id) {
   }
   const editAddressBtn = document.getElementById('bd-edit-address-btn');
   if (editAddressBtn) {
-    const editable = ['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining'].includes(b.status);
+    const editable = ['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining', 'city_broadcast'].includes(b.status);
     editAddressBtn.style.display = editable ? 'inline-block' : 'none';
     editAddressBtn.onclick = () => window.editBookingAddress(b.id);
   }
 
-  // â”€â”€ Amount display by status â”€â”€
+  // ── Amount display by status ──
   const amtEl = document.getElementById('bd-amount');
   if (b.status === 'pending') {
     amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
+  } else if (b.status === 'city_broadcast') {
+    const cb = b.city_broadcast || {};
+    const ests = Array.isArray(cb.estimates) ? cb.estimates : [];
+    amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting — ${ests.length} estimate(s) received</span>`;
   } else if (b.status === 'assigned') {
     if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
       amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
@@ -653,6 +665,7 @@ function openBookingDetail(id) {
   // â”€â”€ Status bar â”€â”€
   const statusMap = {
     pending:           { label:'Pending',          msg:'Looking for a professional near you…',        color:'var(--amber)'  },
+    city_broadcast:    { label:'City Broadcast',    msg:'Broadcast to nearby professionals in your city.', color:'var(--cyan)' },
     assigned:          { label:'Assigned',          msg:'Serviceman assigned — waiting for acceptance.',color:'var(--cyan)'   },
     accepted_by_sm:    { label:'Accepted',          msg:'Pro accepted! Estimate incoming shortly.',     color:'var(--green)'  },
     estimated:         { label:'Estimate Ready',    msg:'Review the estimate and accept or bargain.',   color:'var(--cyan)'   },
@@ -725,6 +738,56 @@ function openBookingDetail(id) {
   estCard.innerHTML       = '';
   extraActions.style.display = 'none';
   extraActions.innerHTML  = '';
+
+  if (b.status === 'city_broadcast') {
+    const cb = b.city_broadcast || {};
+    const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
+    const notifiedSMs = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs : [];
+    const estimatedSmIds = estimates.map(e => String(e.smId).toLowerCase());
+    const pendingSmCount = notifiedSMs.filter(id => !estimatedSmIds.includes(String(id).toLowerCase())).length;
+
+    let estsHtml = '';
+    if (estimates.length === 0) {
+      estsHtml = `<div style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:10px 0;">⏳ Waiting for professionals to submit estimates…</div>`;
+    } else {
+      estsHtml = estimates.map((est, index) => {
+        return `
+          <div style="margin-bottom:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(0,245,255,0.15)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span style="font-weight:700;color:var(--text-primary)">👤 Service Professional ${index + 1}: ${est.smName || est.smId}</span>
+              <span style="font-weight:800;color:var(--cyan);font-size:1.1rem">₹${est.total}</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px">
+              Travel: ₹${est.travel || 0} | Material: ₹${est.material || 0} | Service: ₹${est.service || 0}
+            </div>
+            <button onclick="acceptCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
+              style="width:100%;padding:8px;border-radius:8px;background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.35);color:var(--green);font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s"
+              onmouseover="this.style.background='rgba(0,255,136,0.22)'" onmouseout="this.style.background='rgba(0,255,136,0.12)'">
+              Accept Estimate & Assign
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let pendingMsgHtml = '';
+    if (pendingSmCount > 0) {
+      pendingMsgHtml = `
+        <div style="margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(255,179,71,0.05);border:1px dashed rgba(255,179,71,0.25);font-size:0.78rem;color:var(--amber);text-align:center;">
+          ⏳ There are <strong>${pendingSmCount}</strong> more service professional${pendingSmCount > 1 ? 's' : ''} in your area notified, awaiting estimate.
+        </div>
+      `;
+    }
+
+    estCard.style.display = 'block';
+    estCard.innerHTML = `
+      <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(0,245,255,.03),rgba(123,97,255,.03));border:1.5px solid rgba(0,245,255,.2)">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px;color:var(--cyan)">📡 City Broadcast Estimates</div>
+        ${estsHtml}
+        ${pendingMsgHtml}
+      </div>
+    `;
+  }
 
   if (b.status === 'estimated' && b.estimate) {
     const est = b.estimate;
@@ -1186,6 +1249,33 @@ window.acceptBargainEst = async function(id) {
   renderBookingsTable(currentFilter);
   openBookingDetail(id);
   showToast('✅ Estimate accepted! Your pro can now see full details.', 'success');
+};
+
+window.acceptCityBroadcastEstimateWrapper = async function(orderId, smId) {
+  if (!confirm('Are you sure you want to accept this estimate and assign the service professional?')) return;
+  try {
+    if (typeof NSStore !== 'undefined' && NSStore.acceptCityBroadcastEstimate) {
+      const res = await NSStore.acceptCityBroadcastEstimate(orderId, smId);
+      if (res.success) {
+        showToast(`✅ Estimate accepted! Assigned to ${res.smName}.`, 'success');
+        // Update local booking state
+        const b = BOOKINGS.find(x => x.id === orderId);
+        if (b) {
+          b.status = 'accepted_by_sm';
+          b.smId = res.smId;
+          b.smName = res.smName;
+          b.tech = res.smName;
+          b.amount = '₹' + res.amount;
+          b.rawAmount = res.amount;
+        }
+        closeBookingDetail();
+        const currentFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
+        renderBookingsTable(currentFilter);
+      }
+    }
+  } catch (e) {
+    showToast('Failed to accept estimate: ' + e.message, 'error');
+  }
 };
 
 window.confirmCustomerArrival = async function(id, arrived) {
@@ -1854,6 +1944,7 @@ function capitalise(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
 function statusLabel(s) {
   const map = {
     pending:            'Pending',
+    city_broadcast:     'City Broadcast',
     assigned:           'Assigned',
     accepted_by_sm:     'Accepted by Serviceman',
     estimated:          'Estimate Ready',

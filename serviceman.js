@@ -1154,7 +1154,7 @@ document.querySelectorAll('.jf-tab').forEach(tab => {
 initServicemanDashboard();
 
 const SM_PRICE_INPUT_STYLE =
-  'width:80px;padding:5px 8px;border-radius:5px;background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff;text-align:right;box-sizing:border-box';
+  'width:80px;padding:5px 8px;border-radius:5px;background:var(--bg-s, rgba(255,255,255,0.1));border:1px solid var(--border);color:var(--text, #fff);text-align:right;box-sizing:border-box';
 
 function smPriceFormRow(label, rightHtml) {
   return `<div class="sm-est-row" style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.85rem;align-items:center;gap:12px">
