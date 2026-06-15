@@ -138,11 +138,19 @@ setTimeout(() => {
     // SM_PINDATA might be further down, but we define default if not found
     if (pinList) {
       pinList.innerHTML = '';
+      // Try to get pincs_with_city from localStorage for city data
+      const storedPwc = (() => {
+        try { return JSON.parse(localStorage.getItem('ns_sm_user') || '{}').pincs_with_city || []; } catch(e) { return []; }
+      })();
       SM.pincs.forEach(val => {
-        const area = (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) ? SM_PINDATA[val] : 'Designated Area';
+        const entry = Array.isArray(storedPwc) ? storedPwc.find(e => e && e.pincode === val) : null;
+        const area = entry ? (entry.area || entry.city || (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) || 'Designated Area') : ((typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) || 'Designated Area');
+        const city = entry ? (entry.city || '') : '';
         const span = document.createElement('span');
         span.className = 'pf-pin-chip';
         span.dataset.pin = val;
+        span.dataset.city = city;
+        span.dataset.area = area;
         span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
         pinList.appendChild(span);
       });
@@ -191,11 +199,17 @@ async function syncAllSMDataOnBoot() {
       const pinList = document.getElementById('pf-pincodes-list');
       if (pinList && SM.pincs && SM.pincs.length > 0) {
         pinList.innerHTML = '';
+        // Prefer pincs_with_city from DB for city data
+        const pwc = Array.isArray(smData.pincs_with_city) ? smData.pincs_with_city : [];
         SM.pincs.forEach(val => {
-          const area = (typeof SM_PINDATA !== 'undefined' && SM_PINDATA[val]) ? SM_PINDATA[val] : 'Designated Area';
+          const entry = pwc.find(e => e && e.pincode === val);
+          const area = entry ? (entry.area || entry.city || SM_PINDATA[val] || 'Designated Area') : (SM_PINDATA[val] || 'Designated Area');
+          const city = entry ? (entry.city || '') : (SM_PINCITY_MAP[val] || (typeof NSStore !== 'undefined' && NSStore.resolveCityFromPincode ? NSStore.resolveCityFromPincode(val) : '') || '');
           const span = document.createElement('span');
           span.className = 'pf-pin-chip';
           span.dataset.pin = val;
+          span.dataset.city = city;
+          span.dataset.area = area;
           span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
           pinList.appendChild(span);
         });
@@ -3056,6 +3070,16 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   const slots = [...document.querySelectorAll('#pf-slots-grid input[type="checkbox"]:checked')].map(cb => cb.value);
 
   const pincs = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => c.dataset.pin);
+  // Build pincs_with_city — [{pincode, city, area}] — powers city broadcast matching
+  const pincsWithCity = [...document.querySelectorAll('#pf-pincodes-list .pf-pin-chip')].map(c => {
+    const pincode = c.dataset.pin;
+    const city = c.dataset.city ||
+      SM_PINCITY_MAP[pincode] ||
+      (typeof NSStore !== 'undefined' && NSStore.resolveCityFromPincode ? NSStore.resolveCityFromPincode(pincode) : '') ||
+      '';
+    const area = c.dataset.area || (SM_PINDATA[pincode] || '');
+    return { pincode, city, area };
+  });
   const skills = document.getElementById('pf-skills')?.value?.trim() || '';
   const exp    = document.getElementById('pf-exp')?.value?.trim()    || '';
   const rate   = document.getElementById('pf-rate')?.value?.trim()   || '';
@@ -3064,7 +3088,7 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
   try {
     // ── Save to Supabase ──
     if (typeof NSStore !== 'undefined' && NSStore.updateServiceman) {
-      const updates = { spec, slots, pincs };
+      const updates = { spec, slots, pincs, pincs_with_city: pincsWithCity };
       if (skills) updates.skills = skills;
       if (exp)    updates.experience = exp;
       if (rate)   updates.hourlyRate = rate;
@@ -3078,6 +3102,7 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
     SM.spec  = spec;
     SM.slots = slots;
     SM.pincs = pincs;
+    SM.pincsWithCity = pincsWithCity;
 
     // Update localStorage session cache
     try {
@@ -3085,6 +3110,7 @@ document.getElementById('prof-pro-form').addEventListener('submit', async e => {
       parsed.spec  = spec;
       parsed.slots = slots;
       parsed.pincs = pincs;
+      parsed.pincs_with_city = pincsWithCity;
       localStorage.setItem('ns_sm_user', JSON.stringify(parsed));
     } catch(err) {}
 
@@ -3111,6 +3137,17 @@ const SM_PINDATA = {
   '700001': 'Kolkata G.P.O., Kolkata'
 };
 
+// Maps pincode → resolved city name (separate from area text)
+const SM_PINCITY_MAP = {
+  '400058':'Mumbai','400051':'Mumbai','400001':'Mumbai','400070':'Mumbai',
+  '400002':'Mumbai','400069':'Mumbai','400053':'Mumbai','400052':'Mumbai','400050':'Mumbai',
+  '395006':'Surat','395010':'Surat',
+  '388315':'Anand','388001':'Anand','388120':'Anand','388430':'Anand',
+  '110001':'New Delhi','110011':'New Delhi','110020':'New Delhi',
+  '560001':'Bengaluru','560008':'Bengaluru','560037':'Bengaluru',
+  '600001':'Chennai','700001':'Kolkata',
+};
+
 const pinIn = document.getElementById('pf-pin-input');
 const pinArea = document.getElementById('pf-pin-area');
 const pinAdd = document.getElementById('pf-pin-add');
@@ -3132,10 +3169,12 @@ pinIn.addEventListener('input', async e => {
         if (data && data[0] && data[0].Status === 'Success') {
           const post = data[0].PostOffice[0];
           const areaName = `${post.Name}, ${post.District}`;
+          const cityName = post.District || post.Division || post.Block || '';
           if (pinIn.value === val) {
             pinArea.value = areaName;
             pinAdd.disabled = false;
             SM_PINDATA[val] = areaName;
+            if (cityName) SM_PINCITY_MAP[val] = cityName;
           }
           return;
         }
@@ -3152,6 +3191,7 @@ pinIn.addEventListener('input', async e => {
             pinArea.value = fallbackArea;
             pinAdd.disabled = false;
             SM_PINDATA[val] = fallbackArea;
+            SM_PINCITY_MAP[val] = city;
           }
           return;
         }
@@ -3169,15 +3209,22 @@ pinIn.addEventListener('input', async e => {
 });
 
 pinAdd.addEventListener('click', () => {
-  const val = pinIn.value;
-  const area = pinArea.value;
+  const val = pinIn.value.trim();
+  const area = pinArea.value.trim();
+  if (!val || val.length !== 6) { showToast('Enter a valid 6-digit pincode', 'warn'); return; }
   // avoid duplicates
   if ([...pinList.querySelectorAll('.pf-pin-chip')].some(c => c.dataset.pin === val)) {
     showToast('Pincode already added', 'warn'); return;
   }
+  // Resolve city for this pincode
+  const city = SM_PINCITY_MAP[val] ||
+    (typeof NSStore !== 'undefined' && NSStore.resolveCityFromPincode ? NSStore.resolveCityFromPincode(val) : '') ||
+    '';
   const span = document.createElement('span');
   span.className = 'pf-pin-chip';
   span.dataset.pin = val;
+  span.dataset.city = city;  // store city on chip for profile save
+  span.dataset.area = area;
   span.innerHTML = `${val} — ${area} <button type="button" class="rm-pin">✕</button>`;
   pinList.appendChild(span);
   pinIn.value = '';
@@ -3185,7 +3232,7 @@ pinAdd.addEventListener('click', () => {
   pinAdd.disabled = true;
 });
 
-// Remove pincode
+// Remove pincode — chip removal is instant in UI; profile save persists the change
 pinList.addEventListener('click', e => {
   if (e.target.classList.contains('rm-pin')) {
     e.target.parentElement.remove();
