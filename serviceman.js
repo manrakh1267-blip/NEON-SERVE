@@ -184,6 +184,41 @@ async function syncAllSMDataOnBoot() {
       if (smData.pincs) SM.pincs = smData.pincs;
       if (smData.slots) SM.slots = smData.slots;
       if (smData.spec) SM.spec = smData.spec;
+
+      // ── Profile card: real jobs, rating, experience, joined date ──
+      const psmJobs = document.getElementById('psm-jobs');
+      if (psmJobs) psmJobs.textContent = smData.jobs != null ? smData.jobs : '0';
+
+      const psmRating = document.getElementById('psm-rating');
+      if (psmRating) {
+        const r = Number(smData.rating || 0);
+        psmRating.textContent = r > 0 ? r.toFixed(1) + '⭐' : '—';
+      }
+
+      const psmExp = document.getElementById('psm-exp');
+      if (psmExp) {
+        const exp = smData.experience || smData.hourlyRate || '';
+        // If stored as a plain number treat as years, else show as-is
+        psmExp.textContent = exp ? (isNaN(exp) ? exp : exp + 'yr') : '—';
+      }
+
+      const psmJoined = document.getElementById('psm-joined');
+      if (psmJoined && smData.joined) {
+        // smData.joined stored as "15 Jun 2025" (en-IN locale) or ISO string
+        try {
+          const d = new Date(smData.joined);
+          if (!isNaN(d.getTime())) {
+            psmJoined.textContent = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+          } else {
+            // Try parsing "15 Jun 2025" manually
+            const parts = smData.joined.split(/[\s,]+/); // ["15","Jun","2025"]
+            const rebuilt = parts.length >= 3 ? `${parts[1]} ${parts[2]}` : smData.joined;
+            psmJoined.textContent = rebuilt;
+          }
+        } catch(e) {
+          psmJoined.textContent = smData.joined;
+        }
+      }
       
       const stored = JSON.parse(localStorage.getItem('ns_sm_user') || '{}');
       stored.hostelUnlocked = SM.hostelUnlocked;
