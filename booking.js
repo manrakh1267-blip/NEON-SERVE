@@ -1143,13 +1143,10 @@ function renderSlots(liveRefresh = false) {
   if (svc && CS.pincode && SERVICEMEN.length > 0) {
 
     const matching = SERVICEMEN.filter(sm =>
-
       sm.status === 'active' &&
-
+      sm.is_online !== false &&
       sm.spec === svc.spec &&
-
       sm.pincs && sm.pincs.includes(CS.pincode)
-
     );
 
     matching.forEach(sm => {
@@ -1176,7 +1173,7 @@ function renderSlots(liveRefresh = false) {
   let cityCoveredSlots = new Set();
   if (svc && CS.pincode && coveredSlots.size === 0 && _customerCity && SERVICEMEN.length > 0) {
     SERVICEMEN.forEach(sm => {
-      if (sm.status !== 'active' || sm.spec !== svc.spec) return;
+      if (sm.status !== 'active' || sm.is_online === false || sm.spec !== svc.spec) return;
       const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
       const isMatch = pwc.some(entry => {
         const c = (typeof entry === 'object' ? (entry.city || '') : String(entry || ''));
@@ -2113,7 +2110,8 @@ async function showConfirmation() {
       // Find standard match
 
       match = SERVICEMEN.find(sm =>
-
+        sm.status === 'active' &&
+        sm.is_online !== false &&
         sm.spec === svc.spec &&
 
         sm.pincs.includes(CS.pincode) &&
@@ -2193,7 +2191,8 @@ async function showConfirmation() {
     // Instant: spec + pincode match, sorted by rating (highest first)
 
     const candidates = SERVICEMEN.filter(sm =>
-
+      sm.status === 'active' &&
+      sm.is_online !== false &&
       sm.spec === svc.spec && sm.pincs.includes(CS.pincode)
 
     ).sort((a, b) => (b.rating || 0) - (a.rating || 0));
@@ -2235,6 +2234,7 @@ async function showConfirmation() {
     // STEP 1: Base pool — spec + pincode + timeslot match
     let pool = SERVICEMEN.filter(sm =>
       sm.status === 'active' &&
+      sm.is_online !== false &&
       sm.spec === svc.spec &&
       sm.pincs.includes(CS.pincode) &&
       sm.slots.includes(CS.timeSlot) &&
@@ -2578,7 +2578,7 @@ async function showConfirmation() {
       });
 
       if (!match) {
-        await NSStore.triggerCityBroadcast(bId);
+        await NSStore.triggerCityBroadcast(bId, CS.city);
       }
 
     }

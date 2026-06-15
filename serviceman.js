@@ -3373,12 +3373,21 @@ document.getElementById('rate-card-form')?.addEventListener('submit', async e =>
   showToast('✅ Rate card prices updated successfully!', 'success');
 });
 
-document.getElementById('avail-toggle').addEventListener('change', e => {
+document.getElementById('avail-toggle').addEventListener('change', async e => {
   isOnline = e.target.checked;
   document.getElementById('sm-online-toggle').classList.toggle('offline', !isOnline);
   document.getElementById('sm-online-label').textContent = isOnline ? 'Online' : 'Offline';
   document.getElementById('avail-status-txt').textContent = isOnline ? 'Currently accepting new jobs' : 'Not accepting new jobs';
   showToast(isOnline ? '✅ You are now Online' : '⏸ You are now Offline', isOnline ? 'success' : 'warn');
+
+  // Persist to Supabase so booking engine respects offline status
+  if (typeof NSStore !== 'undefined' && NSStore.supabase && SM_USER && SM_USER.id) {
+    try {
+      await NSStore.supabase.from('servicemen').update({ is_online: isOnline }).eq('id', SM_USER.id);
+    } catch (e) {
+      console.error('Failed to update availability in Supabase', e);
+    }
+  }
 });
 
 /* ── 14. 3D TILT ── */
