@@ -889,23 +889,45 @@ async function revealOverview() {
   document.getElementById('overview-body').style.display  = '';
 
   // ── Live stats from JOBS array (already loaded from Supabase) ──
-  const totalJobs     = JOBS.length;
-  const completedJobs = JOBS.filter(j => j.status === 'completed').length;
+  const now = new Date();
+  const thisMonth = now.getMonth();
+  const thisYear  = now.getFullYear();
+
+  const isThisMonth = j => {
+    const d = getJobDate(j);
+    return d && d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  };
+
+  const totalJobs     = JOBS.filter(isThisMonth).length;
+  const completedJobs = JOBS.filter(j => j.status === 'completed' && isThisMonth(j)).length;
   const activeJobs    = JOBS.filter(j => !['completed','cancelled'].includes(j.status)).length;
   const pendingAcc    = JOBS.filter(j => ['assigned', 'city_broadcast', 'pending'].includes(j.status)).length;
   const totalEarned   = JOBS.filter(j => j.status === 'completed').reduce((s, j) => s + (j.amount || 0), 0);
-  const cancelledJobs = JOBS.filter(j => j.status === 'cancelled').length;
+  const cancelledJobs = JOBS.filter(j => j.status === 'cancelled' && isThisMonth(j)).length;
   const todayEarnings = JOBS.filter(j => j.status === 'completed' && isSameDay(getJobDate(j), new Date()))
     .reduce((s, j) => s + (j.amount || 0), 0);
 
-  setEl('ov-total-jobs',     String(totalJobs));
-  setEl('ov-completed-jobs', String(completedJobs));
+  // Monthly earnings = sum of completed jobs this month, minus NeonServe commission on service charge
+  const monthlyGross = JOBS.filter(j => j.status === 'completed' && isThisMonth(j))
+    .reduce((s, j) => s + (j.amount || 0), 0);
+  const monthlyNet = JOBS.filter(j => j.status === 'completed' && isThisMonth(j))
+    .reduce((s, j) => {
+      const gross = j.amount || 0;
+      const rate  = resolveJobCommissionRate(j); // % taken by NeonServe on service charge only
+      const serviceCharge = j.estimate?.service || j.final_price || gross;
+      const commission = Math.round((serviceCharge * rate) / 100);
+      return s + gross - commission;
+    }, 0);
+
+  setEl('ov-total-jobs',     String(JOBS.length));
+  setEl('ov-completed-jobs', String(JOBS.filter(j => j.status === 'completed').length));
   setEl('ov-active-jobs',    String(activeJobs));
   setEl('ov-pending-count',  String(pendingAcc));
   setEl('ov-earnings',       '₹' + totalEarned.toLocaleString('en-IN'));
-  setEl('ms-jobs', String(totalJobs));
-  setEl('ms-done', String(completedJobs));
-  setEl('ms-cancelled', String(cancelledJobs));
+  setEl('ms-jobs',           String(totalJobs));
+  setEl('ms-done',           String(completedJobs));
+  setEl('ms-cancelled',      String(cancelledJobs));
+  setEl('ms-month-earnings', '₹' + monthlyNet.toLocaleString('en-IN'));
   setEl('stat-today', String(todayEarnings));
   setEl('stat-today-trend', todayEarnings > 0 ? `+₹${todayEarnings.toLocaleString('en-IN')} today` : 'No completed earning today');
 
@@ -940,6 +962,145 @@ async function revealOverview() {
   if (typeof renderTransactions === 'function') renderTransactions();
 }
 // revealOverview() is now called from initServicemanDashboard() after DB data loads
+
+/* ── MONTHLY REPORT PDF GENERATOR ── */
+function generateMonthlyReportPDF() {
+  const now        = new Date();
+  const thisMonth  = now.getMonth();
+  const thisYear   = now.getFullYear();
+  const monthName  = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
+  const isThisMonth = j => {
+    const d = getJobDate(j);
+    return d && d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  };
+
+  const monthJobs    = JOBS.filter(isThisMonth);
+  const completed    = monthJobs.filter(j => j.status === 'completed');
+  const cancelled    = monthJobs.filter(j => j.status === 'cancelled');
+  const smName       = SM_USER?.name || SM?.name || 'Serviceman';
+  const smId         = SM_USER?.id   || SM?.id   || '—';
+  const smSpec       = SM_USER?.spec || SM?.spec  || '—';
+
+  let grossTotal = 0, commTotal = 0, netTotal = 0;
+
+  const rows = completed.map((j, i) => {
+    const gross       = j.amount || 0;
+    const rate        = resolveJobCommissionRate(j);
+    const svcCharge   = j.estimate?.service || j.final_price || gross;
+    const commission  = Math.round((svcCharge * rate) / 100);
+    const net         = gross - commission;
+    grossTotal  += gross;
+    commTotal   += commission;
+    netTotal    += net;
+    const d = getJobDate(j);
+    const dateStr = d ? d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+    return `
+      <tr style="border-bottom:1px solid #e5e7eb;">
+        <td style="padding:8px 10px;font-size:13px;">${i + 1}</td>
+        <td style="padding:8px 10px;font-size:13px;">${j.id}</td>
+        <td style="padding:8px 10px;font-size:13px;">${j.service || '—'}</td>
+        <td style="padding:8px 10px;font-size:13px;">${dateStr}</td>
+        <td style="padding:8px 10px;font-size:13px;text-align:right;">₹${gross.toLocaleString('en-IN')}</td>
+        <td style="padding:8px 10px;font-size:13px;text-align:right;color:#dc2626;">₹${commission.toLocaleString('en-IN')} (${rate}%)</td>
+        <td style="padding:8px 10px;font-size:13px;text-align:right;font-weight:700;color:#16a34a;">₹${net.toLocaleString('en-IN')}</td>
+      </tr>`;
+  }).join('');
+
+  const cancelledRows = cancelled.map(j => {
+    const d = getJobDate(j);
+    const dateStr = d ? d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+    return `
+      <tr style="border-bottom:1px solid #fee2e2;">
+        <td style="padding:8px 10px;font-size:13px;" colspan="3">${j.id} — ${j.service || '—'}</td>
+        <td style="padding:8px 10px;font-size:13px;">${dateStr}</td>
+        <td style="padding:8px 10px;font-size:13px;color:#dc2626;" colspan="3">Cancelled</td>
+      </tr>`;
+  }).join('');
+
+  const html = `
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8"/>
+    <title>NeonServe Monthly Report — ${monthName}</title>
+    <style>
+      body { font-family: Arial, sans-serif; color: #111; margin: 0; padding: 32px; }
+      .header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; }
+      .brand  { font-size:22px; font-weight:800; color:#f97316; }
+      .title  { font-size:18px; font-weight:700; margin-bottom:4px; }
+      .sub    { font-size:13px; color:#555; }
+      table   { width:100%; border-collapse:collapse; margin-bottom:24px; }
+      th      { background:#f3f4f6; padding:10px; font-size:13px; text-align:left; }
+      .summary-box { background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:16px 20px; margin-bottom:24px; }
+      .summary-row { display:flex; justify-content:space-between; padding:6px 0; font-size:14px; border-bottom:1px solid #e5e7eb; }
+      .summary-row:last-child { border-bottom:none; }
+      .net-row { font-weight:800; font-size:16px; color:#16a34a; }
+      .footer  { font-size:11px; color:#aaa; margin-top:32px; text-align:center; }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div>
+        <div class="brand">NeonServe</div>
+        <div class="title">Monthly Earnings Report</div>
+        <div class="sub">${monthName} &nbsp;|&nbsp; Generated: ${now.toLocaleDateString('en-IN')}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:700;">${smName}</div>
+        <div class="sub">ID: ${smId} &nbsp;|&nbsp; ${smSpec}</div>
+      </div>
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-row"><span>Total Jobs This Month</span><strong>${monthJobs.length}</strong></div>
+      <div class="summary-row"><span>Completed</span><strong style="color:#16a34a">${completed.length}</strong></div>
+      <div class="summary-row"><span>Cancelled</span><strong style="color:#dc2626">${cancelled.length}</strong></div>
+      <div class="summary-row"><span>Gross Earnings</span><strong>₹${grossTotal.toLocaleString('en-IN')}</strong></div>
+      <div class="summary-row"><span>Total Commission Deducted</span><strong style="color:#dc2626">₹${commTotal.toLocaleString('en-IN')}</strong></div>
+      <div class="summary-row net-row"><span>Net Payout (After Commission)</span><span>₹${netTotal.toLocaleString('en-IN')}</span></div>
+    </div>
+
+    ${completed.length ? `
+    <h3 style="font-size:15px;margin-bottom:8px;">Completed Jobs</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Order ID</th><th>Service</th><th>Date</th>
+          <th style="text-align:right">Gross (₹)</th>
+          <th style="text-align:right">Commission</th>
+          <th style="text-align:right">Net (₹)</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>` : '<p style="color:#888;font-size:13px;">No completed jobs this month.</p>'}
+
+    ${cancelled.length ? `
+    <h3 style="font-size:15px;margin-bottom:8px;color:#dc2626;">Cancelled Jobs</h3>
+    <table>
+      <thead>
+        <tr><th colspan="3">Job Details</th><th>Date</th><th colspan="3">Status</th></tr>
+      </thead>
+      <tbody>${cancelledRows}</tbody>
+    </table>` : ''}
+
+    <div class="footer">
+      This report is auto-generated by NeonServe. Commission is deducted on service charge only (not travel/material).
+      For disputes, contact support@neon-serve.vercel.app
+    </div>
+  </body>
+  </html>`;
+
+  // Open in new tab and trigger print (browser save-as-PDF)
+  const win = window.open('', '_blank');
+  if (!win) {
+    showToast('Allow popups to generate PDF report', 'warn');
+    return;
+  }
+  win.document.write(html);
+  win.document.close();
+  win.onload = () => win.print();
+}
 
 function renderTodayJobs() {
   // Match today's date flexibly
