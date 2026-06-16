@@ -185,6 +185,18 @@ async function syncAllSMDataOnBoot() {
       if (smData.slots) SM.slots = smData.slots;
       if (smData.spec) SM.spec = smData.spec;
 
+      // ── Restore online/offline state from DB on every refresh ──
+      const dbOnline = smData.is_online !== false; // treat null/undefined as online
+      isOnline = dbOnline;
+      const onlineToggleEl = document.getElementById('sm-online-toggle');
+      const onlineLabelEl  = document.getElementById('sm-online-label');
+      const availToggleEl  = document.getElementById('avail-toggle');
+      const availTxtEl     = document.getElementById('avail-status-txt');
+      if (onlineToggleEl) onlineToggleEl.classList.toggle('offline', !dbOnline);
+      if (onlineLabelEl)  onlineLabelEl.textContent  = dbOnline ? 'Online' : 'Offline';
+      if (availToggleEl)  availToggleEl.checked       = dbOnline;
+      if (availTxtEl)     availTxtEl.textContent      = dbOnline ? 'Currently accepting new jobs' : 'Not accepting new jobs';
+
       // ── Profile card: real jobs, rating, experience, joined date ──
       const psmJobs = document.getElementById('psm-jobs');
       if (psmJobs) psmJobs.textContent = smData.jobs != null ? smData.jobs : '0';

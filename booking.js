@@ -1145,8 +1145,8 @@ function renderSlots(liveRefresh = false) {
     const matching = SERVICEMEN.filter(sm =>
       sm.status === 'active' &&
       sm.is_online !== false &&
-      sm.spec === svc.spec &&
-      sm.pincs && sm.pincs.includes(CS.pincode)
+      sm.spec && sm.spec.trim().toLowerCase() === svc.spec.trim().toLowerCase() &&
+      sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim())
     );
 
     matching.forEach(sm => {
@@ -1173,7 +1173,7 @@ function renderSlots(liveRefresh = false) {
   let cityCoveredSlots = new Set();
   if (svc && CS.pincode && coveredSlots.size === 0 && _customerCity && SERVICEMEN.length > 0) {
     SERVICEMEN.forEach(sm => {
-      if (sm.status !== 'active' || sm.is_online === false || sm.spec !== svc.spec) return;
+      if (sm.status !== 'active' || sm.is_online === false || !sm.spec || sm.spec.trim().toLowerCase() !== svc.spec.trim().toLowerCase()) return;
       const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
       const isMatch = pwc.some(entry => {
         const c = (typeof entry === 'object' ? (entry.city || '') : String(entry || ''));
@@ -2112,14 +2112,10 @@ async function showConfirmation() {
       match = SERVICEMEN.find(sm =>
         sm.status === 'active' &&
         sm.is_online !== false &&
-        sm.spec === svc.spec &&
-
-        sm.pincs.includes(CS.pincode) &&
-
+        sm.spec && sm.spec.trim().toLowerCase() === svc.spec.trim().toLowerCase() &&
+        sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim()) &&
         sm.slots.includes(CS.timeSlot) &&
-
         sm.id !== originalProId
-
       ) || null;
 
 
@@ -2193,7 +2189,8 @@ async function showConfirmation() {
     const candidates = SERVICEMEN.filter(sm =>
       sm.status === 'active' &&
       sm.is_online !== false &&
-      sm.spec === svc.spec && sm.pincs.includes(CS.pincode)
+      sm.spec && sm.spec.trim().toLowerCase() === svc.spec.trim().toLowerCase() &&
+      sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim())
 
     ).sort((a, b) => (b.rating || 0) - (a.rating || 0));
 
@@ -2235,8 +2232,8 @@ async function showConfirmation() {
     let pool = SERVICEMEN.filter(sm =>
       sm.status === 'active' &&
       sm.is_online !== false &&
-      sm.spec === svc.spec &&
-      sm.pincs.includes(CS.pincode) &&
+      sm.spec && sm.spec.trim().toLowerCase() === svc.spec.trim().toLowerCase() &&
+      sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim()) &&
       sm.slots.includes(CS.timeSlot) &&
       (vType ? sm.vehicle === vType : true)
     );
