@@ -898,8 +898,20 @@ async function revealOverview() {
     return d && d.getMonth() === thisMonth && d.getFullYear() === thisYear;
   };
 
+  // For completed jobs, prefer completedAt, then fall back to date field
+  const isCompletedThisMonth = j => {
+    if (j.status !== 'completed') return false;
+    const completedDate = j.completedAt ? new Date(j.completedAt) : null;
+    if (completedDate && !isNaN(completedDate.getTime())) {
+      return completedDate.getMonth() === thisMonth && completedDate.getFullYear() === thisYear;
+    }
+    // Fallback: check the booking date string
+    const d = getJobDate(j);
+    return d && d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  };
+
   const totalJobs     = JOBS.filter(isThisMonth).length;
-  const completedJobs = JOBS.filter(j => j.status === 'completed' && isThisMonth(j)).length;
+  const completedJobs = JOBS.filter(isCompletedThisMonth).length;
   const activeJobs    = JOBS.filter(j => !['completed','cancelled'].includes(j.status)).length;
   const pendingAcc    = JOBS.filter(j => ['assigned', 'city_broadcast', 'pending'].includes(j.status)).length;
   const totalEarned   = JOBS.filter(j => j.status === 'completed').reduce((s, j) => s + (j.amount || 0), 0);
@@ -908,9 +920,9 @@ async function revealOverview() {
     .reduce((s, j) => s + (j.amount || 0), 0);
 
   // Monthly earnings = sum of completed jobs this month, minus NeonServe commission on service charge
-  const monthlyGross = JOBS.filter(j => j.status === 'completed' && isThisMonth(j))
+  const monthlyGross = JOBS.filter(isCompletedThisMonth)
     .reduce((s, j) => s + (j.amount || 0), 0);
-  const monthlyNet = JOBS.filter(j => j.status === 'completed' && isThisMonth(j))
+  const monthlyNet = JOBS.filter(isCompletedThisMonth)
     .reduce((s, j) => {
       const gross = j.amount || 0;
       const rate  = resolveJobCommissionRate(j); // % taken by NeonServe on service charge only
@@ -921,6 +933,7 @@ async function revealOverview() {
 
   setEl('ov-total-jobs',     String(JOBS.length));
   setEl('ov-completed-jobs', String(JOBS.filter(j => j.status === 'completed').length));
+  setEl('stat-completed',    String(JOBS.filter(j => j.status === 'completed').length));
   setEl('ov-active-jobs',    String(activeJobs));
   setEl('ov-pending-count',  String(pendingAcc));
   setEl('ov-earnings',       '₹' + totalEarned.toLocaleString('en-IN'));
@@ -970,14 +983,25 @@ function generateMonthlyReportPDF() {
   const thisYear   = now.getFullYear();
   const monthName  = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
-  const isThisMonth = j => {
+  // For completed jobs use completedAt first, then fall back to date field
+  const isCompletedThisMonthPDF = j => {
+    if (j.status !== 'completed') return false;
+    const completedDate = j.completedAt ? new Date(j.completedAt) : null;
+    if (completedDate && !isNaN(completedDate.getTime())) {
+      return completedDate.getMonth() === thisMonth && completedDate.getFullYear() === thisYear;
+    }
     const d = getJobDate(j);
     return d && d.getMonth() === thisMonth && d.getFullYear() === thisYear;
   };
 
-  const monthJobs    = JOBS.filter(isThisMonth);
-  const completed    = monthJobs.filter(j => j.status === 'completed');
-  const cancelled    = monthJobs.filter(j => j.status === 'cancelled');
+  const isThisMonthPDF = j => {
+    const d = getJobDate(j);
+    return d && d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  };
+
+  const allMonthJobs = JOBS.filter(j => isThisMonthPDF(j) || isCompletedThisMonthPDF(j));
+  const completed    = JOBS.filter(isCompletedThisMonthPDF);
+  const cancelled    = JOBS.filter(j => j.status === 'cancelled' && isThisMonthPDF(j));
   const smName       = SM_USER?.name || SM?.name || 'Serviceman';
   const smId         = SM_USER?.id   || SM?.id   || '—';
   const smSpec       = SM_USER?.spec || SM?.spec  || '—';
@@ -985,38 +1009,58 @@ function generateMonthlyReportPDF() {
   let grossTotal = 0, commTotal = 0, netTotal = 0;
 
   const rows = completed.map((j, i) => {
-    const gross       = j.amount || 0;
-    const rate        = resolveJobCommissionRate(j);
-    const svcCharge   = j.estimate?.service || j.final_price || gross;
-    const commission  = Math.round((svcCharge * rate) / 100);
-    const net         = gross - commission;
-    grossTotal  += gross;
-    commTotal   += commission;
-    netTotal    += net;
-    const d = getJobDate(j);
-    const dateStr = d ? d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+    const gross      = j.amount || 0;
+    const rate       = resolveJobCommissionRate(j);
+    const svcCharge  = j.estimate?.service != null ? Number(j.estimate.service)
+                     : (j.final_price?.service != null ? Number(j.final_price.service) : gross);
+    const commission = Math.round((svcCharge * rate) / 100);
+    const net        = gross - commission;
+    grossTotal += gross;
+    commTotal  += commission;
+    netTotal   += net;
+
+    // Booking date (assigned/created)
+    const bookingRaw = j.assignedAt || j.date;
+    const bookingDate = bookingRaw
+      ? (() => { const d = new Date(bookingRaw); return isNaN(d.getTime()) ? (j.date || '—') : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); })()
+      : '—';
+
+    // Completion date
+    const completionDate = j.completedAt
+      ? (() => { const d = new Date(j.completedAt); return isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); })()
+      : '—';
+
+    // Issue / note
+    const issueText = j.issue || j.note || '—';
+
     return `
       <tr style="border-bottom:1px solid #e5e7eb;">
-        <td style="padding:8px 10px;font-size:13px;">${i + 1}</td>
-        <td style="padding:8px 10px;font-size:13px;">${j.id}</td>
-        <td style="padding:8px 10px;font-size:13px;">${j.service || '—'}</td>
-        <td style="padding:8px 10px;font-size:13px;">${dateStr}</td>
-        <td style="padding:8px 10px;font-size:13px;text-align:right;">₹${gross.toLocaleString('en-IN')}</td>
-        <td style="padding:8px 10px;font-size:13px;text-align:right;color:#dc2626;">₹${commission.toLocaleString('en-IN')} (${rate}%)</td>
-        <td style="padding:8px 10px;font-size:13px;text-align:right;font-weight:700;color:#16a34a;">₹${net.toLocaleString('en-IN')}</td>
+        <td style="padding:8px 10px;font-size:12px;color:#6b7280;">${i + 1}</td>
+        <td style="padding:8px 10px;font-size:12px;font-family:monospace;color:#1d4ed8;">${j.id}</td>
+        <td style="padding:8px 10px;font-size:12px;">${(j.service || '—').split(' — ')[0]}</td>
+        <td style="padding:8px 10px;font-size:12px;color:#6b7280;max-width:120px;">${issueText}</td>
+        <td style="padding:8px 10px;font-size:12px;">${bookingDate}</td>
+        <td style="padding:8px 10px;font-size:12px;color:#16a34a;">${completionDate}</td>
+        <td style="padding:8px 10px;font-size:12px;text-align:right;">&#8377;${gross.toLocaleString('en-IN')}</td>
+        <td style="padding:8px 10px;font-size:12px;text-align:right;color:#dc2626;">&#8377;${commission.toLocaleString('en-IN')}<br><span style="font-size:10px;color:#9ca3af;">${rate}% on svc</span></td>
+        <td style="padding:8px 10px;font-size:12px;text-align:right;font-weight:700;color:#16a34a;">&#8377;${net.toLocaleString('en-IN')}</td>
       </tr>`;
   }).join('');
 
   const cancelledRows = cancelled.map(j => {
     const d = getJobDate(j);
     const dateStr = d ? d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+    const issueText = j.issue || j.note || '—';
     return `
-      <tr style="border-bottom:1px solid #fee2e2;">
-        <td style="padding:8px 10px;font-size:13px;" colspan="3">${j.id} — ${j.service || '—'}</td>
-        <td style="padding:8px 10px;font-size:13px;">${dateStr}</td>
-        <td style="padding:8px 10px;font-size:13px;color:#dc2626;" colspan="3">Cancelled</td>
+      <tr style="border-bottom:1px solid #fee2e2;background:#fff5f5;">
+        <td style="padding:8px 10px;font-size:12px;font-family:monospace;color:#6b7280;" colspan="2">${j.id}</td>
+        <td style="padding:8px 10px;font-size:12px;" colspan="2">${(j.service || '—').split(' — ')[0]} — <span style="color:#6b7280">${issueText}</span></td>
+        <td style="padding:8px 10px;font-size:12px;">${dateStr}</td>
+        <td style="padding:8px 10px;font-size:12px;color:#dc2626;font-weight:600;" colspan="4">Cancelled</td>
       </tr>`;
   }).join('');
+
+  const totalMonthJobs = new Set([...completed, ...cancelled].map(j => j.id)).size;
 
   const html = `
   <!DOCTYPE html>
@@ -1025,18 +1069,28 @@ function generateMonthlyReportPDF() {
     <meta charset="UTF-8"/>
     <title>NeonServe Monthly Report — ${monthName}</title>
     <style>
-      body { font-family: Arial, sans-serif; color: #111; margin: 0; padding: 32px; }
-      .header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; }
-      .brand  { font-size:22px; font-weight:800; color:#f97316; }
-      .title  { font-size:18px; font-weight:700; margin-bottom:4px; }
-      .sub    { font-size:13px; color:#555; }
-      table   { width:100%; border-collapse:collapse; margin-bottom:24px; }
-      th      { background:#f3f4f6; padding:10px; font-size:13px; text-align:left; }
-      .summary-box { background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:16px 20px; margin-bottom:24px; }
-      .summary-row { display:flex; justify-content:space-between; padding:6px 0; font-size:14px; border-bottom:1px solid #e5e7eb; }
-      .summary-row:last-child { border-bottom:none; }
-      .net-row { font-weight:800; font-size:16px; color:#16a34a; }
-      .footer  { font-size:11px; color:#aaa; margin-top:32px; text-align:center; }
+      * { box-sizing: border-box; }
+      body { font-family: Arial, sans-serif; color: #111; margin: 0; padding: 28px 32px; }
+      .header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; padding-bottom:16px; border-bottom:2px solid #f97316; }
+      .brand  { font-size:24px; font-weight:800; color:#f97316; letter-spacing:-0.5px; }
+      .title  { font-size:17px; font-weight:700; margin:4px 0 2px; }
+      .sub    { font-size:12px; color:#555; }
+      table   { width:100%; border-collapse:collapse; margin-bottom:24px; font-size:12px; }
+      th      { background:#f3f4f6; padding:9px 10px; font-size:12px; text-align:left; border-bottom:2px solid #e5e7eb; color:#374151; }
+      th.r    { text-align:right; }
+      td      { vertical-align:top; }
+      .summary-box { background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:14px 20px; margin-bottom:20px; display:grid; grid-template-columns:1fr 1fr; gap:0; }
+      .summary-row { display:flex; justify-content:space-between; padding:6px 12px 6px 0; font-size:13px; border-bottom:1px solid #e5e7eb; }
+      .summary-row:nth-child(even) { padding-left:20px; border-left:1px solid #e5e7eb; }
+      .summary-row:last-child, .summary-row:nth-last-child(2) { border-bottom:none; }
+      .net-box { background:#ecfdf5; border:2px solid #16a34a; border-radius:8px; padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; }
+      .net-label { font-size:15px; font-weight:700; color:#166534; }
+      .net-amount { font-size:22px; font-weight:800; color:#16a34a; }
+      .section-title { font-size:14px; font-weight:700; margin:20px 0 8px; color:#111; border-left:4px solid #f97316; padding-left:10px; }
+      .section-title.red { border-color:#dc2626; }
+      .total-row td { background:#f0fdf4; font-weight:700; border-top:2px solid #16a34a; }
+      .footer { font-size:10px; color:#9ca3af; margin-top:32px; text-align:center; border-top:1px solid #e5e7eb; padding-top:14px; line-height:1.6; }
+      @media print { body { padding:20px; } }
     </style>
   </head>
   <body>
@@ -1044,49 +1098,82 @@ function generateMonthlyReportPDF() {
       <div>
         <div class="brand">NeonServe</div>
         <div class="title">Monthly Earnings Report</div>
-        <div class="sub">${monthName} &nbsp;|&nbsp; Generated: ${now.toLocaleDateString('en-IN')}</div>
+        <div class="sub">${monthName} &nbsp;|&nbsp; Generated on: ${now.toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' })}</div>
       </div>
       <div style="text-align:right;">
-        <div style="font-weight:700;">${smName}</div>
-        <div class="sub">ID: ${smId} &nbsp;|&nbsp; ${smSpec}</div>
+        <div style="font-weight:700;font-size:14px;">${smName}</div>
+        <div class="sub" style="margin-top:3px;">Serviceman ID: ${smId}</div>
+        <div class="sub">Specialization: ${smSpec}</div>
       </div>
     </div>
 
     <div class="summary-box">
-      <div class="summary-row"><span>Total Jobs This Month</span><strong>${monthJobs.length}</strong></div>
-      <div class="summary-row"><span>Completed</span><strong style="color:#16a34a">${completed.length}</strong></div>
-      <div class="summary-row"><span>Cancelled</span><strong style="color:#dc2626">${cancelled.length}</strong></div>
-      <div class="summary-row"><span>Gross Earnings</span><strong>₹${grossTotal.toLocaleString('en-IN')}</strong></div>
-      <div class="summary-row"><span>Total Commission Deducted</span><strong style="color:#dc2626">₹${commTotal.toLocaleString('en-IN')}</strong></div>
-      <div class="summary-row net-row"><span>Net Payout (After Commission)</span><span>₹${netTotal.toLocaleString('en-IN')}</span></div>
+      <div class="summary-row"><span>Total Jobs This Month</span><strong>${totalMonthJobs}</strong></div>
+      <div class="summary-row"><span>Completed Jobs</span><strong style="color:#16a34a">${completed.length}</strong></div>
+      <div class="summary-row"><span>Cancelled Jobs</span><strong style="color:#dc2626">${cancelled.length}</strong></div>
+      <div class="summary-row"><span>Gross Booking Amount</span><strong>&#8377;${grossTotal.toLocaleString('en-IN')}</strong></div>
+      <div class="summary-row"><span>NeonServe Commission</span><strong style="color:#dc2626">&#8377;${commTotal.toLocaleString('en-IN')}</strong></div>
+      <div class="summary-row"><span>Commission Rate</span><strong>${SM_USER?.spec || smSpec}</strong></div>
+    </div>
+
+    <div class="net-box">
+      <div class="net-label">Total Net Earnings (After Commission)</div>
+      <div class="net-amount">&#8377;${netTotal.toLocaleString('en-IN')}</div>
     </div>
 
     ${completed.length ? `
-    <h3 style="font-size:15px;margin-bottom:8px;">Completed Jobs</h3>
+    <div class="section-title">Completed Jobs — ${completed.length} booking${completed.length !== 1 ? 's' : ''}</div>
     <table>
       <thead>
         <tr>
-          <th>#</th><th>Order ID</th><th>Service</th><th>Date</th>
-          <th style="text-align:right">Gross (₹)</th>
-          <th style="text-align:right">Commission</th>
-          <th style="text-align:right">Net (₹)</th>
+          <th style="width:28px">#</th>
+          <th>Booking ID</th>
+          <th>Service</th>
+          <th>Issue / Note</th>
+          <th>Booking Date</th>
+          <th>Completion Date</th>
+          <th class="r">Booking Amt</th>
+          <th class="r">NeonServe Takes</th>
+          <th class="r">Net Earning</th>
         </tr>
       </thead>
-      <tbody>${rows}</tbody>
-    </table>` : '<p style="color:#888;font-size:13px;">No completed jobs this month.</p>'}
+      <tbody>
+        ${rows}
+        <tr class="total-row">
+          <td colspan="6" style="padding:9px 10px;font-size:13px;font-weight:700;">TOTAL</td>
+          <td style="padding:9px 10px;font-size:13px;text-align:right;font-weight:700;">&#8377;${grossTotal.toLocaleString('en-IN')}</td>
+          <td style="padding:9px 10px;font-size:13px;text-align:right;font-weight:700;color:#dc2626;">&#8377;${commTotal.toLocaleString('en-IN')}</td>
+          <td style="padding:9px 10px;font-size:13px;text-align:right;font-weight:800;color:#16a34a;">&#8377;${netTotal.toLocaleString('en-IN')}</td>
+        </tr>
+      </tbody>
+    </table>` : '<p style="color:#888;font-size:13px;padding:12px 0;">No completed jobs this month.</p>'}
 
     ${cancelled.length ? `
-    <h3 style="font-size:15px;margin-bottom:8px;color:#dc2626;">Cancelled Jobs</h3>
+    <div class="section-title red">Cancelled Jobs — ${cancelled.length}</div>
     <table>
       <thead>
-        <tr><th colspan="3">Job Details</th><th>Date</th><th colspan="3">Status</th></tr>
+        <tr>
+          <th colspan="2">Booking ID</th>
+          <th colspan="2">Service / Issue</th>
+          <th>Date</th>
+          <th colspan="4">Status</th>
+        </tr>
       </thead>
       <tbody>${cancelledRows}</tbody>
     </table>` : ''}
 
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px 18px;margin-top:8px;margin-bottom:4px;">
+      <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:6px;">Earnings Summary</div>
+      <div style="display:flex;gap:32px;flex-wrap:wrap;font-size:12px;color:#78350f;">
+        <span>Gross Booking Amount: <strong>&#8377;${grossTotal.toLocaleString('en-IN')}</strong></span>
+        <span>NeonServe Commission: <strong style="color:#dc2626;">- &#8377;${commTotal.toLocaleString('en-IN')}</strong></span>
+        <span>Your Total Earnings: <strong style="color:#16a34a;font-size:14px;">&#8377;${netTotal.toLocaleString('en-IN')}</strong></span>
+      </div>
+    </div>
+
     <div class="footer">
-      This report is auto-generated by NeonServe. Commission is deducted on service charge only (not travel/material).
-      For disputes, contact support@neon-serve.vercel.app
+      This report is auto-generated by NeonServe &nbsp;|&nbsp; Commission is deducted on service charge only (travel &amp; material are excluded).<br>
+      For billing disputes or queries, contact <strong>support@neon-serve.vercel.app</strong>
     </div>
   </body>
   </html>`;
