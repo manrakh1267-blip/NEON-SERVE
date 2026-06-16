@@ -1594,3 +1594,90 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
   .mcm-send-btn:hover { box-shadow: 0 0 14px rgba(0,245,255,.4); }
   .mcm-send-btn:disabled { opacity: .5; cursor: not-allowed; }
 }
+
+
+/* ============================================================
+   STAT CARD — FIXED SEMANTIC COLORS (both dark & light mode)
+   ============================================================ */
+
+/* ── 1. TOTAL COMPLETED — dark green ── */
+.stat-icon-completed {
+  background: rgba(21, 128, 61, 0.15) !important;
+  color: #15803d !important;
+}
+.stat-val--completed {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  -webkit-text-fill-color: #15803d !important;
+  color: #15803d !important;
+}
+
+/* ── 2. ACTIVE JOBS — dark blue ── */
+.stat-icon-active {
+  background: rgba(29, 78, 216, 0.15) !important;
+  color: #1d4ed8 !important;
+}
+.stat-val--active {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  -webkit-text-fill-color: #1d4ed8 !important;
+  color: #1d4ed8 !important;
+}
+
+/* ── 3. TODAY'S EARNINGS — dark green ── */
+.stat-icon-earnings {
+  background: rgba(21, 128, 61, 0.15) !important;
+  color: #15803d !important;
+}
+.stat-val--earnings {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  -webkit-text-fill-color: #15803d !important;
+  color: #15803d !important;
+}
+
+/* ── 4. SAFETY SCORE — orange ── */
+.stat-icon-safety {
+  background: rgba(234, 88, 12, 0.15) !important;
+  color: #ea580c !important;
+}
+.stat-val--safety {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  -webkit-text-fill-color: #ea580c !important;
+  color: #ea580c !important;
+}
+
+/* ── Monthly Summary values default (dark mode) ── */
+.ms-val-jobs {
+  color: #e2e8f0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.ms-val-earnings {
+  color: #e2e8f0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ── Light mode: Monthly Jobs + Earnings → black ── */
+[data-theme="light"] .ms-val-jobs {
+  color: #0f172a !important;
+}
+[data-theme="light"] .ms-val-earnings {
+  color: #0f172a !important;
+}
+
+/* Also fix the inline style override for ms-month-earnings in light mode */
+[data-theme="light"] #ms-month-earnings {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+[data-theme="light"] #ms-jobs {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
