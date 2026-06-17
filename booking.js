@@ -1157,13 +1157,99 @@ renderSlots();
 
 function renderSlots(liveRefresh = false) {
 
-  const msgEl = document.getElementById('slot-avail-msg');
+  const msgEl    = document.getElementById('slot-avail-msg');
+  const slotsGrid = DOM.slotsGrid;
 
   if (msgEl && !liveRefresh) msgEl.style.display = 'none';
 
+  const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
+
+  // ── AVAILABILITY PRE-CHECK (runs even before date is selected) ──
+  // So the "no SM" card appears as soon as the user enters step 4
+  if (svc && CS.pincode && CS.pincode.length === 6 && SERVICEMEN.length >= 0) {
+
+    // Exact pincode match
+    const exactMatch = SERVICEMEN.filter(sm =>
+      sm.status === 'active' &&
+      sm.is_online !== false &&
+      sm.spec && sm.spec.trim().toLowerCase() === svc.spec.trim().toLowerCase() &&
+      sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim())
+    );
+
+    const _customerCity = (CS.city || '').split(',')[0].trim().toLowerCase();
+    let hasCitySM = false;
+    if (exactMatch.length === 0 && _customerCity) {
+      SERVICEMEN.forEach(sm => {
+        if (sm.status !== 'active' || sm.is_online === false) return;
+        if (!sm.spec || sm.spec.trim().toLowerCase() !== svc.spec.trim().toLowerCase()) return;
+        const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
+        const isMatch = pwc.some(entry => {
+          const c = (typeof entry === 'object' ? (entry.city || '') : String(entry || ''));
+          const smCity = (c.split(',')[0] || '').trim().toLowerCase();
+          return smCity && (smCity.includes(_customerCity) || _customerCity.includes(smCity));
+        });
+        const isFallbackMatch = !isMatch && (Array.isArray(sm.pincs) ? sm.pincs : String(sm.pincs || '').split(',')).some(p => {
+          const mc = resolveCityFromPincode(p.trim());
+          return mc && mc.toLowerCase().includes(_customerCity);
+        });
+        if (isMatch || isFallbackMatch) hasCitySM = true;
+      });
+    }
+
+    const noSMAnywhere = exactMatch.length === 0 && !hasCitySM;
+
+    if (noSMAnywhere) {
+      // Hide the inline message — card takes over
+      if (msgEl) msgEl.style.display = 'none';
+
+      const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
+      const svcName  = svc?.name || 'this service';
+      const pin      = CS.pincode || '—';
+      const areaLine = cityName
+        ? `pincode <strong>${pin}</strong> or anywhere in <strong>${cityName}</strong>`
+        : `pincode <strong>${pin}</strong>`;
+
+      slotsGrid.innerHTML = `
+        <div id="no-sm-card">
+          <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,107,53,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.6rem;">🔍</div>
+
+          <h3 style="font-size:1rem;font-weight:700;color:#1a1a1a;margin:0 0 8px;font-family:'Space Grotesk',sans-serif;">No Professional Available Nearby</h3>
+
+          <p class="nsm-desc" style="font-size:0.82rem;color:#555;line-height:1.6;margin:0 0 18px;">
+            We currently don't have a <strong>${svcName}</strong> professional in ${areaLine}. Our team is actively expanding to new areas.
+          </p>
+
+          <div class="nsm-notify-box" style="background:#fff;border:1px solid rgba(255,107,53,0.15);border-radius:12px;padding:14px 16px;margin-bottom:18px;text-align:left;">
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <span style="font-size:1.2rem;flex-shrink:0;margin-top:1px;">🔔</span>
+              <div>
+                <div style="font-size:0.82rem;font-weight:700;color:#c2410c;margin-bottom:3px;">We'll Notify You</div>
+                <div style="font-size:0.78rem;color:#555;line-height:1.5;">
+                  As soon as a verified professional becomes available in your area, you'll be the first to know. No action needed — we'll reach out as soon as we expand here.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <a href="dashboard.html" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#FF6B35,#FF8C5A);color:#fff;font-weight:700;font-size:0.85rem;padding:12px 24px;border-radius:50px;text-decoration:none;margin-bottom:16px;box-shadow:0 4px 14px rgba(255,107,53,0.3);transition:all 0.2s;">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+            Go to Dashboard
+          </a>
+
+          <div class="nsm-footer" style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:0.75rem;color:#888;flex-wrap:wrap;">
+            <span style="display:flex;align-items:center;gap:4px;">
+              <span style="width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block;"></span>
+              Live updates active
+            </span>
+            <span>•</span>
+            <span>Check back soon</span>
+          </div>
+        </div>`;
+      return; // stop — no date/slot UI needed
+    }
+  }
+
   if (!CS.date) return;
-
-
 
   const now         = new Date();
 
@@ -1252,116 +1338,31 @@ function renderSlots(liveRefresh = false) {
     msgEl.style.border = '';
     msgEl.style.marginBottom = '';
     msgEl.style.lineHeight = '';
+    msgEl.style.fontWeight = '';
 
-    if (noSlotsAtAll) {
-
-      if (hasCitySM) {
-        // City broadcast — no exact pincode match but city-wide pros available
-        msgEl.innerHTML = '📡 <strong>City Broadcast Mode</strong> — No professional registered in pincode <strong>' + (CS.pincode || '—') + '</strong>, but we found <strong>' + (svc ? svc.name : 'this service') + '</strong> professionals in <strong>' + (CS.city ? CS.city.split(',')[0] : 'your city') + '</strong>. Select a 📡 slot and your booking will be sent to all available professionals city-wide.';
-        msgEl.style.color = '#c2410c';
-        msgEl.style.padding = '12px 16px';
-        msgEl.style.borderRadius = '8px';
-        msgEl.style.background = 'rgba(255, 107, 53, 0.1)';
-        msgEl.style.border = '1.5px solid rgba(255, 107, 53, 0.35)';
-        msgEl.style.marginBottom = '15px';
-        msgEl.style.lineHeight = '1.5';
-        msgEl.style.fontWeight = '500';
-        msgEl.style.display = 'block';
-        msgEl.style.borderRadius = '8px';
-        msgEl.style.background = 'rgba(255, 107, 53, 0.1)';
-        msgEl.style.border = '1.5px solid rgba(255, 107, 53, 0.35)';
-        msgEl.style.marginBottom = '15px';
-        msgEl.style.lineHeight = '1.5';
-        msgEl.style.fontWeight = '500';
-      } else {
-        // ── Beautiful "No Serviceman Available" card ──
-        const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
-        const svcName  = svc?.name || 'this service';
-        const pin      = CS.pincode || '—';
-        const areaLine = cityName
-          ? `pincode <strong>${pin}</strong> or anywhere in <strong>${cityName}</strong>`
-          : `pincode <strong>${pin}</strong>`;
-
-        // Hide the inline message element — we'll use the slots grid for the full card
-        msgEl.style.display = 'none';
-
-        // Inject the no-SM card directly into the slots grid
-        DOM.slotsGrid.innerHTML = `
-          <div id="no-sm-card">
-            <div style="
-              width:56px;height:56px;border-radius:50%;
-              background:rgba(255,107,53,0.1);
-              display:flex;align-items:center;justify-content:center;
-              margin:0 auto 14px;font-size:1.6rem;
-            ">🔍</div>
-
-            <h3 style="
-              font-size:1rem;font-weight:700;
-              color:#1a1a1a;margin:0 0 8px;
-              font-family:'Space Grotesk',sans-serif;
-            ">No Professional Available Nearby</h3>
-
-            <p class="nsm-desc" style="
-              font-size:0.82rem;color:#555;
-              line-height:1.6;margin:0 0 18px;
-            ">
-              We currently don't have a <strong>${svcName}</strong> professional in ${areaLine}.
-              Our team is actively expanding to new areas.
-            </p>
-
-            <div class="nsm-notify-box" style="
-              background:#fff;
-              border:1px solid rgba(255,107,53,0.15);
-              border-radius:12px;
-              padding:14px 16px;
-              margin-bottom:18px;
-              text-align:left;
-            ">
-              <div style="display:flex;align-items:flex-start;gap:10px;">
-                <span style="font-size:1.2rem;flex-shrink:0;margin-top:1px;">🔔</span>
-                <div>
-                  <div style="font-size:0.82rem;font-weight:700;color:#c2410c;margin-bottom:3px;">
-                    We'll Notify You
-                  </div>
-                  <div style="font-size:0.78rem;color:#555;line-height:1.5;">
-                    As soon as a verified professional becomes available in your area, you'll be the first to know. No action needed — just save this page or complete your booking request and we'll reach out.
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="nsm-footer" style="
-              display:flex;gap:8px;align-items:center;justify-content:center;
-              font-size:0.75rem;color:#888;flex-wrap:wrap;
-            ">
-              <span style="display:flex;align-items:center;gap:4px;">
-                <span style="width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block;"></span>
-                Live slot updates enabled
-              </span>
-              <span style="color:#ddd;">•</span>
-              <span>Check back soon</span>
-            </div>
-          </div>`;
-
-        // Return early — don't render the slot buttons
-        return;
-      }
+    if (noSlotsAtAll && hasCitySM) {
+      // City broadcast — no exact pincode match but city-wide pros available
+      msgEl.innerHTML = '📡 <strong>City Broadcast Mode</strong> — No professional registered in pincode <strong>' + (CS.pincode || '—') + '</strong>, but we found <strong>' + (svc ? svc.name : 'this service') + '</strong> professionals in <strong>' + (CS.city ? CS.city.split(',')[0] : 'your city') + '</strong>. Select a 📡 slot and your booking will be sent to all available professionals city-wide.';
+      msgEl.style.color = '#c2410c';
+      msgEl.style.padding = '12px 16px';
+      msgEl.style.borderRadius = '8px';
+      msgEl.style.background = 'rgba(255, 107, 53, 0.1)';
+      msgEl.style.border = '1.5px solid rgba(255, 107, 53, 0.35)';
+      msgEl.style.marginBottom = '15px';
+      msgEl.style.lineHeight = '1.5';
+      msgEl.style.fontWeight = '500';
+      msgEl.style.display = 'block';
 
     } else if (liveRefresh && prevCovered === 0 && coveredSlots.size > 0) {
-
       msgEl.textContent = '✅ A professional just became available — time slots updated!';
       msgEl.style.display = 'block';
       msgEl.style.color = 'var(--green, #00ff88)';
       setTimeout(() => { if (msgEl && !noSlotsAtAll) msgEl.style.display = 'none'; }, 5000);
 
-    } else if (!noSlotsAtAll && !liveRefresh) {
-      // Hide only if NOT in city-broadcast mode
-      if (!hasCitySM) msgEl.style.display = 'none';
-
-    } else if (!noSlotsAtAll && liveRefresh) {
-      if (!hasCitySM) msgEl.style.display = 'none';
+    } else if (!noSlotsAtAll && !hasCitySM) {
+      msgEl.style.display = 'none';
     }
-
+  }
   }
 
 
