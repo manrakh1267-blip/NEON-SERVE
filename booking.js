@@ -1266,11 +1266,86 @@ function renderSlots(liveRefresh = false) {
         msgEl.style.marginBottom = '15px';
         msgEl.style.lineHeight = '1.5';
         msgEl.style.fontWeight = '500';
+        msgEl.style.display = 'block';
+        msgEl.style.borderRadius = '8px';
+        msgEl.style.background = 'rgba(255, 107, 53, 0.1)';
+        msgEl.style.border = '1.5px solid rgba(255, 107, 53, 0.35)';
+        msgEl.style.marginBottom = '15px';
+        msgEl.style.lineHeight = '1.5';
+        msgEl.style.fontWeight = '500';
       } else {
-        msgEl.textContent = '⚠️ No serviceman is available in pincode ' + (CS.pincode || '—') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later — we will update slots live if a pro becomes available.';
-        msgEl.style.color = 'var(--amber, #ffb347)';
+        // ── Beautiful "No Serviceman Available" card ──
+        const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
+        const svcName  = svc?.name || 'this service';
+        const pin      = CS.pincode || '—';
+        const areaLine = cityName
+          ? `pincode <strong>${pin}</strong> or anywhere in <strong>${cityName}</strong>`
+          : `pincode <strong>${pin}</strong>`;
+
+        // Hide the inline message element — we'll use the slots grid for the full card
+        msgEl.style.display = 'none';
+
+        // Inject the no-SM card directly into the slots grid
+        DOM.slotsGrid.innerHTML = `
+          <div id="no-sm-card">
+            <div style="
+              width:56px;height:56px;border-radius:50%;
+              background:rgba(255,107,53,0.1);
+              display:flex;align-items:center;justify-content:center;
+              margin:0 auto 14px;font-size:1.6rem;
+            ">🔍</div>
+
+            <h3 style="
+              font-size:1rem;font-weight:700;
+              color:#1a1a1a;margin:0 0 8px;
+              font-family:'Space Grotesk',sans-serif;
+            ">No Professional Available Nearby</h3>
+
+            <p class="nsm-desc" style="
+              font-size:0.82rem;color:#555;
+              line-height:1.6;margin:0 0 18px;
+            ">
+              We currently don't have a <strong>${svcName}</strong> professional in ${areaLine}.
+              Our team is actively expanding to new areas.
+            </p>
+
+            <div class="nsm-notify-box" style="
+              background:#fff;
+              border:1px solid rgba(255,107,53,0.15);
+              border-radius:12px;
+              padding:14px 16px;
+              margin-bottom:18px;
+              text-align:left;
+            ">
+              <div style="display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.2rem;flex-shrink:0;margin-top:1px;">🔔</span>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:700;color:#c2410c;margin-bottom:3px;">
+                    We'll Notify You
+                  </div>
+                  <div style="font-size:0.78rem;color:#555;line-height:1.5;">
+                    As soon as a verified professional becomes available in your area, you'll be the first to know. No action needed — just save this page or complete your booking request and we'll reach out.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="nsm-footer" style="
+              display:flex;gap:8px;align-items:center;justify-content:center;
+              font-size:0.75rem;color:#888;flex-wrap:wrap;
+            ">
+              <span style="display:flex;align-items:center;gap:4px;">
+                <span style="width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block;"></span>
+                Live slot updates enabled
+              </span>
+              <span style="color:#ddd;">•</span>
+              <span>Check back soon</span>
+            </div>
+          </div>`;
+
+        // Return early — don't render the slot buttons
+        return;
       }
-      msgEl.style.display = 'block';
 
     } else if (liveRefresh && prevCovered === 0 && coveredSlots.size > 0) {
 
