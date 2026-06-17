@@ -1261,8 +1261,7 @@ function renderSlots(liveRefresh = false) {
 
 
 
-  const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
-
+  // svc already declared above in the pre-check block
   let coveredSlots = new Set();
 
 
@@ -1362,7 +1361,6 @@ function renderSlots(liveRefresh = false) {
     } else if (!noSlotsAtAll && !hasCitySM) {
       msgEl.style.display = 'none';
     }
-  }
   }
 
 
