@@ -283,13 +283,54 @@ function goToStep(target, dir = 'forward') {
   }
 
   if (String(target) === '4') {
-    setTimeout(() => {
+    setTimeout(async () => {
       renderMockCal();
+
+      // If city is missing or pincode changed since last resolution, re-detect now
+      // This prevents stale city from a previous pincode causing wrong city-broadcast matches
+      if (CS.pincode && CS.pincode.length === 6 && !CS.city) {
+        try {
+          const geoData = await detectCityState(CS.pincode);
+          if (geoData) {
+            CS.city  = geoData.city;
+            CS.state = geoData.state;
+            const cityEl = document.getElementById('bk-city');
+            if (cityEl) cityEl.value = geoData.city;
+          }
+        } catch (e) {
+          console.warn('[Slots] City re-detect failed:', e);
+        }
+      }
+
+      // Always fetch fresh servicemen list so availability is accurate
+      // even if the SM panel was not open in another tab
+      await refreshServicemenPool();
       renderSlots();
       startBookingSlotsLive();
     }, 50);
   } else {
     stopBookingSlotsLive();
+
+    // When going back to step 3 (pincode/location step), clear stale slot
+    // and city state so next entry into step 4 is always a clean evaluation
+    if (String(target) === '3') {
+      CS.timeSlot = null;
+      CS.city     = '';
+      CS.state    = '';
+      // Clear the slot grid and reset the message
+      const slotsGrid = document.getElementById('slots-grid');
+      if (slotsGrid) slotsGrid.innerHTML = '';
+      const slotMsg = document.getElementById('slot-avail-msg');
+      if (slotMsg) {
+        slotMsg.textContent = 'Pick a date to see available slots';
+        slotMsg.style.cssText = '';
+        slotMsg.style.display = 'block';
+      }
+      // Disable the Next button on step 4 since slot is cleared
+      const s3Next = document.getElementById('s3-next');
+      if (s3Next) s3Next.disabled = true;
+      updatePill();
+    }
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1215,14 +1256,16 @@ function renderSlots(liveRefresh = false) {
     if (noSlotsAtAll) {
 
       if (hasCitySM) {
-        msgEl.innerHTML = '📡 <strong>City Broadcast available!</strong> No service professional in your exact pincode, but we have ' + (svc ? svc.name : '') + ' professionals in ' + (CS.city ? CS.city.split(',')[0] : 'your city') + '. Your booking will be broadcast city-wide.';
-        msgEl.style.color = '#ff6b35';
+        // City broadcast — no exact pincode match but city-wide pros available
+        msgEl.innerHTML = '📡 <strong>City Broadcast Mode</strong> — No professional registered in pincode <strong>' + (CS.pincode || '—') + '</strong>, but we found <strong>' + (svc ? svc.name : 'this service') + '</strong> professionals in <strong>' + (CS.city ? CS.city.split(',')[0] : 'your city') + '</strong>. Select a 📡 slot and your booking will be sent to all available professionals city-wide.';
+        msgEl.style.color = '#c2410c';
         msgEl.style.padding = '12px 16px';
         msgEl.style.borderRadius = '8px';
-        msgEl.style.background = 'rgba(255, 107, 53, 0.08)';
-        msgEl.style.border = '1px solid rgba(255, 107, 53, 0.25)';
+        msgEl.style.background = 'rgba(255, 107, 53, 0.1)';
+        msgEl.style.border = '1.5px solid rgba(255, 107, 53, 0.35)';
         msgEl.style.marginBottom = '15px';
         msgEl.style.lineHeight = '1.5';
+        msgEl.style.fontWeight = '500';
       } else {
         msgEl.textContent = '⚠️ No serviceman is available in pincode ' + (CS.pincode || '—') + ' for ' + (svc?.name || 'this service') + '. Try a different service or check back later — we will update slots live if a pro becomes available.';
         msgEl.style.color = 'var(--amber, #ffb347)';
@@ -1232,21 +1275,16 @@ function renderSlots(liveRefresh = false) {
     } else if (liveRefresh && prevCovered === 0 && coveredSlots.size > 0) {
 
       msgEl.textContent = '✅ A professional just became available — time slots updated!';
-
       msgEl.style.display = 'block';
-
       msgEl.style.color = 'var(--green, #00ff88)';
-
       setTimeout(() => { if (msgEl && !noSlotsAtAll) msgEl.style.display = 'none'; }, 5000);
 
     } else if (!noSlotsAtAll && !liveRefresh) {
-
-      msgEl.style.display = 'none';
+      // Hide only if NOT in city-broadcast mode
+      if (!hasCitySM) msgEl.style.display = 'none';
 
     } else if (!noSlotsAtAll && liveRefresh) {
-
-      msgEl.style.display = 'none';
-
+      if (!hasCitySM) msgEl.style.display = 'none';
     }
 
   }
@@ -1311,7 +1349,10 @@ function renderSlots(liveRefresh = false) {
       if (hasCitySM) {
         const isCityCovered = cityCoveredSlots.has(s);
         if (isCityCovered) {
-          return `<button class="slot-btn available" data-slot="${s}" title="City broadcast — professionals in your city will receive this booking">${s}</button>`;
+          return `<button class="slot-btn available slot-city-broadcast" data-slot="${s}"
+            style="border-color:rgba(255,107,53,0.55);color:rgba(255,107,53,0.95);background:rgba(255,107,53,0.08);position:relative;"
+            title="📡 City Broadcast — no pro in your exact pincode. Professionals across ${(CS.city || 'your city').split(',')[0]} will receive this booking.">
+            ${s} 📡</button>`;
         } else {
           return `<button class="slot-btn past" disabled style="opacity:0.3;cursor:not-allowed;" title="No service professional available in your city for this slot" data-slot="${s}">${s}</button>`;
         }
@@ -1337,7 +1378,7 @@ function renderSlots(liveRefresh = false) {
 
       b.classList.add('selected');
 
-      CS.timeSlot = b.dataset.slot || b.textContent.replace(/\s*⚠️\s*/g, '').trim();
+      CS.timeSlot = b.dataset.slot || b.textContent.replace(/\s*[⚠️📡]\s*/g, '').trim();
 
       s3Next.disabled = false;
 
