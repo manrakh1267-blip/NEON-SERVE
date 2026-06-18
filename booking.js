@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /* ============================================================
 
@@ -3418,259 +3418,92 @@ document.addEventListener('DOMContentLoaded', () => {
    Flow: select SM ID → pick pincode → pick timeslot → Next → issue selection
 ═══════════════════════════════════════════════════════════ */
 
+
 (function initPrefSmStep() {
 
-  const psmIdInput      = document.getElementById('psm-id-input');
-  const psmIdError      = document.getElementById('psm-id-error');
-  const psmSpinner      = document.getElementById('psm-spinner');
-  const psmProfileCard  = document.getElementById('psm-profile-card');
-  const psmAvatar       = document.getElementById('psm-avatar');
-  const psmNameEl       = document.getElementById('psm-name');
-  const psmMetaEl       = document.getElementById('psm-meta');
-  const psmSpecBadge    = document.getElementById('psm-spec-badge');
-  const psmPincodeChips = document.getElementById('psm-pincode-chips');
-  const psmSlotsWrap    = document.getElementById('psm-slots-wrap');
-  const psmSlotsGrid    = document.getElementById('psm-slots-grid');
-  const psmNextBtn      = document.getElementById('psm-next-btn');
-  const psmBackBtn      = document.getElementById('psm-back-btn');
+  const psmIdInput     = document.getElementById('psm-id-input');
+  const psmIdError     = document.getElementById('psm-id-error');
+  const psmSpinner     = document.getElementById('psm-spinner');
+  const psmProfileCard = document.getElementById('psm-profile-card');
+  const psmNextBtn     = document.getElementById('psm-next-btn');
+  const psmBackBtn     = document.getElementById('psm-back-btn');
 
-  if (!psmIdInput) return; // step not in DOM
+  if (!psmIdInput) return;
 
   let _psmObj       = null;
-  let _selectedPin  = null;
+  let _selectedPin  = null;   // user-typed pincode
+  let _pinCity      = null;   // resolved city from user pin
+  let _isCityBcast  = false;  // true if user pin != SM's exact pincodes but same city
+  let _selectedDate = null;
   let _selectedSlot = null;
+  let _smRealtimeChannel = null;
+  let _calViewYear  = new Date().getFullYear();
+  let _calViewMonth = new Date().getMonth();
 
   /* ── helpers ── */
   function checkPsmNext() {
-    if (psmNextBtn) psmNextBtn.disabled = !(_psmObj && _selectedPin && _selectedSlot);
+    if (psmNextBtn)
+      psmNextBtn.disabled = !(_psmObj && _selectedPin && _selectedDate && _selectedSlot
+        && (_psmObj.is_online !== false) && (_psmObj.status !== 'offline'));
   }
 
   function resetPsmStep() {
-    _psmObj = null; _selectedPin = null; _selectedSlot = null;
-    if (psmIdInput)      psmIdInput.value = '';
-    if (psmIdError)      { psmIdError.textContent = ''; psmIdError.style.display = 'none'; }
-    if (psmSpinner)      psmSpinner.style.display = 'none';
-    if (psmProfileCard)  psmProfileCard.style.display = 'none';
-    if (psmSlotsWrap)    psmSlotsWrap.style.display = 'none';
-    if (psmNextBtn)      psmNextBtn.disabled = true;
+    _psmObj = null; _selectedPin = null; _pinCity = null; _isCityBcast = false;
+    _selectedDate = null; _selectedSlot = null;
+    _calViewYear  = new Date().getFullYear();
+    _calViewMonth = new Date().getMonth();
+    if (psmIdInput)     psmIdInput.value = '';
+    if (psmIdError)     { psmIdError.textContent = ''; psmIdError.style.display = 'none'; }
+    if (psmSpinner)     psmSpinner.style.display = 'none';
+    if (psmProfileCard) psmProfileCard.style.display = 'none';
+    if (psmNextBtn)     psmNextBtn.disabled = true;
+    stopSmRealtime();
   }
-  // expose so goToStep can call it
   window._psmStepResetFn = resetPsmStep;
 
-  /* ── render pincode chips ── */
-  function renderPsmPincodes(sm, chipsEl, slotsWrapEl) {
-    const container = chipsEl || document.getElementById('psm-pincode-chips');
-    const slotsWrap = slotsWrapEl || document.getElementById('psm-slots-wrap');
-    if (!container) return;
-    const pins = Array.isArray(sm.pincs) ? sm.pincs : [];
-    if (!pins.length) {
-      container.innerHTML = '<span style="font-size:.78rem;color:var(--text-m)">No pincode info available</span>';
-      return;
-    }
-    container.innerHTML = pins.map(p =>
-      `<button class="psm-pin-chip pchip" data-pin="${p}">📍 ${p}</button>`
-    ).join('');
-
-    container.querySelectorAll('.psm-pin-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        container.querySelectorAll('.psm-pin-chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        _selectedPin  = chip.dataset.pin;
-        _selectedSlot = null;
-        const sg = document.getElementById('psm-slots-grid');
-        renderPsmSlots(sm, sg);
-        if (slotsWrap) slotsWrap.style.display = 'block';
-        checkPsmNext();
-      });
-    });
-  }
-
-  /* ── render timeslot grid ── */
-  function renderPsmSlots(sm, gridEl) {
-    const grid = gridEl || document.getElementById('psm-slots-grid');
-    if (!grid) return;
-    const slots = Array.isArray(sm.slots) ? sm.slots : [];
-    if (!slots.length) {
-      grid.innerHTML = '<span style="font-size:.78rem;color:var(--text-m)">No slots available</span>';
-      return;
-    }
-    grid.innerHTML = slots.map(s =>
-      `<button class="psm-slot-btn slot-btn available" data-slot="${s}"
-        style="-webkit-tap-highlight-color:transparent;user-select:none;">${s}</button>`
-    ).join('');
-
-    grid.querySelectorAll('.psm-slot-btn').forEach(btn => {
-      let _ty = null;
-      btn.addEventListener('touchstart', e => { _ty = e.touches[0].clientY; }, { passive: true });
-      btn.addEventListener('touchend', e => {
-        if (_ty !== null) {
-          const delta = Math.abs(e.changedTouches[0].clientY - _ty);
-          _ty = null;
-          if (delta > 8) return;
-        }
-        e.preventDefault();
-        selectPsmSlot(btn, grid);
-      });
-      btn.addEventListener('click', () => selectPsmSlot(btn, grid));
-    });
-  }
-
-  function selectPsmSlot(btn, gridEl) {
-    const grid = gridEl || document.getElementById('psm-slots-grid');
-    if (grid) grid.querySelectorAll('.psm-slot-btn').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
-    _selectedSlot = btn.dataset.slot;
-    checkPsmNext();
-  }
-
-  /* ── show SM profile card after valid lookup ── */
-  function showPsmProfile(sm) {
-    _psmObj = sm;
-
-    // Check if SM is offline — show unavailability message instead
-    if (sm.is_online === false || sm.status === 'offline') {
-      psmProfileCard.style.display = 'block';
-      const svcMatch2 = (window.NS_SERVICES || []).find(s =>
-        s.spec && sm.spec && s.spec.trim().toLowerCase() === sm.spec.trim().toLowerCase()
-      );
-      psmProfileCard.innerHTML = `
-        <div style="text-align:center;padding:18px 8px;">
-          <div style="font-size:2rem;margin-bottom:10px;">😔</div>
-          <div style="font-weight:700;font-size:1rem;color:var(--text);margin-bottom:8px;">${sm.name || sm.id}</div>
-          <div style="display:inline-block;margin-bottom:14px;padding:3px 12px;border-radius:99px;
-            background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.3);
-            font-size:.75rem;font-weight:700;color:var(--cyan);">
-            ${svcMatch2 ? svcMatch2.name : (sm.spec || 'Service Professional')}
-          </div>
-          <div style="font-size:.88rem;color:var(--text-s);line-height:1.6;padding:12px 16px;
-            background:rgba(220,38,38,.06);border:1.5px solid rgba(220,38,38,.2);border-radius:12px;">
-            ⚠️ This service professional is currently <strong>not available</strong> due to some reason.<br><br>
-            You can book service through <strong>Standard Service</strong>.<br>
-            <span style="color:var(--text-m);font-size:.8rem;">Thank you for your patience.</span>
-          </div>
-        </div>`;
-      if (psmNextBtn) psmNextBtn.disabled = true;
-      return;
-    }
-
-    // Reset card HTML in case it was previously showing offline message
-    psmProfileCard.innerHTML = `
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-        <div id="psm-avatar" style="width:52px;height:52px;border-radius:50%;background:var(--grad);
-          display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;
-          color:#fff;flex-shrink:0;"></div>
-        <div style="flex:1;min-width:0;">
-          <div id="psm-name" style="font-weight:700;font-size:1rem;color:var(--text);"></div>
-          <div id="psm-spec-badge" style="display:inline-block;margin-top:5px;padding:2px 10px;
-            border-radius:99px;background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.3);
-            font-size:.72rem;font-weight:700;color:var(--cyan);"></div>
-        </div>
-      </div>
-      <p style="font-size:.75rem;font-weight:600;color:var(--text-m);margin-bottom:8px;">
-        📍 Select your pincode (areas this professional serves):
-      </p>
-      <div id="psm-pincode-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
-      <div id="psm-slots-wrap" style="display:none;">
-        <p style="font-size:.75rem;font-weight:600;color:var(--text-m);margin-bottom:8px;">🕒 Select a time slot:</p>
-        <div id="psm-slots-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;"></div>
-      </div>`;
-
-    // Re-bind element references after innerHTML reset
-    const av   = document.getElementById('psm-avatar');
-    const nm   = document.getElementById('psm-name');
-    const sb   = document.getElementById('psm-spec-badge');
-    const chips = document.getElementById('psm-pincode-chips');
-    const sw   = document.getElementById('psm-slots-wrap');
-
-    const initials = sm.name ? sm.name.trim()[0].toUpperCase() : '?';
-    if (av) av.textContent  = initials;
-    if (nm) nm.textContent  = sm.name || sm.id;
-
-    const svcMatch = (window.NS_SERVICES || []).find(s =>
-      s.spec && sm.spec && s.spec.trim().toLowerCase() === sm.spec.trim().toLowerCase()
-    );
-    if (sb) sb.textContent = svcMatch ? svcMatch.name : (sm.spec || 'Service Professional');
-
-    psmProfileCard.style.display = 'block';
-
-    // Re-render pincodes using fresh DOM refs
-    renderPsmPincodes(sm, chips, sw);
-    if (sw) sw.style.display = 'none';
-    checkPsmNext();
-  }
-
-  /* ── live ID input handler ── */
-  let _lookupTimer = null;
-
-  // ── Real-time subscription for the currently displayed SM ──
-  let _smRealtimeChannel = null;
-
+  /* ── realtime watcher for the looked-up SM ── */
   function startSmRealtime(smId) {
     stopSmRealtime();
     if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
-
     _smRealtimeChannel = NSStore.supabase
       .channel('psm-watch-' + smId)
-      .on('postgres_changes', {
-        event:  '*',
-        schema: 'public',
-        table:  'servicemen',
-        filter: `id=eq.${smId}`
-      }, payload => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'servicemen', filter: `id=eq.${smId}` }, payload => {
         const updated = payload.new;
         if (!updated) return;
-
-        // Merge into SERVICEMEN pool so rest of booking stays consistent
         mergeServicemanIntoPool(updated);
-
-        // Only react if this step is still visible
         const step1b = document.getElementById('step-1b');
         if (!step1b || !step1b.classList.contains('active')) return;
 
-        // SM went offline — show unavailability message immediately
         if (updated.is_online === false || updated.status === 'offline') {
-          _psmObj       = updated;
-          _selectedPin  = null;
-          _selectedSlot = null;
-          showPsmProfile(updated); // shows offline card, disables Next
+          _psmObj = updated;
+          showOfflineCard(updated);
           return;
         }
-
-        // SM came back online or updated pincodes/slots — refresh card
+        // SM updated slots/pincodes — refresh
+        const prev = { pin: _selectedPin, date: _selectedDate, slot: _selectedSlot };
         _psmObj = updated;
-        const prevPin  = _selectedPin;
-        const prevSlot = _selectedSlot;
-        showPsmProfile(updated);
-
-        // Restore previous pincode selection if it still exists
-        const newPins = Array.isArray(updated.pincs) ? updated.pincs.map(String) : [];
-        if (prevPin && newPins.includes(String(prevPin))) {
-          // Re-select chip
-          const chips = document.getElementById('psm-pincode-chips');
-          if (chips) {
-            const chip = chips.querySelector(`[data-pin="${prevPin}"]`);
-            if (chip) {
-              chip.classList.add('active');
-              _selectedPin = prevPin;
-              // Show slots
-              const sw = document.getElementById('psm-slots-wrap');
-              const sg = document.getElementById('psm-slots-grid');
-              renderPsmSlots(updated, sg);
-              if (sw) sw.style.display = 'block';
-
-              // Restore slot selection if still valid
-              const newSlots = Array.isArray(updated.slots) ? updated.slots : [];
-              if (prevSlot && newSlots.includes(prevSlot)) {
-                _selectedSlot = prevSlot;
+        renderProfileCard(updated);
+        // Restore previous selections if still valid
+        if (prev.pin) {
+          const pinInput = document.getElementById('psm-user-pin');
+          if (pinInput) pinInput.value = prev.pin;
+          validateAndShowCalendar(prev.pin, updated).then(() => {
+            if (prev.date) {
+              _selectedDate = prev.date;
+              highlightCalDay(prev.date);
+              renderPsmSlots(updated);
+              if (prev.slot && (updated.slots || []).includes(prev.slot)) {
+                _selectedSlot = prev.slot;
+                const sg = document.getElementById('psm-slots-grid');
                 if (sg) {
-                  const slotBtn = sg.querySelector(`[data-slot="${prevSlot}"]`);
-                  if (slotBtn) slotBtn.classList.add('selected');
+                  const b = sg.querySelector(`[data-slot="${prev.slot}"]`);
+                  if (b) b.classList.add('selected');
                 }
               }
             }
-          }
+            checkPsmNext();
+          });
         }
-        checkPsmNext();
       })
       .subscribe();
   }
@@ -3682,120 +3515,377 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Stop realtime when leaving step-1b
-  const origReset = window._psmStepResetFn;
-  window._psmStepResetFn = function() {
-    stopSmRealtime();
-    if (origReset) origReset();
-  };
+  /* ── offline card ── */
+  function showOfflineCard(sm) {
+    if (!psmProfileCard) return;
+    const svcMatch = (window.NS_SERVICES || []).find(s =>
+      s.spec && sm.spec && s.spec.trim().toLowerCase() === sm.spec.trim().toLowerCase());
+    psmProfileCard.style.display = 'block';
+    psmProfileCard.innerHTML = `
+      <div id="psm-header-wrap" style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:var(--grad);
+          display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#fff;flex-shrink:0;">
+          ${sm.name ? sm.name.trim()[0].toUpperCase() : '?'}
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:1rem;color:var(--text);">${sm.name || sm.id}</div>
+          <div style="display:inline-block;margin-top:5px;padding:2px 10px;border-radius:99px;
+            background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.3);
+            font-size:.72rem;font-weight:700;color:var(--cyan);">
+            ${svcMatch ? svcMatch.name : (sm.spec || 'Service Professional')}
+          </div>
+        </div>
+      </div>
+      <div style="font-size:.88rem;color:var(--text-s);line-height:1.6;padding:12px 16px;
+        background:rgba(220,38,38,.06);border:1.5px solid rgba(220,38,38,.2);border-radius:12px;text-align:center;">
+        ⚠️ This service professional is currently <strong>not available</strong> due to some reason.<br><br>
+        You can book service through <strong>Standard Service</strong>.<br>
+        <span style="color:var(--text-m);font-size:.8rem;">Thank you for your patience.</span>
+      </div>`;
+    if (psmNextBtn) psmNextBtn.disabled = true;
+  }
 
+  /* ── render name + spec header (resets card to normal state) ── */
+  function renderProfileCard(sm) {
+    if (!psmProfileCard) return;
+    const svcMatch = (window.NS_SERVICES || []).find(s =>
+      s.spec && sm.spec && s.spec.trim().toLowerCase() === sm.spec.trim().toLowerCase());
+    psmProfileCard.style.display = 'block';
+    psmProfileCard.innerHTML = `
+      <div id="psm-header-wrap" style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+        <div id="psm-avatar" style="width:52px;height:52px;border-radius:50%;background:var(--grad);
+          display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;
+          color:#fff;flex-shrink:0;">${sm.name ? sm.name.trim()[0].toUpperCase() : '?'}</div>
+        <div style="flex:1;min-width:0;">
+          <div id="psm-name" style="font-weight:700;font-size:1rem;color:var(--text);">${sm.name || sm.id}</div>
+          <div id="psm-spec-badge" style="display:inline-block;margin-top:5px;padding:2px 10px;
+            border-radius:99px;background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.3);
+            font-size:.72rem;font-weight:700;color:var(--cyan);">
+            ${svcMatch ? svcMatch.name : (sm.spec || 'Service Professional')}
+          </div>
+        </div>
+      </div>
+      <div id="psm-pin-section">
+        <label style="font-size:.75rem;font-weight:600;color:var(--text-m);display:block;margin-bottom:6px;">
+          📍 Enter your pincode:
+        </label>
+        <input type="text" id="psm-user-pin" maxlength="6" inputmode="numeric" pattern="[0-9]*"
+          placeholder="6-digit PIN code"
+          style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);
+            background:rgba(255,255,255,.05);color:var(--text);font-size:.95rem;font-weight:600;
+            letter-spacing:.08em;outline:none;transition:border-color .2s;" />
+        <div id="psm-pin-area" style="display:flex;align-items:center;gap:8px;padding:8px 12px;
+          border-radius:10px;background:rgba(255,107,53,.06);border:1px solid rgba(255,107,53,.2);
+          color:var(--text-s);font-size:.8rem;margin-top:8px;">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="13"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+          <span id="psm-pin-label">Enter your 6-digit pincode</span>
+        </div>
+      </div>
+      <div id="psm-cal-section" style="display:none;margin-top:16px;">
+        <p style="font-size:.75rem;font-weight:600;color:var(--text-m);margin-bottom:10px;">📅 Choose Date:</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <button id="psm-cal-prev" style="width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text-s);cursor:pointer;font-size:1rem;">←</button>
+          <span id="psm-cal-month" style="font-weight:700;font-size:.9rem;"></span>
+          <button id="psm-cal-next" style="width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text-s);cursor:pointer;font-size:1rem;">→</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-bottom:4px;">
+          <span style="font-size:.65rem;font-weight:600;color:var(--text-m);">S</span><span style="font-size:.65rem;font-weight:600;color:var(--text-m);">M</span>
+          <span style="font-size:.65rem;font-weight:600;color:var(--text-m);">T</span><span style="font-size:.65rem;font-weight:600;color:var(--text-m);">W</span>
+          <span style="font-size:.65rem;font-weight:600;color:var(--text-m);">T</span><span style="font-size:.65rem;font-weight:600;color:var(--text-m);">F</span>
+          <span style="font-size:.65rem;font-weight:600;color:var(--text-m);">S</span>
+        </div>
+        <div id="psm-cal-days" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
+      </div>
+      <div id="psm-slots-wrap" style="display:none;margin-top:16px;">
+        <p style="font-size:.75rem;font-weight:600;color:var(--text-m);margin-bottom:8px;">🕒 Select a time slot:</p>
+        <div id="psm-slots-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;"></div>
+      </div>`;
+
+    // wire pincode input
+    const pinInp = document.getElementById('psm-user-pin');
+    if (pinInp) {
+      pinInp.addEventListener('input', e => {
+        const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+        e.target.value = val;
+        // hide calendar/slots until pin validated
+        const calSec = document.getElementById('psm-cal-section');
+        const slotsSec = document.getElementById('psm-slots-wrap');
+        if (calSec) calSec.style.display = 'none';
+        if (slotsSec) slotsSec.style.display = 'none';
+        _selectedPin = null; _selectedDate = null; _selectedSlot = null;
+        checkPsmNext();
+        if (val.length === 6) validateAndShowCalendar(val, sm);
+      });
+    }
+  }
+
+  /* ── validate pincode (exact match or city-broadcast), then show calendar ── */
+  async function validateAndShowCalendar(pin, sm) {
+    const pinAreaEl  = document.getElementById('psm-pin-area');
+    const pinLabelEl = document.getElementById('psm-pin-label');
+    const calSec     = document.getElementById('psm-cal-section');
+    if (!pinAreaEl || !pinLabelEl) return;
+
+    pinAreaEl.style.background = 'rgba(255,107,53,.06)';
+    pinAreaEl.style.borderColor = 'rgba(255,107,53,.2)';
+    pinLabelEl.textContent = '🔍 Checking…';
+
+    const smPins = Array.isArray(sm.pincs) ? sm.pincs.map(String) : [];
+    const exactMatch = smPins.includes(String(pin));
+
+    // Resolve city from user's pincode
+    let userCity = null;
+    try {
+      const geo = await detectCityState(pin);
+      if (geo) userCity = (geo.city || '').split(',')[0].trim().toLowerCase();
+    } catch(_e) {}
+
+    // Check city-broadcast eligibility: SM serves same city
+    let cityMatch = false;
+    if (!exactMatch && userCity) {
+      const smCity = sm.city ? sm.city.toLowerCase() : null;
+      // Check pincs_with_city
+      const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
+      cityMatch = pwc.some(entry => {
+        const c = (typeof entry === 'object' ? (entry.city || '') : String(entry || ''));
+        const sc = (c.split(',')[0] || '').trim().toLowerCase();
+        return sc && (sc.includes(userCity) || userCity.includes(sc));
+      });
+      // Fallback: resolve city from each SM pincode
+      if (!cityMatch) {
+        for (const p of smPins) {
+          try {
+            const g = await detectCityState(p);
+            if (g && g.city) {
+              const sc = g.city.split(',')[0].trim().toLowerCase();
+              if (sc.includes(userCity) || userCity.includes(sc)) { cityMatch = true; break; }
+            }
+          } catch(_e) {}
+        }
+      }
+    }
+
+    if (!exactMatch && !cityMatch) {
+      pinAreaEl.style.background = 'rgba(220,38,38,.06)';
+      pinAreaEl.style.borderColor = 'rgba(220,38,38,.3)';
+      pinLabelEl.textContent = '❌ This professional doesn\'t serve your pincode or city. Please try another.';
+      _selectedPin = null;
+      checkPsmNext();
+      return;
+    }
+
+    _selectedPin  = pin;
+    _pinCity      = userCity;
+    _isCityBcast  = !exactMatch && cityMatch;
+
+    pinAreaEl.style.background = 'rgba(22,163,74,.06)';
+    pinAreaEl.style.borderColor = 'rgba(22,163,74,.3)';
+    if (_isCityBcast) {
+      pinLabelEl.innerHTML = `📡 <strong>City Broadcast</strong> — This professional serves <strong>${userCity || pin}</strong>. Your request will go directly to them.`;
+    } else {
+      pinLabelEl.textContent = `✓ ${userCity ? userCity + ' · ' : ''}Pincode confirmed`;
+    }
+
+    // Show calendar
+    if (calSec) {
+      calSec.style.display = 'block';
+      renderPsmCal();
+    }
+    checkPsmNext();
+  }
+
+  /* ── mini calendar ── */
+  function renderPsmCal() {
+    const daysEl  = document.getElementById('psm-cal-days');
+    const monthEl = document.getElementById('psm-cal-month');
+    if (!daysEl) return;
+
+    const now   = new Date();
+    const today = now.getDate();
+    const isCurrentMonth = (_calViewYear === now.getFullYear() && _calViewMonth === now.getMonth());
+
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    if (monthEl) monthEl.textContent = `${monthNames[_calViewMonth]} ${_calViewYear}`;
+
+    const firstDay    = new Date(_calViewYear, _calViewMonth, 1).getDay();
+    const daysInMonth = new Date(_calViewYear, _calViewMonth + 1, 0).getDate();
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += `<div style="aspect-ratio:1;"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const isPast = isCurrentMonth && d < today;
+      const isToday = isCurrentMonth && d === today;
+      const isSel = _selectedDate === d && _calViewYear === now.getFullYear() && _calViewMonth === now.getMonth();
+      const base = 'aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:.82rem;cursor:pointer;border:1.5px solid transparent;transition:all .2s;';
+      if (isPast) {
+        html += `<div style="${base}color:var(--text-m);opacity:.35;">${d}</div>`;
+      } else {
+        const selStyle = isSel ? 'background:rgba(255,107,53,.18);border-color:var(--cyan);color:var(--cyan);font-weight:700;' : (isToday ? 'border-color:rgba(255,107,53,.35);color:var(--cyan);font-weight:700;' : '');
+        html += `<div data-psm-d="${d}" style="${base}${selStyle}">${d}</div>`;
+      }
+    }
+    daysEl.innerHTML = html;
+
+    daysEl.querySelectorAll('[data-psm-d]').forEach(el => {
+      el.addEventListener('click', () => {
+        _selectedDate = parseInt(el.dataset.psmD);
+        _selectedSlot = null;
+        renderPsmCal();
+        renderPsmSlots(_psmObj);
+        const sw = document.getElementById('psm-slots-wrap');
+        if (sw) sw.style.display = 'block';
+        checkPsmNext();
+      });
+    });
+
+    // Nav buttons
+    const prevBtn = document.getElementById('psm-cal-prev');
+    const nextBtn = document.getElementById('psm-cal-next');
+    if (prevBtn) {
+      prevBtn.onclick = () => {
+        _calViewMonth--;
+        if (_calViewMonth < 0) { _calViewMonth = 11; _calViewYear--; }
+        renderPsmCal();
+      };
+    }
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        _calViewMonth++;
+        if (_calViewMonth > 11) { _calViewMonth = 0; _calViewYear++; }
+        renderPsmCal();
+      };
+    }
+  }
+
+  function highlightCalDay(d) {
+    document.querySelectorAll('[data-psm-d]').forEach(el => {
+      const isThis = parseInt(el.dataset.psmD) === d;
+      el.style.background = isThis ? 'rgba(255,107,53,.18)' : '';
+      el.style.borderColor = isThis ? 'var(--cyan)' : 'transparent';
+      el.style.color = isThis ? 'var(--cyan)' : '';
+      el.style.fontWeight = isThis ? '700' : '';
+    });
+  }
+
+  /* ── timeslot grid ── */
+  function renderPsmSlots(sm) {
+    const grid = document.getElementById('psm-slots-grid');
+    if (!grid) return;
+    const slots = Array.isArray(sm.slots) ? sm.slots : [];
+    if (!slots.length) {
+      grid.innerHTML = '<span style="font-size:.78rem;color:var(--text-m)">No slots available</span>';
+      return;
+    }
+    grid.innerHTML = slots.map(s =>
+      `<button class="psm-slot-btn slot-btn available" data-slot="${s}"
+        style="-webkit-tap-highlight-color:transparent;user-select:none;">${s}</button>`
+    ).join('');
+    grid.querySelectorAll('.psm-slot-btn').forEach(btn => {
+      let _ty = null;
+      btn.addEventListener('touchstart', e => { _ty = e.touches[0].clientY; }, { passive: true });
+      btn.addEventListener('touchend', e => {
+        if (_ty !== null) { const d = Math.abs(e.changedTouches[0].clientY - _ty); _ty = null; if (d > 8) return; }
+        e.preventDefault(); selectPsmSlot(btn);
+      });
+      btn.addEventListener('click', () => selectPsmSlot(btn));
+    });
+  }
+
+  function selectPsmSlot(btn) {
+    const grid = document.getElementById('psm-slots-grid');
+    if (grid) grid.querySelectorAll('.psm-slot-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    _selectedSlot = btn.dataset.slot;
+    checkPsmNext();
+  }
+
+  /* ── live ID lookup ── */
+  let _lookupTimer = null;
   psmIdInput.addEventListener('input', e => {
-    const val = e.target.value.trim().toUpperCase();
+    const val = e.target.value.replace(/\s/g,'').toUpperCase();
     psmIdInput.value = val;
     clearTimeout(_lookupTimer);
-
-    // reset profile
-    _psmObj = null; _selectedPin = null; _selectedSlot = null;
-    stopSmRealtime(); // stop watching previous SM
-    psmProfileCard.style.display = 'none';
-    psmSlotsWrap.style.display = 'none';
-    psmNextBtn.disabled = true;
-    psmIdError.style.display = 'none';
+    stopSmRealtime();
+    _psmObj = null; _selectedPin = null; _selectedDate = null; _selectedSlot = null;
+    if (psmProfileCard) psmProfileCard.style.display = 'none';
+    if (psmNextBtn) psmNextBtn.disabled = true;
+    if (psmIdError) psmIdError.style.display = 'none';
     if (!val) return;
 
     _lookupTimer = setTimeout(() => {
-      psmSpinner.style.display = 'block';
-
+      if (psmSpinner) psmSpinner.style.display = 'block';
       const doLookup = () => {
-        psmSpinner.style.display = 'none';
+        if (psmSpinner) psmSpinner.style.display = 'none';
         const match = SERVICEMEN.find(sm =>
-          (sm.id || '').toUpperCase() === val ||
-          (sm.smcode || '').toUpperCase() === val
+          (sm.id || '').toUpperCase() === val || (sm.smcode || '').toUpperCase() === val
         );
         if (match) {
-          psmIdError.style.display = 'none';
-          showPsmProfile(match);
-          // Start watching this SM for realtime changes (online/offline, pincode, slot updates)
+          if (psmIdError) psmIdError.style.display = 'none';
+          if (match.is_online === false || match.status === 'offline') {
+            _psmObj = match;
+            showOfflineCard(match);
+          } else {
+            _psmObj = match;
+            renderProfileCard(match);
+          }
           startSmRealtime(match.id);
         } else {
-          psmIdError.textContent = '❌ No serviceman found with this ID. Please check and try again.';
-          psmIdError.style.display = 'block';
-          psmProfileCard.style.display = 'none';
+          if (psmIdError) { psmIdError.textContent = '❌ No serviceman found with this ID. Please check and try again.'; psmIdError.style.display = 'block'; }
+          if (psmProfileCard) psmProfileCard.style.display = 'none';
         }
       };
-
       if (window._servicemanPoolLoaded) {
         doLookup();
       } else {
         let attempts = 0;
         const wait = setInterval(() => {
-          if (window._servicemanPoolLoaded || attempts++ > 15) {
-            clearInterval(wait);
-            doLookup();
-          }
+          if (window._servicemanPoolLoaded || attempts++ > 15) { clearInterval(wait); doLookup(); }
         }, 200);
       }
     }, 400);
   });
 
-  /* ── Back button ── */
-  psmBackBtn?.addEventListener('click', () => {
-    stopSmRealtime();
-    resetPsmStep();
-    goToStep(1, 'back');
-  });
+  /* ── Back ── */
+  psmBackBtn?.addEventListener('click', () => { stopSmRealtime(); resetPsmStep(); goToStep(1, 'back'); });
 
-  /* ── Next button: commit state and go to issue step ── */
+  /* ── Next: commit state → issue step ── */
   psmNextBtn?.addEventListener('click', async () => {
-    if (!_psmObj || !_selectedPin || !_selectedSlot) return;
+    if (!_psmObj || !_selectedPin || !_selectedDate || !_selectedSlot) return;
 
     CS.prefSmObj  = _psmObj;
     CS.prefSmId   = _psmObj.id;
     CS.timeSlot   = _selectedSlot;
     CS.pincode    = _selectedPin;
-    // also set today's date (same as default calendar selection)
-    if (!CS.date) CS.date = new Date().getDate();
+    CS.date       = _selectedDate;
+    CS.isCityBroadcast = _isCityBcast;
 
-    // Resolve city/state from pincode
     try {
       const geo = await detectCityState(_selectedPin);
-      if (geo) {
-        CS.city  = geo.city  || CS.city;
-        CS.state = geo.state || CS.state;
-        CS.area  = geo.area  || CS.area;
-      }
+      if (geo) { CS.city = geo.city || CS.city; CS.state = geo.state || CS.state; CS.area = geo.area || CS.area; }
     } catch(_e) {}
 
-    // Pre-fill step-3 location fields so if user goes back it looks right
-    const pinInput = document.getElementById('bk-pincode');
-    const pinArea  = document.getElementById('pincode-area');
-    const pinLabel = document.getElementById('pincode-label');
-    if (pinInput) pinInput.value = _selectedPin;
-    if (pinArea && pinLabel && CS.city) {
-      pinArea.className = 'pincode-area matched';
-      pinLabel.textContent = CS.city + (CS.state ? ', ' + CS.state : '');
+    // Pre-fill step-3 fields
+    const pinInputEl = document.getElementById('bk-pincode');
+    const pinAreaEl  = document.getElementById('pincode-area');
+    const pinLabelEl = document.getElementById('pincode-label');
+    if (pinInputEl) pinInputEl.value = _selectedPin;
+    if (pinAreaEl && pinLabelEl && CS.city) {
+      pinAreaEl.className = 'pincode-area matched';
+      pinLabelEl.textContent = CS.city + (CS.state ? ', ' + CS.state : '');
     }
     const cityEl  = document.getElementById('bk-city');
     const stateEl = document.getElementById('bk-state');
     if (cityEl  && CS.city)  cityEl.value  = CS.city;
     if (stateEl && CS.state) stateEl.value = CS.state;
 
-    // Auto-select the service that matches this SM's specialization
+    // Auto-match service
     const svcMatch = (window.NS_SERVICES || []).find(s =>
-      s.spec && _psmObj.spec && s.spec.trim().toLowerCase() === _psmObj.spec.trim().toLowerCase()
-    );
-    if (svcMatch) {
-      CS.serviceId   = svcMatch.id;
-      CS.serviceName = svcMatch.name;
-      CS.serviceIcon = svcMatch.icon || '';
-    }
+      s.spec && _psmObj.spec && s.spec.trim().toLowerCase() === _psmObj.spec.trim().toLowerCase());
+    if (svcMatch) { CS.serviceId = svcMatch.id; CS.serviceName = svcMatch.name; CS.serviceIcon = svcMatch.icon || ''; }
 
-    // Check pending dues (non-blocking)
-    if (typeof NSStore !== 'undefined' && typeof NSStore.hasPendingDues === 'function') {
+    if (typeof NSStore !== 'undefined' && typeof NSStore.hasPendingDues === 'function')
       NSStore.hasPendingDues(_psmObj.id).then(d => { CS.prefSmOffline = !!d; }).catch(() => {});
-    }
 
-    // Render issue list filtered to SM's service then jump to issue step
     renderIssueStep();
     goToStep('2b');
   });
