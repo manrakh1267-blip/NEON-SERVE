@@ -982,67 +982,9 @@ pinInput.addEventListener('input', e => {
             });
           }
 
-          if (exactMatch.length === 0 && !hasCitySM) {
-            // No SM anywhere — show warning in step 3 and disable Next button
-            const cityName = geoData.city ? geoData.city.split(',')[0].trim() : null;
-            const svcSpec  = svc?.spec || svc?.name || 'this service';
-
-            // Show no-SM warning below the pincode area
-            let warnEl = document.getElementById('pincode-no-sm-warn');
-            if (!warnEl) {
-              warnEl = document.createElement('div');
-              warnEl.id = 'pincode-no-sm-warn';
-              pinArea.parentNode.insertBefore(warnEl, pinArea.nextSibling);
-            }
-            warnEl.innerHTML = `
-              <div style="
-                margin-top:12px;padding:16px 18px;border-radius:14px;
-                background:linear-gradient(135deg,#fffaf8,#fff4ef);
-                border:1.5px solid rgba(255,107,53,0.25);
-                box-shadow:0 4px 16px rgba(255,107,53,0.08);
-                text-align:left;animation:noSmWarnIn 0.35s cubic-bezier(0.34,1.1,0.64,1) both;">
-                <div style="display:flex;align-items:flex-start;gap:12px;">
-                  <span style="font-size:1.4rem;flex-shrink:0;">⚠️</span>
-                  <div style="flex:1;">
-                    <div style="font-size:0.88rem;font-weight:700;color:#c2410c;margin-bottom:6px;">
-                      No Service Professional Available
-                    </div>
-                    <div style="font-size:0.82rem;color:#4b5563;line-height:1.65;margin-bottom:12px;">
-                      We regret to inform you that we currently do not have a registered
-                      <strong>${svcSpec}</strong> professional in pincode <strong>${val}</strong>${cityName ? ' or in <strong>' + cityName + '</strong>' : ''}.
-                      Whenever a service professional registers for your location, we will get back to you.
-                      We appreciate your patience and trust in <strong>NeonServe</strong>.
-                    </div>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                      <a href="dashboard.html" style="
-                        display:inline-flex;align-items:center;gap:7px;
-                        background:linear-gradient(135deg,#FF6B35,#FF8C5A);
-                        color:#fff;font-weight:700;font-size:0.82rem;
-                        padding:10px 18px;border-radius:50px;text-decoration:none;
-                        box-shadow:0 4px 12px rgba(255,107,53,0.28);">
-                        <svg viewBox="0 0 20 20" fill="currentColor" width="14">
-                          <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                        </svg>
-                        Go to Dashboard
-                      </a>
-                      <span style="font-size:0.72rem;color:#9ca3af;
-                        display:inline-flex;align-items:center;gap:5px;padding:10px 0;">
-                        <span style="width:6px;height:6px;border-radius:50%;background:#16a34a;
-                          display:inline-block;box-shadow:0 0 5px rgba(22,163,74,0.5);"></span>
-                        Live monitoring active
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>`;
-
-            // Keep Next disabled — user can't proceed since no SM
-            s2Next.disabled = true;
-          } else {
-            // SM exists — remove warning if it was showing
-            const warnEl = document.getElementById('pincode-no-sm-warn');
-            if (warnEl) warnEl.innerHTML = '';
-          }
+          // SM existence check warning and disabling removed in Step 3 to allow proceeding to Step 4
+          const warnEl = document.getElementById('pincode-no-sm-warn');
+          if (warnEl) warnEl.innerHTML = '';
         }
       } else {
         // Validation failed or invalid PIN
@@ -1234,38 +1176,10 @@ s2Next.addEventListener('click', () => {
           font-size:0.88rem;color:#374151;
           line-height:1.8;max-width:380px;
           margin:0 0 24px;">
-          We regret to inform you that we currently do not have a registered
-          <strong>${svcSpec}</strong> professional in your provided pincode
-          <strong>${pin}</strong>${city ? ' or in <strong>' + city + '</strong>' : ''}.
-          <br><br>
-          Whenever a service professional registers for your location, we will
-          get back to you promptly. We sincerely appreciate your patience and
-          trust in <strong>NeonServe</strong>. Thank you.
+          Currently, we have no service professionals available in your provided pincode (<strong>${pin}</strong>) and city (<strong>${city || 'selected city'}</strong>). Whenever a service professional becomes available, we will notify you. Thank you.
         </p>
 
-        <div style="
-          background:rgba(255,107,53,0.05);
-          border:1px solid rgba(255,107,53,0.15);
-          border-radius:14px;padding:16px 18px;
-          max-width:380px;width:100%;
-          margin-bottom:28px;text-align:left;">
-          <div style="display:flex;align-items:flex-start;gap:12px;">
-            <span style="font-size:1.4rem;flex-shrink:0;">🔔</span>
-            <div>
-              <div style="font-size:0.86rem;font-weight:700;
-                color:#c2410c;margin-bottom:5px;">
-                You Will Be Notified
-              </div>
-              <div style="font-size:0.81rem;color:#4b5563;line-height:1.65;">
-                The moment a <strong>${svcName}</strong> professional becomes
-                available in <strong>${city || 'your area'}</strong>, you will
-                be among the first to be informed.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;">
           <button onclick="
             history.go(-1) || (window.location.href='booking.html');" style="
             display:inline-flex;align-items:center;gap:8px;
@@ -1289,7 +1203,7 @@ s2Next.addEventListener('click', () => {
           </a>
         </div>
 
-        <p style="margin-top:20px;font-size:0.72rem;color:#9ca3af;
+        <p style="margin-top:10px;font-size:0.72rem;color:#9ca3af;
           display:flex;align-items:center;gap:5px;">
           <span style="width:6px;height:6px;border-radius:50%;
             background:#16a34a;display:inline-block;
