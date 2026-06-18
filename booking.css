@@ -1291,22 +1291,23 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   .btn-next,.btn-back{flex:1; justify-content:center;}
 
-  /* Date & time section: fully edge-to-edge, no card box */
-  .dt-grid{gap:0; margin:0;}
+  /* Date & time section: card touches screen edges on mobile */
+  .dt-grid{ gap:12px; margin:0; }
 
   #step-4 .dt-grid { margin-left:-14px; margin-right:-14px; }
 
   #step-4 .dt-grid .bk-form-card {
-    border: none;
+    border-left: none;
+    border-right: none;
     border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    padding: 16px 14px;
+    padding: 20px 14px;
     max-width: 100%;
   }
 
-  /* Bigger slot buttons on mobile */
-  .slot-btn { padding:15px 0; font-size:.92rem; border-radius:12px; }
+  /* Bigger slot buttons on mobile — match photo 2 */
+  .slot-btn { padding:18px 8px; font-size:.95rem; border-radius:14px; }
+
+  .slots-grid { gap:12px; }
 
   .bk-form-card{padding:16px 14px;}
 
