@@ -1466,14 +1466,29 @@ function attachJobActions() {
         showToast(`🎉 Hostel Job marked complete!`, 'success');
         renderJobs(); renderTodayJobs();
       } else if (action === 'reject') {
-        const reason = prompt('Reason for declining this job?');
-        if (!reason) return;
-        if (typeof NSStore !== 'undefined' && NSStore.declineBargainAndReassign) await NSStore.declineBargainAndReassign(id, (SM_USER ? SM_USER.id : 'sm'), reason);
-        job.status = 'cancelled';
-        JOBS.splice(JOBS.indexOf(job), 1);
-        showToast(`❌ Job ${id} rejected and reassigned.`, 'error');
-        renderJobs(); renderTodayJobs();
-        setEl('jobs-badge', String(JOBS.filter(j => j.status === 'pending' || j.status === 'assigned').length));
+        const reason = prompt('Reason for declining this job? (required)');
+        if (reason === null) return; // user cancelled the dialog
+        const trimmedReason = reason.trim();
+        if (!trimmedReason) {
+          showToast('Please provide a reason to reject the job.', 'error');
+          return;
+        }
+        btn.disabled = true;
+        try {
+          if (typeof NSStore !== 'undefined' && NSStore.declineBargainAndReassign) {
+            await NSStore.declineBargainAndReassign(id, (SM_USER ? SM_USER.id : 'sm'), trimmedReason);
+          }
+          job.status = 'cancelled';
+          const idx = JOBS.indexOf(job);
+          if (idx !== -1) JOBS.splice(idx, 1);
+          showToast(`❌ Job ${id} rejected and reassigned.`, 'error');
+          renderJobs(); renderTodayJobs();
+          setEl('jobs-badge', String(JOBS.filter(j => j.status === 'pending' || j.status === 'assigned').length));
+        } catch (err) {
+          console.error('Reject job error:', err);
+          showToast('Failed to reject job. Please try again.', 'error');
+          btn.disabled = false;
+        }
       } else if (action === 'start') {
         if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) await NSStore.updateOrderStatus(id, {status:'ongoing'});
         job.status = 'ongoing';
