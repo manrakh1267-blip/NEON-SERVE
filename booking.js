@@ -1093,134 +1093,146 @@ if (dropStateInput) dropStateInput.addEventListener('input', e => { CS.dropState
 s2Next.addEventListener('click', () => {
   goToStep(4);
 
-  // After navigating to step 4, check DB for SM availability
-  // If none found → show the no-SM panel, hide calendar/slots
+  // ── IMMEDIATELY hide calendar + show loading ──
+  const dtGrid = document.getElementById('step4-dt-grid');
+  const footer  = document.getElementById('step4-footer');
+  const panel   = document.getElementById('no-sm-panel');
+  const card    = document.getElementById('no-sm-card');
+  const msgEl   = document.getElementById('slot-avail-msg');
+
+  if (dtGrid) dtGrid.style.display = 'none';
+  if (footer) footer.style.display = 'none';
+  if (msgEl)  msgEl.style.display  = 'none';
+  if (panel)  panel.style.display  = 'block';
+  if (card)   card.innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;
+      justify-content:center;padding:48px 20px;text-align:center;">
+      <div style="width:44px;height:44px;border-radius:50%;
+        border:3px solid rgba(255,107,53,0.15);
+        border-top-color:#FF6B35;
+        animation:spin 0.8s linear infinite;
+        margin-bottom:18px;"></div>
+      <p style="font-size:0.9rem;color:#6b7280;font-weight:500;">
+        Checking availability in your area…
+      </p>
+    </div>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+
+  // ── Now check DB ──
   (async () => {
     const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
-    if (!svc || !CS.pincode || CS.pincode.length !== 6) return;
+
+    // Guard: if no service selected or no valid pincode, just show calendar
+    if (!svc || !CS.pincode || CS.pincode.length !== 6) {
+      if (panel)  panel.style.display  = 'none';
+      if (dtGrid) dtGrid.style.display = '';
+      if (footer) footer.style.display = '';
+      return;
+    }
 
     await refreshServicemenPool();
 
-    // Check exact pincode match
+    const pin      = String(CS.pincode).trim();
+    const specKey  = svc.spec.trim().toLowerCase();
+
+    // Exact pincode match
     const exactMatch = SERVICEMEN.filter(sm =>
       sm.status === 'active' &&
       sm.is_online !== false &&
-      sm.spec && sm.spec.trim().toLowerCase() === svc.spec.trim().toLowerCase() &&
-      sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim())
+      sm.spec && sm.spec.trim().toLowerCase() === specKey &&
+      sm.pincs && sm.pincs.map(p => String(p).trim()).includes(pin)
     );
 
-    // Check city fallback
+    // City fallback
     let hasCitySM = false;
     const _city = (CS.city || '').split(',')[0].trim().toLowerCase();
     if (exactMatch.length === 0 && _city) {
       SERVICEMEN.forEach(sm => {
         if (sm.status !== 'active' || sm.is_online === false) return;
-        if (!sm.spec || sm.spec.trim().toLowerCase() !== svc.spec.trim().toLowerCase()) return;
+        if (!sm.spec || sm.spec.trim().toLowerCase() !== specKey) return;
         const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
         const cityMatch = pwc.some(entry => {
           const c = (typeof entry === 'object' ? (entry.city || '') : String(entry || ''));
           const sc = (c.split(',')[0] || '').trim().toLowerCase();
           return sc && (sc.includes(_city) || _city.includes(sc));
         });
-        const fallback = !cityMatch && (Array.isArray(sm.pincs) ? sm.pincs : String(sm.pincs||'').split(',')).some(p => {
-          const mc = resolveCityFromPincode(p.trim());
-          return mc && mc.toLowerCase().includes(_city);
-        });
-        if (cityMatch || fallback) hasCitySM = true;
+        if (cityMatch) hasCitySM = true;
       });
     }
 
-    if (exactMatch.length > 0 || hasCitySM) return; // SM found — show normal slots
+    // ── SM found → restore calendar ──
+    if (exactMatch.length > 0 || hasCitySM) {
+      if (panel)  panel.style.display  = 'none';
+      if (dtGrid) dtGrid.style.display = '';
+      if (footer) footer.style.display = '';
+      if (msgEl)  msgEl.style.display  = '';
+      return;
+    }
 
-    // ── No SM found — show no-SM panel, hide calendar/slots/footer ──
-    const dtGrid = document.getElementById('step4-dt-grid');
-    const footer = document.getElementById('step4-footer');
-    const panel  = document.getElementById('no-sm-panel');
-    const card   = document.getElementById('no-sm-card');
-    const msgEl  = document.getElementById('slot-avail-msg');
-
-    if (dtGrid) dtGrid.style.display = 'none';
-    if (footer) footer.style.display = 'none';
-    if (panel)  panel.style.display  = 'block';
-    if (msgEl)  msgEl.style.display  = 'none';
-
-    const pin      = CS.pincode || '—';
+    // ── No SM → show professional no-service message ──
     const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
-
     if (card) card.innerHTML = `
-      <div style="
-        display:flex;flex-direction:column;
-        align-items:center;text-align:center;
-        padding:32px 20px;">
+      <div style="display:flex;flex-direction:column;align-items:center;
+        text-align:center;padding:36px 20px;">
 
-        <div style="
-          width:72px;height:72px;border-radius:50%;
-          background:rgba(255,107,53,0.1);
-          border:2px solid rgba(255,107,53,0.2);
+        <div style="width:70px;height:70px;border-radius:50%;
+          background:rgba(255,107,53,0.08);
+          border:2px solid rgba(255,107,53,0.18);
           display:flex;align-items:center;justify-content:center;
-          font-size:2rem;margin-bottom:20px;">
-          🔍
-        </div>
+          font-size:2rem;margin-bottom:18px;">🔍</div>
 
-        <h2 style="
-          font-size:1.15rem;font-weight:800;
-          color:#1a1a1a;margin:0 0 8px;
-          font-family:'Space Grotesk',sans-serif;">
+        <h2 style="font-size:1.1rem;font-weight:800;color:#111827;
+          margin:0 0 6px;font-family:'Space Grotesk',sans-serif;">
           No Service Professional Available
         </h2>
 
-        <p style="
-          font-size:0.8rem;font-weight:600;
-          color:rgba(255,107,53,0.85);
-          text-transform:uppercase;letter-spacing:0.06em;
-          margin:0 0 16px;">
-          ${pin}${cityName ? ' &nbsp;·&nbsp; ' + cityName : ''}
+        <p style="font-size:0.78rem;font-weight:700;
+          color:rgba(255,107,53,0.9);text-transform:uppercase;
+          letter-spacing:0.07em;margin:0 0 14px;">
+          ${pin}${cityName ? ' · ' + cityName : ''}
         </p>
 
-        <p style="
-          font-size:0.88rem;color:#374151;
-          line-height:1.8;max-width:400px;
-          margin:0 0 24px;">
-          Currently, we have no service professionals available in your provided pincode
-          (<strong>${pin}</strong>) and city (<strong>${cityName || 'selected city'}</strong>).
-          Whenever a service professional becomes available, we will notify you.
-          Thank you for your patience and understanding.
+        <p style="font-size:0.87rem;color:#4b5563;line-height:1.75;
+          max-width:390px;margin:0 0 26px;">
+          Currently, we have no service professionals available in your
+          provided pincode <strong>(${pin})</strong> and city
+          <strong>(${cityName || 'your area'})</strong>.<br>
+          Whenever a service professional becomes available,
+          we will notify you. Thank you for your patience.
         </p>
 
-        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
-          <button onclick="goToStep('3','back')" style="
-            display:inline-flex;align-items:center;gap:8px;
-            background:transparent;
-            border:1.5px solid rgba(255,107,53,0.4);
-            color:#c2410c;font-weight:600;font-size:0.86rem;
-            padding:12px 24px;border-radius:50px;cursor:pointer;
-            font-family:inherit;transition:all 0.2s;"
-            onmouseover="this.style.background='rgba(255,107,53,0.06)'"
-            onmouseout="this.style.background='transparent'">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button onclick="goToStep('3')" style="
+            display:inline-flex;align-items:center;gap:6px;
+            background:transparent;border:1.5px solid rgba(255,107,53,0.35);
+            color:#c2410c;font-weight:600;font-size:0.84rem;
+            padding:11px 22px;border-radius:50px;cursor:pointer;
+            font-family:inherit;">
             ← Change Pincode
           </button>
           <a href="dashboard.html" style="
-            display:inline-flex;align-items:center;gap:8px;
+            display:inline-flex;align-items:center;gap:7px;
             background:linear-gradient(135deg,#FF6B35,#FF8C5A);
-            color:#fff;font-weight:700;font-size:0.86rem;
-            padding:12px 24px;border-radius:50px;text-decoration:none;
-            box-shadow:0 4px 16px rgba(255,107,53,0.3);">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="15">
+            color:#fff;font-weight:700;font-size:0.84rem;
+            padding:11px 22px;border-radius:50px;text-decoration:none;
+            box-shadow:0 4px 14px rgba(255,107,53,0.28);">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="14">
               <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
             </svg>
             Go to Dashboard
           </a>
         </div>
 
-        <p style="font-size:0.72rem;color:#9ca3af;
+        <p style="margin-top:18px;font-size:0.7rem;color:#9ca3af;
           display:flex;align-items:center;gap:5px;">
           <span style="width:6px;height:6px;border-radius:50%;
             background:#16a34a;display:inline-block;
-            box-shadow:0 0 5px rgba(22,163,74,0.5);"></span>
+            box-shadow:0 0 5px rgba(22,163,74,0.4);"></span>
           Live availability monitoring is active
         </p>
       </div>`;
   })();
+
 });
 
 
