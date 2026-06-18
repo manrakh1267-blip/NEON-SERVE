@@ -1291,16 +1291,17 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   .btn-next,.btn-back{flex:1; justify-content:center;}
 
-  /* Date & time section: stretch to screen edges */
-  .dt-grid{gap:10px; margin:0;}
+  /* Date & time section: fully edge-to-edge, no card box */
+  .dt-grid{gap:0; margin:0;}
 
   #step-4 .dt-grid { margin-left:-14px; margin-right:-14px; }
 
   #step-4 .dt-grid .bk-form-card {
-    border-left: none;
-    border-right: none;
+    border: none;
     border-radius: 0;
-    padding: 18px 16px;
+    background: transparent;
+    box-shadow: none;
+    padding: 16px 14px;
     max-width: 100%;
   }
 
