@@ -596,9 +596,19 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   transition:all var(--t);
 
+  -webkit-tap-highlight-color: transparent;
+
+  -webkit-touch-callout: none;
+
+  user-select: none;
+
 }
 
-.slot-btn.available:hover{border-color:rgba(255,107,53,.4);color:var(--cyan);background:rgba(255,107,53,.08);}
+@media (hover: hover) {
+
+  .slot-btn.available:hover{border-color:rgba(255,107,53,.4);color:var(--cyan);background:rgba(255,107,53,.08);}
+
+}
 
 .slot-btn.selected{background:rgba(255,107,53,.15) !important;border-color:var(--cyan) !important;color:var(--cyan) !important;}
 
@@ -610,10 +620,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   color: rgba(200,140,30,.9);
   background: rgba(255,179,71,.07);
 }
-.slot-btn.slot-no-sm:hover {
-  border-color: rgba(255,179,71,.7);
-  background: rgba(255,179,71,.14);
-}
+/* No hover/active on touch — selection only happens via explicit tap */
 .slot-btn.slot-no-sm.selected {
   background: rgba(255,107,53,.15) !important;
   border-color: var(--cyan) !important;
@@ -626,29 +633,14 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   color: rgba(255,107,53,.9);
   background: rgba(255,107,53,.07);
 }
-.slot-btn.slot-city-broadcast:hover {
-  border-color: rgba(255,107,53,.7);
-  background: rgba(255,107,53,.14);
-}
 .slot-btn.slot-city-broadcast.selected {
   background: rgba(255,107,53,.15) !important;
   border-color: var(--cyan) !important;
   color: var(--cyan) !important;
 }
 
-.slot-legend{display:flex;align-items:center;gap:14px;font-size:.72rem;color:var(--text-m);flex-wrap:wrap;}
-
-.sleg{width:10px;height:10px;border-radius:3px;display:inline-block;border:1.5px solid transparent;}
-
-.sleg.available{background:var(--border);border-color:rgba(255,255,255,.15);}
-
-.sleg.booked{background:rgba(255,77,77,.3);}
-
-.sleg.selected{background:rgba(255,107,53,.4);}
-
-/* Legend swatches for the two special slot types */
-.sleg.slot-no-sm-sleg  { background:rgba(255,179,71,.2);  border-color:rgba(255,179,71,.55); }
-.sleg.slot-city-sleg   { background:rgba(255,107,53,.1);  border-color:rgba(255,107,53,.5);  }
+/* Legend — only shows the ⚠️ "may take longer" label, no swatch boxes */
+.slot-legend { display:flex; align-items:center; font-size:.72rem; color:var(--text-m); flex-wrap:wrap; }
 
 
 
