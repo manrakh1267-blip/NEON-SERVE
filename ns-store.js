@@ -1471,19 +1471,151 @@ const NSStore = (() => {
 
     if (!order) return false;
 
-    
-
     const logEntry = { smId: smId, smName: order.smName, reason: reason, date: new Date().toISOString(), lastBargain: order.bargainAmount };
 
-    
+    // ── PREFERRED BOOKING: special rejection logic ──
+    // When a preferred SM rejects, try to find a standard replacement.
+    // If no SM available → auto-cancel with a clear customer message.
+    const isPreferred = (order.type || '').toLowerCase().includes('preferred') ||
+                        (order.type || '').includes('⭐');
 
-    // Find active SMs
+    if (isPreferred) {
+      // Notify the preferred SM
+      await pushSmNotification(smId,
+        `📋 You have declined the Preferred booking (${orderId}). The system will attempt to reassign it.`
+      ).catch(() => {});
 
+      // Fetch ALL active SMs for smart reassignment
+      const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+      const { data: allOrds }   = await supabase.from('orders').select('id,smId,type,status').catch(() => ({ data: [] }));
+
+      const pin      = order.pincode || '';
+      const city     = (order.city   || '').split(',')[0].trim().toLowerCase();
+      const svcName  = (order.service || '').toLowerCase();
+
+      // Build candidate pool: same spec, serves pincode OR same city, correct slot
+      const pool = (activeSMs || []).filter(sm => {
+        if (!sm.is_online || sm.status !== 'active') return false;
+        if (sm.id === smId) return false;
+        if (!sm.spec || !svcName.includes(sm.spec.toLowerCase().split(' ')[0])) return false;
+
+        const smPins = Array.isArray(sm.pincs) ? sm.pincs.map(String) : [];
+        const pinMatch = smPins.includes(String(pin));
+
+        // City-level fallback
+        let cityMatch = false;
+        if (!pinMatch && city) {
+          const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
+          cityMatch = pwc.some(e => {
+            const c = (typeof e === 'object' ? (e.city || '') : String(e || ''));
+            const sc = c.split(',')[0].trim().toLowerCase();
+            return sc && (sc.includes(city) || city.includes(sc));
+          });
+        }
+        if (!pinMatch && !cityMatch) return false;
+
+        const slotMatch = !order.time || order.time === '—' ||
+          (Array.isArray(sm.slots) && sm.slots.includes(order.time));
+        return slotMatch;
+      });
+
+      if (pool.length === 0) {
+        // No SM available anywhere → auto-cancel
+        const rejectionLog = order.rejectionLog || [];
+        rejectionLog.push(logEntry);
+        await updateOrderStatus(orderId, {
+          rejectionLog,
+          smId:    null,
+          smName:  'Cancelled',
+          status:  'cancelled',
+          type:    '✅ Standard', // downgrade type for display
+          cancellation_reason:
+            'Because your preferred service professional rejected the service and there are no service professionals available in your city for your chosen category, your booking has been auto-cancelled. Thank you for your patience.',
+          assignedAt: null,
+          estimate: null,
+          bargainAmount: null,
+          counterBargain: null,
+        });
+        // Notify customer via push if possible
+        await pushSmNotification(smId,
+          `ℹ️ Booking ${orderId} could not be transferred — no available professionals found.`
+        ).catch(() => {});
+        return { cancelled: true };
+      }
+
+      // Rank the pool using the same 5-tier smart engine
+      const smStats = {};
+      pool.forEach(sm => {
+        const smOrds = (allOrds || []).filter(o => o.smId === sm.id);
+        smStats[sm.id] = {
+          stdActive:  smOrds.filter(o => (o.type||'').includes('Standard') && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
+          completed:  smOrds.filter(o => o.status === 'completed').length,
+          ipActive:   smOrds.filter(o => ((o.type||'').includes('Instant') || (o.type||'').includes('Priority')) && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
+        };
+      });
+
+      const eligible = pool.filter(sm => (smStats[sm.id]?.stdActive || 0) < 2);
+
+      let newSm = null;
+      if (eligible.length > 0) {
+        const sorted = [...eligible].sort((a, b) => {
+          const ca = smStats[a.id]?.completed || 0, cb = smStats[b.id]?.completed || 0;
+          if (ca !== cb) return ca - cb;
+          const ia = smStats[a.id]?.ipActive || 0, ib = smStats[b.id]?.ipActive || 0;
+          if (ia !== ib) return ia - ib;
+          return (b.rating || 0) - (a.rating || 0);
+        });
+        newSm = sorted[0];
+      } else if (pool.length > 0) {
+        // All SMs have full panels — pick least loaded
+        pool.sort((a, b) => (smStats[a.id]?.stdActive || 0) - (smStats[b.id]?.stdActive || 0));
+        newSm = pool[0];
+      }
+
+      const rejectionLog = order.rejectionLog || [];
+      rejectionLog.push(logEntry);
+
+      if (newSm) {
+        // Downgrade to Standard and transfer
+        await updateOrderStatus(orderId, {
+          rejectionLog,
+          smId:       newSm.id,
+          smName:     newSm.name,
+          status:     'assigned',
+          type:       '✅ Standard', // downgrade from Preferred to Standard
+          assignedAt: new Date().toISOString(),
+          estimate:   null,
+          bargainAmount:   null,
+          counterBargain:  null,
+          preferred_transfer_note:
+            'Your preferred serviceman rejected this booking. It has been automatically transferred to another available professional as a Standard booking.',
+        });
+        await pushSmNotification(newSm.id,
+          `🔔 New Standard job transferred to you (${orderId}). Originally a Preferred booking — please accept promptly.`
+        ).catch(() => {});
+        return { transferred: true, newSmId: newSm.id, newSmName: newSm.name };
+      }
+
+      // No eligible SM (all panels full) → cancel
+      await updateOrderStatus(orderId, {
+        rejectionLog,
+        smId:    null,
+        smName:  'Cancelled',
+        status:  'cancelled',
+        type:    '✅ Standard',
+        cancellation_reason:
+          'Because your preferred service professional rejected the service and there are no service professionals available in your city for your chosen category, your booking has been auto-cancelled. Thank you for your patience.',
+        assignedAt: null,
+        estimate: null,
+        bargainAmount:   null,
+        counterBargain:  null,
+      });
+      return { cancelled: true };
+    }
+
+    // ── STANDARD / INSTANT: existing random reassignment ──
     const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
 
-    
-
-    
     const candidates = (activeSMs || []).filter(s => 
       s.is_online !== false &&
       s.spec === order.service && 
@@ -1493,33 +1625,18 @@ const NSStore = (() => {
       s.id !== smId
     );
 
-
-    
-
     let newSmId = '';
-
     let newSmName = 'Pending';
-
     let newStatus = 'pending';
 
-    
-
     if (candidates.length > 0) {
-
       const nextSM = candidates[Math.floor(Math.random() * candidates.length)];
-
       newSmId = nextSM.id;
-
       newSmName = nextSM.name;
-
       newStatus = 'assigned';
-
     }
 
-    
-
     const rejectionLog = order.rejectionLog || [];
-
     rejectionLog.push(logEntry);
 
     
@@ -2054,6 +2171,9 @@ async function submitCounterBargain(orderId, amount) {
       cancellation: o.cancellation ?? null,
       cancellation_pin: o.cancellation_pin ?? o.cancellationPin ?? null,
       cancelled_at: o.cancelled_at ?? o.cancelledAt ?? null,
+      // Preferred rejection/transfer fields
+      preferred_transfer_note: o.preferred_transfer_note ?? o.preferredTransferNote ?? null,
+      cancellation_reason: o.cancellation_reason ?? o.cancellationReason ?? null,
     };
   }
 

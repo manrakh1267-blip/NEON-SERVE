@@ -1310,7 +1310,13 @@ function jobCardHTML(j) {
       <div class="job-service">
         <div class="job-icon" style="background:transparent;border:none;padding:0;display:flex;align-items:center;justify-content:center;">${smIconHTML(j.service.split(" — ")[0] || "", "32px") || j.icon}</div>
         <div style="display: flex; flex-direction: column; gap: 4px;">
-          <div class="job-service-name" style="line-height: 1.3;">${j.service} <br><span style="display:inline-block;margin-top:4px;font-size:0.75rem;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);vertical-align:middle;font-weight:normal;color:var(--text-s)">${j.type || 'Standard'}</span></div>
+          <div class="job-service-name" style="line-height: 1.3;">${j.service} <br><span style="display:inline-block;margin-top:4px;font-size:0.75rem;padding:2px 8px;border-radius:10px;border:1px solid;vertical-align:middle;font-weight:600;${
+  (j.type || '').includes('Preferred') || (j.type || '').includes('⭐')
+    ? 'background:rgba(255,179,71,.15);border-color:rgba(255,179,71,.45);color:#d97706;'
+    : (j.type || '').includes('Instant') || (j.type || '').includes('⚡')
+    ? 'background:rgba(22,163,74,.12);border-color:rgba(22,163,74,.4);color:#16a34a;'
+    : 'background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.1);color:var(--text-s);font-weight:normal;'
+}">${j.type || '✅ Standard'}</span></div>
           <div class="job-id">${j.id}</div>
         </div>
       </div>
