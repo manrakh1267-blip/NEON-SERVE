@@ -453,7 +453,13 @@ function bookingItemHTML(b) {
     <div class="booking-item-compact" onclick="openBookingDetail('${b.id}')" style="cursor:pointer">
       <div class="booking-item-icon-sm" style="background:transparent;border:none;padding:0;display:flex;align-items:center;justify-content:center;">${serviceIconHTML(b.serviceName || b.service || '', '32px') || b.icon}</div>
       <div class="booking-item-center">
-        <div class="booking-item-service">${b.service}</div>
+        <div class="booking-item-service">${b.service}${
+          (b.type||'').includes('Preferred')||(b.type||'').includes('⭐')
+            ? ` <span style="font-size:.68rem;padding:1px 6px;border-radius:8px;background:rgba(255,179,71,.15);border:1px solid rgba(255,179,71,.4);color:#d97706;font-weight:700;vertical-align:middle;">⭐ Preferred</span>`
+            : (b.type||'').includes('Instant')||(b.type||'').includes('⚡')
+            ? ` <span style="font-size:.68rem;padding:1px 6px;border-radius:8px;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.35);color:#16a34a;font-weight:700;vertical-align:middle;">⚡ Instant</span>`
+            : ''
+        }</div>
         <div class="booking-item-id">${b.id}</div>
         ${matsLine}
       </div>
@@ -509,7 +515,13 @@ function renderBookingsTable(filter) {
           </div>
         </div>
       </td>
-      <td data-label="Type"><span style="font-size:0.78rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${b.type || 'Standard'}</span></td>
+      <td data-label="Type"><span style="font-size:0.78rem;padding:2px 8px;border-radius:12px;border:1px solid;font-weight:600;${
+  (b.type||'').includes('Preferred')||(b.type||'').includes('⭐')
+    ? 'background:rgba(255,179,71,.12);border-color:rgba(255,179,71,.4);color:#d97706;'
+    : (b.type||'').includes('Instant')||(b.type||'').includes('⚡')
+    ? 'background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.35);color:#16a34a;'
+    : 'background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.1);color:inherit;font-weight:normal;'
+}">${b.type || '✅ Standard'}</span></td>
       <td data-label="Date">${b.date}</td>
       <td data-label="Technician">${techCell}</td>
       <td data-label="Status"><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${statusLabel(b.status)}</span></td>
@@ -692,6 +704,42 @@ function openBookingDetail(id) {
   pill.style.color        = st.color;
   pill.style.borderColor  = st.color + '55';
   document.getElementById('bd-status-msg').textContent = st.msg;
+
+  // ── Preferred rejection/transfer/cancel notice ──
+  const prefNoteEl = document.getElementById('bd-preferred-note');
+  if (prefNoteEl) prefNoteEl.remove(); // remove stale one
+  const prefTransferNote  = b.preferred_transfer_note || b.preferredTransferNote;
+  const prefNoSmPending   = b.preferred_no_sm_pending || b.preferredNoSmPending;
+  const prefCancelNote    = b.cancellation_reason || b.cancellationReason;
+  const isOrigPref        = prefTransferNote || prefCancelNote;
+  if (isOrigPref) {
+    const noteDiv = document.createElement('div');
+    noteDiv.id = 'bd-preferred-note';
+    const isNoSmPending = !!prefNoSmPending && !!prefTransferNote && !prefCancelNote;
+    const isCancelled   = !!prefCancelNote && !prefTransferNote;
+    if (isNoSmPending) {
+      // Amber-blue: converted to standard, waiting for SM in city
+      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
+        background:rgba(99,179,237,.07);border:1.5px solid rgba(99,179,237,.35);color:#3b82f6;`;
+      noteDiv.innerHTML = `<strong>🔄 Converted to Standard Booking</strong><br>
+        <span style="color:var(--text-s);font-size:.8rem;">${prefTransferNote}</span>`;
+    } else if (isCancelled) {
+      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
+        background:rgba(220,38,38,.07);border:1.5px solid rgba(220,38,38,.3);color:#dc2626;`;
+      noteDiv.innerHTML = `<strong>⚠️ Booking Auto-Cancelled</strong><br>
+        <span style="color:var(--text-s);font-size:.8rem;">${prefCancelNote}</span>`;
+    } else {
+      // Regular transfer (new SM found)
+      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
+        background:rgba(255,179,71,.07);border:1.5px solid rgba(255,179,71,.3);color:#d97706;`;
+      noteDiv.innerHTML = `<strong>🔄 Transferred to Standard</strong><br>
+        <span style="color:var(--text-s);font-size:.8rem;">${prefTransferNote}</span>`;
+    }
+    const statusMsgEl = document.getElementById('bd-status-msg');
+    if (statusMsgEl && statusMsgEl.parentNode) {
+      statusMsgEl.parentNode.insertBefore(noteDiv, statusMsgEl.nextSibling);
+    }
+  }
 
   // ── Timeline ──
   renderBookingTimeline(b.status);

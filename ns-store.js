@@ -1528,25 +1528,27 @@ const NSStore = (() => {
       });
 
       if (pool.length === 0) {
-        // No SM available anywhere → auto-cancel
+        // No SM in city — convert to Standard and keep pending (do NOT cancel)
         const rejectionLog = order.rejectionLog || [];
         rejectionLog.push(logEntry);
         await updateOrderStatus(orderId, {
           rejectionLog,
           smId:    null,
-          smName:  'Cancelled',
-          status:  'cancelled',
-          type:    '✅ Standard', // downgrade type for display
+          smName:  'Pending',
+          status:  'pending',
+          type:    '✅ Standard',
           assignedAt: null,
           estimate: null,
           bargainAmount: null,
           counterBargain: null,
+          preferred_transfer_note:
+            'Your preferred service professional cancelled this booking. We have converted it to a Standard booking, but no service professional is currently available in your area. We will notify you as soon as one becomes available. Thank you for your patience.',
+          preferred_no_sm_pending: true,
         });
-        // Notify customer via push if possible
         await pushSmNotification(smId,
-          `ℹ️ Booking ${orderId} could not be transferred — no available professionals found.`
+          `ℹ️ Booking ${orderId} — no available professionals found in the city. Booking kept as pending Standard.`
         ).catch(() => {});
-        return { cancelled: true };
+        return { no_sm_pending: true };
       }
 
       // Rank the pool using the same 5-tier smart engine
@@ -1602,19 +1604,22 @@ const NSStore = (() => {
         return { transferred: true, newSmId: newSm.id, newSmName: newSm.name };
       }
 
-      // No eligible SM (all panels full) → cancel
+      // No eligible SM (all panels full) → keep as pending Standard (do NOT cancel)
       await updateOrderStatus(orderId, {
         rejectionLog,
         smId:    null,
-        smName:  'Cancelled',
-        status:  'cancelled',
+        smName:  'Pending',
+        status:  'pending',
         type:    '✅ Standard',
         assignedAt: null,
         estimate: null,
         bargainAmount:   null,
         counterBargain:  null,
+        preferred_transfer_note:
+          'Your preferred service professional cancelled this booking. We have converted it to a Standard booking, but no service professional is currently available in your area. We will notify you as soon as one becomes available. Thank you for your patience.',
+        preferred_no_sm_pending: true,
       });
-      return { cancelled: true };
+      return { no_sm_pending: true };
     }
 
     // ── STANDARD / INSTANT: existing random reassignment ──
@@ -2178,6 +2183,7 @@ async function submitCounterBargain(orderId, amount) {
       // Preferred rejection/transfer fields
       preferred_transfer_note: o.preferred_transfer_note ?? o.preferredTransferNote ?? null,
       cancellation_reason: o.cancellation_reason ?? o.cancellationReason ?? null,
+      preferred_no_sm_pending: o.preferred_no_sm_pending ?? o.preferredNoSmPending ?? null,
     };
   }
 

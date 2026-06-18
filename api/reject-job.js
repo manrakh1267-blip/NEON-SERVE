@@ -1,4 +1,4 @@
-/* ============================================================
+ /* ============================================================
    NeonServe — Reject Job API (Vercel Serverless Function)
 
    POST /api/reject-job
@@ -142,21 +142,25 @@ async function declineBargainAndReassign(orderId, smId, reason) {
     rejectionLog.push(logEntry);
 
     if (pool.length === 0) {
+      // No SM in city — convert to Standard and keep pending (do NOT cancel)
       await sbUpdate('orders', `id=eq.${encodeURIComponent(orderId)}`, {
         rejectionLog,
         smId: null,
-        smName: 'Cancelled',
-        status: 'cancelled',
+        smName: 'Pending',
+        status: 'pending',
         type: '✅ Standard',
         assignedAt: null,
         estimate: null,
         bargainAmount: null,
         counterBargain: null,
+        preferred_transfer_note:
+          'Your preferred service professional cancelled this booking. We have converted it to a Standard booking, but no service professional is currently available in your area. We will notify you as soon as one becomes available. Thank you for your patience.',
+        preferred_no_sm_pending: true,
       });
       await pushSmNotification(smId,
-        `ℹ️ Booking ${orderId} could not be transferred — no available professionals found.`
+        `ℹ️ Booking ${orderId} — no available professionals found in the city. Booking kept as pending Standard.`
       );
-      return { cancelled: true };
+      return { no_sm_pending: true };
     }
 
     // 5-tier ranking
@@ -207,19 +211,22 @@ async function declineBargainAndReassign(orderId, smId, reason) {
       return { transferred: true, newSmId: newSm.id, newSmName: newSm.name };
     }
 
-    // All SMs overloaded → cancel
+    // All SMs overloaded → keep as pending Standard (do NOT cancel)
     await sbUpdate('orders', `id=eq.${encodeURIComponent(orderId)}`, {
       rejectionLog,
       smId: null,
-      smName: 'Cancelled',
-      status: 'cancelled',
+      smName: 'Pending',
+      status: 'pending',
       type: '✅ Standard',
       assignedAt: null,
       estimate: null,
       bargainAmount: null,
       counterBargain: null,
+      preferred_transfer_note:
+        'Your preferred service professional cancelled this booking. We have converted it to a Standard booking, but no service professional is currently available in your area. We will notify you as soon as one becomes available. Thank you for your patience.',
+      preferred_no_sm_pending: true,
     });
-    return { cancelled: true };
+    return { no_sm_pending: true };
   }
 
   // ── STANDARD / INSTANT: random reassignment ──────────────────────────────
