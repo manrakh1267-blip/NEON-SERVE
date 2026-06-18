@@ -1864,28 +1864,51 @@ function renderSlots(liveRefresh = false) {
 
   }).join('');
 
-
+  // Show legend if any ⚠️ (slot-no-sm) slots are present
+  const legendEl = document.getElementById('slot-legend');
+  if (legendEl) {
+    const hasWarning = DOM.slotsGrid.querySelector('.slot-no-sm');
+    legendEl.style.display = hasWarning ? 'flex' : 'none';
+  }
 
   document.querySelectorAll('.slot-btn.available').forEach(b => {
 
-    b.addEventListener('click', () => {
+    // Track touch start position so we can ignore scrolling touches.
+    // Only commit the selection when the finger lifts without moving.
+    let _touchStartY = null;
 
-      document.querySelectorAll('.slot-btn').forEach(x => x.classList.remove('selected'));
+    b.addEventListener('touchstart', e => {
+      _touchStartY = e.touches[0].clientY;
+    }, { passive: true });
 
-      b.classList.add('selected');
+    b.addEventListener('touchend', e => {
+      if (_touchStartY !== null) {
+        const delta = Math.abs(e.changedTouches[0].clientY - _touchStartY);
+        _touchStartY = null;
+        if (delta > 8) return; // finger moved — it was a scroll, not a tap
+      }
+      e.preventDefault(); // prevent the subsequent synthetic click
+      selectSlot(b);
+    });
 
-      CS.timeSlot = b.dataset.slot || b.textContent.replace(/\s*[⚠️📡]\s*/g, '').trim();
-
-      s3Next.disabled = false;
-
-      updatePill();
-
+    // Mouse click for desktop / PWA non-touch
+    b.addEventListener('click', e => {
+      // On touch devices the touchend handler already called selectSlot and
+      // called preventDefault(), so the synthetic click won't fire here.
+      selectSlot(b);
     });
 
   });
 
 }
 
+function selectSlot(b) {
+  document.querySelectorAll('.slot-btn').forEach(x => x.classList.remove('selected'));
+  b.classList.add('selected');
+  CS.timeSlot = b.dataset.slot || b.textContent.replace(/\s*[⚠️📡]\s*/g, '').trim();
+  s3Next.disabled = false;
+  updatePill();
+}
 
 
 
