@@ -1830,7 +1830,6 @@ function renderSlots(liveRefresh = false) {
         const isCityCovered = cityCoveredSlots.has(s);
         if (isCityCovered) {
           return `<button class="slot-btn available slot-city-broadcast" data-slot="${s}"
-            style="border-color:rgba(255,107,53,0.55);color:rgba(255,107,53,0.95);background:rgba(255,107,53,0.08);position:relative;"
             title="📡 City Broadcast — no pro in your exact pincode. Professionals across ${(CS.city || 'your city').split(',')[0]} will receive this booking.">
             ${s} 📡</button>`;
         } else {
@@ -1838,7 +1837,6 @@ function renderSlots(liveRefresh = false) {
         }
       }
       return `<button class="slot-btn available slot-no-sm" data-slot="${s}"
-        style="border-color:rgba(255,179,71,.35);color:rgba(255,179,71,.85);background:rgba(255,179,71,.06);"
         title="No serviceman currently available for this slot — booking will be pending until one is assigned">${s} ⚠️</button>`;
     }
 
