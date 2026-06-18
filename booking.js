@@ -1149,16 +1149,17 @@ if (dropCityInput) dropCityInput.addEventListener('input', e => { CS.dropCity = 
 if (dropStateInput) dropStateInput.addEventListener('input', e => { CS.dropState = e.target.value; checkS3(); });
 
 s2Next.addEventListener('click', () => {
-  // Navigate to step 4 immediately — no waiting
   goToStep(4);
 
-  // Check SM availability async AFTER navigation so the button feels instant
+  // After navigating to step 4, check DB for SM availability
+  // If none found → replace entire step 4 content with the no-SM message
   (async () => {
-    await refreshServicemenPool();
-
     const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
     if (!svc || !CS.pincode || CS.pincode.length !== 6) return;
 
+    await refreshServicemenPool();
+
+    // Check exact pincode match
     const exactMatch = SERVICEMEN.filter(sm =>
       sm.status === 'active' &&
       sm.is_online !== false &&
@@ -1166,6 +1167,7 @@ s2Next.addEventListener('click', () => {
       sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim())
     );
 
+    // Check city fallback
     let hasCitySM = false;
     const _city = (CS.city || '').split(',')[0].trim().toLowerCase();
     if (exactMatch.length === 0 && _city) {
@@ -1186,102 +1188,115 @@ s2Next.addEventListener('click', () => {
       });
     }
 
-    const noSMFound = exactMatch.length === 0 && !hasCitySM;
-    if (!noSMFound) return; // SM exists — normal slots flow
+    if (exactMatch.length > 0 || hasCitySM) return; // SM found — show normal slots
 
-    // Hide calendar and slots — show full no-SM panel
-    const dtGrid = document.getElementById('step4-dt-grid');
-    const footer = document.getElementById('step4-footer');
-    const panel  = document.getElementById('no-sm-panel');
-    const card   = document.getElementById('no-sm-card');
-    if (dtGrid) dtGrid.style.display = 'none';
-    if (footer) footer.style.display = 'none';
-    if (panel)  panel.style.display  = 'block';
+    // ── No SM found — replace step 4 content ──
+    const step4 = document.getElementById('step-4');
+    if (!step4) return;
 
-    const svcName  = svc?.name  || 'this service';
-    const svcSpec  = svc?.spec  || svcName;
-    const pin      = CS.pincode || '—';
-    const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
-    const cityPart = cityName ? ` or anywhere in <strong>${cityName}</strong>` : '';
+    const svcName = svc?.name  || 'this service';
+    const svcSpec = svc?.spec  || svcName;
+    const pin     = CS.pincode || '—';
+    const city    = CS.city ? CS.city.split(',')[0].trim() : null;
 
-    if (card) card.innerHTML = `
-      <div style="width:64px;height:64px;border-radius:50%;
-        background:rgba(255,107,53,0.1);border:2px solid rgba(255,107,53,0.2);
-        display:flex;align-items:center;justify-content:center;
-        margin:0 auto 18px;font-size:1.8rem;">🔍</div>
+    step4.innerHTML = `
+      <div style="
+        min-height:60vh;
+        display:flex;flex-direction:column;
+        align-items:center;justify-content:center;
+        padding:32px 20px;text-align:center;">
 
-      <h3 style="font-size:1.1rem;font-weight:700;color:#1a1a1a;
-        margin:0 0 6px;font-family:'Space Grotesk',sans-serif;">
-        No Service Professional Available
-      </h3>
+        <div style="
+          width:72px;height:72px;border-radius:50%;
+          background:rgba(255,107,53,0.1);
+          border:2px solid rgba(255,107,53,0.2);
+          display:flex;align-items:center;justify-content:center;
+          font-size:2rem;margin-bottom:20px;">
+          🔍
+        </div>
 
-      <p style="font-size:0.8rem;font-weight:600;color:rgba(255,107,53,0.85);
-        margin:0 0 18px;text-transform:uppercase;letter-spacing:0.06em;">
-        ${pin}${cityName ? '&nbsp;·&nbsp;' + cityName : ''}
-      </p>
+        <h2 style="
+          font-size:1.2rem;font-weight:800;
+          color:#1a1a1a;margin:0 0 8px;
+          font-family:'Space Grotesk',sans-serif;">
+          No Service Professional Available
+        </h2>
 
-      <p style="font-size:0.85rem;color:#374151;line-height:1.75;
-        margin:0 0 22px;text-align:left;">
-        We regret to inform you that we currently do not have a registered
-        <strong>${svcSpec}</strong> professional in pincode
-        <strong>${pin}</strong>${cityPart}.<br><br>
-        Our team is actively expanding to newer areas. Whenever a service
-        professional registers for your location, we will get back to you
-        promptly. We sincerely appreciate your patience and trust in
-        <strong>NeonServe</strong>.
-      </p>
+        <p style="
+          font-size:0.82rem;font-weight:600;
+          color:rgba(255,107,53,0.85);
+          text-transform:uppercase;letter-spacing:0.06em;
+          margin:0 0 20px;">
+          ${pin}${city ? '&nbsp;·&nbsp;' + city : ''}
+        </p>
 
-      <div style="background:rgba(255,107,53,0.05);border:1px solid rgba(255,107,53,0.15);
-        border-radius:14px;padding:16px;margin-bottom:24px;text-align:left;">
-        <div style="display:flex;align-items:flex-start;gap:12px;">
-          <span style="font-size:1.4rem;flex-shrink:0;">🔔</span>
-          <div>
-            <div style="font-size:0.85rem;font-weight:700;color:#c2410c;margin-bottom:5px;">
-              You Will Be Notified
-            </div>
-            <div style="font-size:0.8rem;color:#4b5563;line-height:1.65;">
-              As soon as a verified <strong>${svcName}</strong> professional
-              becomes available in <strong>${cityName || 'your area'}</strong>,
-              you will be among the first to be informed. Thank you for choosing
-              <strong>NeonServe</strong>.
+        <p style="
+          font-size:0.88rem;color:#374151;
+          line-height:1.8;max-width:380px;
+          margin:0 0 24px;">
+          We regret to inform you that we currently do not have a registered
+          <strong>${svcSpec}</strong> professional in your provided pincode
+          <strong>${pin}</strong>${city ? ' or in <strong>' + city + '</strong>' : ''}.
+          <br><br>
+          Whenever a service professional registers for your location, we will
+          get back to you promptly. We sincerely appreciate your patience and
+          trust in <strong>NeonServe</strong>. Thank you.
+        </p>
+
+        <div style="
+          background:rgba(255,107,53,0.05);
+          border:1px solid rgba(255,107,53,0.15);
+          border-radius:14px;padding:16px 18px;
+          max-width:380px;width:100%;
+          margin-bottom:28px;text-align:left;">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span style="font-size:1.4rem;flex-shrink:0;">🔔</span>
+            <div>
+              <div style="font-size:0.86rem;font-weight:700;
+                color:#c2410c;margin-bottom:5px;">
+                You Will Be Notified
+              </div>
+              <div style="font-size:0.81rem;color:#4b5563;line-height:1.65;">
+                The moment a <strong>${svcName}</strong> professional becomes
+                available in <strong>${city || 'your area'}</strong>, you will
+                be among the first to be informed.
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
-        <button onclick="
-          document.getElementById('step4-dt-grid').style.display='';
-          document.getElementById('step4-footer').style.display='';
-          document.getElementById('no-sm-panel').style.display='none';
-          goToStep('3','back');" style="
-          display:inline-flex;align-items:center;gap:8px;
-          background:transparent;
-          border:1.5px solid rgba(255,107,53,0.4);
-          color:#c2410c;font-weight:600;font-size:0.85rem;
-          padding:12px 22px;border-radius:50px;cursor:pointer;
-          font-family:inherit;">
-          ← Back
-        </button>
-        <a href="dashboard.html" style="
-          display:inline-flex;align-items:center;gap:8px;
-          background:linear-gradient(135deg,#FF6B35,#FF8C5A);
-          color:#fff;font-weight:700;font-size:0.85rem;
-          padding:12px 22px;border-radius:50px;text-decoration:none;
-          box-shadow:0 4px 16px rgba(255,107,53,0.3);">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="15">
-            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-          </svg>
-          Go to Dashboard
-        </a>
-      </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <button onclick="
+            history.go(-1) || (window.location.href='booking.html');" style="
+            display:inline-flex;align-items:center;gap:8px;
+            background:transparent;
+            border:1.5px solid rgba(255,107,53,0.4);
+            color:#c2410c;font-weight:600;font-size:0.86rem;
+            padding:12px 24px;border-radius:50px;cursor:pointer;
+            font-family:inherit;">
+            ← Go Back
+          </button>
+          <a href="dashboard.html" style="
+            display:inline-flex;align-items:center;gap:8px;
+            background:linear-gradient(135deg,#FF6B35,#FF8C5A);
+            color:#fff;font-weight:700;font-size:0.86rem;
+            padding:12px 24px;border-radius:50px;text-decoration:none;
+            box-shadow:0 4px 16px rgba(255,107,53,0.3);">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="15">
+              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+            </svg>
+            Go to Dashboard
+          </a>
+        </div>
 
-      <div style="font-size:0.73rem;color:#9ca3af;text-align:center;">
-        <span style="display:inline-flex;align-items:center;gap:5px;">
-          <span style="width:6px;height:6px;border-radius:50%;background:#16a34a;
-            display:inline-block;box-shadow:0 0 6px rgba(22,163,74,0.5);"></span>
+        <p style="margin-top:20px;font-size:0.72rem;color:#9ca3af;
+          display:flex;align-items:center;gap:5px;">
+          <span style="width:6px;height:6px;border-radius:50%;
+            background:#16a34a;display:inline-block;
+            box-shadow:0 0 5px rgba(22,163,74,0.5);"></span>
           Live availability monitoring is active
-        </span>
+        </p>
+
       </div>`;
   })();
 });
