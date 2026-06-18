@@ -3601,6 +3601,94 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ── live ID input handler ── */
   let _lookupTimer = null;
+
+  // ── Real-time subscription for the currently displayed SM ──
+  let _smRealtimeChannel = null;
+
+  function startSmRealtime(smId) {
+    stopSmRealtime();
+    if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
+
+    _smRealtimeChannel = NSStore.supabase
+      .channel('psm-watch-' + smId)
+      .on('postgres_changes', {
+        event:  '*',
+        schema: 'public',
+        table:  'servicemen',
+        filter: `id=eq.${smId}`
+      }, payload => {
+        const updated = payload.new;
+        if (!updated) return;
+
+        // Merge into SERVICEMEN pool so rest of booking stays consistent
+        mergeServicemanIntoPool(updated);
+
+        // Only react if this step is still visible
+        const step1b = document.getElementById('step-1b');
+        if (!step1b || !step1b.classList.contains('active')) return;
+
+        // SM went offline — show unavailability message immediately
+        if (updated.is_online === false || updated.status === 'offline') {
+          _psmObj       = updated;
+          _selectedPin  = null;
+          _selectedSlot = null;
+          showPsmProfile(updated); // shows offline card, disables Next
+          return;
+        }
+
+        // SM came back online or updated pincodes/slots — refresh card
+        _psmObj = updated;
+        const prevPin  = _selectedPin;
+        const prevSlot = _selectedSlot;
+        showPsmProfile(updated);
+
+        // Restore previous pincode selection if it still exists
+        const newPins = Array.isArray(updated.pincs) ? updated.pincs.map(String) : [];
+        if (prevPin && newPins.includes(String(prevPin))) {
+          // Re-select chip
+          const chips = document.getElementById('psm-pincode-chips');
+          if (chips) {
+            const chip = chips.querySelector(`[data-pin="${prevPin}"]`);
+            if (chip) {
+              chip.classList.add('active');
+              _selectedPin = prevPin;
+              // Show slots
+              const sw = document.getElementById('psm-slots-wrap');
+              const sg = document.getElementById('psm-slots-grid');
+              renderPsmSlots(updated, sg);
+              if (sw) sw.style.display = 'block';
+
+              // Restore slot selection if still valid
+              const newSlots = Array.isArray(updated.slots) ? updated.slots : [];
+              if (prevSlot && newSlots.includes(prevSlot)) {
+                _selectedSlot = prevSlot;
+                if (sg) {
+                  const slotBtn = sg.querySelector(`[data-slot="${prevSlot}"]`);
+                  if (slotBtn) slotBtn.classList.add('selected');
+                }
+              }
+            }
+          }
+        }
+        checkPsmNext();
+      })
+      .subscribe();
+  }
+
+  function stopSmRealtime() {
+    if (_smRealtimeChannel && typeof NSStore !== 'undefined' && NSStore.supabase) {
+      NSStore.supabase.removeChannel(_smRealtimeChannel);
+      _smRealtimeChannel = null;
+    }
+  }
+
+  // Stop realtime when leaving step-1b
+  const origReset = window._psmStepResetFn;
+  window._psmStepResetFn = function() {
+    stopSmRealtime();
+    if (origReset) origReset();
+  };
+
   psmIdInput.addEventListener('input', e => {
     const val = e.target.value.trim().toUpperCase();
     psmIdInput.value = val;
@@ -3608,6 +3696,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // reset profile
     _psmObj = null; _selectedPin = null; _selectedSlot = null;
+    stopSmRealtime(); // stop watching previous SM
     psmProfileCard.style.display = 'none';
     psmSlotsWrap.style.display = 'none';
     psmNextBtn.disabled = true;
@@ -3626,6 +3715,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (match) {
           psmIdError.style.display = 'none';
           showPsmProfile(match);
+          // Start watching this SM for realtime changes (online/offline, pincode, slot updates)
+          startSmRealtime(match.id);
         } else {
           psmIdError.textContent = '❌ No serviceman found with this ID. Please check and try again.';
           psmIdError.style.display = 'block';
@@ -3649,6 +3740,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ── Back button ── */
   psmBackBtn?.addEventListener('click', () => {
+    stopSmRealtime();
     resetPsmStep();
     goToStep(1, 'back');
   });
