@@ -427,10 +427,14 @@ const isUpcoming = (s) => [
 initDashboard();
 
 function bookingItemHTML(b) {
+  const isAutoCancelled = b.status === 'cancelled' && !!(b.cancellation_reason || b.cancellationReason);
   const stClass = b.status === 'upcoming' ? 'ongoing' : b.status;
   const matsLine = finalPriceMaterialsSnippet(b);
   let priceHtml = '';
-  if (['upcoming','ongoing','completed'].includes(b.status)) {
+  if (isAutoCancelled) {
+    // Preferred-rejection auto-cancel — amount was never finalised
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--text-muted);font-size:.72rem">—</span>`;
+  } else if (['upcoming','ongoing','completed'].includes(b.status)) {
     const finalPrice = b.amount || b.estimate?.total || b.rawAmount;
     priceHtml = finalPrice ? `<span class="booking-amount-sm">₹${finalPrice}</span>` : `<span class="booking-amount-sm">${b.amount || '—'}</span>`;
   } else if (b.status === 'bargaining') {
@@ -467,7 +471,7 @@ function bookingItemHTML(b) {
         ${matsLine}
       </div>
       <div class="booking-item-right">
-        <span class="booking-status status-${stClass}">${statusLabel(b.status)}</span>
+        <span class="booking-status status-${stClass}">${statusLabel(b.status, b)}</span>
         ${priceHtml}
       </div>
     </div>
@@ -527,8 +531,9 @@ function renderBookingsTable(filter) {
 }">${b.type || '✅ Standard'}</span></td>
       <td data-label="Date">${b.date}</td>
       <td data-label="Technician">${techCell}</td>
-      <td data-label="Status"><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${statusLabel(b.status)}</span></td>
+      <td data-label="Status"><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${statusLabel(b.status, b)}</span></td>
       <td data-label="Amount" style="font-weight:600">
+        ${(b.status === 'cancelled' && !!(b.cancellation_reason || b.cancellationReason)) ? '<span style="color:var(--text-muted);font-size:.82rem">—</span>' : ''}
         ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
         ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
@@ -668,8 +673,10 @@ function openBookingDetail(id) {
       <div style="color:var(--cyan);font-size:.82rem;font-weight:600">Pro counter service fee: ₹${b.counterBargain} (total ₹${tot})</div>
       <div style="font-size:.7rem;color:var(--text-muted)">Your service offer was ₹${b.bargainAmount}</div>`;
   } else if (b.status === 'cancelled') {
-    amtEl.innerHTML = `
-      <div style="color:#ff6b6b;font-size:.82rem">Cancelled</div>
+    const isAutoCancelledAmt = !!(b.cancellation_reason || b.cancellationReason);
+    amtEl.innerHTML = isAutoCancelledAmt
+      ? `<div style="color:var(--text-muted);font-size:.82rem">—</div>`
+      : `<div style="color:#ff6b6b;font-size:.82rem">Cancelled</div>
       ${b.cancellation?.customer_charge > 0 ? `<div style="font-size:.7rem;color:var(--amber);margin-top:2px">Cancellation charge: ₹${Number(b.cancellation.customer_charge).toFixed(2)}</div>` : ''}
       ${b.cancelReason ? `<div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">Reason: ${b.cancelReason}</div>` : ''}`;
   } else if (b.status === 'awaiting_cancellation_payment') {
@@ -729,22 +736,22 @@ function openBookingDetail(id) {
     noteDiv.id = 'bd-preferred-note';
     if (isCityBroadcast) {
       // Cyan: broadcasting to city SMs
-      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
+      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;word-break:break-word;overflow-wrap:break-word;overflow:hidden;
         background:rgba(0,245,255,.06);border:1.5px solid rgba(0,245,255,.3);color:var(--cyan);`;
       noteDiv.innerHTML = `<strong>📢 Broadcast to City Professionals</strong><br>
-        <span style="color:var(--text-s);font-size:.8rem;">${prefTransferNote}</span>`;
+        <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefTransferNote}</span>`;
     } else if (isAutoCancelled) {
       // Red: auto-cancelled after preferred rejection, no SM in city
-      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
+      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;word-break:break-word;overflow-wrap:break-word;overflow:hidden;
         background:rgba(220,38,38,.07);border:1.5px solid rgba(220,38,38,.3);color:#dc2626;`;
       noteDiv.innerHTML = `<strong>⚠️ Why was this booking cancelled?</strong><br>
-        <span style="color:var(--text-s);font-size:.8rem;">${prefCancelNote}</span>`;
+        <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefCancelNote}</span>`;
     } else if (isTransferred) {
       // Amber: transferred to new SM
-      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
+      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;word-break:break-word;overflow-wrap:break-word;overflow:hidden;
         background:rgba(255,179,71,.07);border:1.5px solid rgba(255,179,71,.3);color:#d97706;`;
       noteDiv.innerHTML = `<strong>🔄 Transferred to Standard</strong><br>
-        <span style="color:var(--text-s);font-size:.8rem;">${prefTransferNote}</span>`;
+        <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefTransferNote}</span>`;
     }
     const statusMsgEl = document.getElementById('bd-status-msg');
     if (statusMsgEl && statusMsgEl.parentNode) {
@@ -2156,7 +2163,11 @@ document.getElementById('export-data-btn')?.addEventListener('click', () => {
 /* â”€â”€ 15. HELPERS â”€â”€ */
 function capitalise(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
 
-function statusLabel(s) {
+function statusLabel(s, b) {
+  // If booking passed and it's a preferred-rejection auto-cancel, override
+  if (b && s === 'cancelled' && (b.cancellation_reason || b.cancellationReason)) {
+    return 'Auto Cancelled';
+  }
   const map = {
     pending:            'Pending',
     city_broadcast:     'City Broadcast',
