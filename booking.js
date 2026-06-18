@@ -453,8 +453,33 @@ function showTimeslotGrid(wasBlocked, liveRefresh) {
 }
 
 function _fireAvailableToast() {
-  const pin      = CS.pincode || '';
-  const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
+  const pin         = CS.pincode || '';
+  const cityName    = CS.city ? CS.city.split(',')[0].trim() : null;
+
+  // Determine whether the match was exact-pincode or city-broadcast
+  // so the toast shows the right location label.
+  const svc      = window.NS_SERVICES && window.NS_SERVICES.find(s => s.id === CS.serviceId);
+  let locationLabel = pin;   // default: show pincode
+  let isCityMatch   = false;
+
+  if (svc) {
+    const specKey      = svc.spec.trim().toLowerCase();
+    const exactPinMatch = SERVICEMEN.some(sm =>
+      sm.status === 'active' &&
+      sm.is_online !== false &&
+      sm.spec && sm.spec.trim().toLowerCase() === specKey &&
+      Array.isArray(sm.pincs) &&
+      sm.pincs.map(p => String(p).trim()).includes(pin)
+    );
+    if (!exactPinMatch && cityName) {
+      isCityMatch   = true;
+      locationLabel = cityName;          // "Surat", not "395006"
+    } else if (cityName) {
+      locationLabel = `${pin} · ${cityName}`;
+    }
+  } else if (cityName) {
+    locationLabel = `${pin} · ${cityName}`;
+  }
 
   const old = document.getElementById('sm-available-toast');
   if (old) old.remove();
@@ -467,16 +492,22 @@ function _fireAvailableToast() {
         width:38px;height:38px;border-radius:50%;flex-shrink:0;
         background:linear-gradient(135deg,#22c55e,#16a34a);
         display:flex;align-items:center;justify-content:center;
-        font-size:1.1rem;box-shadow:0 2px 8px rgba(34,197,94,0.35);">
-        ✅
+        box-shadow:0 2px 8px rgba(34,197,94,0.35);">
+        <svg viewBox="0 0 20 20" fill="none" width="18" height="18">
+          <path d="M5 10.5l3.5 3.5 6.5-7"
+            stroke="#ffffff" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
       <div>
         <p style="margin:0 0 2px;font-weight:700;font-size:0.88rem;color:#14532d;">
           Service Professional Now Available!
         </p>
         <p style="margin:0;font-size:0.78rem;color:#166534;line-height:1.4;">
-          A service professional just became available in your area
-          <strong>${pin}${cityName ? ' · ' + cityName : ''}</strong>.
+          ${isCityMatch
+            ? `A service professional is available in <strong>${locationLabel}</strong> and can take your booking.`
+            : `A service professional just became available in <strong>${locationLabel}</strong>.`
+          }
           Please select your preferred date &amp; time below.
         </p>
       </div>
