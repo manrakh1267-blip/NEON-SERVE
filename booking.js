@@ -94,7 +94,11 @@ async function initBookingData() {
 
   if (typeof NSStore !== 'undefined') {
 
-    SERVICEMEN = await NSStore.getActiveServicemen();
+    // Load all servicemen (active + offline) so the offline-state panel works
+    // from the very first render without waiting for a realtime event.
+    SERVICEMEN = typeof NSStore.getServicemen === 'function'
+      ? await NSStore.getServicemen()
+      : await NSStore.getActiveServicemen();
     window._servicemanPoolLoaded = true;
 
     // Fetch dynamic issue warranties and apply them
@@ -147,7 +151,10 @@ function mergeServicemanIntoPool(row) {
   const sm = normalizeServicemanRow(row);
   if (!sm || !sm.id) return;
   const idx = SERVICEMEN.findIndex(s => s.id === sm.id);
-  if (sm.status !== 'active') {
+  // Keep both active AND offline SMs in the pool so Area_Match can detect
+  // "professional exists but is offline" vs "no professional at all".
+  // Only remove truly deleted/unknown-status records (not 'active' or 'offline').
+  if (sm.status !== 'active' && sm.status !== 'offline') {
     if (idx > -1) SERVICEMEN.splice(idx, 1);
     return;
   }
@@ -156,7 +163,12 @@ function mergeServicemanIntoPool(row) {
 }
 
 async function refreshServicemenPool() {
-  if (typeof NSStore !== 'undefined' && NSStore.getActiveServicemen) {
+  if (typeof NSStore !== 'undefined' && NSStore.getServicemen) {
+    // Fetch all registered servicemen (active + offline) so Area_Match can
+    // distinguish "no professional in area" from "professional offline".
+    SERVICEMEN = await NSStore.getServicemen();
+    window._servicemanPoolLoaded = true;
+  } else if (typeof NSStore !== 'undefined' && NSStore.getActiveServicemen) {
     SERVICEMEN = await NSStore.getActiveServicemen();
     window._servicemanPoolLoaded = true;
   }
@@ -170,11 +182,15 @@ function handleServicemenRealtime(payload) {
   if (!isOnTimeslotStep()) return;
   const eventType = String(payload.eventType || payload.type || '').toUpperCase();
   const row = payload.new || payload.old;
+
   if (eventType === 'DELETE') {
     if (row?.id) SERVICEMEN = SERVICEMEN.filter(s => s.id !== row.id);
   } else if (row) {
     mergeServicemanIntoPool(row);
   }
+
+  // Update watch badge mode in case Realtime just reconnected
+  updateWatchBadge(_watchMode());
   renderSlots(true);
 }
 
@@ -194,7 +210,10 @@ function startBookingSlotsLive() {
     if (!isOnTimeslotStep()) return;
     const before = JSON.stringify(SERVICEMEN);
     await refreshServicemenPool();
-    if (JSON.stringify(SERVICEMEN) !== before) renderSlots(true);
+    const changed = JSON.stringify(SERVICEMEN) !== before;
+    // Always update badge to 'polling' mode while fallback is active
+    updateWatchBadge('polling');
+    if (changed) renderSlots(true);
   }, 10000);
 }
 
@@ -214,6 +233,293 @@ function stopBookingSlotsLive() {
 
 
 // RATE_CARD_ISSUES moved to ns-store.js
+
+/* ═══════════════════════════════════════════════════════════
+   AVAILABILITY STATE EVALUATION
+   Three states: Coverage_Match → timeslot grid
+                 Area_Match only → offline SM panel
+                 Neither        → no SM panel
+═══════════════════════════════════════════════════════════ */
+
+/**
+ * Evaluates whether a serviceman satisfies Coverage_Match or Area_Match
+ * for the current customer booking context.
+ *
+ * @param {object} sm - serviceman record
+ * @param {string} specKey - lowercased spec name to match
+ * @param {string} pin - 6-digit customer pincode
+ * @param {string} customerCity - lowercased first segment of CS.city
+ * @returns {'coverage'|'area'|'none'}
+ */
+function evaluateSMMatch(sm, specKey, pin, customerCity) {
+  if (!sm || !sm.spec) return 'none';
+  if (sm.spec.trim().toLowerCase() !== specKey) return 'none';
+
+  // Check pincode / city overlap (Area_Match criteria — status-agnostic)
+  const pincs = Array.isArray(sm.pincs) ? sm.pincs : [];
+  const pincodeMatch = pincs.map(p => String(p).trim()).includes(pin);
+
+  let cityMatch = false;
+  if (!pincodeMatch && customerCity) {
+    const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
+    cityMatch = pwc.some(entry => {
+      const c = typeof entry === 'object' ? (entry.city || '') : String(entry || '');
+      const smCity = (c.split(',')[0] || '').trim().toLowerCase();
+      return smCity && (smCity.includes(customerCity) || customerCity.includes(smCity));
+    });
+    // Fallback: resolve city from each pincode in SM's list
+    if (!cityMatch) {
+      cityMatch = pincs.some(p => {
+        const mc = (typeof resolveCityFromPincode === 'function' ? resolveCityFromPincode(p.trim()) : '') || '';
+        return mc && mc.toLowerCase().includes(customerCity);
+      });
+    }
+  }
+
+  const areaOverlap = pincodeMatch || cityMatch;
+  if (!areaOverlap) return 'none';
+
+  // Area_Match confirmed. Now check Coverage_Match (requires active + online)
+  if (sm.status === 'active' && sm.is_online !== false) return 'coverage';
+  return 'area'; // exists in area but offline/inactive
+}
+
+/**
+ * Evaluates the overall availability state for the current booking context.
+ * @returns {'coverage'|'area'|'none'}
+ */
+function evaluateAvailabilityState() {
+  const svc = window.NS_SERVICES && window.NS_SERVICES.find(s => s.id === CS.serviceId);
+  if (!svc || !CS.pincode || CS.pincode.length !== 6 || !window._servicemanPoolLoaded) return 'none';
+
+  const specKey      = svc.spec.trim().toLowerCase();
+  const pin          = String(CS.pincode).trim();
+  const customerCity = (CS.city || '').split(',')[0].trim().toLowerCase();
+
+  let state = 'none';
+  for (const sm of SERVICEMEN) {
+    const match = evaluateSMMatch(sm, specKey, pin, customerCity);
+    if (match === 'coverage') return 'coverage'; // best possible — short-circuit
+    if (match === 'area') state = 'area';        // keep scanning for coverage
+  }
+  return state;
+}
+
+/* ─── Panel render helpers ─── */
+
+function _buildWatchBadge(mode) {
+  // mode: 'realtime' | 'polling'
+  const text  = mode === 'polling' ? 'Checking for availability…' : 'Watching for availability…';
+  const color = mode === 'polling' ? '#f59e0b' : '#16a34a';
+  return `
+    <div class="nsm-watch-badge">
+      <span class="nsm-watch-dot" style="background:${color};box-shadow:0 0 6px ${color};"></span>
+      <span class="nsm-watch-text">${text}</span>
+    </div>`;
+}
+
+function _watchMode() {
+  return bookingSlotsRealtimeChannel ? 'realtime' : 'polling';
+}
+
+function showNoSMPanel(pin, cityName) {
+  const dtGrid  = document.getElementById('step4-dt-grid');
+  const footer  = document.getElementById('step4-footer');
+  const noPanel = document.getElementById('no-sm-panel');
+  const noCard  = document.getElementById('no-sm-card');
+  const offPanel= document.getElementById('offline-sm-panel');
+  const msgEl   = document.getElementById('slot-avail-msg');
+
+  if (dtGrid)   dtGrid.style.display   = 'none';
+  if (footer)   footer.style.display   = 'none';
+  if (offPanel) offPanel.style.display = 'none';
+  if (noPanel)  noPanel.style.display  = 'block';
+  if (msgEl)    msgEl.style.display    = 'none';
+
+  if (!noCard) return;
+  noCard.innerHTML = `
+    <div class="nsm-icon-wrap">🔍</div>
+
+    <h3 class="nsm-title">No Service Professional Available</h3>
+
+    <p class="nsm-location-badge">
+      ${pin}${cityName ? ' &nbsp;·&nbsp; ' + cityName : ''}
+    </p>
+
+    <p class="nsm-desc">
+      Currently, we have no service professionals available in your provided
+      pincode (<strong>${pin}</strong>) and city
+      (<strong>${cityName || 'your area'}</strong>).
+      Whenever a service professional becomes available,
+      we will notify you. Thank you for your patience.
+    </p>
+
+    <div class="nsm-actions">
+      <button onclick="goToStep('3','back')" class="nsm-btn-secondary"
+        onmouseover="this.style.background='rgba(255,107,53,0.06)'"
+        onmouseout="this.style.background='transparent'">
+        ← Change Pincode
+      </button>
+      <a href="dashboard.html" class="nsm-btn-primary">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="14">
+          <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+        </svg>
+        Go to Dashboard
+      </a>
+    </div>
+
+    ${_buildWatchBadge(_watchMode())}`;
+}
+
+function showOfflineSMPanel(pin, cityName) {
+  const dtGrid  = document.getElementById('step4-dt-grid');
+  const footer  = document.getElementById('step4-footer');
+  const noPanel = document.getElementById('no-sm-panel');
+  const offPanel= document.getElementById('offline-sm-panel');
+  const offCard = document.getElementById('offline-sm-card');
+  const msgEl   = document.getElementById('slot-avail-msg');
+
+  if (dtGrid)   dtGrid.style.display   = 'none';
+  if (footer)   footer.style.display   = 'none';
+  if (noPanel)  noPanel.style.display  = 'none';
+  if (offPanel) offPanel.style.display = 'block';
+  if (msgEl)    msgEl.style.display    = 'none';
+
+  if (!offCard) return;
+  offCard.innerHTML = `
+    <div class="nsm-icon-wrap nsm-icon-offline">💤</div>
+
+    <h3 class="nsm-title">Service Professional Currently Offline</h3>
+
+    <p class="nsm-location-badge">
+      ${pin}${cityName ? ' &nbsp;·&nbsp; ' + cityName : ''}
+    </p>
+
+    <p class="nsm-desc">
+      We have a service professional available in your area. However, due to
+      certain reasons, they are currently offline. You may book after some
+      time. Thank you for your patience.
+    </p>
+
+    <div class="nsm-actions">
+      <button onclick="goToStep('3','back')" class="nsm-btn-secondary"
+        onmouseover="this.style.background='rgba(255,107,53,0.06)'"
+        onmouseout="this.style.background='transparent'">
+        ← Change Pincode
+      </button>
+      <a href="dashboard.html" class="nsm-btn-primary">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="14">
+          <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+        </svg>
+        Go to Dashboard
+      </a>
+    </div>
+
+    ${_buildWatchBadge(_watchMode())}`;
+}
+
+/** Updates only the watch badge text without re-rendering the whole card. */
+function updateWatchBadge(mode) {
+  const text  = mode === 'polling' ? 'Checking for availability…' : 'Watching for availability…';
+  const color = mode === 'polling' ? '#f59e0b' : '#16a34a';
+  document.querySelectorAll('.nsm-watch-text').forEach(el => { el.textContent = text; });
+  document.querySelectorAll('.nsm-watch-dot').forEach(el => {
+    el.style.background  = color;
+    el.style.boxShadow   = `0 0 6px ${color}`;
+  });
+}
+
+function showTimeslotGrid(wasBlocked, liveRefresh) {
+  const dtGrid  = document.getElementById('step4-dt-grid');
+  const footer  = document.getElementById('step4-footer');
+  const noPanel = document.getElementById('no-sm-panel');
+  const offPanel= document.getElementById('offline-sm-panel');
+  const msgEl   = document.getElementById('slot-avail-msg');
+
+  if (dtGrid)   dtGrid.style.display   = '';
+  if (footer)   footer.style.display   = '';
+  if (noPanel)  noPanel.style.display  = 'none';
+  if (offPanel) offPanel.style.display = 'none';
+  if (msgEl)    msgEl.style.display    = '';
+
+  // Scroll step 4 into view so the calendar is immediately visible
+  const step4 = document.getElementById('step-4');
+  if (step4) step4.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Fire the "now available" toast only when transitioning from a blocked state
+  if (wasBlocked && liveRefresh) {
+    _fireAvailableToast();
+  }
+}
+
+function _fireAvailableToast() {
+  const pin      = CS.pincode || '';
+  const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
+
+  const old = document.getElementById('sm-available-toast');
+  if (old) old.remove();
+
+  const toast = document.createElement('div');
+  toast.id = 'sm-available-toast';
+  toast.innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:12px;">
+      <div style="
+        width:38px;height:38px;border-radius:50%;flex-shrink:0;
+        background:linear-gradient(135deg,#22c55e,#16a34a);
+        display:flex;align-items:center;justify-content:center;
+        font-size:1.1rem;box-shadow:0 2px 8px rgba(34,197,94,0.35);">
+        ✅
+      </div>
+      <div>
+        <p style="margin:0 0 2px;font-weight:700;font-size:0.88rem;color:#14532d;">
+          Service Professional Now Available!
+        </p>
+        <p style="margin:0;font-size:0.78rem;color:#166534;line-height:1.4;">
+          A service professional just became available in your area
+          <strong>${pin}${cityName ? ' · ' + cityName : ''}</strong>.
+          Please select your preferred date &amp; time below.
+        </p>
+      </div>
+    </div>`;
+
+  Object.assign(toast.style, {
+    position:     'fixed',
+    bottom:       '24px',
+    left:         '50%',
+    transform:    'translateX(-50%) translateY(80px)',
+    background:   '#f0fdf4',
+    border:       '1.5px solid #86efac',
+    borderRadius: '16px',
+    padding:      '14px 18px',
+    maxWidth:     '380px',
+    width:        'calc(100% - 32px)',
+    zIndex:       '99999',
+    boxShadow:    '0 8px 32px rgba(0,0,0,0.12)',
+    transition:   'transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease',
+    opacity:      '0',
+    cursor:       'pointer',
+  });
+
+  toast.onclick = () => {
+    toast.style.transform = 'translateX(-50%) translateY(80px)';
+    toast.style.opacity   = '0';
+    setTimeout(() => toast.remove(), 400);
+  };
+
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    toast.style.transform = 'translateX(-50%) translateY(0)';
+    toast.style.opacity   = '1';
+  }));
+
+  setTimeout(() => {
+    if (!document.body.contains(toast)) return;
+    toast.style.transform = 'translateX(-50%) translateY(80px)';
+    toast.style.opacity   = '0';
+    setTimeout(() => toast.remove(), 400);
+  }, 6000);
+}
+
 
 
 
@@ -332,9 +638,11 @@ function goToStep(target, dir = 'forward') {
       const dtGrid = document.getElementById('step4-dt-grid');
       const footer = document.getElementById('step4-footer');
       const panel  = document.getElementById('no-sm-panel');
-      if (dtGrid) dtGrid.style.display = '';
-      if (footer) footer.style.display = '';
-      if (panel)  panel.style.display  = 'none';
+      const offPanel = document.getElementById('offline-sm-panel');
+      if (dtGrid)   dtGrid.style.display   = '';
+      if (footer)   footer.style.display   = '';
+      if (panel)    panel.style.display    = 'none';
+      if (offPanel) offPanel.style.display = 'none';
       // Disable the Next button on step 4 since slot is cleared
       const s3Next = document.getElementById('s3-next');
       if (s3Next) s3Next.disabled = true;
@@ -1093,18 +1401,20 @@ if (dropStateInput) dropStateInput.addEventListener('input', e => { CS.dropState
 s2Next.addEventListener('click', () => {
   goToStep(4);
 
-  // ── IMMEDIATELY hide calendar + show loading ──
-  const dtGrid = document.getElementById('step4-dt-grid');
+  // ── Show loading spinner while checking ──
+  const dtGrid  = document.getElementById('step4-dt-grid');
   const footer  = document.getElementById('step4-footer');
-  const panel   = document.getElementById('no-sm-panel');
-  const card    = document.getElementById('no-sm-card');
+  const noPanel = document.getElementById('no-sm-panel');
+  const noCard  = document.getElementById('no-sm-card');
+  const offPanel= document.getElementById('offline-sm-panel');
   const msgEl   = document.getElementById('slot-avail-msg');
 
-  if (dtGrid) dtGrid.style.display = 'none';
-  if (footer) footer.style.display = 'none';
-  if (msgEl)  msgEl.style.display  = 'none';
-  if (panel)  panel.style.display  = 'block';
-  if (card)   card.innerHTML = `
+  if (dtGrid)   dtGrid.style.display   = 'none';
+  if (footer)   footer.style.display   = 'none';
+  if (offPanel) offPanel.style.display = 'none';
+  if (msgEl)    msgEl.style.display    = 'none';
+  if (noPanel)  noPanel.style.display  = 'block';
+  if (noCard)   noCard.innerHTML = `
     <div style="display:flex;flex-direction:column;align-items:center;
       justify-content:center;padding:48px 20px;text-align:center;">
       <div style="width:44px;height:44px;border-radius:50%;
@@ -1118,119 +1428,43 @@ s2Next.addEventListener('click', () => {
     </div>
     <style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
 
-  // ── Now check DB ──
+  // ── Fetch pool and evaluate three-state availability ──
   (async () => {
     const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
 
     // Guard: if no service selected or no valid pincode, just show calendar
     if (!svc || !CS.pincode || CS.pincode.length !== 6) {
-      if (panel)  panel.style.display  = 'none';
-      if (dtGrid) dtGrid.style.display = '';
-      if (footer) footer.style.display = '';
+      if (noPanel) noPanel.style.display = 'none';
+      if (dtGrid)  dtGrid.style.display  = '';
+      if (footer)  footer.style.display  = '';
+      if (msgEl)   msgEl.style.display   = '';
       return;
     }
 
     await refreshServicemenPool();
 
     const pin      = String(CS.pincode).trim();
-    const specKey  = svc.spec.trim().toLowerCase();
+    const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
+    const state    = evaluateAvailabilityState();
 
-    // Exact pincode match
-    const exactMatch = SERVICEMEN.filter(sm =>
-      sm.status === 'active' &&
-      sm.is_online !== false &&
-      sm.spec && sm.spec.trim().toLowerCase() === specKey &&
-      sm.pincs && sm.pincs.map(p => String(p).trim()).includes(pin)
-    );
-
-    // City fallback
-    let hasCitySM = false;
-    const _city = (CS.city || '').split(',')[0].trim().toLowerCase();
-    if (exactMatch.length === 0 && _city) {
-      SERVICEMEN.forEach(sm => {
-        if (sm.status !== 'active' || sm.is_online === false) return;
-        if (!sm.spec || sm.spec.trim().toLowerCase() !== specKey) return;
-        const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
-        const cityMatch = pwc.some(entry => {
-          const c = (typeof entry === 'object' ? (entry.city || '') : String(entry || ''));
-          const sc = (c.split(',')[0] || '').trim().toLowerCase();
-          return sc && (sc.includes(_city) || _city.includes(sc));
-        });
-        if (cityMatch) hasCitySM = true;
-      });
-    }
-
-    // ── SM found → restore calendar ──
-    if (exactMatch.length > 0 || hasCitySM) {
-      if (panel)  panel.style.display  = 'none';
-      if (dtGrid) dtGrid.style.display = '';
-      if (footer) footer.style.display = '';
-      if (msgEl)  msgEl.style.display  = '';
+    if (state === 'coverage') {
+      // Active professional available — show timeslot grid
+      if (noPanel)  noPanel.style.display  = 'none';
+      if (offPanel) offPanel.style.display = 'none';
+      if (dtGrid)   dtGrid.style.display   = '';
+      if (footer)   footer.style.display   = '';
+      if (msgEl)    msgEl.style.display    = '';
       return;
     }
 
-    // ── No SM → show professional no-service message ──
-    const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
-    if (card) card.innerHTML = `
-      <div style="display:flex;flex-direction:column;align-items:center;
-        text-align:center;padding:36px 20px;">
+    if (state === 'area') {
+      // Professional exists but is offline
+      showOfflineSMPanel(pin, cityName);
+      return;
+    }
 
-        <div style="width:70px;height:70px;border-radius:50%;
-          background:rgba(255,107,53,0.08);
-          border:2px solid rgba(255,107,53,0.18);
-          display:flex;align-items:center;justify-content:center;
-          font-size:2rem;margin-bottom:18px;">🔍</div>
-
-        <h2 style="font-size:1.1rem;font-weight:800;color:#111827;
-          margin:0 0 6px;font-family:'Space Grotesk',sans-serif;">
-          No Service Professional Available
-        </h2>
-
-        <p style="font-size:0.78rem;font-weight:700;
-          color:rgba(255,107,53,0.9);text-transform:uppercase;
-          letter-spacing:0.07em;margin:0 0 14px;">
-          ${pin}${cityName ? ' · ' + cityName : ''}
-        </p>
-
-        <p style="font-size:0.87rem;color:#4b5563;line-height:1.75;
-          max-width:390px;margin:0 0 26px;">
-          Currently, we have no service professionals available in your
-          provided pincode <strong>(${pin})</strong> and city
-          <strong>(${cityName || 'your area'})</strong>.<br>
-          Whenever a service professional becomes available,
-          we will notify you. Thank you for your patience.
-        </p>
-
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-          <button onclick="goToStep('3')" style="
-            display:inline-flex;align-items:center;gap:6px;
-            background:transparent;border:1.5px solid rgba(255,107,53,0.35);
-            color:#c2410c;font-weight:600;font-size:0.84rem;
-            padding:11px 22px;border-radius:50px;cursor:pointer;
-            font-family:inherit;">
-            ← Change Pincode
-          </button>
-          <a href="dashboard.html" style="
-            display:inline-flex;align-items:center;gap:7px;
-            background:linear-gradient(135deg,#FF6B35,#FF8C5A);
-            color:#fff;font-weight:700;font-size:0.84rem;
-            padding:11px 22px;border-radius:50px;text-decoration:none;
-            box-shadow:0 4px 14px rgba(255,107,53,0.28);">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="14">
-              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-            </svg>
-            Go to Dashboard
-          </a>
-        </div>
-
-        <p style="margin-top:18px;font-size:0.7rem;color:#9ca3af;
-          display:flex;align-items:center;gap:5px;">
-          <span style="width:6px;height:6px;border-radius:50%;
-            background:#16a34a;display:inline-block;
-            box-shadow:0 0 5px rgba(22,163,74,0.4);"></span>
-          Live availability monitoring is active
-        </p>
-      </div>`;
+    // No professional in area at all
+    showNoSMPanel(pin, cityName);
   })();
 
 });
@@ -1359,202 +1593,36 @@ function renderSlots(liveRefresh = false) {
   // Only runs after SERVICEMEN pool has been explicitly refreshed (not on initial empty load)
   if (svc && CS.pincode && CS.pincode.length === 6 && window._servicemanPoolLoaded) {
 
-    // Exact pincode match
-    const exactMatch = SERVICEMEN.filter(sm =>
-      sm.status === 'active' &&
-      sm.is_online !== false &&
-      sm.spec && sm.spec.trim().toLowerCase() === svc.spec.trim().toLowerCase() &&
-      sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim())
-    );
+    const availState   = evaluateAvailabilityState();
+    const pin          = CS.pincode || '—';
+    const cityName     = CS.city ? CS.city.split(',')[0].trim() : null;
 
-    const _customerCity = (CS.city || '').split(',')[0].trim().toLowerCase();
-    let hasCitySM = false;
-    if (exactMatch.length === 0 && _customerCity) {
-      SERVICEMEN.forEach(sm => {
-        if (sm.status !== 'active' || sm.is_online === false) return;
-        if (!sm.spec || sm.spec.trim().toLowerCase() !== svc.spec.trim().toLowerCase()) return;
-        const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
-        const isMatch = pwc.some(entry => {
-          const c = (typeof entry === 'object' ? (entry.city || '') : String(entry || ''));
-          const smCity = (c.split(',')[0] || '').trim().toLowerCase();
-          return smCity && (smCity.includes(_customerCity) || _customerCity.includes(smCity));
-        });
-        const isFallbackMatch = !isMatch && (Array.isArray(sm.pincs) ? sm.pincs : String(sm.pincs || '').split(',')).some(p => {
-          const mc = resolveCityFromPincode(p.trim());
-          return mc && mc.toLowerCase().includes(_customerCity);
-        });
-        if (isMatch || isFallbackMatch) hasCitySM = true;
-      });
-    }
+    // Detect which panel was visible before this evaluation
+    const noPanel      = document.getElementById('no-sm-panel');
+    const offPanel     = document.getElementById('offline-sm-panel');
+    const wasBlocked   = (noPanel  && noPanel.style.display  !== 'none') ||
+                         (offPanel && offPanel.style.display !== 'none');
 
-    const noSMAnywhere = exactMatch.length === 0 && !hasCitySM;
-
-    if (noSMAnywhere) {
-      // Hide calendar/slots, show the full-width no-SM panel
-      const dtGrid  = document.getElementById('step4-dt-grid');
-      const footer  = document.getElementById('step4-footer');
-      const panel   = document.getElementById('no-sm-panel');
-      const card    = document.getElementById('no-sm-card');
-      if (dtGrid)  dtGrid.style.display  = 'none';
-      if (footer)  footer.style.display  = 'none';
-      if (panel)   panel.style.display   = 'block';
-      if (msgEl)   msgEl.style.display   = 'none';
-
-      const cityName  = CS.city ? CS.city.split(',')[0].trim() : null;
-      const svcSpec   = svc?.spec || svc?.name || 'this service';
-      const svcName   = svc?.name || 'this service';
-      const pin       = CS.pincode || '—';
-      const cityPart  = cityName ? ` or in <strong>${cityName}</strong>` : '';
-
-      if (card) card.innerHTML = `
-        <div style="width:60px;height:60px;border-radius:50%;
-          background:linear-gradient(135deg,rgba(255,107,53,0.12),rgba(255,140,90,0.08));
-          border:1.5px solid rgba(255,107,53,0.2);
-          display:flex;align-items:center;justify-content:center;
-          margin:0 auto 16px;font-size:1.7rem;">
-          🔍
-        </div>
-
-        <h3 style="font-size:1.05rem;font-weight:700;color:#1a1a1a;
-          margin:0 0 6px;font-family:'Space Grotesk',sans-serif;">
-          No Service Professional Available
-        </h3>
-
-        <p style="font-size:0.78rem;font-weight:600;
-          color:rgba(255,107,53,0.85);margin:0 0 18px;
-          text-transform:uppercase;letter-spacing:0.05em;">
-          ${pin}${cityName ? ' &nbsp;·&nbsp; ' + cityName : ''}
-        </p>
-
-        <p class="nsm-desc" style="font-size:0.84rem;color:#4b5563;
-          line-height:1.75;margin:0 0 20px;text-align:left;">
-          Currently, we have no service professionals available in your provided pincode (<strong>${pin}</strong>) and city (<strong>${cityName || 'selected city'}</strong>). Whenever a service professional becomes available, we will notify you. Thank you for your patience and understanding.
-        </p>
-
-        <div style="display:flex;gap:10px;justify-content:center;
-          flex-wrap:wrap;margin-bottom:18px;">
-          <button onclick="goToStep('3','back')" style="
-            display:inline-flex;align-items:center;gap:7px;
-            background:transparent;
-            border:1.5px solid rgba(255,107,53,0.4);
-            color:#c2410c;font-weight:600;font-size:0.84rem;
-            padding:11px 20px;border-radius:50px;cursor:pointer;
-            font-family:inherit;transition:all 0.2s;"
-            onmouseover="this.style.background='rgba(255,107,53,0.06)'"
-            onmouseout="this.style.background='transparent'">
-            ← Change Pincode
-          </button>
-          <a href="dashboard.html" style="
-            display:inline-flex;align-items:center;gap:7px;
-            background:linear-gradient(135deg,#FF6B35,#FF8C5A);
-            color:#fff;font-weight:700;font-size:0.84rem;
-            padding:11px 20px;border-radius:50px;
-            text-decoration:none;
-            box-shadow:0 4px 14px rgba(255,107,53,0.28);">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="14">
-              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-            </svg>
-            Go to Dashboard
-          </a>
-        </div>
-
-        <div class="nsm-footer" style="
-          display:flex;gap:6px;align-items:center;justify-content:center;
-          font-size:0.72rem;color:#9ca3af;">
-          <span style="width:6px;height:6px;border-radius:50%;
-            background:#16a34a;display:inline-block;
-            box-shadow:0 0 5px rgba(22,163,74,0.5);"></span>
-          Live availability monitoring active
-        </div>`;
-
+    if (availState === 'none') {
+      // ── No professional in this area at all ──
+      showNoSMPanel(pin, cityName);
       return;
     }
 
-    // ── SM is now available ──────────────────────────────────────────────
-    const dtGrid = document.getElementById('step4-dt-grid');
-    const footer = document.getElementById('step4-footer');
-    const panel  = document.getElementById('no-sm-panel');
-    const wasShowingNoSM = panel && panel.style.display !== 'none';
-
-    if (dtGrid) dtGrid.style.display = '';
-    if (footer) footer.style.display = '';
-    if (panel)  panel.style.display  = 'none';
-    if (msgEl)  msgEl.style.display  = '';
-
-    // 🔔 Only fire the toast if the user WAS seeing the no-SM message
-    if (wasShowingNoSM && liveRefresh) {
-      const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
-      const pin      = CS.pincode || '';
-
-      // Remove any existing toast
-      const old = document.getElementById('sm-available-toast');
-      if (old) old.remove();
-
-      const toast = document.createElement('div');
-      toast.id = 'sm-available-toast';
-      toast.innerHTML = `
-        <div style="display:flex;align-items:flex-start;gap:12px;">
-          <div style="
-            width:38px;height:38px;border-radius:50%;flex-shrink:0;
-            background:linear-gradient(135deg,#22c55e,#16a34a);
-            display:flex;align-items:center;justify-content:center;
-            font-size:1.1rem;box-shadow:0 2px 8px rgba(34,197,94,0.35);">
-            ✅
-          </div>
-          <div>
-            <p style="margin:0 0 2px;font-weight:700;font-size:0.88rem;color:#14532d;">
-              Service Professional Now Available!
-            </p>
-            <p style="margin:0;font-size:0.78rem;color:#166534;line-height:1.4;">
-              A professional is now available in <strong>${pin}${cityName ? ' · ' + cityName : ''}</strong>.
-              Please select your date &amp; time below.
-            </p>
-          </div>
-        </div>`;
-
-      Object.assign(toast.style, {
-        position:     'fixed',
-        bottom:       '24px',
-        left:         '50%',
-        transform:    'translateX(-50%) translateY(80px)',
-        background:   '#f0fdf4',
-        border:       '1.5px solid #86efac',
-        borderRadius: '16px',
-        padding:      '14px 18px',
-        maxWidth:     '360px',
-        width:        'calc(100% - 32px)',
-        zIndex:       '99999',
-        boxShadow:    '0 8px 32px rgba(0,0,0,0.12)',
-        transition:   'transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease',
-        opacity:      '0',
-        cursor:       'pointer'
-      });
-
-      toast.onclick = () => {
-        toast.style.transform = 'translateX(-50%) translateY(80px)';
-        toast.style.opacity   = '0';
-        setTimeout(() => toast.remove(), 400);
-      };
-
-      document.body.appendChild(toast);
-
-      // Animate in
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          toast.style.transform = 'translateX(-50%) translateY(0)';
-          toast.style.opacity   = '1';
-        });
-      });
-
-      // Auto-dismiss after 6 seconds
-      setTimeout(() => {
-        if (!document.body.contains(toast)) return;
-        toast.style.transform = 'translateX(-50%) translateY(80px)';
-        toast.style.opacity   = '0';
-        setTimeout(() => toast.remove(), 400);
-      }, 6000);
+    if (availState === 'area') {
+      // ── Professional exists in area but is offline ──
+      // Only re-render if we're not already showing the offline panel
+      // (avoids flicker on repeated liveRefresh calls)
+      if (!offPanel || offPanel.style.display === 'none') {
+        showOfflineSMPanel(pin, cityName);
+      }
+      return;
     }
-  }
+
+    // ── availState === 'coverage': active professional available ──
+    showTimeslotGrid(wasBlocked, liveRefresh);
+
+  } // end availability pre-check
 
   if (!CS.date) return;
 
