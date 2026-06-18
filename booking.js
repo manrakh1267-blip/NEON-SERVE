@@ -1470,13 +1470,90 @@ function renderSlots(liveRefresh = false) {
       return;
     }
 
-    // SM is available — restore the normal dt-grid/footer if they were hidden
+    // ── SM is now available ──────────────────────────────────────────────
     const dtGrid = document.getElementById('step4-dt-grid');
     const footer = document.getElementById('step4-footer');
     const panel  = document.getElementById('no-sm-panel');
+    const wasShowingNoSM = panel && panel.style.display !== 'none';
+
     if (dtGrid) dtGrid.style.display = '';
     if (footer) footer.style.display = '';
     if (panel)  panel.style.display  = 'none';
+    if (msgEl)  msgEl.style.display  = '';
+
+    // 🔔 Only fire the toast if the user WAS seeing the no-SM message
+    if (wasShowingNoSM && liveRefresh) {
+      const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
+      const pin      = CS.pincode || '';
+
+      // Remove any existing toast
+      const old = document.getElementById('sm-available-toast');
+      if (old) old.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'sm-available-toast';
+      toast.innerHTML = `
+        <div style="display:flex;align-items:flex-start;gap:12px;">
+          <div style="
+            width:38px;height:38px;border-radius:50%;flex-shrink:0;
+            background:linear-gradient(135deg,#22c55e,#16a34a);
+            display:flex;align-items:center;justify-content:center;
+            font-size:1.1rem;box-shadow:0 2px 8px rgba(34,197,94,0.35);">
+            ✅
+          </div>
+          <div>
+            <p style="margin:0 0 2px;font-weight:700;font-size:0.88rem;color:#14532d;">
+              Service Professional Now Available!
+            </p>
+            <p style="margin:0;font-size:0.78rem;color:#166534;line-height:1.4;">
+              A professional is now available in <strong>${pin}${cityName ? ' · ' + cityName : ''}</strong>.
+              Please select your date &amp; time below.
+            </p>
+          </div>
+        </div>`;
+
+      Object.assign(toast.style, {
+        position:     'fixed',
+        bottom:       '24px',
+        left:         '50%',
+        transform:    'translateX(-50%) translateY(80px)',
+        background:   '#f0fdf4',
+        border:       '1.5px solid #86efac',
+        borderRadius: '16px',
+        padding:      '14px 18px',
+        maxWidth:     '360px',
+        width:        'calc(100% - 32px)',
+        zIndex:       '99999',
+        boxShadow:    '0 8px 32px rgba(0,0,0,0.12)',
+        transition:   'transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease',
+        opacity:      '0',
+        cursor:       'pointer'
+      });
+
+      toast.onclick = () => {
+        toast.style.transform = 'translateX(-50%) translateY(80px)';
+        toast.style.opacity   = '0';
+        setTimeout(() => toast.remove(), 400);
+      };
+
+      document.body.appendChild(toast);
+
+      // Animate in
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          toast.style.transform = 'translateX(-50%) translateY(0)';
+          toast.style.opacity   = '1';
+        });
+      });
+
+      // Auto-dismiss after 6 seconds
+      setTimeout(() => {
+        if (!document.body.contains(toast)) return;
+        toast.style.transform = 'translateX(-50%) translateY(80px)';
+        toast.style.opacity   = '0';
+        setTimeout(() => toast.remove(), 400);
+      }, 6000);
+    }
   }
 
   if (!CS.date) return;
