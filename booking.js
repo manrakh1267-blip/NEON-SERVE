@@ -597,6 +597,11 @@ const FALLBACK_PINDATA = {
 
 function goToStep(target, dir = 'forward') {
 
+  // Reset preferred SM step state when entering it fresh
+  if (String(target) === '1b' && typeof window._psmStepResetFn === 'function') {
+    window._psmStepResetFn();
+  }
+
   DOM.steps.forEach(s => s.classList.remove('active', 'going-back'));
 
   const el = document.getElementById(`step-${target}`);
@@ -607,7 +612,7 @@ function goToStep(target, dir = 'forward') {
 
   el.classList.add('active');
 
-  const stepVal = (target === '2b') ? 2 : parseInt(target, 10);
+  const stepVal = (target === '2b') ? 2 : (target === '1b') ? 1 : parseInt(target, 10);
 
   if (!isNaN(stepVal)) {
 
@@ -792,7 +797,12 @@ document.querySelectorAll('.btype-card').forEach(card => {
 
     document.getElementById('s0-next').disabled = false;
 
-    setTimeout(() => goToStep(2), 300);
+    // Preferred: go to SM lookup step instead of service selection
+    if (card.dataset.type === 'preferred') {
+      setTimeout(() => goToStep('1b'), 300);
+    } else {
+      setTimeout(() => goToStep(2), 300);
+    }
 
   });
 
@@ -800,7 +810,10 @@ document.querySelectorAll('.btype-card').forEach(card => {
 
 
 
-document.getElementById('s0-next').addEventListener('click', () => goToStep(2));
+document.getElementById('s0-next').addEventListener('click', () => {
+  if (CS.bookingType === 'preferred') goToStep('1b');
+  else goToStep(2);
+});
 
 
 DOM.svGrid.innerHTML = window.NS_SERVICES.map(s => {
@@ -983,10 +996,16 @@ function renderIssueStep() {
   });
 }
 
-// Issue step back: go back to service selection (step 2)
+// Issue step back: go back to service selection (step 2), or SM lookup (step 1b) for preferred flow
 const issueBackBtn = document.getElementById('issue-back-btn');
 if (issueBackBtn) {
-  issueBackBtn.addEventListener('click', () => goToStep(2, 'back'));
+  issueBackBtn.addEventListener('click', () => {
+    if (CS.bookingType === 'preferred') {
+      goToStep('1b', 'back');
+    } else {
+      goToStep(2, 'back');
+    }
+  });
 }
 
 // Issue step next: go to location (step 3)
@@ -1004,7 +1023,13 @@ if (s1bNext) {
         if (pickupLabel) pickupLabel.innerHTML = 'Address <span class="req">*</span>';
       }
     }
-    goToStep(3);
+    // Preferred flow: skip location (step 3) and date/time (step 4) — already set in step 1b
+    if (CS.bookingType === 'preferred') {
+      updateDetailsStep();
+      goToStep(5);
+    } else {
+      goToStep(3);
+    }
   });
 }
 
@@ -1946,9 +1971,12 @@ function checkS5() {
   let prefOk = true;
 
   if (CS.bookingType === 'preferred') {
-
     prefOk = !!CS.prefSmObj; // must have resolved a valid SM
-
+    // If came from step-1b, also need address
+    if (prefOk && !CS.address) {
+      const addrInput = document.getElementById('pref-address-input');
+      if (addrInput) prefOk = addrInput.value.trim().length > 0;
+    }
   }
 
   s4Next.disabled = !(basicOk && prefOk);
@@ -1973,7 +2001,23 @@ function updateDetailsStep() {
     // Show Preferred SM input only if they selected "preferred" in Step 1
     if (prefSmGroup) {
       if (CS.bookingType === 'preferred') {
-        prefSmGroup.style.display = 'block';
+        // If SM was already resolved in step-1b, hide the input and show a locked summary instead
+        if (CS.prefSmObj) {
+          prefSmGroup.style.display = 'block';
+          const inp = document.getElementById('bk-pref-sm-id');
+          const res = document.getElementById('pref-sm-result');
+          if (inp) { inp.value = CS.prefSmId; inp.disabled = true; inp.style.opacity = '0.7'; }
+          if (res) {
+            res.className = 'pref-sm-result found';
+            res.innerHTML = `✅ <strong>${CS.prefSmObj.name}</strong> — ${CS.prefSmObj.role || 'Serviceman'}
+              &nbsp;·&nbsp; ⭐ ${CS.prefSmObj.rating || '—'}
+              &nbsp;·&nbsp; Covers: ${(CS.prefSmObj.pincs || []).join(', ')}`;
+          }
+        } else {
+          prefSmGroup.style.display = 'block';
+          const inp = document.getElementById('bk-pref-sm-id');
+          if (inp) { inp.disabled = false; inp.style.opacity = ''; }
+        }
       } else {
         prefSmGroup.style.display = 'none';
         // Clear preferred SM state since they chose standard or instant in Step 1
@@ -1996,6 +2040,63 @@ function updateDetailsStep() {
   // Check if instant service was selected in step 1, sync the checkbox
   if (instantCb && CS.bookingType === 'instant') {
     instantCb.checked = true;
+  }
+
+  // Preferred flow: show a summary banner and ensure address field is visible in step-5
+  const prefSummaryEl = document.getElementById('pref-booking-summary');
+  if (CS.bookingType === 'preferred' && CS.prefSmObj) {
+    if (!prefSummaryEl) {
+      // Insert summary banner before the form card
+      const formCard = document.querySelector('#step-5 .bk-form-card');
+      if (formCard) {
+        const banner = document.createElement('div');
+        banner.id = 'pref-booking-summary';
+        banner.style.cssText = 'margin-bottom:16px;padding:14px 16px;border-radius:14px;background:rgba(255,107,53,.07);border:1.5px solid rgba(255,107,53,.25);font-size:.82rem;';
+        banner.innerHTML = `
+          <div style="font-weight:700;color:var(--cyan);margin-bottom:6px;">⭐ Preferred Booking Summary</div>
+          <div style="color:var(--text-s);line-height:1.7;">
+            👤 <strong>${CS.prefSmObj.name}</strong> (${CS.prefSmObj.id})<br>
+            🔧 ${CS.serviceName || CS.prefSmObj.spec || '—'}<br>
+            📍 Pincode: <strong>${CS.pincode}</strong>${CS.city ? ' · ' + CS.city : ''}<br>
+            🕒 Time: <strong>${CS.timeSlot}</strong>
+          </div>`;
+        formCard.parentNode.insertBefore(banner, formCard);
+      }
+    }
+    // Show address field in step-5 (since step-3 was skipped)
+    const addressGroup = document.getElementById('pref-address-group');
+    if (!addressGroup) {
+      const formCard = document.querySelector('#step-5 .bk-form-card');
+      if (formCard) {
+        const addrDiv = document.createElement('div');
+        addrDiv.id = 'pref-address-group';
+        addrDiv.className = 'form-group-bk';
+        addrDiv.style.marginTop = '4px';
+        addrDiv.innerHTML = `
+          <label for="pref-address-input">Your Address <span class="req">*</span></label>
+          <textarea id="pref-address-input" rows="2" placeholder="Flat no., Building name, Street"></textarea>`;
+        // Insert after phone/email row
+        const phoneGroup = formCard.querySelector('.phone-group-bk');
+        const afterEl = phoneGroup ? phoneGroup.closest('.form-row-2') : null;
+        if (afterEl && afterEl.nextSibling) {
+          formCard.insertBefore(addrDiv, afterEl.nextSibling);
+        } else {
+          formCard.appendChild(addrDiv);
+        }
+        // Wire address to CS
+        const addrInput = document.getElementById('pref-address-input');
+        addrInput?.addEventListener('input', () => {
+          CS.address = addrInput.value.trim();
+          checkS5();
+        });
+      }
+    } else {
+      addressGroup.style.display = 'block';
+    }
+  } else if (prefSummaryEl) {
+    prefSummaryEl.style.display = 'none';
+    const addressGroup = document.getElementById('pref-address-group');
+    if (addressGroup) addressGroup.style.display = 'none';
   }
 
   // Pre-fill from localStorage if logged in
@@ -3274,3 +3375,237 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+
+/* ═══════════════════════════════════════════════════════════
+   STEP 1B — PREFERRED SERVICEMAN LOOKUP
+   Flow: select SM ID → pick pincode → pick timeslot → Next → issue selection
+═══════════════════════════════════════════════════════════ */
+
+(function initPrefSmStep() {
+
+  const psmIdInput      = document.getElementById('psm-id-input');
+  const psmIdError      = document.getElementById('psm-id-error');
+  const psmSpinner      = document.getElementById('psm-spinner');
+  const psmProfileCard  = document.getElementById('psm-profile-card');
+  const psmAvatar       = document.getElementById('psm-avatar');
+  const psmNameEl       = document.getElementById('psm-name');
+  const psmMetaEl       = document.getElementById('psm-meta');
+  const psmSpecBadge    = document.getElementById('psm-spec-badge');
+  const psmPincodeChips = document.getElementById('psm-pincode-chips');
+  const psmSlotsWrap    = document.getElementById('psm-slots-wrap');
+  const psmSlotsGrid    = document.getElementById('psm-slots-grid');
+  const psmNextBtn      = document.getElementById('psm-next-btn');
+  const psmBackBtn      = document.getElementById('psm-back-btn');
+
+  if (!psmIdInput) return; // step not in DOM
+
+  let _psmObj       = null;
+  let _selectedPin  = null;
+  let _selectedSlot = null;
+
+  /* ── helpers ── */
+  function checkPsmNext() {
+    if (psmNextBtn) psmNextBtn.disabled = !(_psmObj && _selectedPin && _selectedSlot);
+  }
+
+  function resetPsmStep() {
+    _psmObj = null; _selectedPin = null; _selectedSlot = null;
+    if (psmIdInput)      psmIdInput.value = '';
+    if (psmIdError)      { psmIdError.textContent = ''; psmIdError.style.display = 'none'; }
+    if (psmSpinner)      psmSpinner.style.display = 'none';
+    if (psmProfileCard)  psmProfileCard.style.display = 'none';
+    if (psmSlotsWrap)    psmSlotsWrap.style.display = 'none';
+    if (psmNextBtn)      psmNextBtn.disabled = true;
+  }
+  // expose so goToStep can call it
+  window._psmStepResetFn = resetPsmStep;
+
+  /* ── render pincode chips ── */
+  function renderPsmPincodes(sm) {
+    const pins = Array.isArray(sm.pincs) ? sm.pincs : [];
+    if (!pins.length) {
+      psmPincodeChips.innerHTML = '<span style="font-size:.78rem;color:var(--text-m)">No pincode info available</span>';
+      return;
+    }
+    psmPincodeChips.innerHTML = pins.map(p =>
+      `<button class="psm-pin-chip pchip" data-pin="${p}">📍 ${p}</button>`
+    ).join('');
+
+    psmPincodeChips.querySelectorAll('.psm-pin-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        psmPincodeChips.querySelectorAll('.psm-pin-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        _selectedPin  = chip.dataset.pin;
+        _selectedSlot = null;
+        renderPsmSlots(sm);
+        psmSlotsWrap.style.display = 'block';
+        checkPsmNext();
+      });
+    });
+  }
+
+  /* ── render timeslot grid ── */
+  function renderPsmSlots(sm) {
+    const slots = Array.isArray(sm.slots) ? sm.slots : [];
+    if (!slots.length) {
+      psmSlotsGrid.innerHTML = '<span style="font-size:.78rem;color:var(--text-m)">No slots available</span>';
+      return;
+    }
+    // deselect any previous selection
+    psmSlotsGrid.querySelectorAll('.psm-slot-btn').forEach(b => b.classList.remove('selected'));
+
+    psmSlotsGrid.innerHTML = slots.map(s =>
+      `<button class="psm-slot-btn slot-btn available" data-slot="${s}"
+        style="-webkit-tap-highlight-color:transparent;user-select:none;">${s}</button>`
+    ).join('');
+
+    psmSlotsGrid.querySelectorAll('.psm-slot-btn').forEach(btn => {
+      let _ty = null;
+      btn.addEventListener('touchstart', e => { _ty = e.touches[0].clientY; }, { passive: true });
+      btn.addEventListener('touchend', e => {
+        if (_ty !== null) {
+          const delta = Math.abs(e.changedTouches[0].clientY - _ty);
+          _ty = null;
+          if (delta > 8) return;
+        }
+        e.preventDefault();
+        selectPsmSlot(btn);
+      });
+      btn.addEventListener('click', () => selectPsmSlot(btn));
+    });
+  }
+
+  function selectPsmSlot(btn) {
+    psmSlotsGrid.querySelectorAll('.psm-slot-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    _selectedSlot = btn.dataset.slot;
+    checkPsmNext();
+  }
+
+  /* ── show SM profile card after valid lookup ── */
+  function showPsmProfile(sm) {
+    _psmObj = sm;
+    const initials = sm.name ? sm.name.trim()[0].toUpperCase() : '?';
+    if (psmAvatar)    psmAvatar.textContent  = initials;
+    if (psmNameEl)    psmNameEl.textContent  = sm.name || sm.id;
+    if (psmMetaEl)    psmMetaEl.textContent  = `${sm.role || 'Serviceman'} · ⭐ ${sm.rating || '—'} · ${sm.jobs || 0} jobs`;
+    const svcMatch = (window.NS_SERVICES || []).find(s =>
+      s.spec && sm.spec && s.spec.trim().toLowerCase() === sm.spec.trim().toLowerCase()
+    );
+    if (psmSpecBadge) psmSpecBadge.textContent = svcMatch ? svcMatch.name : (sm.spec || 'Service Professional');
+    psmProfileCard.style.display = 'block';
+    renderPsmPincodes(sm);
+    psmSlotsWrap.style.display = 'none';
+    checkPsmNext();
+  }
+
+  /* ── live ID input handler ── */
+  let _lookupTimer = null;
+  psmIdInput.addEventListener('input', e => {
+    const val = e.target.value.trim().toUpperCase();
+    psmIdInput.value = val;
+    clearTimeout(_lookupTimer);
+
+    // reset profile
+    _psmObj = null; _selectedPin = null; _selectedSlot = null;
+    psmProfileCard.style.display = 'none';
+    psmSlotsWrap.style.display = 'none';
+    psmNextBtn.disabled = true;
+    psmIdError.style.display = 'none';
+    if (!val) return;
+
+    _lookupTimer = setTimeout(() => {
+      psmSpinner.style.display = 'block';
+
+      const doLookup = () => {
+        psmSpinner.style.display = 'none';
+        const match = SERVICEMEN.find(sm =>
+          (sm.id || '').toUpperCase() === val ||
+          (sm.smcode || '').toUpperCase() === val
+        );
+        if (match) {
+          psmIdError.style.display = 'none';
+          showPsmProfile(match);
+        } else {
+          psmIdError.textContent = '❌ No serviceman found with this ID. Please check and try again.';
+          psmIdError.style.display = 'block';
+          psmProfileCard.style.display = 'none';
+        }
+      };
+
+      if (window._servicemanPoolLoaded) {
+        doLookup();
+      } else {
+        let attempts = 0;
+        const wait = setInterval(() => {
+          if (window._servicemanPoolLoaded || attempts++ > 15) {
+            clearInterval(wait);
+            doLookup();
+          }
+        }, 200);
+      }
+    }, 400);
+  });
+
+  /* ── Back button ── */
+  psmBackBtn?.addEventListener('click', () => {
+    resetPsmStep();
+    goToStep(1, 'back');
+  });
+
+  /* ── Next button: commit state and go to issue step ── */
+  psmNextBtn?.addEventListener('click', async () => {
+    if (!_psmObj || !_selectedPin || !_selectedSlot) return;
+
+    CS.prefSmObj  = _psmObj;
+    CS.prefSmId   = _psmObj.id;
+    CS.timeSlot   = _selectedSlot;
+    CS.pincode    = _selectedPin;
+    // also set today's date (same as default calendar selection)
+    if (!CS.date) CS.date = new Date().getDate();
+
+    // Resolve city/state from pincode
+    try {
+      const geo = await detectCityState(_selectedPin);
+      if (geo) {
+        CS.city  = geo.city  || CS.city;
+        CS.state = geo.state || CS.state;
+        CS.area  = geo.area  || CS.area;
+      }
+    } catch(_e) {}
+
+    // Pre-fill step-3 location fields so if user goes back it looks right
+    const pinInput = document.getElementById('bk-pincode');
+    const pinArea  = document.getElementById('pincode-area');
+    const pinLabel = document.getElementById('pincode-label');
+    if (pinInput) pinInput.value = _selectedPin;
+    if (pinArea && pinLabel && CS.city) {
+      pinArea.className = 'pincode-area matched';
+      pinLabel.textContent = CS.city + (CS.state ? ', ' + CS.state : '');
+    }
+    const cityEl  = document.getElementById('bk-city');
+    const stateEl = document.getElementById('bk-state');
+    if (cityEl  && CS.city)  cityEl.value  = CS.city;
+    if (stateEl && CS.state) stateEl.value = CS.state;
+
+    // Auto-select the service that matches this SM's specialization
+    const svcMatch = (window.NS_SERVICES || []).find(s =>
+      s.spec && _psmObj.spec && s.spec.trim().toLowerCase() === _psmObj.spec.trim().toLowerCase()
+    );
+    if (svcMatch) {
+      CS.serviceId   = svcMatch.id;
+      CS.serviceName = svcMatch.name;
+      CS.serviceIcon = svcMatch.icon || '';
+    }
+
+    // Check pending dues (non-blocking)
+    if (typeof NSStore !== 'undefined' && typeof NSStore.hasPendingDues === 'function') {
+      NSStore.hasPendingDues(_psmObj.id).then(d => { CS.prefSmOffline = !!d; }).catch(() => {});
+    }
+
+    // Render issue list filtered to SM's service then jump to issue step
+    renderIssueStep();
+    goToStep('2b');
+  });
+
+})();
