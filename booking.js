@@ -612,32 +612,73 @@ function goToStep(target, dir = 'forward') {
 
   el.classList.add('active');
 
-  // For preferred flow entering step 3: update button label to skip step 4
+  // ── Preferred flow: lock pincode in step 3, update button labels ──
   if (String(target) === '3' && CS.bookingType === 'preferred') {
     const s2n = document.getElementById('s2-next');
     if (s2n) s2n.innerHTML = 'Next: Your Details <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>';
-    // Pre-fill pincode from SM selection if set
-    if (CS.pincode) {
-      const pinInputEl = document.getElementById('bk-pincode');
-      if (pinInputEl && !pinInputEl.value) pinInputEl.value = CS.pincode;
+    // Lock pincode — pre-filled from SM selection, cannot be changed
+    const pinInputEl = document.getElementById('bk-pincode');
+    const pinAreaEl  = document.getElementById('pincode-area');
+    const pinLabelEl = document.getElementById('pincode-label');
+    const pinChipsEl = document.getElementById('pincode-chips');
+    if (pinInputEl) {
+      pinInputEl.value    = CS.pincode;
+      pinInputEl.disabled = true;
+      pinInputEl.style.opacity = '0.7';
+      pinInputEl.style.cursor  = 'not-allowed';
     }
+    if (pinAreaEl)  pinAreaEl.className = 'pincode-area matched';
+    if (pinLabelEl) pinLabelEl.textContent = (CS.city || CS.pincode) + (CS.state ? ', ' + CS.state : '') + ' — set from your selected professional';
+    if (pinChipsEl) pinChipsEl.style.display = 'none';
+    // Auto-fill city/state
+    const cityEl  = document.getElementById('bk-city');
+    const stateEl = document.getElementById('bk-state');
+    if (cityEl  && CS.city)  { cityEl.value  = CS.city;  }
+    if (stateEl && CS.state) { stateEl.value = CS.state; }
+    // Mark pincode as valid for checkS3
+    window._prefPincodeValid = true;
+    // Trigger checkS3 so Next button enables once address is filled
+    setTimeout(() => {
+      const s2NextBtn = document.getElementById('s2-next');
+      const addrEl = document.getElementById('bk-address');
+      // If address already typed (going back and forward), re-enable next
+      if (addrEl && addrEl.value.trim().length > 5 && s2NextBtn) {
+        s2NextBtn.disabled = false;
+      }
+    }, 50);
   } else if (String(target) === '3' && CS.bookingType !== 'preferred') {
+    // Standard flow: restore pincode field
     const s2n = document.getElementById('s2-next');
     if (s2n) s2n.innerHTML = 'Next: Pick Date &amp; Time <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>';
+    const pinInputEl = document.getElementById('bk-pincode');
+    if (pinInputEl) {
+      pinInputEl.disabled = false;
+      pinInputEl.style.opacity = '';
+      pinInputEl.style.cursor  = '';
+    }
+    const pinChipsEl = document.getElementById('pincode-chips');
+    if (pinChipsEl) pinChipsEl.style.display = '';
+    window._prefPincodeValid = false;
   }
 
-  const stepVal = (target === '2b') ? 2 : (target === '1b') ? 1 : parseInt(target, 10);
+  // ── For preferred flow map real steps to display step numbers (5-step flow) ──
+  // Real steps used:  1b=1, 2b=2, 3=3, 5=4(details), 6=5(confirm)
+  // Step 4 (date/time) is skipped entirely
+  let displayStep;
+  if (CS.bookingType === 'preferred') {
+    const prefMap = { '1': 1, '1b': 1, '2b': 2, '3': 3, '5': 4, '6': 5 };
+    displayStep = prefMap[String(target)];
+  } else {
+    displayStep = (target === '2b') ? 2 : (target === '1b') ? 1 : parseInt(target, 10);
+  }
+
+  const stepVal = displayStep !== undefined ? displayStep : parseInt(target, 10);
 
   if (!isNaN(stepVal)) {
-
     CS.step = target;
-
-    updateIndicators(stepVal);
-
+    updateIndicators(stepVal, CS.bookingType === 'preferred' ? 5 : 6);
     updatePill();
-
     if (target === 6) renderSummary();
-
   }
 
   if (String(target) === '4') {
@@ -671,11 +712,14 @@ function goToStep(target, dir = 'forward') {
 
     // When going back to step 3 (pincode/location step), clear stale slot
     // and city state so next entry into step 4 is always a clean evaluation
+    // Exception: preferred flow — pincode/city/state were set from step-1b, keep them
     if (String(target) === '3') {
-      CS.timeSlot = null;
-      CS.city     = '';
-      CS.state    = '';
-      // Clear the slot grid and reset the message
+      if (CS.bookingType !== 'preferred') {
+        CS.timeSlot = null;
+        CS.city     = '';
+        CS.state    = '';
+      }
+      // Clear the slot grid and reset the message (for non-preferred, step 4 re-evaluates)
       const slotsGrid = document.getElementById('slots-grid');
       if (slotsGrid) slotsGrid.innerHTML = '';
       const slotMsg = document.getElementById('slot-avail-msg');
@@ -706,21 +750,25 @@ function goToStep(target, dir = 'forward') {
 
 
 
-function updateIndicators(step) {
+function updateIndicators(step, totalSteps) {
 
+  const maxSteps   = totalSteps || 6;
   const currentStep = parseInt(step, 10);
   if (isNaN(currentStep)) return;
 
+  // Show/hide step circles based on totalSteps (5-step vs 6-step)
   DOM.indicators.forEach((ind) => {
-
     const s = parseInt(ind.dataset.step) || 0;
-
     ind.classList.remove('active', 'done');
-
-    if (s < currentStep)       ind.classList.add('done');
-
+    // Hide circles beyond the flow's total steps
+    ind.style.display = (s <= maxSteps) ? '' : 'none';
+    const line = ind.nextElementSibling;
+    if (line && line.classList.contains('step-line')) {
+      line.style.display = (s < maxSteps) ? '' : 'none';
+    }
+    if (s > maxSteps) return;
+    if (s < currentStep)        ind.classList.add('done');
     else if (s === currentStep) ind.classList.add('active');
-
   });
 
   // Update step-lines: each strip has its own set, handle both
@@ -735,8 +783,16 @@ function updateIndicators(step) {
 
 function updatePill() {
 
-  const stepNum = (CS.step === '2b') ? 2.5 : CS.step;
-  const visible = stepNum > 1 && stepNum < 6;
+  let displayStep;
+  if (CS.bookingType === 'preferred') {
+    const prefMap = { '1': 1, '1b': 1, '2b': 2, '3': 3, '5': 4, '6': 5 };
+    displayStep = prefMap[String(CS.step)] || parseInt(CS.step, 10);
+  } else {
+    displayStep = (CS.step === '2b') ? 2.5 : parseInt(CS.step, 10);
+  }
+
+  const totalSteps = CS.bookingType === 'preferred' ? 5 : 6;
+  const visible = displayStep > 1 && displayStep < totalSteps;
 
   DOM.pill.style.display = visible ? 'flex' : 'none';
 
@@ -781,7 +837,6 @@ if (step5BackBtn) {
     }
   });
 }
-
 
 
 /* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
@@ -1283,9 +1338,11 @@ function renderPincodeUI(pincode, zoneInfo, city, state, area) {
 }
 
 function checkS3() {
-  const pinOk  = pinInput.value.length === 6 && /^\d+$/.test(pinInput.value);
+  // Preferred flow: pincode is locked/pre-filled from step-1b — count as always valid
+  const pinOk  = (CS.bookingType === 'preferred' && window._prefPincodeValid) ||
+                 (pinInput.value.length === 6 && /^\d+$/.test(pinInput.value));
   const addrOk = addrInput.value.trim().length > 5;
-  const cityOk = !!CS.city;
+  const cityOk = !!CS.city || CS.bookingType === 'preferred';
   let ok = pinOk && addrOk && cityOk;
 
   if (CS.serviceId === 'move') {
@@ -1498,7 +1555,7 @@ if (dropCityInput) dropCityInput.addEventListener('input', e => { CS.dropCity = 
 if (dropStateInput) dropStateInput.addEventListener('input', e => { CS.dropState = e.target.value; checkS3(); });
 
 s2Next.addEventListener('click', () => {
-  // Preferred flow: pincode/address collected, skip step 4 (date set in step 1b)
+  // Preferred flow: skip step 4 (date/time already set in step-1b), go straight to step 5 (details)
   if (CS.bookingType === 'preferred') {
     updateDetailsStep();
     goToStep(5);
@@ -2054,61 +2111,29 @@ function updateDetailsStep() {
     instantCb.checked = true;
   }
 
-  // Preferred flow: show a summary banner and ensure address field is visible in step-5
-  const prefSummaryEl = document.getElementById('pref-booking-summary');
+  // Preferred flow: show a compact summary banner at top of step-5
+  const existingSummary = document.getElementById('pref-booking-summary');
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
-    if (!prefSummaryEl) {
-      // Insert summary banner before the form card
-      const formCard = document.querySelector('#step-5 .bk-form-card');
-      if (formCard) {
+    const formCard = document.querySelector('#step-5 .bk-form-card');
+    if (formCard) {
+      if (!existingSummary) {
         const banner = document.createElement('div');
         banner.id = 'pref-booking-summary';
-        banner.style.cssText = 'margin-bottom:16px;padding:14px 16px;border-radius:14px;background:rgba(255,107,53,.07);border:1.5px solid rgba(255,107,53,.25);font-size:.82rem;';
-        banner.innerHTML = `
-          <div style="font-weight:700;color:var(--cyan);margin-bottom:6px;">⭐ Preferred Booking Summary</div>
-          <div style="color:var(--text-s);line-height:1.7;">
-            👤 <strong>${CS.prefSmObj.name}</strong> (${CS.prefSmObj.id})<br>
-            🔧 ${CS.serviceName || CS.prefSmObj.spec || '—'}<br>
-            📍 Pincode: <strong>${CS.pincode}</strong>${CS.city ? ' · ' + CS.city : ''}<br>
-            🕒 Time: <strong>${CS.timeSlot}</strong>
-          </div>`;
+        banner.style.cssText = 'margin-bottom:16px;padding:12px 14px;border-radius:12px;background:rgba(255,107,53,.07);border:1.5px solid rgba(255,107,53,.2);font-size:.8rem;line-height:1.7;color:var(--text-s);';
         formCard.parentNode.insertBefore(banner, formCard);
       }
-    }
-    // Show address field in step-5 (since step-3 was skipped)
-    const addressGroup = document.getElementById('pref-address-group');
-    if (!addressGroup) {
-      const formCard = document.querySelector('#step-5 .bk-form-card');
-      if (formCard) {
-        const addrDiv = document.createElement('div');
-        addrDiv.id = 'pref-address-group';
-        addrDiv.className = 'form-group-bk';
-        addrDiv.style.marginTop = '4px';
-        addrDiv.innerHTML = `
-          <label for="pref-address-input">Your Address <span class="req">*</span></label>
-          <textarea id="pref-address-input" rows="2" placeholder="Flat no., Building name, Street"></textarea>`;
-        // Insert after phone/email row
-        const phoneGroup = formCard.querySelector('.phone-group-bk');
-        const afterEl = phoneGroup ? phoneGroup.closest('.form-row-2') : null;
-        if (afterEl && afterEl.nextSibling) {
-          formCard.insertBefore(addrDiv, afterEl.nextSibling);
-        } else {
-          formCard.appendChild(addrDiv);
-        }
-        // Wire address to CS
-        const addrInput = document.getElementById('pref-address-input');
-        addrInput?.addEventListener('input', () => {
-          CS.address = addrInput.value.trim();
-          checkS5();
-        });
+      const b = document.getElementById('pref-booking-summary');
+      if (b) {
+        b.style.display = 'block';
+        b.innerHTML = `<span style="font-weight:700;color:var(--cyan);">⭐ Preferred Booking</span>&nbsp;
+          👤 <strong>${CS.prefSmObj.name}</strong> &nbsp;·&nbsp;
+          🔧 ${CS.serviceName || CS.prefSmObj.spec || '—'} &nbsp;·&nbsp;
+          📍 ${CS.pincode}${CS.city ? ' · ' + CS.city : ''} &nbsp;·&nbsp;
+          🕒 ${CS.timeSlot}`;
       }
-    } else {
-      addressGroup.style.display = 'block';
     }
-  } else if (prefSummaryEl) {
-    prefSummaryEl.style.display = 'none';
-    const addressGroup = document.getElementById('pref-address-group');
-    if (addressGroup) addressGroup.style.display = 'none';
+  } else if (existingSummary) {
+    existingSummary.style.display = 'none';
   }
 
   // Pre-fill from localStorage if logged in
