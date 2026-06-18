@@ -1487,17 +1487,25 @@ const NSStore = (() => {
 
       // Fetch ALL active SMs for smart reassignment
       const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
-      const { data: allOrds }   = await supabase.from('orders').select('id,smId,type,status').catch(() => ({ data: [] }));
+      let allOrds = [];
+      try {
+        const { data: _ordsData } = await supabase.from('orders').select('id,smId,type,status');
+        allOrds = _ordsData || [];
+      } catch(_e) { allOrds = []; }
 
       const pin      = order.pincode || '';
-      const city     = (order.city   || '').split(',')[0].trim().toLowerCase();
+      const city     = ((order.city || resolveCityFromPincode(order.pincode) || '').split(',')[0]).trim().toLowerCase();
       const svcName  = (order.service || '').toLowerCase();
 
       // Build candidate pool: same spec, serves pincode OR same city, correct slot
       const pool = (activeSMs || []).filter(sm => {
-        if (!sm.is_online || sm.status !== 'active') return false;
+        if (sm.is_online === false) return false;
+        if (sm.status !== 'active') return false;
         if (sm.id === smId) return false;
-        if (!sm.spec || !svcName.includes(sm.spec.toLowerCase().split(' ')[0])) return false;
+        // Spec match — exact or first-word match
+        if (!sm.spec) return false;
+        const smSpec = sm.spec.trim().toLowerCase();
+        if (smSpec !== svcName && !svcName.includes(smSpec) && !smSpec.includes(svcName.split(' ')[0])) return false;
 
         const smPins = Array.isArray(sm.pincs) ? sm.pincs.map(String) : [];
         const pinMatch = smPins.includes(String(pin));

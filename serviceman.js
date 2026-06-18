@@ -1475,10 +1475,13 @@ function attachJobActions() {
         }
         btn.disabled = true;
         try {
-          if (typeof NSStore !== 'undefined' && NSStore.declineBargainAndReassign) {
-            await NSStore.declineBargainAndReassign(id, (SM_USER ? SM_USER.id : 'sm'), trimmedReason);
-          }
-          job.status = 'cancelled';
+          const resp = await fetch('/api/reject-job', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId: id, smId: SM_USER ? SM_USER.id : 'sm', reason: trimmedReason }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
           const idx = JOBS.indexOf(job);
           if (idx !== -1) JOBS.splice(idx, 1);
           showToast(`❌ Job ${id} rejected and reassigned.`, 'error');
@@ -1486,7 +1489,7 @@ function attachJobActions() {
           setEl('jobs-badge', String(JOBS.filter(j => j.status === 'pending' || j.status === 'assigned').length));
         } catch (err) {
           console.error('Reject job error:', err);
-          showToast('Failed to reject job. Please try again.', 'error');
+          showToast(`Failed to reject job: ${err.message}`, 'error');
           btn.disabled = false;
         }
       } else if (action === 'start') {
@@ -1841,11 +1844,27 @@ window.openJobModal = function(id) {
     };
     const r = makeBtn('btn-reject','Reject');    
     r.onclick = async () => { 
-      const reason = prompt('Reason for declining this job?');
-      if (!reason) return;
-      await NSStore.declineBargainAndReassign(j.id, SM_USER.id, reason);
-      JOBS.splice(JOBS.indexOf(j), 1);
-      closeModal(); renderJobs(); showToast('Job rejected and transferred.', 'error');
+      const reason = prompt('Reason for declining this job? (required)');
+      if (reason === null) return;
+      const trimmedReason = reason.trim();
+      if (!trimmedReason) { showToast('Please provide a reason to reject the job.', 'error'); return; }
+      r.disabled = true;
+      try {
+        const resp = await fetch('/api/reject-job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: j.id, smId: SM_USER.id, reason: trimmedReason }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
+        const idx = JOBS.indexOf(j);
+        if (idx !== -1) JOBS.splice(idx, 1);
+        closeModal(); renderJobs(); showToast('Job rejected and transferred.', 'error');
+      } catch (err) {
+        console.error('Reject job error:', err);
+        showToast(`Failed to reject job: ${err.message}`, 'error');
+        r.disabled = false;
+      }
     };
     actDiv.append(a, r);
   } else if (j.status === 'accepted_by_sm') {
@@ -1962,10 +1981,26 @@ window.openJobModal = function(id) {
     const r = makeBtn('btn-reject','Decline & Release');    
     r.onclick = async () => { 
       const reason = prompt('Reason for declining? (Customer service offer ₹' + customerSvc + ')');
-      if (!reason) return;
-      await NSStore.declineBargainAndReassign(j.id, SM_USER.id, reason);
-      JOBS.splice(JOBS.indexOf(j), 1);
-      closeModal(); renderJobs(); showToast('Job declined and reassigned.', 'error');
+      if (reason === null) return;
+      const trimmedReason = reason.trim();
+      if (!trimmedReason) { showToast('Please provide a reason.', 'error'); return; }
+      r.disabled = true;
+      try {
+        const resp = await fetch('/api/reject-job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: j.id, smId: SM_USER.id, reason: trimmedReason }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
+        const idx = JOBS.indexOf(j);
+        if (idx !== -1) JOBS.splice(idx, 1);
+        closeModal(); renderJobs(); showToast('Job declined and reassigned.', 'error');
+      } catch (err) {
+        console.error('Decline & Release error:', err);
+        showToast(`Failed to decline job: ${err.message}`, 'error');
+        r.disabled = false;
+      }
     };
     actDiv.append(a, c, r);
   } else if (j.status === 'estimate_accepted') {
