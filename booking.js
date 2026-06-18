@@ -1494,35 +1494,8 @@ function renderSlots(liveRefresh = false) {
 
         <p class="nsm-desc" style="font-size:0.84rem;color:#4b5563;
           line-height:1.75;margin:0 0 20px;text-align:left;">
-          We regret to inform you that there is currently <strong>no verified
-          ${svcSpec} professional</strong> registered in pincode
-          <strong>${pin}</strong>${cityPart}. We are actively onboarding
-          service professionals across new areas and hope to serve you
-          very soon.
+          Currently, we have no service professionals available in your provided pincode (<strong>${pin}</strong>) and city (<strong>${cityName || 'selected city'}</strong>). Whenever a service professional becomes available, we will notify you. Thank you for your patience and understanding.
         </p>
-
-        <div class="nsm-notify-box" style="
-          background:rgba(255,107,53,0.05);
-          border:1px solid rgba(255,107,53,0.16);
-          border-radius:12px;padding:14px 16px;
-          margin-bottom:22px;text-align:left;">
-          <div style="display:flex;align-items:flex-start;gap:12px;">
-            <span style="font-size:1.3rem;flex-shrink:0;margin-top:2px;">🔔</span>
-            <div>
-              <div style="font-size:0.83rem;font-weight:700;
-                color:#c2410c;margin-bottom:4px;">
-                You Will Be Notified
-              </div>
-              <div class="nsm-desc" style="font-size:0.79rem;
-                color:#555;line-height:1.65;">
-                The moment a <strong>${svcName}</strong> professional becomes
-                available in <strong>${cityName || 'your area'}</strong>,
-                you will be among the first to be informed. Thank you for
-                your patience and for choosing <strong>NeonServe</strong>.
-              </div>
-            </div>
-          </div>
-        </div>
 
         <div style="display:flex;gap:10px;justify-content:center;
           flex-wrap:wrap;margin-bottom:18px;">
