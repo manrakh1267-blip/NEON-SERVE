@@ -112,6 +112,9 @@ function mapOrderToBooking(o) {
     pincode:        o.pincode || '',
     city_broadcast: o.city_broadcast || null,
     warranty:       o.warranty || null,
+    cancellation_reason:      row.cancellation_reason      || null,
+    preferred_transfer_note:  row.preferred_transfer_note  || null,
+    preferred_no_sm_pending:  row.preferred_no_sm_pending  || false,
   };
 }
 
