@@ -1271,9 +1271,10 @@ pinInput.addEventListener('input', e => {
     pinArea.className = 'pincode-area';
     pinLabel.textContent = '🔍 Detecting area…';
 
-    // Start zone query and geocoding in parallel
+    // Start zone query and geocoding in parallel.
+    // getZoneInfo is wrapped so a DB failure never kills the valid geo result.
     Promise.all([
-      getZoneInfo(val),
+      getZoneInfo(val).catch(() => ({ zoneType: 'urban', isAssigned: false })),
       detectCityState(val)
     ]).then(async ([zoneInfo, geoData]) => {
       // If the input value has changed while we were awaiting promises, discard results
@@ -1335,10 +1336,27 @@ pinInput.addEventListener('input', e => {
       updatePill();
     }).catch(err => {
       console.error("Pincode resolution failed", err);
-      // fallback
       if (pinInput.value !== val) return;
-      pinArea.className = 'pincode-area error';
-      pinLabel.textContent = '⚠️ Could not verify pincode. Please check and try again.';
+
+      // Last-resort: check local fallback before showing an error.
+      // This handles cases where all external APIs fail but the pin is known.
+      const localFallback = (typeof FALLBACK_PINDATA !== 'undefined' && FALLBACK_PINDATA[val])
+        || (typeof NSStore !== 'undefined' && typeof NSStore.resolveCityFromPincode === 'function'
+            ? { city: NSStore.resolveCityFromPincode(val), state: '', area: '' }
+            : null);
+
+      if (localFallback && localFallback.city) {
+        document.getElementById('bk-city').value = localFallback.city;
+        CS.city  = localFallback.city;
+        CS.state = localFallback.state || '';
+        const stateInput = document.getElementById('bk-state');
+        if (stateInput) stateInput.value = CS.state;
+        renderPincodeUI(val, { zoneType: 'urban', isAssigned: false }, localFallback.city, localFallback.state || '', localFallback.area || '');
+      } else {
+        // Truly unresolvable — show a neutral connectivity message, NOT "invalid pincode"
+        pinArea.className  = 'pincode-area warning';
+        pinLabel.textContent = '⚠️ Unable to detect area right now. You can still proceed.';
+      }
       checkS3();
       updatePill();
     });
