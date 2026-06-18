@@ -95,6 +95,7 @@ async function initBookingData() {
   if (typeof NSStore !== 'undefined') {
 
     SERVICEMEN = await NSStore.getActiveServicemen();
+    window._servicemanPoolLoaded = true;
 
     // Fetch dynamic issue warranties and apply them
     const dbWarranties = await NSStore.getIssueWarranties();
@@ -157,6 +158,7 @@ function mergeServicemanIntoPool(row) {
 async function refreshServicemenPool() {
   if (typeof NSStore !== 'undefined' && NSStore.getActiveServicemen) {
     SERVICEMEN = await NSStore.getActiveServicemen();
+    window._servicemanPoolLoaded = true;
   }
 }
 
@@ -326,6 +328,13 @@ function goToStep(target, dir = 'forward') {
         slotMsg.style.cssText = '';
         slotMsg.style.display = 'block';
       }
+      // Restore normal step 4 layout (in case no-SM panel was showing)
+      const dtGrid = document.getElementById('step4-dt-grid');
+      const footer = document.getElementById('step4-footer');
+      const panel  = document.getElementById('no-sm-panel');
+      if (dtGrid) dtGrid.style.display = '';
+      if (footer) footer.style.display = '';
+      if (panel)  panel.style.display  = 'none';
       // Disable the Next button on step 4 since slot is cleared
       const s3Next = document.getElementById('s3-next');
       if (s3Next) s3Next.disabled = true;
@@ -1165,8 +1174,8 @@ function renderSlots(liveRefresh = false) {
   const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
 
   // ── AVAILABILITY PRE-CHECK (runs even before date is selected) ──
-  // So the "no SM" card appears as soon as the user enters step 4
-  if (svc && CS.pincode && CS.pincode.length === 6 && SERVICEMEN.length >= 0) {
+  // Only runs after SERVICEMEN pool has been explicitly refreshed (not on initial empty load)
+  if (svc && CS.pincode && CS.pincode.length === 6 && window._servicemanPoolLoaded) {
 
     // Exact pincode match
     const exactMatch = SERVICEMEN.filter(sm =>
@@ -1199,108 +1208,120 @@ function renderSlots(liveRefresh = false) {
     const noSMAnywhere = exactMatch.length === 0 && !hasCitySM;
 
     if (noSMAnywhere) {
-      // Hide the inline message — card takes over
-      if (msgEl) msgEl.style.display = 'none';
+      // Hide calendar/slots, show the full-width no-SM panel
+      const dtGrid  = document.getElementById('step4-dt-grid');
+      const footer  = document.getElementById('step4-footer');
+      const panel   = document.getElementById('no-sm-panel');
+      const card    = document.getElementById('no-sm-card');
+      if (dtGrid)  dtGrid.style.display  = 'none';
+      if (footer)  footer.style.display  = 'none';
+      if (panel)   panel.style.display   = 'block';
+      if (msgEl)   msgEl.style.display   = 'none';
 
       const cityName  = CS.city ? CS.city.split(',')[0].trim() : null;
+      const svcSpec   = svc?.spec || svc?.name || 'this service';
       const svcName   = svc?.name || 'this service';
-      const svcSpec   = svc?.spec || svcName;
       const pin       = CS.pincode || '—';
-      const cityLine  = cityName ? ` or anywhere in <strong>${cityName}</strong>` : '';
+      const cityPart  = cityName ? ` or in <strong>${cityName}</strong>` : '';
 
-      slotsGrid.innerHTML = `
-        <div id="no-sm-card">
+      if (card) card.innerHTML = `
+        <div style="width:60px;height:60px;border-radius:50%;
+          background:linear-gradient(135deg,rgba(255,107,53,0.12),rgba(255,140,90,0.08));
+          border:1.5px solid rgba(255,107,53,0.2);
+          display:flex;align-items:center;justify-content:center;
+          margin:0 auto 16px;font-size:1.7rem;">
+          🔍
+        </div>
 
-          <div style="width:60px;height:60px;border-radius:50%;
-            background:linear-gradient(135deg,rgba(255,107,53,0.12),rgba(255,140,90,0.08));
-            border:1.5px solid rgba(255,107,53,0.2);
-            display:flex;align-items:center;justify-content:center;
-            margin:0 auto 16px;font-size:1.7rem;">
-            🔍
-          </div>
+        <h3 style="font-size:1.05rem;font-weight:700;color:#1a1a1a;
+          margin:0 0 6px;font-family:'Space Grotesk',sans-serif;">
+          No Service Professional Available
+        </h3>
 
-          <h3 style="font-size:1.05rem;font-weight:700;color:#1a1a1a;
-            margin:0 0 6px;font-family:'Space Grotesk',sans-serif;
-            letter-spacing:-0.01em;">
-            No Service Professional Available
-          </h3>
+        <p style="font-size:0.78rem;font-weight:600;
+          color:rgba(255,107,53,0.85);margin:0 0 18px;
+          text-transform:uppercase;letter-spacing:0.05em;">
+          ${pin}${cityName ? ' &nbsp;·&nbsp; ' + cityName : ''}
+        </p>
 
-          <p style="font-size:0.78rem;font-weight:500;
-            color:rgba(255,107,53,0.8);margin:0 0 16px;
-            text-transform:uppercase;letter-spacing:0.06em;">
-            Pincode ${pin}${cityName ? ' · ' + cityName : ''}
-          </p>
+        <p class="nsm-desc" style="font-size:0.84rem;color:#4b5563;
+          line-height:1.75;margin:0 0 20px;text-align:left;">
+          We regret to inform you that there is currently <strong>no verified
+          ${svcSpec} professional</strong> registered in pincode
+          <strong>${pin}</strong>${cityPart}. We are actively onboarding
+          service professionals across new areas and hope to serve you
+          very soon.
+        </p>
 
-          <p class="nsm-desc" style="font-size:0.84rem;color:#4b5563;
-            line-height:1.7;margin:0 0 20px;text-align:left;">
-            We regret to inform you that there is currently <strong>no verified
-            ${svcSpec} professional</strong> registered in your selected pincode
-            <strong>(${pin})</strong>${cityLine ? ' or in <strong>' + cityName + '</strong>' : ''}.
-            We are actively onboarding service professionals across new areas and
-            hope to serve you very soon.
-          </p>
-
-          <div class="nsm-notify-box" style="
-            background:rgba(255,107,53,0.04);
-            border:1px solid rgba(255,107,53,0.15);
-            border-radius:12px;padding:14px 16px;
-            margin-bottom:22px;text-align:left;">
-            <div style="display:flex;align-items:flex-start;gap:12px;">
-              <span style="font-size:1.3rem;flex-shrink:0;margin-top:2px;">🔔</span>
-              <div>
-                <div style="font-size:0.83rem;font-weight:700;
-                  color:#c2410c;margin-bottom:4px;">
-                  You Will Be Notified
-                </div>
-                <div class="nsm-desc" style="font-size:0.78rem;color:#555;line-height:1.65;">
-                  The moment a <strong>${svcSpec}</strong> professional becomes available
-                  in <strong>${cityName || 'your area'}</strong>, you will be among
-                  the first to be informed. Thank you for your patience and for
-                  choosing <strong>NeonServe</strong>.
-                </div>
+        <div class="nsm-notify-box" style="
+          background:rgba(255,107,53,0.05);
+          border:1px solid rgba(255,107,53,0.16);
+          border-radius:12px;padding:14px 16px;
+          margin-bottom:22px;text-align:left;">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span style="font-size:1.3rem;flex-shrink:0;margin-top:2px;">🔔</span>
+            <div>
+              <div style="font-size:0.83rem;font-weight:700;
+                color:#c2410c;margin-bottom:4px;">
+                You Will Be Notified
+              </div>
+              <div class="nsm-desc" style="font-size:0.79rem;
+                color:#555;line-height:1.65;">
+                The moment a <strong>${svcName}</strong> professional becomes
+                available in <strong>${cityName || 'your area'}</strong>,
+                you will be among the first to be informed. Thank you for
+                your patience and for choosing <strong>NeonServe</strong>.
               </div>
             </div>
           </div>
+        </div>
 
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;">
-            <button onclick="goToStep('3','back')" style="
-              display:inline-flex;align-items:center;gap:7px;
-              background:transparent;
-              border:1.5px solid rgba(255,107,53,0.35);
-              color:#c2410c;font-weight:600;font-size:0.83rem;
-              padding:11px 20px;border-radius:50px;cursor:pointer;
-              font-family:inherit;transition:all 0.2s;">
-              ← Change Pincode
-            </button>
-            <a href="dashboard.html" style="
-              display:inline-flex;align-items:center;gap:7px;
-              background:linear-gradient(135deg,#FF6B35,#FF8C5A);
-              color:#fff;font-weight:700;font-size:0.83rem;
-              padding:11px 20px;border-radius:50px;
-              text-decoration:none;
-              box-shadow:0 4px 14px rgba(255,107,53,0.28);
-              transition:all 0.2s;">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="14">
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-              </svg>
-              Go to Dashboard
-            </a>
-          </div>
+        <div style="display:flex;gap:10px;justify-content:center;
+          flex-wrap:wrap;margin-bottom:18px;">
+          <button onclick="goToStep('3','back')" style="
+            display:inline-flex;align-items:center;gap:7px;
+            background:transparent;
+            border:1.5px solid rgba(255,107,53,0.4);
+            color:#c2410c;font-weight:600;font-size:0.84rem;
+            padding:11px 20px;border-radius:50px;cursor:pointer;
+            font-family:inherit;transition:all 0.2s;"
+            onmouseover="this.style.background='rgba(255,107,53,0.06)'"
+            onmouseout="this.style.background='transparent'">
+            ← Change Pincode
+          </button>
+          <a href="dashboard.html" style="
+            display:inline-flex;align-items:center;gap:7px;
+            background:linear-gradient(135deg,#FF6B35,#FF8C5A);
+            color:#fff;font-weight:700;font-size:0.84rem;
+            padding:11px 20px;border-radius:50px;
+            text-decoration:none;
+            box-shadow:0 4px 14px rgba(255,107,53,0.28);">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="14">
+              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+            </svg>
+            Go to Dashboard
+          </a>
+        </div>
 
-          <div class="nsm-footer" style="
-            display:flex;gap:8px;align-items:center;justify-content:center;
-            font-size:0.72rem;color:#9ca3af;flex-wrap:wrap;">
-            <span style="display:flex;align-items:center;gap:5px;">
-              <span style="width:6px;height:6px;border-radius:50%;
-                background:#16a34a;display:inline-block;
-                box-shadow:0 0 5px rgba(22,163,74,0.5);"></span>
-              Live availability monitoring active
-            </span>
-          </div>
-
+        <div class="nsm-footer" style="
+          display:flex;gap:6px;align-items:center;justify-content:center;
+          font-size:0.72rem;color:#9ca3af;">
+          <span style="width:6px;height:6px;border-radius:50%;
+            background:#16a34a;display:inline-block;
+            box-shadow:0 0 5px rgba(22,163,74,0.5);"></span>
+          Live availability monitoring active
         </div>`;
+
       return;
     }
+
+    // SM is available — restore the normal dt-grid/footer if they were hidden
+    const dtGrid = document.getElementById('step4-dt-grid');
+    const footer = document.getElementById('step4-footer');
+    const panel  = document.getElementById('no-sm-panel');
+    if (dtGrid) dtGrid.style.display = '';
+    if (footer) footer.style.display = '';
+    if (panel)  panel.style.display  = 'none';
   }
 
   if (!CS.date) return;

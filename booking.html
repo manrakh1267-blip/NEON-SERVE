@@ -246,7 +246,13 @@
         <h1 class="bk-step-title">When do you need it?</h1>
         <p class="bk-step-sub">Select a preferred date and one of the available time slots.</p>
       </div>
-      <div class="dt-grid">
+
+      <!-- No SM available — full replacement panel -->
+      <div id="no-sm-panel" style="display:none;padding:0 4px;">
+        <div id="no-sm-card"></div>
+      </div>
+
+      <div class="dt-grid" id="step4-dt-grid">
         <!-- Date picker -->
         <div class="bk-form-card">
           <p class="dt-section-label">📅 Choose Date</p>
@@ -274,7 +280,7 @@
           </div>
         </div>
       </div>
-      <div class="bk-step-footer">
+      <div class="bk-step-footer" id="step4-footer">
         <button class="btn-back" data-target="3">← Back</button>
         <button class="btn-next" id="s3-next" disabled>Next: Your Details <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg></button>
       </div>

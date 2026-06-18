@@ -1448,23 +1448,27 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 
 /* ── No Serviceman Available card ── */
+#no-sm-panel {
+  width: 100%;
+  padding: 8px 0 4px;
+}
+
 #no-sm-card {
   width: 100%;
   box-sizing: border-box;
-  padding: 28px 20px 22px;
-  border-radius: 18px;
+  padding: 32px 24px 26px;
+  border-radius: 20px;
   background: linear-gradient(135deg, #fffaf8 0%, #fff4ef 100%);
-  border: 1.5px solid rgba(255, 107, 53, 0.16);
-  box-shadow: 0 6px 32px rgba(255, 107, 53, 0.09), 0 1px 4px rgba(0,0,0,0.04);
+  border: 1.5px solid rgba(255, 107, 53, 0.18);
+  box-shadow: 0 8px 36px rgba(255, 107, 53, 0.1), 0 1px 4px rgba(0,0,0,0.04);
   text-align: center;
-  margin: 4px 0 8px;
   animation: noSmCardIn 0.42s cubic-bezier(0.34, 1.1, 0.64, 1) both;
 }
 
 [data-theme="dark"] #no-sm-card {
-  background: linear-gradient(135deg, rgba(255,107,53,0.07) 0%, rgba(30,20,16,0.6) 100%) !important;
-  border-color: rgba(255,107,53,0.22) !important;
-  box-shadow: 0 6px 32px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2) !important;
+  background: linear-gradient(135deg, rgba(255,107,53,0.08) 0%, rgba(20,15,12,0.7) 100%) !important;
+  border-color: rgba(255,107,53,0.25) !important;
+  box-shadow: 0 8px 36px rgba(0,0,0,0.35) !important;
 }
 
 [data-theme="dark"] #no-sm-card h3 {
@@ -1476,8 +1480,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 }
 
 [data-theme="dark"] #no-sm-card .nsm-notify-box {
-  background: rgba(255,107,53,0.06) !important;
-  border-color: rgba(255,107,53,0.18) !important;
+  background: rgba(255,107,53,0.07) !important;
+  border-color: rgba(255,107,53,0.2) !important;
 }
 
 [data-theme="dark"] #no-sm-card .nsm-footer {
@@ -1485,6 +1489,6 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 }
 
 @keyframes noSmCardIn {
-  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
