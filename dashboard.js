@@ -711,25 +711,27 @@ function openBookingDetail(id) {
   const prefTransferNote  = b.preferred_transfer_note || b.preferredTransferNote;
   const prefNoSmPending   = b.preferred_no_sm_pending || b.preferredNoSmPending;
   const prefCancelNote    = b.cancellation_reason || b.cancellationReason;
+  const isCityBroadcast   = b.status === 'city_broadcast' && !!prefTransferNote;
+  const isAutoCancelled   = b.status === 'cancelled' && !!prefCancelNote;
+  const isTransferred     = !!prefTransferNote && !prefCancelNote && !isCityBroadcast;
   const isOrigPref        = prefTransferNote || prefCancelNote;
   if (isOrigPref) {
     const noteDiv = document.createElement('div');
     noteDiv.id = 'bd-preferred-note';
-    const isNoSmPending = !!prefNoSmPending && !!prefTransferNote && !prefCancelNote;
-    const isCancelled   = !!prefCancelNote && !prefTransferNote;
-    if (isNoSmPending) {
-      // Amber-blue: converted to standard, waiting for SM in city
+    if (isCityBroadcast) {
+      // Cyan: broadcasting to city SMs
       noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
-        background:rgba(99,179,237,.07);border:1.5px solid rgba(99,179,237,.35);color:#3b82f6;`;
-      noteDiv.innerHTML = `<strong>🔄 Converted to Standard Booking</strong><br>
+        background:rgba(0,245,255,.06);border:1.5px solid rgba(0,245,255,.3);color:var(--cyan);`;
+      noteDiv.innerHTML = `<strong>📢 Broadcast to City Professionals</strong><br>
         <span style="color:var(--text-s);font-size:.8rem;">${prefTransferNote}</span>`;
-    } else if (isCancelled) {
+    } else if (isAutoCancelled) {
+      // Red: auto-cancelled, no SM in city
       noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
         background:rgba(220,38,38,.07);border:1.5px solid rgba(220,38,38,.3);color:#dc2626;`;
       noteDiv.innerHTML = `<strong>⚠️ Booking Auto-Cancelled</strong><br>
         <span style="color:var(--text-s);font-size:.8rem;">${prefCancelNote}</span>`;
-    } else {
-      // Regular transfer (new SM found)
+    } else if (isTransferred) {
+      // Amber: transferred to new SM
       noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
         background:rgba(255,179,71,.07);border:1.5px solid rgba(255,179,71,.3);color:#d97706;`;
       noteDiv.innerHTML = `<strong>🔄 Transferred to Standard</strong><br>
