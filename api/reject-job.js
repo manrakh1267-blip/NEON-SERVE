@@ -148,8 +148,6 @@ async function declineBargainAndReassign(orderId, smId, reason) {
         smName: 'Cancelled',
         status: 'cancelled',
         type: '✅ Standard',
-        cancellation_reason:
-          'Because your preferred service professional rejected the service and there are no service professionals available in your city for your chosen category, your booking has been auto-cancelled. Thank you for your patience.',
         assignedAt: null,
         estimate: null,
         bargainAmount: null,
@@ -216,8 +214,6 @@ async function declineBargainAndReassign(orderId, smId, reason) {
       smName: 'Cancelled',
       status: 'cancelled',
       type: '✅ Standard',
-      cancellation_reason:
-        'Because your preferred service professional rejected the service and there are no service professionals available in your city for your chosen category, your booking has been auto-cancelled. Thank you for your patience.',
       assignedAt: null,
       estimate: null,
       bargainAmount: null,
