@@ -999,7 +999,7 @@ pinInput.addEventListener('input', e => {
       // fallback
       if (pinInput.value !== val) return;
       pinArea.className = 'pincode-area error';
-      pinLabel.textContent = '⚠️ We are not providing service in that pincode currently';
+      pinLabel.textContent = '⚠️ Could not verify pincode. Please check and try again.';
       checkS3();
       updatePill();
     });
@@ -1080,7 +1080,7 @@ if (dropPinInput) {
         .catch(() => {
           // Graceful fallback on API offline
           dropPinArea.className = 'pincode-area error';
-          dropPinLabel.textContent = '⚠️ We are not providing service in that pincode currently';
+          dropPinLabel.textContent = '⚠️ Could not verify pincode. Please check and try again.';
           checkS3();
         });
     }
@@ -1094,7 +1094,7 @@ s2Next.addEventListener('click', () => {
   goToStep(4);
 
   // After navigating to step 4, check DB for SM availability
-  // If none found → replace entire step 4 content with the no-SM message
+  // If none found → show the no-SM panel, hide calendar/slots
   (async () => {
     const svc = window.NS_SERVICES.find(s => s.id === CS.serviceId);
     if (!svc || !CS.pincode || CS.pincode.length !== 6) return;
@@ -1132,21 +1132,26 @@ s2Next.addEventListener('click', () => {
 
     if (exactMatch.length > 0 || hasCitySM) return; // SM found — show normal slots
 
-    // ── No SM found — replace step 4 content ──
-    const step4 = document.getElementById('step-4');
-    if (!step4) return;
+    // ── No SM found — show no-SM panel, hide calendar/slots/footer ──
+    const dtGrid = document.getElementById('step4-dt-grid');
+    const footer = document.getElementById('step4-footer');
+    const panel  = document.getElementById('no-sm-panel');
+    const card   = document.getElementById('no-sm-card');
+    const msgEl  = document.getElementById('slot-avail-msg');
 
-    const svcName = svc?.name  || 'this service';
-    const svcSpec = svc?.spec  || svcName;
-    const pin     = CS.pincode || '—';
-    const city    = CS.city ? CS.city.split(',')[0].trim() : null;
+    if (dtGrid) dtGrid.style.display = 'none';
+    if (footer) footer.style.display = 'none';
+    if (panel)  panel.style.display  = 'block';
+    if (msgEl)  msgEl.style.display  = 'none';
 
-    step4.innerHTML = `
+    const pin      = CS.pincode || '—';
+    const cityName = CS.city ? CS.city.split(',')[0].trim() : null;
+
+    if (card) card.innerHTML = `
       <div style="
-        min-height:60vh;
         display:flex;flex-direction:column;
-        align-items:center;justify-content:center;
-        padding:32px 20px;text-align:center;">
+        align-items:center;text-align:center;
+        padding:32px 20px;">
 
         <div style="
           width:72px;height:72px;border-radius:50%;
@@ -1158,37 +1163,41 @@ s2Next.addEventListener('click', () => {
         </div>
 
         <h2 style="
-          font-size:1.2rem;font-weight:800;
+          font-size:1.15rem;font-weight:800;
           color:#1a1a1a;margin:0 0 8px;
           font-family:'Space Grotesk',sans-serif;">
           No Service Professional Available
         </h2>
 
         <p style="
-          font-size:0.82rem;font-weight:600;
+          font-size:0.8rem;font-weight:600;
           color:rgba(255,107,53,0.85);
           text-transform:uppercase;letter-spacing:0.06em;
-          margin:0 0 20px;">
-          ${pin}${city ? '&nbsp;·&nbsp;' + city : ''}
+          margin:0 0 16px;">
+          ${pin}${cityName ? ' &nbsp;·&nbsp; ' + cityName : ''}
         </p>
 
         <p style="
           font-size:0.88rem;color:#374151;
-          line-height:1.8;max-width:380px;
+          line-height:1.8;max-width:400px;
           margin:0 0 24px;">
-          Currently, we have no service professionals available in your provided pincode (<strong>${pin}</strong>) and city (<strong>${city || 'selected city'}</strong>). Whenever a service professional becomes available, we will notify you. Thank you.
+          Currently, we have no service professionals available in your provided pincode
+          (<strong>${pin}</strong>) and city (<strong>${cityName || 'selected city'}</strong>).
+          Whenever a service professional becomes available, we will notify you.
+          Thank you for your patience and understanding.
         </p>
 
-        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;">
-          <button onclick="
-            history.go(-1) || (window.location.href='booking.html');" style="
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
+          <button onclick="goToStep('3','back')" style="
             display:inline-flex;align-items:center;gap:8px;
             background:transparent;
             border:1.5px solid rgba(255,107,53,0.4);
             color:#c2410c;font-weight:600;font-size:0.86rem;
             padding:12px 24px;border-radius:50px;cursor:pointer;
-            font-family:inherit;">
-            ← Go Back
+            font-family:inherit;transition:all 0.2s;"
+            onmouseover="this.style.background='rgba(255,107,53,0.06)'"
+            onmouseout="this.style.background='transparent'">
+            ← Change Pincode
           </button>
           <a href="dashboard.html" style="
             display:inline-flex;align-items:center;gap:8px;
@@ -1203,14 +1212,13 @@ s2Next.addEventListener('click', () => {
           </a>
         </div>
 
-        <p style="margin-top:10px;font-size:0.72rem;color:#9ca3af;
+        <p style="font-size:0.72rem;color:#9ca3af;
           display:flex;align-items:center;gap:5px;">
           <span style="width:6px;height:6px;border-radius:50%;
             background:#16a34a;display:inline-block;
             box-shadow:0 0 5px rgba(22,163,74,0.5);"></span>
           Live availability monitoring is active
         </p>
-
       </div>`;
   })();
 });
