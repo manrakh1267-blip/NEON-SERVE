@@ -1828,7 +1828,10 @@ const NSStore = (() => {
     '560001':'Bengaluru','560008':'Bengaluru','560037':'Bengaluru',
     '600001':'Chennai','700001':'Kolkata',
     '388315':'Anand','388001':'Anand','388120':'Anand','388430':'Anand',
-    '395006':'Surat','395010':'Surat',
+    '395001':'Surat','395002':'Surat','395003':'Surat','395004':'Surat',
+    '395005':'Surat','395006':'Surat','395007':'Surat','395008':'Surat',
+    '395009':'Surat','395010':'Surat',
+    '394101':'Surat','394105':'Surat','394107':'Surat','394110':'Surat','394210':'Surat',
   };
 
   function resolveCityFromPincode(pincode) {
