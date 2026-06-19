@@ -1473,161 +1473,23 @@ const NSStore = (() => {
 
     const logEntry = { smId: smId, smName: order.smName, reason: reason, date: new Date().toISOString(), lastBargain: order.bargainAmount };
 
-    // ── PREFERRED BOOKING: special rejection logic ──
-    // When a preferred SM rejects, try to find a standard replacement.
-    // If no SM available → auto-cancel with a clear customer message.
+    // ── PREFERRED BOOKING: Fallback to Standard ──
     const isPreferred = (order.type || '').toLowerCase().includes('preferred') ||
                         (order.type || '').includes('⭐');
 
     if (isPreferred) {
-      // Notify the preferred SM
       await pushSmNotification(smId,
-        `📋 You have declined the Preferred booking (${orderId}). The system will attempt to reassign it as a Standard booking.`
+        `ℹ️ You have declined the Preferred booking (${orderId}). The system will attempt to reassign it as a Standard booking.`
       ).catch(() => {});
 
-      // Fetch ALL active SMs for smart reassignment
-      const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
-      let allOrds = [];
-      try {
-        const { data: _ordsData } = await supabase.from('orders').select('id,smId,type,status');
-        allOrds = _ordsData || [];
-      } catch(_e) { allOrds = []; }
-
-      const pin      = String(order.pincode || '').trim();
-      const city     = ((order.city || resolveCityFromPincode(order.pincode) || '').split(',')[0]).trim().toLowerCase();
-      const svcName  = (order.service || '').toLowerCase();
-
-      // Helper: spec match
-      const specMatches = (sm) => {
-        if (!sm.spec) return false;
-        const smSpec = sm.spec.trim().toLowerCase();
-        return smSpec === svcName || svcName.includes(smSpec) || smSpec.includes(svcName.split(' ')[0]);
+      const extraUpdates = {
+        type: '✅ Standard',
+        preferred_transfer_note: 'Your preferred service professional rejected this booking. It has been automatically converted to a Standard booking and assigned to another available professional.',
+        preferred_no_sm_pending: false
       };
-
-      // Helper: slot match
-      const slotMatches = (sm) =>
-        !order.time || order.time === '—' ||
-        (Array.isArray(sm.slots) && sm.slots.includes(order.time));
-
-      // Helper: city match via pincs_with_city
-      const cityMatches = (sm) => {
-        const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
-        return pwc.some(e => {
-          const c = (typeof e === 'object' ? (e.city || '') : String(e || ''));
-          const sc = c.split(',')[0].trim().toLowerCase();
-          return sc && (sc.includes(city) || city.includes(sc));
-        });
-      };
-
-      const rejectionLog = order.rejectionLog || [];
-      rejectionLog.push(logEntry);
-
-      // ── STEP 1: Pincode-level smart assignment (exclude rejecting SM) ──
-      const pincodePool = (activeSMs || []).filter(sm => {
-        if (sm.is_online === false) return false;
-        if (sm.status !== 'active') return false;
-        if (sm.id === smId) return false;           // exclude rejector
-        if (!specMatches(sm)) return false;
-        const smPins = Array.isArray(sm.pincs) ? sm.pincs.map(String) : [];
-        if (!smPins.includes(pin)) return false;
-        return slotMatches(sm);
-      });
-
-      if (pincodePool.length > 0) {
-        // 5-tier smart ranking
-        const smStats = {};
-        pincodePool.forEach(sm => {
-          const smOrds = (allOrds || []).filter(o => o.smId === sm.id);
-          smStats[sm.id] = {
-            stdActive: smOrds.filter(o => (o.type||'').includes('Standard') && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
-            completed: smOrds.filter(o => o.status === 'completed').length,
-            ipActive:  smOrds.filter(o => ((o.type||'').includes('Instant') || (o.type||'').includes('Priority')) && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
-          };
-        });
-        const eligible = pincodePool.filter(sm => (smStats[sm.id]?.stdActive || 0) < 2);
-        const ranked = (eligible.length > 0 ? eligible : pincodePool).sort((a, b) => {
-          const ca = smStats[a.id]?.completed || 0, cb = smStats[b.id]?.completed || 0;
-          if (ca !== cb) return ca - cb;
-          const ia = smStats[a.id]?.ipActive || 0, ib = smStats[b.id]?.ipActive || 0;
-          if (ia !== ib) return ia - ib;
-          return (b.rating || 0) - (a.rating || 0);
-        });
-        const newSm = ranked[0];
-        await updateOrderStatus(orderId, {
-          rejectionLog,
-          smId:       newSm.id,
-          smName:     newSm.name,
-          status:     'assigned',
-          type:       '✅ Standard',
-          assignedAt: new Date().toISOString(),
-          estimate:   null,
-          bargainAmount:   null,
-          counterBargain:  null,
-          preferred_transfer_note:
-            'Your preferred service professional rejected this booking. It has been automatically converted to a Standard booking and assigned to another available professional.',
-          preferred_no_sm_pending: false,
-        });
-        await pushSmNotification(newSm.id,
-          `🔔 New Standard job assigned to you (${orderId}). Originally a Preferred booking — please accept promptly.`
-        ).catch(() => {});
-        return { transferred: true, newSmId: newSm.id, newSmName: newSm.name };
-      }
-
-      // ── STEP 2: City Broadcast — no pincode match ─────────────────────
-      const cityPool = (activeSMs || []).filter(sm => {
-        if (sm.is_online === false) return false;
-        if (sm.status !== 'active') return false;
-        if (sm.id === smId) return false;           // exclude rejector
-        if (!specMatches(sm)) return false;
-        if (!city) return false;
-        return cityMatches(sm);
-      });
-
-      if (cityPool.length > 0) {
-        const citySmIds = cityPool.map(sm => sm.id);
-        await updateOrderStatus(orderId, {
-          rejectionLog,
-          smId:    null,
-          smName:  'City Broadcast',
-          status:  'city_broadcast',
-          type:    '✅ Standard',
-          assignedAt: null,
-          estimate: null,
-          bargainAmount:   null,
-          counterBargain:  null,
-          preferred_transfer_note:
-            'Your preferred service professional rejected this booking. We have converted it to a Standard booking and broadcast it to all available professionals in your city. The first one to accept will be assigned to you.',
-          preferred_no_sm_pending: false,
-          city_broadcast: { smIds: citySmIds, broadcastAt: new Date().toISOString() },
-        });
-        await Promise.all(cityPool.map(sm =>
-          pushSmNotification(sm.id,
-            `📢 City Broadcast: Standard job available in your city (${orderId} — ${order.service}). First to accept gets it!`
-          ).catch(() => {})
-        ));
-        return { city_broadcast: true, citySmCount: cityPool.length };
-      }
-
-      // ── STEP 3: No SM anywhere in city → auto-cancel ─────────────────
-      await updateOrderStatus(orderId, {
-        rejectionLog,
-        smId:    null,
-        smName:  'Cancelled',
-        status:  'cancelled',
-        type:    '✅ Standard',
-        assignedAt: null,
-        estimate: null,
-        bargainAmount:   null,
-        counterBargain:  null,
-        preferred_transfer_note: null,
-        preferred_no_sm_pending: false,
-        cancellation_reason:
-          'Your preferred service professional rejected this booking. We converted it to a Standard booking, but unfortunately there are no service professionals available in your city for this category at this time. Your booking has been auto-cancelled. We are sorry for the inconvenience and thank you for your patience.',
-      });
-      await pushSmNotification(smId,
-        `ℹ️ Booking ${orderId} — no professionals found in the city. Booking auto-cancelled.`
-      ).catch(() => {});
-      return { cancelled: true };
+      
+      order.type = '✅ Standard';
+      return await findNextStandardCandidateOrBroadcast(order, smId, order.smName, reason || 'Preferred SM declined', extraUpdates);
     }
 
     // ── CITY BROADCAST: SM declining a city_broadcast order ──
@@ -1646,13 +1508,17 @@ const NSStore = (() => {
 
       if (allRejected) {
         // Auto-cancel — every SM in city rejected
+        const wasPreferred = !!order.preferred_transfer_note;
+        const cancellation_reason = wasPreferred 
+          ? 'your preferred service proffesional was rejct your booking because of some reason so we started city broadcast but all service provider are busy so your booking is auto cancelled , sorry for inconvience'
+          : 'All service professionals are busy, therefore your request is being auto-cancelled. Sorry for the inconvenience.';
+
         await updateOrderStatus(orderId, {
           status: 'cancelled',
           smId: null,
           smName: 'Cancelled',
           city_broadcast: updatedCb,
-          cancellation_reason:
-            'All service professionals are busy, therefore your request is being auto-cancelled. Sorry for the inconvenience.',
+          cancellation_reason,
         });
         return { cancelled: true, reason: 'all_rejected' };
       }
@@ -1716,6 +1582,10 @@ const NSStore = (() => {
     // Only act on orders stuck in 'assigned' state (not yet accepted)
     if (order.status !== 'assigned') return false;
 
+    // NO TIMER FOR PREFERRED: They have unlimited time. Only manual rejection triggers transfer.
+    const isPreferred = (order.type || '').toLowerCase().includes('preferred') || (order.type || '').includes('⭐');
+    if (isPreferred) return false;
+
     // Check: 10-minute window must have elapsed since assignedAt
     if (order.assignedAt) {
       const elapsed = Date.now() - new Date(order.assignedAt).getTime();
@@ -1778,7 +1648,7 @@ const NSStore = (() => {
   }
 
   // ── UNIFIED STANDARD REASSIGNMENT (3-Strike + 5-Tier Sort) ──
-  async function findNextStandardCandidateOrBroadcast(order, currentSmId, currentSmName, failReason) {
+  async function findNextStandardCandidateOrBroadcast(order, currentSmId, currentSmName, failReason, extraUpdates = {}) {
     const rejectionLog = Array.isArray(order.rejectionLog) ? [...order.rejectionLog] : [];
     
     // Add the failing SM to rejection log
@@ -1789,9 +1659,13 @@ const NSStore = (() => {
       date: new Date().toISOString()
     });
 
-    // 3-STRIKE RULE: If we hit 3 failed attempts (manual rejects or timeouts), trigger City Broadcast
-    if (rejectionLog.length >= 3) {
-      await updateOrderStatus(order.id, { rejectionLog, status: 'pending', smId: null, smName: 'Pending' });
+    // Limit is 3 for standard, 4 if it started as preferred (1 pref + 3 std)
+    const hasPrefNote = !!order.preferred_transfer_note || !!extraUpdates.preferred_transfer_note;
+    const maxAttempts = hasPrefNote ? 4 : 3;
+
+    // 3-STRIKE RULE: If we hit the failed attempt limit, trigger City Broadcast
+    if (rejectionLog.length >= maxAttempts) {
+      await updateOrderStatus(order.id, { ...extraUpdates, rejectionLog, status: 'pending', smId: null, smName: 'Pending' });
       await triggerCityBroadcast(order.id, null, order.pincode);
       return { updated: true, broadcast: true };
     }
@@ -1831,7 +1705,7 @@ const NSStore = (() => {
 
     if (pool.length === 0) {
       // No more eligible local SMs — immediately trigger City Broadcast
-      await updateOrderStatus(order.id, { rejectionLog, status: 'pending', smId: null, smName: 'Pending' });
+      await updateOrderStatus(order.id, { ...extraUpdates, rejectionLog, status: 'pending', smId: null, smName: 'Pending' });
       await triggerCityBroadcast(order.id, null, order.pincode);
       return { updated: true, broadcast: true };
     }
@@ -1863,6 +1737,7 @@ const NSStore = (() => {
     const nextSM = sorted[0];
 
     await updateOrderStatus(order.id, {
+      ...extraUpdates,
       rejectionLog,
       smId: nextSM.id,
       smName: nextSM.name,
