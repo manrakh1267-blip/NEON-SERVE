@@ -712,21 +712,22 @@ function openBookingDetail(id) {
 
   // Override label/msg for preferred-rejection auto-cancels
   const prefCancelNote = b.cancellation_reason || b.cancellationReason;
-  const isPreferredAutoCancelled = b.status === 'cancelled' && !!prefCancelNote;
+  const prefNoSmPending   = b.preferred_no_sm_pending || b.preferredNoSmPending;
+  // Only show "Auto Cancelled" when booking was cancelled because NO SM was available in city
+  const isPreferredAutoCancelled = b.status === 'cancelled' && !!prefCancelNote && !!prefNoSmPending;
 
   pill.textContent = isPreferredAutoCancelled ? 'Auto Cancelled' : st.label;
   pill.style.background   = st.color + '22';
   pill.style.color        = st.color;
   pill.style.borderColor  = st.color + '55';
   document.getElementById('bd-status-msg').textContent = isPreferredAutoCancelled
-    ? 'Your preferred professional rejected this booking — see details below.'
+    ? 'Your preferred professional rejected this booking. We converted it to a Standard booking, but unfortunately there are no service professionals available in your city for this category at this time. Your booking has been auto-cancelled. We are sorry for the inconvenience.'
     : st.msg;
 
   // ── Preferred rejection/transfer/cancel notice ──
   const prefNoteEl = document.getElementById('bd-preferred-note');
   if (prefNoteEl) prefNoteEl.remove(); // remove stale one
   const prefTransferNote  = b.preferred_transfer_note || b.preferredTransferNote;
-  const prefNoSmPending   = b.preferred_no_sm_pending || b.preferredNoSmPending;
   const isCityBroadcast   = b.status === 'city_broadcast' && !!prefTransferNote;
   const isAutoCancelled   = isPreferredAutoCancelled;
   const isTransferred     = !!prefTransferNote && !prefCancelNote && !isCityBroadcast;
@@ -734,22 +735,21 @@ function openBookingDetail(id) {
   if (isOrigPref) {
     const noteDiv = document.createElement('div');
     noteDiv.id = 'bd-preferred-note';
+    noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
+      word-break:break-word;overflow-wrap:break-word;overflow:hidden;`;
     if (isCityBroadcast) {
       // Cyan: broadcasting to city SMs
-      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;word-break:break-word;overflow-wrap:break-word;overflow:hidden;
-        background:rgba(0,245,255,.06);border:1.5px solid rgba(0,245,255,.3);color:var(--cyan);`;
+      noteDiv.style.cssText += `background:rgba(0,245,255,.06);border:1.5px solid rgba(0,245,255,.3);color:var(--cyan);`;
       noteDiv.innerHTML = `<strong>📢 Broadcast to City Professionals</strong><br>
         <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefTransferNote}</span>`;
     } else if (isAutoCancelled) {
       // Red: auto-cancelled after preferred rejection, no SM in city
-      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;word-break:break-word;overflow-wrap:break-word;overflow:hidden;
-        background:rgba(220,38,38,.07);border:1.5px solid rgba(220,38,38,.3);color:#dc2626;`;
+      noteDiv.style.cssText += `background:rgba(220,38,38,.07);border:1.5px solid rgba(220,38,38,.3);color:#dc2626;`;
       noteDiv.innerHTML = `<strong>⚠️ Why was this booking cancelled?</strong><br>
         <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefCancelNote}</span>`;
     } else if (isTransferred) {
       // Amber: transferred to new SM
-      noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;word-break:break-word;overflow-wrap:break-word;overflow:hidden;
-        background:rgba(255,179,71,.07);border:1.5px solid rgba(255,179,71,.3);color:#d97706;`;
+      noteDiv.style.cssText += `background:rgba(255,179,71,.07);border:1.5px solid rgba(255,179,71,.3);color:#d97706;`;
       noteDiv.innerHTML = `<strong>🔄 Transferred to Standard</strong><br>
         <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefTransferNote}</span>`;
     }
@@ -2164,8 +2164,8 @@ document.getElementById('export-data-btn')?.addEventListener('click', () => {
 function capitalise(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
 
 function statusLabel(s, b) {
-  // If booking passed and it's a preferred-rejection auto-cancel, override
-  if (b && s === 'cancelled' && (b.cancellation_reason || b.cancellationReason)) {
+  // Only show "Auto Cancelled" when booking was cancelled because NO SM was available in city
+  if (b && s === 'cancelled' && (b.cancellation_reason || b.cancellationReason) && (b.preferred_no_sm_pending || b.preferredNoSmPending)) {
     return 'Auto Cancelled';
   }
   const map = {
