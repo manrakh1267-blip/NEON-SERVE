@@ -55,32 +55,32 @@
 }
 
 [data-theme="light"] {
-  --primary: #f59e0b;
-  --primary-dark: #d97706;
-  --primary-light: #fbbf24;
-  --primary-bg: #fffbeb;
-  --bg-main: #F5F0E8;
-  --bg-section-alt: #EDE8DF;
-  --bg-card: #ffffff;
-  --border-color: rgba(15, 23, 42, 0.1);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --shadow-card: 0 1px 6px rgba(15, 23, 42, 0.06);
+  --primary: #FF6B35;
+  --primary-dark: #E85520;
+  --primary-light: #FF8C5A;
+  --primary-bg: #FFF5EF;
+  --bg-main: #FFF8F3;
+  --bg-section-alt: #FDEEE5;
+  --bg-card: #FFFBF8;
+  --border-color: #F0E4DA;
+  --text-primary: #1A1A1A;
+  --text-secondary: #5C5148;
+  --shadow-card: 0 1px 6px rgba(255,107,53,0.06);
 
-  --cyan: #0369a1;
+  --cyan: #FF6B35;
   --green: #16a34a;
   --purple: #4f46e5;
-  --amber: #f59e0b;
+  --amber: #d97706;
   --red: #dc2626;
   --bg-base: var(--bg-main);
   --bg-surface: var(--bg-section-alt);
   --border: var(--border-color);
-  --border-acc: rgba(3, 105, 161, 0.2);
+  --border-acc: rgba(255,107,53,0.25);
   --text-pri: var(--text-primary);
   --text-sec: var(--text-secondary);
-  --text-muted: #94a3b8;
-  --grad-pri: linear-gradient(135deg, #0369a1, #4f46e5);
-  --glow-btn: 0 4px 14px rgba(3, 105, 161, 0.15);
+  --text-muted: #8A8378;
+  --grad-pri: linear-gradient(135deg, #FF6B35, #FF8C5A);
+  --glow-btn: 0 4px 14px rgba(255,107,53,0.20);
 }
 
 /* Light mode legibility overrides */
@@ -100,15 +100,16 @@
 [data-theme="light"] .glass-card,
 [data-theme="light"] .chat-contacts,
 [data-theme="light"] .chat-main {
-  border: 1px solid rgba(15, 23, 42, 0.1) !important;
-  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.06) !important;
+  background: #FFFBF8 !important;
+  border: 1px solid #F0E4DA !important;
+  box-shadow: 0 1px 6px rgba(255,107,53,0.06) !important;
   border-radius: 12px !important;
 }
 
 [data-theme="light"] .booking-item,
 [data-theme="light"] .booking-item-compact,
 [data-theme="light"] .quick-book-btn {
-  background: #ffffff !important;
+  background: #FFFBF8 !important;
 }
 
 [data-theme="light"] .table-wrap {
@@ -129,8 +130,8 @@
 [data-theme="light"] .booking-item-compact:hover,
 [data-theme="light"] .quick-book-btn:hover,
 [data-theme="light"] .stat-card:hover {
-  border-color: #0369a1 !important;
-  box-shadow: 0 4px 12px rgba(3, 105, 161, 0.12) !important;
+  border-color: #E8D4C4 !important;
+  box-shadow: 0 4px 14px rgba(255,107,53,0.12) !important;
 }
 
 /* ── Light mode: text readability fixes for dashboard ── */
@@ -177,59 +178,60 @@
 }
 
 [data-theme="light"] .bookings-table th {
-  background: #EDE8DF !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
+  background: #FFF0E8 !important;
+  border-bottom: 1px solid #F0E4DA !important;
 }
 
 /* Sidebar nav text */
 [data-theme="light"] .dash-sidebar .nav-item,
 [data-theme="light"] .dash-sidebar .nav-label {
-  color: #475569 !important;
+  color: #5C5148 !important;
 }
 
 [data-theme="light"] .dash-sidebar .nav-item.active,
 [data-theme="light"] .dash-sidebar .nav-item:hover {
-  color: #0369a1 !important;
+  color: #FF6B35 !important;
+  background: #FFF0E8 !important;
 }
 
 /* Quick-book labels */
 [data-theme="light"] .quick-book-btn span,
 [data-theme="light"] .quick-book-btn p {
-  color: #0f172a !important;
+  color: #1A1A1A !important;
 }
 
 /* ── Light mode: booking table rows (fix dark background leak) ── */
 [data-theme="light"] .bookings-table tbody tr {
-  background: #ffffff !important;
+  background: #FFFBF8 !important;
 }
 @media (hover: hover) {
   [data-theme="light"] .bookings-table tbody tr:hover {
-    background: #EDE8DF !important;
+    background: #FFF0E8 !important;
   }
 }
 [data-theme="light"] .bookings-table td {
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
-  color: #0f172a !important;
+  border-bottom: 1px solid #F0E4DA !important;
+  color: #1A1A1A !important;
 }
 
 /* ── Light mode: filter tabs ── */
 [data-theme="light"] .filter-tab {
-  background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.12) !important;
-  color: #475569 !important;
+  background: #FFFBF8 !important;
+  border: 1px solid #F0E4DA !important;
+  color: #5C5148 !important;
 }
 [data-theme="light"] .filter-tab.active {
-  background: rgba(255, 107, 53, 0.08) !important;
+  background: rgba(255,107,53,0.08) !important;
   border-color: #FF6B35 !important;
   color: #FF6B35 !important;
 }
 [data-theme="light"] .filter-count {
-  background: rgba(255, 107, 53, 0.1) !important;
+  background: rgba(255,107,53,0.10) !important;
   color: #FF6B35 !important;
 }
-/* count badge inside active tab: light orange bg, orange text */
+/* count badge inside active tab */
 [data-theme="light"] .filter-tab.active .filter-count {
-  background: rgba(255, 107, 53, 0.15) !important;
+  background: rgba(255,107,53,0.15) !important;
   color: #FF6B35 !important;
 }
 
@@ -252,32 +254,32 @@
 
 /* ── Light mode: stat trend badges ── */
 [data-theme="light"] .stat-trend {
-  color: #475569 !important;
-  background: #EDE8DF !important;
+  color: #5C5148 !important;
+  background: #FFF0E8 !important;
 }
 [data-theme="light"] .stat-card-trend {
-  color: #475569 !important;
-  background: #EDE8DF !important;
+  color: #5C5148 !important;
+  background: #FFF0E8 !important;
 }
 [data-theme="light"] .stat-card-trend.up {
   color: #16a34a !important;
-  background: rgba(22, 163, 74, 0.08) !important;
+  background: rgba(22,163,74,0.08) !important;
 }
 [data-theme="light"] .stat-card-trend.neutral {
   color: #92400e !important;
-  background: rgba(251, 191, 36, 0.12) !important;
+  background: rgba(251,191,36,0.10) !important;
 }
 
 /* ── Light mode: booking detail modal ── */
 [data-theme="light"] .bd-modal {
-  background: #ffffff !important;
+  background: #FFFBF8 !important;
 }
 [data-theme="light"] .bd-header,
 [data-theme="light"] .bd-body {
-  background: #ffffff !important;
+  background: #FFFBF8 !important;
 }
 [data-theme="light"] .bd-detail-row {
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+  border-bottom: 1px solid #F0E4DA !important;
 }
 [data-theme="light"] .bd-detail-label {
   color: #64748b !important;
@@ -373,23 +375,61 @@
   color: #1e293b !important;
 }
 
-/* ── Light mode: stat card icons — Total Bookings = blue, Completed = green ── */
+/* ── Light mode: stat card icons — warmer/muted variants ── */
 [data-theme="light"] .stat-card-icon.cyan {
-  background: rgba(59, 130, 246, 0.12) !important;
-  color: #3b82f6 !important;
+  background: rgba(255,107,53,0.10) !important;
+  color: #FF6B35 !important;
 }
 [data-theme="light"] .stat-card-icon.green {
-  background: rgba(34, 197, 94, 0.12) !important;
+  background: rgba(34,197,94,0.10) !important;
   color: #16a34a !important;
 }
 
-/* ── Light mode: stat-card-num — solid black, no gradient clip ── */
+/* ── Light mode: stat-card-num — solid dark, no gradient clip ── */
 [data-theme="light"] .stat-card-num {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  -webkit-text-fill-color: #0f172a !important;
-  color: #0f172a !important;
+  -webkit-text-fill-color: #1A1A1A !important;
+  color: #1A1A1A !important;
+}
+
+/* ── Light mode: sidebar active nav item ── */
+[data-theme="light"] .nav-item.active {
+  background: #FFF0E8 !important;
+  color: #FF6B35 !important;
+}
+[data-theme="light"] .nav-item.active svg {
+  filter: drop-shadow(0 0 5px rgba(255,107,53,0.4)) !important;
+}
+
+/* ── Light mode: logout button — warm muted ── */
+[data-theme="light"] .sidebar-logout-btn {
+  background: #FBE5DD !important;
+  border-color: #F0D0C4 !important;
+  color: #D6573D !important;
+}
+[data-theme="light"] .sidebar-logout-btn:hover {
+  background: #F5D0C3 !important;
+}
+
+/* ── Light mode: Quick Book icon squares — warm tint ── */
+[data-theme="light"] .qb-icon {
+  background: #FFF5EF !important;
+  border: 1px solid #F0E4DA !important;
+}
+
+/* ── Light mode: body + sidebar + main background ── */
+[data-theme="light"] body {
+  background: linear-gradient(135deg, #FFF8F3 0%, #FDEEE5 100%) !important;
+  background-attachment: fixed !important;
+}
+[data-theme="light"] .dash-sidebar {
+  background: #FFF8F3 !important;
+  border-right: 1px solid #F0E4DA !important;
+}
+[data-theme="light"] .dash-main {
+  background: #FDEEE5 !important;
 }
 
 
