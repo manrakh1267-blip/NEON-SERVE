@@ -1630,12 +1630,49 @@ const NSStore = (() => {
       return { cancelled: true };
     }
 
-    // ── STANDARD / INSTANT: existing random reassignment ──
+    // ── CITY BROADCAST: SM declining a city_broadcast order ──
+    if (order.status === 'city_broadcast') {
+      const cb = order.city_broadcast || {};
+      const rejectedSmIds = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds] : [];
+      const notifiedSMs   = Array.isArray(cb.notifiedSMs)   ? [...cb.notifiedSMs]   : [];
+      // Add to rejected list (no duplicates)
+      if (!rejectedSmIds.includes(smId)) rejectedSmIds.push(smId);
+      // Remove their estimate if they had one
+      const estimates = (Array.isArray(cb.estimates) ? cb.estimates : []).filter(e => e.smId !== smId);
+      const updatedCb = { ...cb, rejectedSmIds, estimates };
+
+      // Check if ALL notified SMs have now rejected
+      const allRejected = notifiedSMs.length > 0 && notifiedSMs.every(id => rejectedSmIds.includes(id));
+
+      if (allRejected) {
+        // Auto-cancel — every SM in city rejected
+        await updateOrderStatus(orderId, {
+          status: 'cancelled',
+          smId: null,
+          smName: 'Cancelled',
+          city_broadcast: updatedCb,
+          cancellation_reason:
+            'Your booking was auto-cancelled. All service professionals in your area were busy, so we broadcast your request to all available professionals in your city. Unfortunately, all of them declined your request. We are sorry for the inconvenience.',
+        });
+        return { cancelled: true, reason: 'all_rejected' };
+      }
+
+      // Still some SMs remaining — just update the broadcast JSONB
+      await supabase.from('orders').update({ city_broadcast: updatedCb }).eq('id', orderId);
+      return { updated: true, remainingSMs: notifiedSMs.length - rejectedSmIds.length };
+    }
+
+    // ── STANDARD: 3-strike rule + 5-Tier sort + City Broadcast ──
+    if ((order.type || '').includes('Standard')) {
+      return await findNextStandardCandidateOrBroadcast(order, smId, order.smName, logEntry.reason);
+    }
+
+    // ── INSTANT: existing random reassignment ──
     const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
 
-    const candidates = (activeSMs || []).filter(s => 
+    const candidates = (activeSMs || []).filter(s =>
       s.is_online !== false &&
-      s.spec === order.service && 
+      s.spec === order.service &&
       (s.pincs.includes(order.pincode) || s.pincs.length === 0) &&
       (s.slots.includes(order.time) || order.time === '—' || s.slots.length === 0) &&
       (order.service === 'Relocation' && order.vehicleType ? s.vehicle === order.vehicleType : true) &&
@@ -1656,295 +1693,193 @@ const NSStore = (() => {
     const rejectionLog = order.rejectionLog || [];
     rejectionLog.push(logEntry);
 
-    
-
     return updateOrderStatus(orderId, {
-
       rejectionLog,
-
       smId: newSmId,
-
       smName: newSmName,
-
       status: newStatus,
-
       assignedAt: newSmId ? new Date().toISOString() : null,
-
       estimate: null,
-
       bargainAmount: null,
-
-      counterBargain: null
-
+      counterBargain: null,
     });
 
   }
 
-
-
   // ── SMART CASCADING AUTO-REASSIGNMENT ENGINE ──
-
   // Called when a serviceman doesn't accept within 10 minutes.
-
-  // Picks the next serviceman from the sorted Tier 1-5 queue.
-
-  // If all decline → wraps back to #1 (first top-ranked) so job is never lost.
-
+  // For Standard bookings, uses the 3-strike rule + 5-Tier sort.
   async function autoReassignExpiredOrder(orderId) {
-
     const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
-
     if (!order) return false;
 
-
-
     // Only act on orders stuck in 'assigned' state (not yet accepted)
-
     if (order.status !== 'assigned') return false;
 
-
-
     // Check: 10-minute window must have elapsed since assignedAt
-
     if (order.assignedAt) {
-
       const elapsed = Date.now() - new Date(order.assignedAt).getTime();
-
       if (elapsed < 10 * 60 * 1000) return false; // not expired yet
-
     }
 
-
-
-    // ── Build / retrieve the ranked reassignment queue ──
-
-    let queue = Array.isArray(order.reassignQueue) ? order.reassignQueue : [];
-
-    let queueIndex = typeof order.reassignIndex === 'number' ? order.reassignIndex : 0;
-
-
-
-    if (queue.length === 0) {
-
-      // First timeout — build the queue using Tier 1-5 logic
-
-      const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
-
-      const { data: allOrds }   = await supabase.from('orders').select('*');
-
-      const svcName = (order.service || '').replace(/^[^\w]+/, '').trim();
-
-
-
-      // Tier 1: spec + pincode + timeslot match
-
-      
-      const pool = (activeSMs || []).filter(s =>
-        s.is_online !== false &&
-        (s.spec && (svcName.toLowerCase().includes(s.spec.toLowerCase()) ||
-                    s.spec.toLowerCase().includes(svcName.toLowerCase().split(' ')[0]))) &&
-        s.pincs && s.pincs.includes(order.pincode) &&
-        s.slots && s.slots.includes(order.time) &&
-        (order.service === 'Relocation' && order.vehicleType ? s.vehicle === order.vehicleType : true)
-      );
-
-
-
-
-      // Build per-SM stats
-
-      const smStats = {};
-
-      pool.forEach(s => {
-
-        const smOrds = (allOrds || []).filter(o => o.smId === s.id);
-
-        smStats[s.id] = {
-
-          completed:  smOrds.filter(o => o.status === 'completed').length,
-
-          stdActive:  smOrds.filter(o => (o.type||'').includes('Standard') && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
-
-          ipActive:   smOrds.filter(o => ((o.type||'').includes('Instant') || (o.type||'').includes('Priority')) && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
-
-        };
-
-      });
-
-
-
-      // Tier 2-5 sort: load limit → highest rating → fewest IP → fewest completed
-
-      const sorted = [...pool]
-
-        .filter(s => (smStats[s.id]?.stdActive || 0) < 2) // Tier 2: load limit
-
-        .sort((a, b) => {
-
-          const ra = a.rating || 0, rb = b.rating || 0;
-
-          if (ra !== rb) return rb - ra;                    // Tier 3: highest rating (swapped from Tier 5)
-
-          const ia = smStats[a.id]?.ipActive  || 0, ib = smStats[b.id]?.ipActive  || 0;
-
-          if (ia !== ib) return ia - ib;                    // Tier 4: fewest IP jobs
-
-          const ca = smStats[a.id]?.completed || 0, cb = smStats[b.id]?.completed || 0;
-
-          return ca - cb;                                   // Tier 5: fewest completed (swapped from Tier 3)
-
-        });
-
-
-
-      queue = sorted.map(s => s.id);
-
-      queueIndex = 0;
-
-
-
-      // Make sure the current assigned SM is at position 0 (already tried)
-
-      // Move current SM to front so next iteration goes to index 1
-
-      if (order.smId && queue[0] !== order.smId) {
-
-        queue = queue.filter(id => id !== order.smId);
-
-        queue.unshift(order.smId);
-
-      }
-
+    const smId = order.smId;
+    if (smId) {
+      await pushSmNotification(smId, `⏰ Job (${orderId}) not accepted within 10 min — transferred to next professional.`).catch(() => {});
     }
 
-
-
-    // ── Restore cycle count ──
-
-    let cycle = typeof order.reassignCycle === 'number' ? order.reassignCycle : 0;
-
-
-
-    // The current SM at queueIndex has timed out — move to next (INFINITE LOOP)
-
-    let nextIndex  = queueIndex + 1;
-
-    let nextSmId   = null;
-
-    let nextSmName = 'Pending';
-
-    let wrapAround = false;
-
-
-
-    if (nextIndex >= queue.length) {
-
-      // All SMs tried in this round — wrap back to #1 and keep going
-
-      nextIndex  = 0;
-
-      wrapAround = true;
-
-      cycle++;   // Track how many full rounds have completed
-
+    // If it's Standard, route to the unified reassignment logic
+    if ((order.type || '').includes('Standard')) {
+      await findNextStandardCandidateOrBroadcast(order, smId, order.smName, 'System Auto-Timeout: 10-minute acceptance window expired.');
+      return true;
     }
 
+    // ── Fallback for Instant/Priority (Simple random reassignment) ──
+    let newSmId = '';
+    let newSmName = 'Pending';
+    let newStatus = 'pending';
 
+    const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    const pastRejectors = (order.rejectionLog || []).map(r => r.smId);
+    if (smId) pastRejectors.push(smId);
 
-    nextSmId = queue[nextIndex];
+    const candidates = (activeSMs || []).filter(s =>
+      s.is_online !== false &&
+      s.spec === order.service &&
+      (s.pincs.includes(order.pincode) || s.pincs.length === 0) &&
+      (s.slots.includes(order.time) || order.time === '—' || s.slots.length === 0) &&
+      (order.service === 'Relocation' && order.vehicleType ? s.vehicle === order.vehicleType : true) &&
+      !pastRejectors.includes(s.id)
+    );
 
-
-
-    // Fetch SM details
-
-    if (nextSmId) {
-
-      const { data: smData } = await supabase.from('servicemen').select('name').eq('id', nextSmId).single();
-
-      if (smData) nextSmName = smData.name;
-
+    if (candidates.length > 0) {
+      const nextSM = candidates[Math.floor(Math.random() * candidates.length)];
+      newSmId = nextSM.id;
+      newSmName = nextSM.name;
+      newStatus = 'assigned';
     }
 
-
-
-    // Notify the previous SM that the job was taken away
-
-    if (order.smId) {
-
-      await pushSmNotification(order.smId,
-
-        `⏰ Job (${orderId}) not accepted within 10 min — transferred to next serviceman.`
-
-      );
-
-    }
-
-
-
-    // Log the skip with cycle + position info
-
-    const rejectionLog = Array.isArray(order.rejectionLog) ? order.rejectionLog : [];
-
-    const position     = queueIndex + 1;
-
-    const totalInQueue = queue.length;
-
-    rejectionLog.push({
-
-      smId:   order.smId,
-
-      smName: order.smName,
-
-      reason: wrapAround
-
-        ? `System Auto-Timeout: All servicemen in queue timed out. Restarting assignment (Cycle ${cycle}).`
-
-        : `System Auto-Timeout: 10-minute acceptance window expired (Queue position ${position}/${totalInQueue}).`,
-
-      date: new Date().toISOString(),
-
-    });
-
-
+    const rejectionLog = Array.isArray(order.rejectionLog) ? [...order.rejectionLog] : [];
+    rejectionLog.push({ smId, smName: order.smName, reason: 'System Auto-Timeout: 10-minute acceptance window expired.', date: new Date().toISOString() });
 
     await updateOrderStatus(orderId, {
-
-      smId:          nextSmId   || null,
-
-      smName:        nextSmName,
-
-      status:        nextSmId ? 'assigned' : 'pending',
-
-      assignedAt:    nextSmId ? new Date().toISOString() : null,
-
-      reassignQueue: queue,
-
-      reassignIndex: nextIndex,
-
-      reassignCycle: cycle,
-
       rejectionLog,
+      smId: newSmId,
+      smName: newSmName,
+      status: newStatus,
+      assignedAt: newSmId ? new Date().toISOString() : null,
+      estimate: null,
+      bargainAmount: null,
+      counterBargain: null,
+      reassignQueue: null,
+      reassignIndex: null,
+      reassignCycle: null,
+    });
+    return true;
+  }
 
+  // ── UNIFIED STANDARD REASSIGNMENT (3-Strike + 5-Tier Sort) ──
+  async function findNextStandardCandidateOrBroadcast(order, currentSmId, currentSmName, failReason) {
+    const rejectionLog = Array.isArray(order.rejectionLog) ? [...order.rejectionLog] : [];
+    
+    // Add the failing SM to rejection log
+    rejectionLog.push({
+      smId: currentSmId,
+      smName: currentSmName,
+      reason: failReason,
+      date: new Date().toISOString()
     });
 
-
-
-    // Notify the newly assigned SM
-
-    if (nextSmId) {
-
-      await pushSmNotification(nextSmId,
-
-        `🔔 New Standard job assigned to you! Order ${orderId}. You have 10 minutes to accept before it is transferred.`
-
-      );
-
+    // 3-STRIKE RULE: If we hit 3 failed attempts (manual rejects or timeouts), trigger City Broadcast
+    if (rejectionLog.length >= 3) {
+      await updateOrderStatus(order.id, { rejectionLog, status: 'pending', smId: null, smName: 'Pending' });
+      await triggerCityBroadcast(order.id, null, order.pincode);
+      return { updated: true, broadcast: true };
     }
 
+    const pastRejectors = rejectionLog.map(r => r.smId);
+    const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    const { data: allOrds } = await supabase.from('orders').select('id,smId,type,status');
 
+    const svcName = (order.service || '').replace(/^[^\w]+/, '').trim().toLowerCase();
 
-    return true;
+    // Build stats and eligible pool
+    const pool = [];
+    const smStats = {};
 
+    for (const sm of (activeSMs || [])) {
+      if (sm.is_online === false || sm.status !== 'active') continue;
+      if (pastRejectors.includes(sm.id)) continue;
+      
+      const smSpec = (sm.spec || '').trim().toLowerCase();
+      if (!smSpec || (smSpec !== svcName && !smSpec.includes(svcName.split(' ')[0]) && !svcName.includes(smSpec))) continue;
+
+      if (sm.pincs && sm.pincs.length > 0 && !sm.pincs.includes(order.pincode)) continue;
+      if (sm.slots && sm.slots.length > 0 && order.time !== '—' && !sm.slots.includes(order.time)) continue;
+      if (order.service === 'Relocation' && order.vehicleType && sm.vehicle !== order.vehicleType) continue;
+
+      const smOrds = (allOrds || []).filter(o => o.smId === sm.id);
+      const stdActive = smOrds.filter(o => (o.type || '').includes('Standard') && ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)).length;
+      
+      if (stdActive > 2) continue; // Must be <= 2 active Standard jobs
+
+      const stdCompletedCount = smOrds.filter(o => o.status === 'completed' && (o.type || '').includes('Standard')).length;
+      const totalCompletedCount = smOrds.filter(o => o.status === 'completed').length;
+
+      smStats[sm.id] = { stdActive, stdCompletedCount, totalCompletedCount };
+      pool.push(sm);
+    }
+
+    if (pool.length === 0) {
+      // No more eligible local SMs — immediately trigger City Broadcast
+      await updateOrderStatus(order.id, { rejectionLog, status: 'pending', smId: null, smName: 'Pending' });
+      await triggerCityBroadcast(order.id, null, order.pincode);
+      return { updated: true, broadcast: true };
+    }
+
+    // 5-Tier Rule Sort
+    const shuffled = pool.sort(() => Math.random() - 0.5);
+    const sorted = shuffled.sort((a, b) => {
+      const statsA = smStats[a.id];
+      const statsB = smStats[b.id];
+
+      // Tier 1: Fewest active standard bookings
+      if (statsA.stdActive !== statsB.stdActive) return statsA.stdActive - statsB.stdActive;
+      
+      // Tier 2: Highest rating
+      const rA = a.rating || 0;
+      const rB = b.rating || 0;
+      if (rA !== rB) return rB - rA;
+      
+      // Tier 3: Fewest completed standard jobs
+      if (statsA.stdCompletedCount !== statsB.stdCompletedCount) return statsA.stdCompletedCount - statsB.stdCompletedCount;
+      
+      // Tier 4: Fewest total completed jobs
+      if (statsA.totalCompletedCount !== statsB.totalCompletedCount) return statsA.totalCompletedCount - statsB.totalCompletedCount;
+      
+      // Tier 5: Random
+      return 0;
+    });
+
+    const nextSM = sorted[0];
+
+    await updateOrderStatus(order.id, {
+      rejectionLog,
+      smId: nextSM.id,
+      smName: nextSM.name,
+      status: 'assigned',
+      assignedAt: new Date().toISOString(),
+      estimate: null,
+      bargainAmount: null,
+      counterBargain: null,
+      reassignQueue: null,
+      reassignIndex: null,
+      reassignCycle: null,
+    });
+
+    // Notify newly assigned SM
+    await pushSmNotification(nextSM.id, `🔔 New Standard job assigned to you! Order ${order.id}. You have 10 minutes to accept before it is transferred.`).catch(() => {});
+
+    return { updated: true, broadcast: false };
   }
 
 
@@ -1991,7 +1926,78 @@ const NSStore = (() => {
     return [...cities];
   }
 
-  async function triggerCityBroadcast(orderId, cityName = null) {
+  // ── POLLER HELPER: re-notify freed-up pincode SMs for live city_broadcast orders ──
+  // Called every 30s from serviceman.js poller.
+  // When all pincode SMs were busy at booking time, they were excluded from the initial broadcast.
+  // As soon as any of them drop below 2 active Standard jobs AND come online, they get notified.
+  async function checkAndNotifyPincodeSmForBroadcasts() {
+    try {
+      // Fetch all live city_broadcast orders
+      const { data: broadcastOrders } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('status', 'city_broadcast');
+
+      if (!broadcastOrders || !broadcastOrders.length) return;
+
+      const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+      const { data: allOrds }   = await supabase.from('orders').select('id,smId,type,status');
+
+      for (const order of broadcastOrders) {
+        const cb             = order.city_broadcast || {};
+        const excludedPin    = String(cb.excludedPincode || '').trim();
+        if (!excludedPin) continue;                             // no pincode to re-check
+
+        const notifiedSMs    = Array.isArray(cb.notifiedSMs)  ? [...cb.notifiedSMs]  : [];
+        const rejectedSmIds  = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds]: [];
+        const svcName        = (order.service || '').trim().toLowerCase();
+
+        // Find pincode SMs who match service, are online, and NOT yet notified or rejected
+        const candidates = (activeSMs || []).filter(sm => {
+          if (sm.is_online === false) return false;
+          if (sm.status !== 'active') return false;
+          if (notifiedSMs.includes(sm.id)) return false;   // already in broadcast
+          if (rejectedSmIds.includes(sm.id)) return false; // already rejected, never re-add
+          // Must be in the excluded pincode
+          const smPins = Array.isArray(sm.pincs) ? sm.pincs.map(String) : [];
+          if (!smPins.includes(excludedPin)) return false;
+          // Spec match
+          const smSpec = (sm.spec || '').trim().toLowerCase();
+          if (!smSpec) return false;
+          return smSpec === svcName || svcName.includes(smSpec) || smSpec.includes(svcName.split(' ')[0]);
+        });
+
+        const newlyEligible = candidates.filter(sm => {
+          // Check active Standard job count — must be <= 2 now
+          const smOrds = (allOrds || []).filter(o => o.smId === sm.id);
+          const stdActive = smOrds.filter(o =>
+            (o.type || '').includes('Standard') &&
+            ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)
+          ).length;
+          return stdActive <= 2;
+        });
+
+        if (!newlyEligible.length) continue;
+
+        // Add them to notifiedSMs and notify
+        const newIds = newlyEligible.map(sm => sm.id);
+        const updatedNotified = [...notifiedSMs, ...newIds];
+        await supabase.from('orders').update({
+          city_broadcast: { ...cb, notifiedSMs: updatedNotified },
+        }).eq('id', order.id);
+
+        for (const sm of newlyEligible) {
+          await pushSmNotification(sm.id,
+            `📢 City Broadcast (Update): A job in your area is still open — ${order.service} (Job: ${order.id}). You are now available — submit your estimate to win it!`
+          ).catch(() => {});
+        }
+      }
+    } catch (e) {
+      console.warn('[CityBroadcastPoller] Error:', e.message);
+    }
+  }
+
+  async function triggerCityBroadcast(orderId, cityName = null, excludePincode = null) {
     const { data: order, error: ordErr } = await supabase.from('orders').select('*').eq('id', orderId).single();
     if (ordErr || !order) return { success: false, reason: 'order_not_found' };
 
@@ -1999,12 +2005,29 @@ const NSStore = (() => {
     const orderCityRaw = (cityName || order.city || resolveCityFromPincode(order.pincode) || '').trim();
     if (!orderCityRaw) return { success: false, reason: 'city_unknown' };
     const orderCity = orderCityRaw.toLowerCase();
+    const exPin = String(excludePincode || order.pincode || '').trim();
 
     const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    const { data: allOrds } = await supabase.from('orders').select('id,smId,type,status');
     const svcName = (order.service || '').split(' ')[0].trim().toLowerCase();
 
     const cityPool = (activeSMs || []).filter(s => {
-      if (s.is_online === false) return false;
+      if (s.is_online === false) return false;            // must be online
+      if (s.status !== 'active') return false;
+      // Exclude SMs who are in the overloaded pincode — they'll be re-notified by poller when free
+      if (exPin) {
+        const smPins = Array.isArray(s.pincs) ? s.pincs.map(String) : [];
+        if (smPins.includes(exPin)) return false;
+      }
+
+      // Check active Standard job count <= 2
+      const smOrds = (allOrds || []).filter(o => o.smId === s.id);
+      const stdActive = smOrds.filter(o =>
+        (o.type || '').includes('Standard') &&
+        ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)
+      ).length;
+      if (stdActive > 2) return false;
+
       // Specialization match
       const specMatch = s.spec && (
         svcName.includes(s.spec.toLowerCase()) ||
@@ -2021,13 +2044,20 @@ const NSStore = (() => {
     const notifiedSMs = cityPool.map(s => s.id);
     await supabase.from('orders').update({
       status: 'city_broadcast',
-      city_broadcast: { city: orderCityRaw, notifiedSMs, estimates: [], broadcastAt: new Date().toISOString() },
+      city_broadcast: {
+        city: orderCityRaw,
+        notifiedSMs,
+        excludedPincode: exPin || null,   // pincode SMs excluded initially
+        rejectedSmIds: [],                 // SMs who explicitly declined — never re-notified
+        estimates: [],
+        broadcastAt: new Date().toISOString(),
+      },
       smId: null, smName: null,
     }).eq('id', orderId);
     for (const sm of cityPool) {
       await pushSmNotification(sm.id,
-        `City Broadcast: Customer needs ${order.service} in ${orderCityRaw}. No local pro available — submit your estimate with your travel cost! Job: ${orderId}`
-      );
+        `📢 City Broadcast: Customer needs ${order.service} in ${orderCityRaw}. Submit your estimate to win this job! (Job: ${orderId})`
+      ).catch(() => {});
     }
     return { success: true, city: orderCityRaw, notifiedCount: notifiedSMs.length };
   }
@@ -3001,6 +3031,7 @@ async function submitCounterBargain(orderId, amount) {
     submitCounterBargain,
 
     triggerCityBroadcast,
+    checkAndNotifyPincodeSmForBroadcasts,
 
     submitCityBroadcastEstimate,
 

@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 /* ============================================================
 
@@ -2366,7 +2366,7 @@ async function renderSummary() {
 
   `;
 
-  /* Instant ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹10 fee row */
+  /* Instant ÃƒÂ¢Ã¢\x82Â¬Ã‚Â¹10 fee row */
 
   const feeRow = document.getElementById('instant-fee-row');
 
@@ -2634,11 +2634,11 @@ document.getElementById('ag-signup-btn')?.addEventListener('click', async e => {
 
 
 
-/* ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â
+/* ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â 
 
    ASSIGNMENT ENGINE  (3 modes)
 
-ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â */
+ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â ÃƒÂ¢Ã¢\x80Â¢Ã‚Â  */
 
 async function startAssignment() {
 
@@ -2783,7 +2783,7 @@ async function showConfirmation() {
 
 
 
-  /* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ MODE-SPECIFIC MATCHING LOGIC ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
+  /* ÃƒÂ¢Ã¢\x80Â Ã¢\x82Â¬ÃƒÂ¢Ã¢\x80Â Ã¢\x82Â¬ MODE-SPECIFIC MATCHING LOGIC ÃƒÂ¢Ã¢\x80Â Ã¢\x82Â¬ÃƒÂ¢Ã¢\x80Â Ã¢\x82Â¬ */
 
   if (CS.bookingType === 'preferred' && CS.prefSmObj) {
 
@@ -2912,7 +2912,7 @@ async function showConfirmation() {
 
   } else {
 
-    // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SMART STANDARD ASSIGNMENT ENGINE (5-tier) ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+    // ÃƒÂ¢Ã¢\x80Â Ã¢\x82Â¬ÃƒÂ¢Ã¢\x80Â Ã¢\x82Â¬ SMART STANDARD ASSIGNMENT ENGINE (5-tier) ÃƒÂ¢Ã¢\x80Â Ã¢\x82Â¬ÃƒÂ¢Ã¢\x80Â Ã¢\x82Â¬
 
 
 
@@ -2983,66 +2983,52 @@ async function showConfirmation() {
 
         ).length;
 
-        const completedCount = smOrders.filter(o => o.status === 'completed').length;
+        const stdCompletedCount = smOrders.filter(o => o.status === 'completed' && (o.type || '').includes('Standard')).length;
 
-        const instantPrioActive = smOrders.filter(o =>
+        const totalCompletedCount = smOrders.filter(o => o.status === 'completed').length;
 
-          (o.type || '').includes('Instant') || (o.type || '').includes('Priority') ||
-
-          (o.type || '').includes('⚡') || (o.type || '').includes('⭐')
-
-        ).filter(o => ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)).length;
-
-
-
-        smStats[sm.id] = { stdActive, completedCount, instantPrioActive };
+        smStats[sm.id] = { stdActive, stdCompletedCount, totalCompletedCount };
 
       }
 
 
 
-      // STEP 2 filter: exclude SMs with ÃƒÂ¢Ã¢â‚¬Â°Ã‚Â¥2 Standard jobs in panel (for Standard bookings)
-
-      const eligible = pool.filter(sm => (smStats[sm.id]?.stdActive || 0) < 2);
-
-
+      // STEP 2 filter: exclude SMs with > 2 Standard jobs in panel
+      const eligible = pool.filter(sm => (smStats[sm.id]?.stdActive || 0) <= 2);
 
       if (!eligible.length) {
-
         match = null;
-
-        auditLog.push({ sm: '(all)', smId: null, result: 'PANEL_FULL', reason: 'All matching servicemen already have 2 Standard jobs in panel — cannot assign' });
-
+        CS._panelFull = true;
+        auditLog.push({ sm: '(all)', smId: null, result: 'PANEL_FULL', reason: 'All matching servicemen already have > 2 Standard jobs in panel — triggering City Broadcast' });
         CS._auditLog = auditLog;
+        document.getElementById('done-sub').textContent = 'All local professionals are currently busy. We have broadcast your request to available professionals across your city. You will see their estimates shortly — pick the one you like!';
 
       } else {
 
-        // STEP 3: Sort by fewest completed jobs
+        // STEP 3: Sort using 5-Tier Rule
+        // To handle the Random tiebreaker (Tier 5), we can shuffle the array first
+        const shuffledEligible = [...eligible].sort(() => Math.random() - 0.5);
 
-        const sorted = [...eligible].sort((a, b) => {
+        const sorted = shuffledEligible.sort((a, b) => {
+          const statsA = smStats[a.id] || { stdActive: 0, stdCompletedCount: 0, totalCompletedCount: 0 };
+          const statsB = smStats[b.id] || { stdActive: 0, stdCompletedCount: 0, totalCompletedCount: 0 };
 
-          const cA = smStats[a.id]?.completedCount || 0;
+          // Tier 1: Fewest active standard bookings
+          if (statsA.stdActive !== statsB.stdActive) return statsA.stdActive - statsB.stdActive;
 
-          const cB = smStats[b.id]?.completedCount || 0;
+          // Tier 2: Highest rating
+          const rA = a.rating || 0;
+          const rB = b.rating || 0;
+          if (rA !== rB) return rB - rA;
 
-          if (cA !== cB) return cA - cB; // fewer completed = higher priority
+          // Tier 3: Fewest completed standard jobs
+          if (statsA.stdCompletedCount !== statsB.stdCompletedCount) return statsA.stdCompletedCount - statsB.stdCompletedCount;
 
+          // Tier 4: Fewest total completed jobs
+          if (statsA.totalCompletedCount !== statsB.totalCompletedCount) return statsA.totalCompletedCount - statsB.totalCompletedCount;
 
-
-          // STEP 4: Tiebreak by fewest instant+priority active jobs
-
-          const ipA = smStats[a.id]?.instantPrioActive || 0;
-
-          const ipB = smStats[b.id]?.instantPrioActive || 0;
-
-          if (ipA !== ipB) return ipA - ipB; // fewer = higher priority
-
-
-
-          // STEP 5: Tiebreak by highest rating
-
-          return (b.rating || 0) - (a.rating || 0);
-
+          // Tier 5: Random (already shuffled)
+          return 0;
         });
 
 
@@ -3059,63 +3045,17 @@ async function showConfirmation() {
 
 
 
-          if (stats.stdActive >= 2) {
-
+          if (stats.stdActive > 2) {
             result = 'PANEL_FULL';
-
             reason = `Panel full — already has ${stats.stdActive} Standard jobs`;
-
           } else if (sm.id === sorted[0].id) {
-
             result = 'SELECTED';
-
-            reason = `Fewest completed jobs (${stats.completedCount}), Instant+Priority load: ${stats.instantPrioActive}, Rating: ${sm.rating || 0}`;
-
+            reason = `Best match: Active Std: ${stats.stdActive}, Rating: ${sm.rating || 0}, Std Completed: ${stats.stdCompletedCount}, Total Completed: ${stats.totalCompletedCount}`;
           } else {
-
-            const winner = smStats[sorted[0].id];
-
-            const wc = winner?.completedCount || 0;
-
-            const sc = stats.completedCount || 0;
-
-            if (sc > wc) {
-
-              reason = `More completed jobs (${sc}) than winner (${wc})`;
-
-            } else {
-
-              const wip = winner?.instantPrioActive || 0;
-
-              const sip = stats.instantPrioActive || 0;
-
-              if (sip > wip) {
-
-                reason = `Higher Instant+Priority load (${sip}) than winner (${wip})`;
-
-              } else {
-
-                reason = `Lower rating (${sm.rating || 0}) than winner (${sorted[0].rating || 0})`;
-
-                // Notify lower-rated serviceman
-
-                if (typeof NSStore !== 'undefined' && NSStore.pushSmNotification) {
-
-                  NSStore.pushSmNotification(sm.id,
-
-                    `⚠️ A new ${svc?.name} request in pincode ${CS.pincode} was assigned to another serviceman because their rating is higher than yours (${sm.rating || 0}). Deliver better service to improve your rating!`
-
-                  );
-
-                }
-
-              }
-
-            }
-
+            reason = 'Outranked by winner based on 5-Tier rules.';
           }
 
-          auditLog.push({ sm: sm.name, smId: sm.id, result, reason, completed: stats.completedCount || 0, instantPrio: stats.instantPrioActive || 0, rating: sm.rating || 0 });
+          auditLog.push({ sm: sm.name, smId: sm.id, result, reason, activeStd: stats.stdActive || 0, stdCompleted: stats.stdCompletedCount || 0, totalCompleted: stats.totalCompletedCount || 0, rating: sm.rating || 0 });
 
         });
 
@@ -3135,7 +3075,7 @@ async function showConfirmation() {
 
 
 
-  /* Populate confirmation card ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â hide SM identity until they accept */
+  /* Populate confirmation card ÃƒÂ¢Ã¢\x82Â¬Ã¢\x80Â hide SM identity until they accept */
 
   if (match) {
 
@@ -3161,7 +3101,7 @@ async function showConfirmation() {
 
 
 
-  /* Booking ID ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â generate and show */
+  /* Booking ID ÃƒÂ¢Ã¢\x82Â¬Ã¢\x80Â generate and show */
 
   const bId = 'NS-' + Math.random().toString(36).substr(2,4).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900);
 
@@ -3273,7 +3213,7 @@ async function showConfirmation() {
       });
 
       if (!match) {
-        await NSStore.triggerCityBroadcast(bId, CS.city);
+        await NSStore.triggerCityBroadcast(bId, CS.city, CS.pincode);
       }
 
     }
