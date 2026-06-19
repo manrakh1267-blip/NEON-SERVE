@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
 
    NEONSERVE — ns-store.js (Supabase Real-Time DB)
 
@@ -1762,6 +1762,59 @@ const NSStore = (() => {
 
 
   
+
+  // -- CUSTOMER REJECTS ASSIGNED SM (Standard / Instant bookings) --
+  // Called when the customer taps "Change Professional" on an assigned booking.
+  // Logs the rejection against the SM, clears the assignment, and immediately
+  // triggers a city-wide broadcast so the first professional to accept wins.
+  async function customerRejectAssignedSM(orderId, smId) {
+    const { data: order, error: ordErr } = await supabase
+      .from('orders').select('*').eq('id', orderId).single();
+    if (ordErr || !order) throw new Error('Order not found');
+
+    // Only valid for assigned / accepted_by_sm / pending status
+    if (!['assigned', 'accepted_by_sm', 'pending'].includes(order.status)) {
+      throw new Error(`Cannot reject SM at status "${order.status}"`);
+    }
+
+    // Build updated rejection log
+    const rejectionLog = Array.isArray(order.rejectionLog) ? [...order.rejectionLog] : [];
+    rejectionLog.push({
+      smId: smId || order.smId,
+      smName: order.smName,
+      reason: 'Customer changed professional',
+      date: new Date().toISOString(),
+      by: 'customer',
+    });
+
+    // Notify the rejected SM
+    const rejSmId = smId || order.smId;
+    if (rejSmId) {
+      await pushSmNotification(
+        rejSmId,
+        `INFO: The customer has changed their service professional for booking ${orderId}. This job has been released.`
+      ).catch(() => {});
+    }
+
+    // Clear assignment and set pending so broadcast can fire
+    await updateOrderStatus(orderId, {
+      smId: null,
+      smName: 'Pending',
+      status: 'pending',
+      assignedAt: null,
+      estimate: null,
+      bargainAmount: null,
+      counterBargain: null,
+      reassignQueue: null,
+      reassignIndex: null,
+      reassignCycle: null,
+      rejectionLog,
+    });
+
+    // Trigger city-wide broadcast -- first SM to accept gets the job
+    const broadcastResult = await triggerCityBroadcast(orderId, order.city || null, order.pincode || null);
+    return { success: true, broadcastResult };
+  }
   // -- CITY-BROADCAST MULTI-ESTIMATE ENGINE --
   // When no SM matches pincode+spec, the order is broadcast city-wide.
   // All matching SMs in the same city can submit estimates (with custom travel).
@@ -1971,6 +2024,33 @@ const NSStore = (() => {
       if (e.smId !== smId) await pushSmNotification(e.smId, `ℹ️ Job ${orderId}: Customer chose another pro. Better luck next time!`);
     }
     return { success: true, smId, smName, amount: chosen.total };
+  }
+
+  // ── CUSTOMER REJECTS A CITY BROADCAST ESTIMATE ──
+  // Removes the SM's estimate and adds them to rejectedSmIds so they are never
+  // re-notified. The broadcast stays alive for remaining professionals.
+  // If no other estimates are left the broadcast simply waits for more SMs to bid.
+  async function rejectCityBroadcastEstimate(orderId, smId) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) throw new Error('Order not found');
+    if (order.status !== 'city_broadcast') throw new Error('Not a city broadcast order');
+
+    const cb = order.city_broadcast || {};
+    const rejectedSmIds = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds] : [];
+    const estimates = (Array.isArray(cb.estimates) ? cb.estimates : []).filter(e => e.smId !== smId);
+
+    if (!rejectedSmIds.includes(smId)) rejectedSmIds.push(smId);
+
+    await supabase.from('orders').update({
+      city_broadcast: { ...cb, estimates, rejectedSmIds },
+    }).eq('id', orderId);
+
+    // Notify the rejected SM
+    await pushSmNotification(smId,
+      `ℹ️ The customer declined your estimate for job ${orderId}. The job has been re-opened to other professionals.`
+    ).catch(() => {});
+
+    return { success: true, remainingEstimates: estimates.length };
   }
 
   async function submitCityBroadcastBargain(orderId, smId, bargainServiceFee) {
@@ -2906,11 +2986,13 @@ async function submitCounterBargain(orderId, amount) {
     submitCounterBargain,
 
     triggerCityBroadcast,
+    customerRejectAssignedSM,
     checkAndNotifyPincodeSmForBroadcasts,
 
     submitCityBroadcastEstimate,
 
     acceptCityBroadcastEstimate,
+    rejectCityBroadcastEstimate,
 
     submitCityBroadcastBargain,
 

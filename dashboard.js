@@ -838,6 +838,11 @@ function openBookingDetail(id) {
                 onmouseover="this.style.background='rgba(255,179,71,0.22)'" onmouseout="this.style.background='rgba(255,179,71,0.12)'">
                 ${est.counterStatus === 'declined' ? 'Re-bargain' : 'Bargain'}
               </button>
+              <button onclick="rejectCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
+                style="flex:0.8;padding:12px;border-radius:10px;background:rgba(255,77,77,0.08);border:1.5px solid rgba(255,77,77,0.35);color:#ff6b6b;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
+                onmouseover="this.style.background='rgba(255,77,77,0.18)'" onmouseout="this.style.background='rgba(255,77,77,0.08)'">
+                Reject
+              </button>
             </div>
           `;
         return `
@@ -1497,6 +1502,31 @@ window.bargainCityBroadcastEstimateWrapper = async function(orderId, smId, curre
     confirmBtn.addEventListener('click', onConfirm);
     cancelBtn.addEventListener('click', onCancel);
   });
+};
+
+// Reject a city broadcast estimate — removes this pro from the broadcast,
+// broadcast stays open for remaining professionals.
+window.rejectCityBroadcastEstimateWrapper = async function(orderId, smId) {
+  if (!confirm('Reject this professional? The booking will stay open for other professionals to submit estimates.')) return;
+  try {
+    if (typeof NSStore !== 'undefined' && NSStore.rejectCityBroadcastEstimate) {
+      const res = await NSStore.rejectCityBroadcastEstimate(orderId, smId);
+      showToast('Professional rejected. Your booking is still open to other professionals.', 'info');
+      const b = BOOKINGS.find(x => x.id === orderId);
+      if (b && b.city_broadcast) {
+        const cb = b.city_broadcast;
+        cb.estimates = (Array.isArray(cb.estimates) ? cb.estimates : []).filter(e => e.smId !== smId);
+        const rejectedSmIds = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds] : [];
+        if (!rejectedSmIds.includes(smId)) rejectedSmIds.push(smId);
+        cb.rejectedSmIds = rejectedSmIds;
+      }
+      closeBookingDetail();
+      const currentFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
+      renderBookingsTable(currentFilter);
+    }
+  } catch (e) {
+    showToast('Failed to reject: ' + e.message, 'error');
+  }
 };
 
 window.confirmCustomerArrival = async function(id, arrived) {
