@@ -1652,7 +1652,7 @@ const NSStore = (() => {
           smName: 'Cancelled',
           city_broadcast: updatedCb,
           cancellation_reason:
-            'Your booking was auto-cancelled. All service professionals in your area were busy, so we broadcast your request to all available professionals in your city. Unfortunately, all of them declined your request. We are sorry for the inconvenience.',
+            'All service professionals are busy, therefore your request is being auto-cancelled. Sorry for the inconvenience.',
         });
         return { cancelled: true, reason: 'all_rejected' };
       }
