@@ -42,9 +42,9 @@
   --red: #dc2626;
   --bg: var(--bg-main);
   --bg-s: var(--bg-section-alt);
-  --bg-c: var(--bg-card);
-  --border: var(--border-color);
-  --border-a: var(--border-color);
+  --bg-c: #FFFBF8;
+  --border: #F0E4DA;
+  --border-a: #FF6B35;
   --text: var(--text-primary);
   --text-s: var(--text-secondary);
   --text-m: var(--text-secondary);
@@ -68,50 +68,92 @@
 [data-theme="light"] .bk-form-card,
 [data-theme="light"] .assigned-sm-card,
 [data-theme="light"] .issue-pick-item {
-  border: 1px solid #FFE0D3 !important;
-  box-shadow: 0 1px 6px rgba(255,107,53,0.08) !important;
+  background: #FFFBF8 !important;
+  border: 1px solid #F0E4DA !important;
+  box-shadow: 0 1px 6px rgba(255,107,53,0.06) !important;
   border-radius: 12px !important;
 }
 
 [data-theme="light"] .issue-pick-item {
-  background: #ffffff !important;
+  background: #FFFBF8 !important;
 }
 
+/* Hover — border darkens slightly, no color shift */
 [data-theme="light"] .svc-card:hover,
 [data-theme="light"] .btype-card:hover,
 [data-theme="light"] .issue-pick-item:hover {
-  border-color: #FF6B35 !important;
-  box-shadow: 0 4px 12px rgba(255,107,53,0.15) !important;
+  border-color: #E8D4C4 !important;
+  box-shadow: 0 4px 14px rgba(255,107,53,0.10) !important;
+  background: #FFFBF8 !important;
 }
 
-[data-theme="light"] .svc-card.selected {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border-color: var(--cyan) !important;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15), 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+/* Selected / active — warm orange tint */
+[data-theme="light"] .svc-card.selected,
+[data-theme="light"] .btype-card.selected,
+[data-theme="light"] .issue-pick-item.selected {
+  background: #FFF5EF !important;
+  border: 2px solid #FF6B35 !important;
+  box-shadow: 0 0 0 3px rgba(255,107,53,0.12), 0 4px 14px rgba(255,107,53,0.10) !important;
 }
 
-[data-theme="light"] .btype-card.selected {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border-color: var(--cyan) !important;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15), 0 10px 30px rgba(15, 23, 42, 0.06) !important;
-}
-
+/* Booking type card — preferred & instant keep their accent border on selection */
 [data-theme="light"] .btype-card[data-type="preferred"].selected {
-  background: rgba(180, 83, 9, 0.08) !important;
-  border-color: var(--amber) !important;
-  box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.15), 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+  background: #FFF5EF !important;
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 3px rgba(217,119,6,0.12), 0 4px 14px rgba(217,119,6,0.08) !important;
 }
 
 [data-theme="light"] .btype-card[data-type="instant"].selected {
-  background: rgba(21, 128, 61, 0.08) !important;
-  border-color: var(--green) !important;
-  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15), 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+  background: #FFF5EF !important;
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 3px rgba(22,163,74,0.12), 0 4px 14px rgba(22,163,74,0.08) !important;
 }
 
-[data-theme="light"] .issue-pick-item.selected {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border-color: var(--cyan) !important;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+/* Service icon container — warm neutral background */
+[data-theme="light"] .svc-icon {
+  background: #F7EFE8 !important;
+  border-color: #F0E4DA !important;
+}
+
+[data-theme="light"] .svc-card:hover .svc-icon,
+[data-theme="light"] .svc-card.selected .svc-icon {
+  background: rgba(255,107,53,0.10) !important;
+  border-color: rgba(255,107,53,0.30) !important;
+}
+
+/* Text — dark titles, warm-gray descriptions */
+[data-theme="light"] .svc-name,
+[data-theme="light"] .btype-title,
+[data-theme="light"] .issue-pick-name {
+  color: #1A1A1A !important;
+}
+
+[data-theme="light"] .svc-desc,
+[data-theme="light"] .btype-desc,
+[data-theme="light"] .issue-pick-remark,
+[data-theme="light"] .svc-price {
+  color: #8A8378 !important;
+}
+
+/* Issue drawer inside svc-card */
+[data-theme="light"] .svc-issues-drawer {
+  background: #FFF0E8 !important;
+  border-top-color: #F0E4DA !important;
+}
+
+[data-theme="light"] .svc-issue-item {
+  background: #FFFBF8 !important;
+  border-color: #F0E4DA !important;
+}
+
+[data-theme="light"] .svc-issue-item:hover {
+  background: #FFF5EF !important;
+  border-color: #FF6B35 !important;
+}
+
+[data-theme="light"] .svc-issue-item.selected {
+  background: #FFF5EF !important;
+  border-color: #FF6B35 !important;
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
