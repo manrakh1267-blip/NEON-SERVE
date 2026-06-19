@@ -187,7 +187,32 @@
   border-radius: 12px !important;
 }
 
-[data-theme="light"] .guarantee-bar {
+/* Light mode: service card icon containers — warm tint box */
+[data-theme="light"] .card-icon-wrap,
+[data-theme="light"] .card-icon-wrap.icon-cyan,
+[data-theme="light"] .card-icon-wrap.icon-green,
+[data-theme="light"] .card-icon-wrap.icon-blue,
+[data-theme="light"] .card-icon-wrap.icon-purple,
+[data-theme="light"] .card-icon-wrap.icon-amber {
+  background: #FFF5EF !important;
+  border: 1px solid #F0E4DA !important;
+  border-radius: 16px !important;
+  width: 72px !important;
+  height: 72px !important;
+  padding: 12px !important;
+}
+
+[data-theme="light"] .service-card:hover .card-icon-wrap {
+  background: rgba(255,107,53,0.10) !important;
+  border-color: rgba(255,107,53,0.30) !important;
+}
+
+/* Light mode: tag/pill badges on service cards */
+[data-theme="light"] .tag {
+  background: #FFFBF8 !important;
+  border: 1px solid #F0E4DA !important;
+  color: #8A8378 !important;
+}
   background: rgba(255, 107, 53, 0.04) !important;
   border: 1px solid #FFD5C2 !important;
 }
