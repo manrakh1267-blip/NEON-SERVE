@@ -1494,8 +1494,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 /* Light mode overrides for header, badges, and strips */
 [data-theme="light"] .bk-topbar {
-  background: #ffffff !important;
-  border-bottom: 1px solid #FFE0D3 !important;
+  background: #FFFDFD !important;
+  border-bottom: 1px solid #F0E4DA !important;
 }
 
 [data-theme="light"] .bk-logo {
@@ -1506,8 +1506,64 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   color: #FF6B35 !important;
 }
 
+/* Back to Home link */
+[data-theme="light"] .bk-back-link {
+  color: #A89D90 !important;
+}
+[data-theme="light"] .bk-back-link:hover {
+  color: #FF6B35 !important;
+}
+
+/* Inactive step circles — warm gray border + number */
+[data-theme="light"] .step-circle {
+  border-color: #D9CFC3 !important;
+  background: #FFFDFD !important;
+  color: #A89D90 !important;
+}
+
+/* Active step circle — keep orange, override the base above */
+[data-theme="light"] .step-item.active .step-circle {
+  border-color: #FF6B35 !important;
+  background: rgba(255,107,53,0.10) !important;
+  color: #FF6B35 !important;
+  box-shadow: 0 0 0 3px rgba(255,107,53,0.15) !important;
+}
+
+/* Completed step circle — keep gradient/green, override the base above */
+[data-theme="light"] .step-item.done .step-circle {
+  background: linear-gradient(135deg, #FF6B35, #FF8C5A) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 2px 8px rgba(255,107,53,0.30) !important;
+}
+
+/* Inactive step label — warm gray */
+[data-theme="light"] .step-label {
+  color: #A89D90 !important;
+}
+
+/* Active step label — orange */
+[data-theme="light"] .step-item.active .step-label {
+  color: #FF6B35 !important;
+}
+
+/* Completed step label — keep green */
+[data-theme="light"] .step-item.done .step-label {
+  color: #16a34a !important;
+}
+
+/* Connecting lines — warm tan (inactive) */
+[data-theme="light"] .step-line {
+  background: #F0E4DA !important;
+}
+
+/* Connecting lines — orange gradient (completed) */
+[data-theme="light"] .step-line.done {
+  background: linear-gradient(135deg, #FF6B35, #FF8C5A) !important;
+}
+
 [data-theme="light"] .bk-step-strip {
-  background: #ffffff !important;
+  background: #FFFDFD !important;
   border-bottom: 1px solid #FFE0D3 !important;
 }
 
