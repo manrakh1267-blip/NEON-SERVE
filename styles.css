@@ -2500,7 +2500,34 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
 
 
-  .services-grid { grid-template-columns: 1fr; gap: 16px; }
+  .services-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible;
+    gap: 16px;
+    padding-bottom: 12px;
+    /* extend to full viewport width, bypassing container padding */
+    margin-left: -20px;
+    margin-right: -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .services-grid::-webkit-scrollbar { display: none; }
+  .services-grid .service-card {
+    flex: 0 0 78vw;
+    max-width: 320px;
+    min-width: 260px;
+    scroll-snap-align: start;
+  }
+  /* prevent services section container from clipping horizontal scroll */
+  .services .container {
+    overflow: visible;
+  }
 
   .steps { flex-direction: column; align-items: center; }
 
