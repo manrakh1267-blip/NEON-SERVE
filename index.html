@@ -759,6 +759,9 @@
           }
           const heroBook = document.querySelector('.hero-actions .btn-primary');
           if (heroBook) heroBook.href = 'booking.html';
+          // Hide hamburger when logged in — the "Hi, Name" dropdown covers navigation
+          const ham = document.getElementById('hamburger');
+          if (ham) ham.style.display = 'none';
         }
 
         applyUI(firstName, dashUrl);

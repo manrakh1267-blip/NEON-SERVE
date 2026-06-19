@@ -2508,9 +2508,6 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
     overflow-y: visible;
     gap: 16px;
     padding-bottom: 12px;
-    /* extend to full viewport width, bypassing container padding */
-    margin-left: -20px;
-    margin-right: -20px;
     padding-left: 20px;
     padding-right: 20px;
     scroll-snap-type: x mandatory;
@@ -2524,9 +2521,15 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
     min-width: 260px;
     scroll-snap-align: start;
   }
-  /* prevent services section container from clipping horizontal scroll */
+  /* let the services section bleed to edges for full-width scroll */
   .services .container {
     overflow: visible;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .services .section-header {
+    padding-left: 20px;
+    padding-right: 20px;
   }
 
   .steps { flex-direction: column; align-items: center; }
