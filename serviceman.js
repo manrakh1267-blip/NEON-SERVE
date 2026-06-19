@@ -1480,7 +1480,9 @@ function attachJobActions() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ orderId: id, smId: SM_USER ? SM_USER.id : 'sm', reason: trimmedReason }),
           });
-          const data = await resp.json();
+          const text = await resp.text();
+          let data = {};
+          try { data = JSON.parse(text); } catch { throw new Error(`API not reachable (${resp.status}). Please redeploy.`); }
           if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
           const idx = JOBS.indexOf(job);
           if (idx !== -1) JOBS.splice(idx, 1);
@@ -1685,19 +1687,7 @@ window.openJobModal = function(id) {
   } else if (j.status === 'accepted_by_sm') {
      amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate</span>`;
   } else if (j.status === 'city_broadcast') {
-     const cb = j.city_broadcast || {};
-     const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
-     const myEst = estimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
-     if (myEst) {
-        if (myEst.counterStatus === 'pending') {
-          const totalWithCounter = myEst.travel + myEst.material + myEst.counterOffer;
-          amountHtml = `<span class="modal-row-val" style="color:var(--amber);font-weight:700">Counter offer: ₹${myEst.counterOffer} service fee (Total: ₹${totalWithCounter})</span>`;
-        } else {
-          amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your Bid: ₹${myEst.total || 0} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`;
-        }
-     } else {
-        amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate Submission</span>`;
-     }
+     amountHtml = `<span class="modal-row-val" style="color:var(--purple);font-weight:700">Claim Job First</span>`;
   } else if (j.status === 'estimated') {
      const est = j.estimate || {};
      amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${est.total || 0} (Travel ₹${smEstimateTravel(est)} + Material ₹${smEstimateMaterial(est)} + Service ₹${smEstimateService(est)})</span>`;
@@ -1783,58 +1773,40 @@ window.openJobModal = function(id) {
       actDiv.append(c);
     }
   } else if (j.status === 'city_broadcast') {
-     const cb = j.city_broadcast || {};
-     const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
-     const myEst = estimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
-     if (myEst) {
-       if (myEst.counterStatus === 'pending') {
-         const a = makeBtn('btn-accept', '✓ Accept Counter');
-         a.onclick = async () => {
-           await NSStore.respondToCityBroadcastBargain(j.id, SM_USER.id, true);
-           myEst.service = myEst.counterOffer;
-           myEst.total = myEst.travel + myEst.material + myEst.service;
-           myEst.counterStatus = 'accepted';
-           closeModal(); renderJobs(); showToast('✅ Counter offer accepted! Customer notified.', 'success');
-         };
-         const d = makeBtn('btn-reject', '✗ Decline');
-         d.onclick = async () => {
-           await NSStore.respondToCityBroadcastBargain(j.id, SM_USER.id, false);
-           myEst.counterStatus = 'declined';
-           closeModal(); renderJobs(); showToast('Counter offer declined.', 'info');
-         };
-         actDiv.append(a, d);
-       } else {
-         const w = document.createElement('span');
-         w.style.color = 'var(--text-s)';
-         w.style.fontSize = '0.85rem';
-         w.innerHTML = myEst.counterStatus === 'declined'
-           ? '❌ Counter offer declined. Awaiting customer choice.'
-           : '📡 Estimate Sent. Awaiting customer choice.';
-         actDiv.append(w);
+     const c = makeBtn('btn-accept', '🚀 Claim Job');
+     c.onclick = async () => {
+       c.disabled = true;
+       try {
+         const res = await NSStore.claimCityBroadcastJob(j.id, SM_USER.id);
+         if (res && res.success) {
+           j.status = 'accepted_by_sm';
+           closeModal(); renderJobs(); 
+           showToast('🎉 Job claimed! You can now submit your estimate.', 'success');
+         } else {
+           showToast('Failed to claim job. Someone else might have claimed it first!', 'error');
+           c.disabled = false;
+         }
+       } catch (e) {
+         showToast(e.message || 'Error claiming job', 'error');
+         c.disabled = false;
        }
-     } else {
-       const formContainer = document.createElement('div');
-       formContainer.innerHTML = buildCityBroadcastEstimateFormHTML();
-       document.getElementById('modal-body').appendChild(formContainer);
+     };
 
-       const s = makeBtn('btn-primary','📡 Submit Estimate'); 
-       s.onclick = async () => { 
-         const travel = parseInt(document.getElementById('est-travel').value || 0);
-         const mat = parseInt(document.getElementById('est-mat').value || 0);
-         const svc = parseInt(document.getElementById('est-svc').value || 0);
-         const tot = travel + mat + svc;
-         if (tot <= 0) { showToast('Please enter valid costs', 'error'); return; }
-         
-         await NSStore.submitCityBroadcastEstimate(j.id, SM_USER.id, SM_USER.name || SM.name, travel, mat, svc);
-         
-         if (!j.city_broadcast) j.city_broadcast = { estimates: [] };
-         if (!Array.isArray(j.city_broadcast.estimates)) j.city_broadcast.estimates = [];
-         j.city_broadcast.estimates.push({ smId: SM_USER.id, smName: SM_USER.name || SM.name, travel, material: mat, service: svc, total: tot, submittedAt: new Date().toISOString() });
-         
-         closeModal(); renderJobs(); showToast(`Broadcast estimate of ₹${tot} sent to customer!`, 'success');
-       };
-       actDiv.append(s);
-     }
+     const d = makeBtn('btn-reject', '✗ Decline');
+     d.onclick = async () => {
+       d.disabled = true;
+       try {
+         await NSStore.declineBargainAndReassign(j.id, SM_USER.id, 'Declined City Broadcast');
+         const idx = JOBS.indexOf(j);
+         if (idx !== -1) JOBS.splice(idx, 1);
+         closeModal(); renderJobs();
+         showToast('Job declined.', 'info');
+       } catch (e) {
+         showToast('Error declining job', 'error');
+         d.disabled = false;
+       }
+     };
+     actDiv.append(c, d);
   } else if (j.status === 'assigned') {
     const a = makeBtn('btn-accept','Accept Job'); 
     a.onclick = async () => { 
@@ -1855,7 +1827,9 @@ window.openJobModal = function(id) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ orderId: j.id, smId: SM_USER.id, reason: trimmedReason }),
         });
-        const data = await resp.json();
+        const text = await resp.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch { throw new Error(`API not reachable (${resp.status}). Please redeploy.`); }
         if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
         const idx = JOBS.indexOf(j);
         if (idx !== -1) JOBS.splice(idx, 1);
@@ -1991,7 +1965,9 @@ window.openJobModal = function(id) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ orderId: j.id, smId: SM_USER.id, reason: trimmedReason }),
         });
-        const data = await resp.json();
+        const text = await resp.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch { throw new Error(`API not reachable (${resp.status}). Please redeploy.`); }
         if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
         const idx = JOBS.indexOf(j);
         if (idx !== -1) JOBS.splice(idx, 1);
@@ -4873,4 +4849,10 @@ document.addEventListener('click', (e) => {
 
   // Then run every 30 seconds
   setInterval(checkExpiredAssignments, 30 * 1000);
+
+  // Also poll for freed-up pincode SMs to re-notify for live city_broadcast orders
+  if (typeof NSStore !== 'undefined' && NSStore.checkAndNotifyPincodeSmForBroadcasts) {
+    setTimeout(() => NSStore.checkAndNotifyPincodeSmForBroadcasts(), 8000);
+    setInterval(() => NSStore.checkAndNotifyPincodeSmForBroadcasts(), 30 * 1000);
+  }
 })();

@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
 
    NEONSERVE — ns-store.js (Supabase Real-Time DB)
 
@@ -1528,6 +1528,22 @@ const NSStore = (() => {
       return { updated: true, remainingSMs: notifiedSMs.length - rejectedSmIds.length };
     }
 
+    // ── CITY BROADCAST LOOP: FFF Winner Failed / Customer Rejected Estimate ──
+    if (order.city_broadcast && order.city_broadcast.notifiedSMs && order.status !== 'city_broadcast') {
+      const cb = order.city_broadcast;
+      const rejectedSmIds = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds] : [];
+      if (!rejectedSmIds.includes(smId)) rejectedSmIds.push(smId);
+      
+      // Update order to reflect the failure
+      await supabase.from('orders').update({
+        city_broadcast: { ...cb, rejectedSmIds }
+      }).eq('id', orderId);
+
+      // Re-trigger the city broadcast to notify the remaining professionals!
+      await triggerCityBroadcast(orderId, null, cb.excludedPincode);
+      return { re_broadcasted: true };
+    }
+
     // ── STANDARD: 3-strike rule + 5-Tier sort + City Broadcast ──
     if ((order.type || '').includes('Standard')) {
       return await findNextStandardCandidateOrBroadcast(order, smId, order.smName, logEntry.reason);
@@ -1941,6 +1957,10 @@ const NSStore = (() => {
     const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
     const { data: allOrds } = await supabase.from('orders').select('id,smId,type,status');
     const svcName = (order.service || '').split(' ')[0].trim().toLowerCase();
+    
+    // Preserve previously rejected SMs in the broadcast loop
+    const existingCb = order.city_broadcast || {};
+    const rejectedSmIds = Array.isArray(existingCb.rejectedSmIds) ? [...existingCb.rejectedSmIds] : [];
 
     const cityPool = (activeSMs || []).filter(s => {
       if (s.is_online === false) return false;            // must be online
@@ -1950,6 +1970,13 @@ const NSStore = (() => {
         const smPins = Array.isArray(s.pincs) ? s.pincs.map(String) : [];
         if (smPins.includes(exPin)) return false;
       }
+      
+      // Filter out SMs who already rejected this broadcast
+      if (rejectedSmIds.includes(s.id)) return false;
+
+      // Filter by matching timeslot
+      const slotMatches = !order.time || order.time === '—' || (Array.isArray(s.slots) && s.slots.includes(order.time));
+      if (!slotMatches) return false;
 
       // Check active Standard job count <= 2
       const smOrds = (allOrds || []).filter(o => o.smId === s.id);
@@ -1971,7 +1998,21 @@ const NSStore = (() => {
       return smCities.some(c => c.includes(orderCity) || orderCity.includes(c));
     });
 
-    if (!cityPool.length) return { success: false, reason: 'no_city_sm' };
+    if (!cityPool.length) {
+      // No one left in the city to broadcast to — auto cancel
+      const wasPreferred = !!order.preferred_transfer_note;
+      const cancellation_reason = wasPreferred 
+        ? 'your preferred service proffesional was rejct your booking because of some reason so we started city broadcast but all service provider are busy so your booking is auto cancelled , sorry for inconvience'
+        : 'All service professionals are busy, therefore your request is being auto-cancelled. Sorry for the inconvenience.';
+
+      await supabase.from('orders').update({
+        status: 'cancelled',
+        smId: null, smName: 'Cancelled',
+        cancellation_reason
+      }).eq('id', orderId);
+      return { success: false, reason: 'no_city_sm_auto_cancelled' };
+    }
+
     const notifiedSMs = cityPool.map(s => s.id);
     await supabase.from('orders').update({
       status: 'city_broadcast',
@@ -1979,18 +2020,41 @@ const NSStore = (() => {
         city: orderCityRaw,
         notifiedSMs,
         excludedPincode: exPin || null,   // pincode SMs excluded initially
-        rejectedSmIds: [],                 // SMs who explicitly declined — never re-notified
+        rejectedSmIds,                    // Preserve the running list of failures
         estimates: [],
         broadcastAt: new Date().toISOString(),
       },
       smId: null, smName: null,
     }).eq('id', orderId);
+
     for (const sm of cityPool) {
       await pushSmNotification(sm.id,
-        `📢 City Broadcast: Customer needs ${order.service} in ${orderCityRaw}. Submit your estimate to win this job! (Job: ${orderId})`
+        `📢 City Broadcast: Customer needs ${order.service} in ${orderCityRaw}. First to claim gets it! (Job: ${orderId})`
       ).catch(() => {});
     }
     return { success: true, city: orderCityRaw, notifiedCount: notifiedSMs.length };
+  }
+
+  // ── NEW: Fastest Finger First Claim System ──
+  async function claimCityBroadcastJob(orderId, smId) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) throw new Error('Order not found');
+    if (order.status !== 'city_broadcast') throw new Error('Job is no longer available in broadcast');
+    
+    const { data: smData } = await supabase.from('servicemen').select('name,firstName,lastName').eq('id', smId).single();
+    const smName = smData ? (`${smData.firstName||''} ${smData.lastName||''}`.trim() || smData.name) : 'Service Professional';
+    
+    // Assign to this SM and let them submit an estimate normally
+    await updateOrderStatus(orderId, {
+      status: 'accepted_by_sm', // Immediately put in estimate-ready mode
+      smId,
+      smName,
+      type: '✅ Standard',      // Always standard
+      assignedAt: new Date().toISOString()
+    });
+
+    await pushSmNotification(smId, `🎉 You claimed job ${orderId}! Please submit your estimate to the customer immediately.`);
+    return { success: true, smId, smName };
   }
 
   async function submitCityBroadcastEstimate(orderId, smId, smName, travelCost, materialCost, serviceCost) {
