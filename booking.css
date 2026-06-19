@@ -27,8 +27,8 @@
   --primary-dark: #E85520;
   --primary-light: #FF8C5A;
   --primary-bg: #FFF4EF;
-  --bg-main: #F4F6F8;
-  --bg-section-alt: #FFF4EF;
+  --bg-main: #FFF6F0;
+  --bg-section-alt: #FBEFE7;
   --bg-card: #FFFFFF;
   --border-color: #FFE0D3;
   --text-primary: #1A1A1A;
@@ -133,6 +133,10 @@ input,select,textarea{font-family:inherit;}
 /* particle bg */
 
 body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(0,245,255,.04),transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(0,255,136,.04),transparent 55%);pointer-events:none;z-index:0;}
+
+/* Light mode — warm gradient page background, no dark particle overlay */
+[data-theme="light"] body{background: linear-gradient(160deg, #FFF6F0 0%, #FBEFE7 100%) !important;min-height:100vh;}
+[data-theme="light"] body::before{display:none;}
 
 
 
