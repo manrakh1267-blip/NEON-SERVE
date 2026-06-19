@@ -3185,6 +3185,10 @@ async function submitCounterBargain(orderId, amount) {
 
     createHostelBooking,
 
+    resolveCityFromPincode,
+
+    // Hostel Bookings
+
     getHostelBookings,
 
     getAllHostelBookings,

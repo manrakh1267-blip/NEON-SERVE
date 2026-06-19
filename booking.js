@@ -270,7 +270,7 @@ function evaluateSMMatch(sm, specKey, pin, customerCity) {
     // Fallback: resolve city from each pincode in SM's list
     if (!cityMatch) {
       cityMatch = pincs.some(p => {
-        const mc = (typeof resolveCityFromPincode === 'function' ? resolveCityFromPincode(p.trim()) : '') || '';
+        const mc = (typeof NSStore !== 'undefined' && typeof NSStore.resolveCityFromPincode === 'function' ? NSStore.resolveCityFromPincode(p.trim()) : '') || '';
         return mc && mc.toLowerCase().includes(customerCity);
       });
     }
@@ -1438,7 +1438,7 @@ pinInput.addEventListener('input', e => {
                 return sc && (sc.includes(_city) || _city.includes(sc));
               });
               const fallback = !cityMatch && (Array.isArray(sm.pincs) ? sm.pincs : String(sm.pincs||'').split(',')).some(p => {
-                const mc = resolveCityFromPincode(p.trim());
+                const mc = (typeof NSStore !== 'undefined' && typeof NSStore.resolveCityFromPincode === 'function' ? NSStore.resolveCityFromPincode(p.trim()) : '') || '';
                 return mc && mc.toLowerCase().includes(_city);
               });
               if (cityMatch || fallback) hasCitySM = true;
@@ -1783,9 +1783,29 @@ function renderSlots(liveRefresh = false) {
                          (offPanel && offPanel.style.display !== 'none');
 
     if (availState === 'none') {
-      // ── No professional in this area at all ──
-      showNoSMPanel(pin, cityName);
-      return;
+      // ── No professional in this area or city — still allow booking.
+      // The order will be broadcast city-wide on submission.
+      // Show the timeslot grid with a city broadcast notice so customer can pick a slot.
+      showTimeslotGrid(wasBlocked, liveRefresh);
+      // Set city-broadcast message so customer understands what will happen
+      const msgEl2 = document.getElementById('slot-avail-msg');
+      if (msgEl2) {
+        msgEl2.innerHTML = '📡 <strong>City Broadcast</strong> — No service professional is currently registered in pincode <strong>' + pin + '</strong>. When you book, your request will be sent to all available professionals in <strong>' + (cityName || 'your city') + '</strong>. First to accept gets the job!';
+        msgEl2.style.color = '#c2410c';
+        msgEl2.style.padding = '12px 16px';
+        msgEl2.style.borderRadius = '8px';
+        msgEl2.style.background = 'rgba(255, 107, 53, 0.1)';
+        msgEl2.style.border = '1.5px solid rgba(255, 107, 53, 0.35)';
+        msgEl2.style.marginBottom = '15px';
+        msgEl2.style.lineHeight = '1.5';
+        msgEl2.style.fontWeight = '500';
+        msgEl2.style.display = 'block';
+      }
+      // Mark all slots as city-broadcast (📡) so customer can still pick one
+      CS._forceCityBroadcast = true;
+      // Don't return — fall through so date/slot grid renders
+    } else {
+      CS._forceCityBroadcast = false;
     }
 
     if (availState === 'area') {
@@ -1862,7 +1882,7 @@ function renderSlots(liveRefresh = false) {
       });
 
       const isFallbackMatch = !isMatch && (Array.isArray(sm.pincs) ? sm.pincs : String(sm.pincs || '').split(',')).some(p => {
-        const mc = resolveCityFromPincode(p.trim());
+        const mc = (typeof NSStore !== 'undefined' && typeof NSStore.resolveCityFromPincode === 'function' ? NSStore.resolveCityFromPincode(p.trim()) : '') || '';
         return mc && mc.toLowerCase().includes(_customerCity);
       });
 
@@ -1893,9 +1913,12 @@ function renderSlots(liveRefresh = false) {
     msgEl.style.lineHeight = '';
     msgEl.style.fontWeight = '';
 
-    if (noSlotsAtAll && hasCitySM) {
-      // City broadcast — no exact pincode match but city-wide pros available
-      msgEl.innerHTML = '📡 <strong>City Broadcast Mode</strong> — No professional registered in pincode <strong>' + (CS.pincode || '—') + '</strong>, but we found <strong>' + (svc ? svc.name : 'this service') + '</strong> professionals in <strong>' + (CS.city ? CS.city.split(',')[0] : 'your city') + '</strong>. Select a 📡 slot and your booking will be sent to all available professionals city-wide.';
+    if ((noSlotsAtAll && hasCitySM) || CS._forceCityBroadcast) {
+      // City broadcast — no exact pincode match or no SM anywhere in city
+      const broadcastMsg = CS._forceCityBroadcast
+        ? '📡 <strong>City Broadcast</strong> — No service professional is registered in pincode <strong>' + (CS.pincode || '—') + '</strong>. Your booking will be sent to all available professionals in <strong>' + (CS.city ? CS.city.split(',')[0] : 'your city') + '</strong>. First to accept gets the job!'
+        : '📡 <strong>City Broadcast Mode</strong> — No professional registered in pincode <strong>' + (CS.pincode || '—') + '</strong>, but we found <strong>' + (svc ? svc.name : 'this service') + '</strong> professionals in <strong>' + (CS.city ? CS.city.split(',')[0] : 'your city') + '</strong>. Select a 📡 slot and your booking will be sent to all available professionals city-wide.';
+      msgEl.innerHTML = broadcastMsg;
       msgEl.style.color = '#c2410c';
       msgEl.style.padding = '12px 16px';
       msgEl.style.borderRadius = '8px';
@@ -1912,7 +1935,7 @@ function renderSlots(liveRefresh = false) {
       msgEl.style.color = 'var(--green, #00ff88)';
       setTimeout(() => { if (msgEl && !noSlotsAtAll) msgEl.style.display = 'none'; }, 5000);
 
-    } else if (!noSlotsAtAll && !hasCitySM) {
+    } else if (!noSlotsAtAll && !hasCitySM && !CS._forceCityBroadcast) {
       msgEl.style.display = 'none';
     }
   }
@@ -1974,9 +1997,9 @@ function renderSlots(liveRefresh = false) {
 
 
     if (!isCovered) {
-      if (hasCitySM) {
+      if (hasCitySM || CS._forceCityBroadcast) {
         const isCityCovered = cityCoveredSlots.has(s);
-        if (isCityCovered) {
+        if (isCityCovered || CS._forceCityBroadcast) {
           return `<button class="slot-btn available slot-city-broadcast" data-slot="${s}"
             title="📡 City Broadcast — no pro in your exact pincode. Professionals across ${(CS.city || 'your city').split(',')[0]} will receive this booking.">
             ${s} 📡</button>`;
