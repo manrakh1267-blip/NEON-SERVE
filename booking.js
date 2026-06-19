@@ -1783,26 +1783,51 @@ function renderSlots(liveRefresh = false) {
                          (offPanel && offPanel.style.display !== 'none');
 
     if (availState === 'none') {
-      // ── No professional in this area or city — still allow booking.
-      // The order will be broadcast city-wide on submission.
-      // Show the timeslot grid with a city broadcast notice so customer can pick a slot.
+      // ── No professional matches this pincode/city at all.
+      // Check if there are ANY city-wide SMs for this service (regardless of pincode).
+      const specKey = svc.spec.trim().toLowerCase();
+      const customerCity = (CS.city || '').split(',')[0].trim().toLowerCase();
+
+      const hasCitySMNow = customerCity && SERVICEMEN.some(sm => {
+        if (sm.status !== 'active' || sm.is_online === false) return false;
+        if (!sm.spec || sm.spec.trim().toLowerCase() !== specKey) return false;
+        const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
+        const cityOk = pwc.some(entry => {
+          const c = typeof entry === 'object' ? (entry.city || '') : String(entry || '');
+          const sc = (c.split(',')[0] || '').trim().toLowerCase();
+          return sc && (sc.includes(customerCity) || customerCity.includes(sc));
+        });
+        if (cityOk) return true;
+        // Fallback: CITY_PINCODE_MAP
+        const smPins = Array.isArray(sm.pincs) ? sm.pincs : [];
+        return smPins.some(p => {
+          const mc = (typeof resolveCityFromPincode === 'function' ? resolveCityFromPincode(String(p).trim()) : '') || '';
+          return mc && mc.toLowerCase().includes(customerCity);
+        });
+      });
+
       showTimeslotGrid(wasBlocked, liveRefresh);
-      // Set city-broadcast message so customer understands what will happen
       const msgEl2 = document.getElementById('slot-avail-msg');
       if (msgEl2) {
-        msgEl2.innerHTML = '📡 <strong>City Broadcast</strong> — No service professional is currently registered in pincode <strong>' + pin + '</strong>. When you book, your request will be sent to all available professionals in <strong>' + (cityName || 'your city') + '</strong>. First to accept gets the job!';
-        msgEl2.style.color = '#c2410c';
+        if (hasCitySMNow) {
+          // City SMs exist — true city broadcast scenario
+          msgEl2.innerHTML = '📡 <strong>City Broadcast</strong> — No professional registered in pincode <strong>' + pin + '</strong>. Your booking will be sent to all available professionals in <strong>' + (cityName || 'your city') + '</strong>. First to accept gets the job!';
+          CS._forceCityBroadcast = true;
+        } else {
+          // No SM anywhere — booking goes pending, not a broadcast
+          msgEl2.innerHTML = '⏳ <strong>No professional available yet</strong> in <strong>' + (cityName || 'your area') + '</strong> for this service. You can still book — your request will be saved and a professional will be assigned as soon as one becomes available.';
+          CS._forceCityBroadcast = false;
+        }
+        msgEl2.style.color = hasCitySMNow ? '#c2410c' : '#92400e';
         msgEl2.style.padding = '12px 16px';
         msgEl2.style.borderRadius = '8px';
-        msgEl2.style.background = 'rgba(255, 107, 53, 0.1)';
-        msgEl2.style.border = '1.5px solid rgba(255, 107, 53, 0.35)';
+        msgEl2.style.background = hasCitySMNow ? 'rgba(255,107,53,0.1)' : 'rgba(234,179,8,0.08)';
+        msgEl2.style.border = hasCitySMNow ? '1.5px solid rgba(255,107,53,0.35)' : '1.5px solid rgba(234,179,8,0.35)';
         msgEl2.style.marginBottom = '15px';
         msgEl2.style.lineHeight = '1.5';
         msgEl2.style.fontWeight = '500';
         msgEl2.style.display = 'block';
       }
-      // Mark all slots as city-broadcast (📡) so customer can still pick one
-      CS._forceCityBroadcast = true;
       // Don't return — fall through so date/slot grid renders
     } else {
       CS._forceCityBroadcast = false;

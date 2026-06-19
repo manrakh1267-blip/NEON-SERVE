@@ -1999,18 +1999,23 @@ const NSStore = (() => {
     });
 
     if (!cityPool.length) {
-      // No one left in the city to broadcast to — auto cancel
       const wasPreferred = !!order.preferred_transfer_note;
-      const cancellation_reason = wasPreferred 
-        ? 'your preferred service proffesional was rejct your booking because of some reason so we started city broadcast but all service provider are busy so your booking is auto cancelled , sorry for inconvience'
-        : 'All service professionals are busy, therefore your request is being auto-cancelled. Sorry for the inconvenience.';
-
+      if (wasPreferred) {
+        // Preferred rejection path — no one in city → auto-cancel with explanation
+        await supabase.from('orders').update({
+          status: 'cancelled',
+          smId: null, smName: 'Cancelled',
+          cancellation_reason: 'Your preferred service professional rejected this booking. We searched the entire city but no professionals are currently available. Your booking has been auto-cancelled. Sorry for the inconvenience.',
+        }).eq('id', orderId);
+        return { success: false, reason: 'no_city_sm_auto_cancelled' };
+      }
+      // Fresh standard booking with no SM in city — leave as pending so it
+      // can be picked up when a professional registers or comes online.
       await supabase.from('orders').update({
-        status: 'cancelled',
-        smId: null, smName: 'Cancelled',
-        cancellation_reason
+        status: 'pending',
+        smId: null, smName: 'Pending',
       }).eq('id', orderId);
-      return { success: false, reason: 'no_city_sm_auto_cancelled' };
+      return { success: false, reason: 'no_city_sm_pending' };
     }
 
     const notifiedSMs = cityPool.map(s => s.id);
