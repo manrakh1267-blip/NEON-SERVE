@@ -711,10 +711,9 @@ function openBookingDetail(id) {
   const pill = document.getElementById('bd-status-pill');
 
   // Override label/msg for preferred-rejection auto-cancels
+  // cancellation_reason is only set when preferred SM rejected AND no SM was found in city after broadcast
   const prefCancelNote = b.cancellation_reason || b.cancellationReason;
-  const prefNoSmPending   = b.preferred_no_sm_pending || b.preferredNoSmPending;
-  // Only show "Auto Cancelled" when booking was cancelled because NO SM was available in city
-  const isPreferredAutoCancelled = b.status === 'cancelled' && !!prefCancelNote && !!prefNoSmPending;
+  const isPreferredAutoCancelled = b.status === 'cancelled' && !!prefCancelNote;
 
   pill.textContent = isPreferredAutoCancelled ? 'Auto Cancelled' : st.label;
   pill.style.background   = st.color + '22';
@@ -2164,8 +2163,8 @@ document.getElementById('export-data-btn')?.addEventListener('click', () => {
 function capitalise(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
 
 function statusLabel(s, b) {
-  // Only show "Auto Cancelled" when booking was cancelled because NO SM was available in city
-  if (b && s === 'cancelled' && (b.cancellation_reason || b.cancellationReason) && (b.preferred_no_sm_pending || b.preferredNoSmPending)) {
+  // cancellation_reason is only set when preferred SM rejected AND no SM in city after broadcast
+  if (b && s === 'cancelled' && (b.cancellation_reason || b.cancellationReason)) {
     return 'Auto Cancelled';
   }
   const map = {
