@@ -924,10 +924,10 @@ function openBookingDetail(id) {
 
     estCard.style.display = 'block';
     estCard.innerHTML = `
-      <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(0,245,255,.05),rgba(0,255,136,.03));border:1.5px solid rgba(0,245,255,.2)">
+      <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(255,107,53,.06),rgba(255,140,90,.03));border:1.5px solid rgba(255,107,53,.2)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
           <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem">💰 Estimate from Serviceman</div>
-          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--cyan)">₹${total}</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:#FF6B35">₹${total}</div>
         </div>
 
         <!-- Travel cost row -->
@@ -937,7 +937,7 @@ function openBookingDetail(id) {
             <span style="font-weight:600;color:var(--text-primary)">₹${travel}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(travel)}%;background:rgba(0,245,255,.6);border-radius:99px;transition:width .4s ease"></div>
+            <div style="height:100%;width:${pct(travel)}%;background:rgba(255,107,53,.6);border-radius:99px;transition:width .4s ease"></div>
           </div>
         </div>
 
@@ -948,7 +948,7 @@ function openBookingDetail(id) {
             <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(material)}%;background:rgba(255,179,71,.7);border-radius:99px;transition:width .4s ease"></div>
+            <div style="height:100%;width:${pct(material)}%;background:rgba(255,140,90,.7);border-radius:99px;transition:width .4s ease"></div>
           </div>
         </div>
 
@@ -959,14 +959,14 @@ function openBookingDetail(id) {
             <span style="font-weight:600;color:var(--text-primary)">₹${service}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(service)}%;background:rgba(0,255,136,.7);border-radius:99px;transition:width .4s ease"></div>
+            <div style="height:100%;width:${pct(service)}%;background:rgba(255,179,71,.7);border-radius:99px;transition:width .4s ease"></div>
           </div>
         </div>
 
         <!-- Divider + Total -->
-        <div style="border-top:1px solid rgba(0,245,255,.15);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <div style="border-top:1px solid rgba(255,107,53,.15);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
           <span style="font-size:.78rem;color:var(--text-muted)">Total payable after service</span>
-          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:var(--cyan)">₹${total}</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:#FF6B35">₹${total}</span>
         </div>
 
         <!-- Action buttons -->
