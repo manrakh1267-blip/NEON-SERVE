@@ -848,7 +848,7 @@ function initHowItWorksTimeline() {
       const dotRect = dot.getBoundingClientRect();
       const dotY = dotRect.top - timelineRect.top + (dotRect.height / 2);
       
-      if (scrollPos >= dotY - 50) {
+      if (scrollPos >= dotY - 5) {
         dot.classList.add('hiw-dot--active');
         if (cards[index]) cards[index].classList.add('hiw-card--visible');
       } else {

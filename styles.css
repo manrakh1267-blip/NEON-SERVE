@@ -2119,8 +2119,8 @@ section { padding: 100px 0; }
   border-color: rgba(255,107,53,0.2);
 }
 .hiw-card--end {
-  background: linear-gradient(135deg, rgba(34,197,94,0.06), rgba(16,185,129,0.03));
-  border-color: rgba(34,197,94,0.2);
+  background: linear-gradient(135deg, rgba(255,107,53,0.06), rgba(255,140,90,0.03));
+  border-color: rgba(255,107,53,0.2);
 }
 
 /* Title and Description */
@@ -2188,10 +2188,10 @@ section { padding: 100px 0; }
   gap: 6px;
   margin-top: 14px;
   padding: 7px 14px;
-  background: rgba(34,197,94,0.12);
-  border: 1px solid rgba(34,197,94,0.3);
+  background: rgba(255,107,53,0.12);
+  border: 1px solid rgba(255,107,53,0.3);
   border-radius: 100px;
-  color: #22c55e;
+  color: #FF6B35;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -2213,7 +2213,7 @@ section { padding: 100px 0; }
   background: #fff0e8;
 }
 [data-theme="light"] .hiw-card--end {
-  background: #f0fdf4;
+  background: #fff0e8;
 }
 [data-theme="light"] .hiw-photo-wrap { background: #f7ebe4; }
 
