@@ -807,7 +807,18 @@ function initHowItWorksTimeline() {
       if (index === 0) {
         d += `M ${x} ${y} `;
       } else {
-        d += `L ${x} ${y} `;
+        const prevDot = dots[index - 1];
+        const prevRect = prevDot.getBoundingClientRect();
+        const prevX = prevRect.left - timelineRect.left + (prevRect.width / 2);
+        const prevY = prevRect.top - timelineRect.top + (prevRect.height / 2);
+        
+        // Vertical S-Curve
+        const cp1x = prevX;
+        const cp1y = prevY + (y - prevY) / 2;
+        const cp2x = x;
+        const cp2y = prevY + (y - prevY) / 2;
+        
+        d += `C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x} ${y} `;
       }
     });
 

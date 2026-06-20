@@ -2072,6 +2072,9 @@ section { padding: 100px 0; }
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
   position: relative;
   z-index: 3;
   transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
@@ -2224,15 +2227,25 @@ section { padding: 100px 0; }
 }
 
 /* ── Light mode ── */
+[data-theme="light"] .hiw-road-bg {
+  stroke: rgba(0,0,0,0.15);
+}
 [data-theme="light"] .hiw-card {
-  background: #fff;
-  border-color: rgba(0,0,0,0.08);
+  background: #fffaf7; /* slightly warm */
+  border-color: rgba(255,107,53,0.12);
 }
 [data-theme="light"] .hiw-dot {
-  background: #f5f5f5;
-  border-color: rgba(0,0,0,0.12);
+  background: #fffaf7;
+  border-color: rgba(0,0,0,0.15);
+  color: #333;
 }
-[data-theme="light"] .hiw-photo-wrap { background: #f0f0f0; }
+[data-theme="light"] .hiw-card--start {
+  background: #fff0e8;
+}
+[data-theme="light"] .hiw-card--end {
+  background: #f0fdf4;
+}
+[data-theme="light"] .hiw-photo-wrap { background: #f7ebe4; }
 
 /* ── Mobile responsive ── */
 @media (max-width: 700px) {
