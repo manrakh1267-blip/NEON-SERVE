@@ -69,11 +69,11 @@
 
 
 
-  <link rel="stylesheet" href="dashboard.css?v=2.2" />
+  <link rel="stylesheet" href="dashboard.css?v=2.3" />
 
 
 
-  <link rel="stylesheet" href="mobile.css" />
+  <link rel="stylesheet" href="mobile.css?v=1.1" />
 
 
 
@@ -485,7 +485,7 @@
 
 
 
-      color: rgba(255,255,255,0.05); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      color: rgba(128,128,128,0.3); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 
 
 
@@ -561,11 +561,11 @@
 
 
 
-      background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08);
+      background: var(--bg-surface, rgba(200,200,200,0.08)); border: 1.5px solid var(--border, rgba(0,0,0,0.12));
 
 
 
-      color: var(--text-primary); border-radius: 12px; padding: 10px 12px;
+      color: var(--text-pri, #f0f6ff); border-radius: 12px; padding: 10px 12px;
       font-size: 0.85rem; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
 
 
@@ -642,7 +642,7 @@
 
 
 
-      border-color: #00f5ff; color: #fff; 
+      border-color: #00c8ff; color: var(--text-pri, #f0f6ff); 
 
 
 
@@ -1008,7 +1008,7 @@
 
 
 
-    <p class="splash-welcome">Welcome, <span class="splash-username" id="splash-name">there</span> 👋</p>
+    <p class="splash-welcome">Welcome, <span class="splash-username" id="splash-name">there</span> ðŸ‘‹</p>
 
 
 
@@ -1377,7 +1377,7 @@
 
 
 
-          <h1 class="panel-title">Welcome back, <span class="gradient-text" id="greeting-name">User</span> 👋</h1>
+          <h1 class="panel-title">Welcome back, <span class="gradient-text" id="greeting-name">User</span> ðŸ‘‹</h1>
 
 
 
@@ -1573,7 +1573,7 @@
 
 
 
-          <span class="stat-card-trend neutral" id="stat-cancelled-trend">—</span>
+          <span class="stat-card-trend neutral" id="stat-cancelled-trend">â€”</span>
 
 
 
@@ -1605,7 +1605,7 @@
 
 
 
-          <button class="link-btn" data-panel="bookings">View all →→</button>
+          <button class="link-btn" data-panel="bookings">View all â†’â†’</button>
 
 
 
@@ -2333,7 +2333,7 @@
 
           <!-- Support Summon Hint Banner -->
           <div id="cust-chat-support-hint" style="background:rgba(255,51,102,0.1); border-bottom:1px solid rgba(255,51,102,0.25); padding:10px 16px; font-size:.8rem; color:#ff99bb; display:flex; align-items:center; gap:8px; flex-shrink:0;">
-            <span style="font-size:1.1rem;">🛡️</span>
+            <span style="font-size:1.1rem;">ðŸ›¡ï¸</span>
             <div>Need help? Type <strong style="color:#ff3366; background:rgba(255,51,102,0.15); padding:2px 6px; border-radius:4px; font-family:monospace;">@support</strong> in your message to summon the Support Team to this chat.</div>
           </div>
 
@@ -2933,7 +2933,7 @@
 
 
 
-          <div class="bd-service-icon" id="bd-icon">🏠</div>
+          <div class="bd-service-icon" id="bd-icon">ðŸ </div>
 
 
 
@@ -3007,7 +3007,7 @@
 
 
 
-          <div class="bd-info-label">📅 Date & Time</div>
+          <div class="bd-info-label">ðŸ“… Date & Time</div>
 
 
 
@@ -3023,7 +3023,7 @@
 
 
 
-          <div class="bd-info-label">👷 Technician</div>
+          <div class="bd-info-label">ðŸ‘· Technician</div>
 
 
 
@@ -3039,7 +3039,7 @@
 
 
 
-          <div class="bd-info-label">💰 Amount</div>
+          <div class="bd-info-label">ðŸ’° Amount</div>
 
 
 
@@ -3052,14 +3052,14 @@
 
 
         <div class="bd-info-cell">
-          <div class="bd-info-label">📋 Booking Type</div>
+          <div class="bd-info-label">ðŸ“‹ Booking Type</div>
           <div class="bd-info-val" id="bd-type">Standard</div>
         </div>
 
         <div class="bd-info-cell" style="grid-column: span 2; display: flex; flex-direction: column; justify-content: center; border-right: none; border-bottom: none; padding: 16px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; width: 100%;">
-            <div class="bd-info-label" style="margin: 0;">📍 Address Details</div>
-            <button id="bd-edit-address-btn" class="action-btn" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 8px; background: rgba(0, 245, 255, 0.1); border: 1px solid rgba(0, 245, 255, 0.3); color: var(--cyan); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(0, 245, 255, 0.2)'" onmouseout="this.style.background='rgba(0, 245, 255, 0.1)'">✏️ Edit</button>
+            <div class="bd-info-label" style="margin: 0;">ðŸ“ Address Details</div>
+            <button id="bd-edit-address-btn" class="action-btn" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 8px; background: rgba(0, 245, 255, 0.1); border: 1px solid rgba(0, 245, 255, 0.3); color: var(--cyan); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(0, 245, 255, 0.2)'" onmouseout="this.style.background='rgba(0, 245, 255, 0.1)'">âœï¸ Edit</button>
           </div>
           <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
             <div id="bd-address-val" style="font-size: 0.88rem; color: var(--text-primary); line-height: 1.45; font-weight: 500; text-align: left;"></div>
@@ -3198,14 +3198,14 @@
 
   <!-- -- ESTIMATE WARNING MODAL -- -->
   <div class="bd-backdrop" id="estimate-warning-backdrop" hidden>
-    <div class="bd-modal glass-card" style="max-width:440px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center;">
+    <div class="bd-modal glass-card" style="max-width:440px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center; background:var(--bg-card); border:1px solid var(--border);">
       <div style="font-size:3rem; margin-bottom:12px;">⚠️</div>
       <h2 class="bd-title" style="font-size:1.3rem; margin-bottom:10px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">Cancellation Charge Warning</h2>
       <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.5; margin-bottom:20px; text-align:left;">
         If you cancel this booking after accepting the estimate, a cancellation charge will apply:
       </p>
       
-      <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:14px 16px; margin-bottom:24px; text-align:left;">
+      <div style="background:rgba(255,107,53,0.05); border:1px solid rgba(255,107,53,0.2); border-radius:12px; padding:14px 16px; margin-bottom:24px; text-align:left;">
         <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:8px;">
           <span style="color:var(--text-muted)">🚗 Travel Charge</span>
           <span style="font-weight:600; color:var(--text-primary)" id="warn-travel-amt">₹0.00</span>
@@ -3214,9 +3214,9 @@
           <span style="color:var(--text-muted)">🛠️ 50% Service Fee</span>
           <span style="font-weight:600; color:var(--text-primary)" id="warn-service-amt">₹0.00</span>
         </div>
-        <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:10px; margin-top:10px; display:flex; justify-content:space-between; font-size:0.95rem; font-weight:700;">
-          <span style="color:var(--cyan)">💰 Total Charge to Pay</span>
-          <span style="color:var(--cyan)" id="warn-total-amt">₹0.00</span>
+        <div style="border-top:1px solid rgba(255,107,53,0.15); padding-top:10px; margin-top:10px; display:flex; justify-content:space-between; font-size:0.95rem; font-weight:700;">
+          <span style="color:#FF6B35">💰 Total Charge to Pay</span>
+          <span style="color:#FF6B35" id="warn-total-amt">₹0.00</span>
         </div>
       </div>
       
@@ -3226,10 +3226,10 @@
       </p>
       
       <div style="display:flex; gap:12px;">
-        <button class="btn btn-ghost" id="warn-btn-cancel" style="flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
+        <button class="btn btn-ghost" id="warn-btn-cancel" style="flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer; color:var(--text-secondary);">
           Go Back
         </button>
-        <button class="btn btn-primary" id="warn-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #00f5ff, #00ff88); color:#050810; border:none; box-shadow: 0 4px 15px rgba(0,245,255,0.2);">
+        <button class="btn btn-primary" id="warn-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #FF6B35, #FF8C5A); color:#fff; border:none; box-shadow: 0 4px 15px rgba(255,107,53,0.25);">
           Accept & Continue
         </button>
       </div>
@@ -3268,28 +3268,28 @@
   <!-- -- BARGAIN MODAL -- -->
   <div class="bd-backdrop" id="bargain-backdrop" hidden>
     <div class="bd-modal glass-card" style="max-width:440px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center;">
-      <h2 class="bd-title" style="font-size:1.3rem; margin-bottom:10px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">💰 Bargain Offer</h2>
+      <h2 class="bd-title" style="font-size:1.3rem; margin-bottom:10px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">ðŸ’° Bargain Offer</h2>
       <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.5; margin-bottom:16px; text-align:left;" id="bargain-description">
         You are bargaining on the service fee only. Travel and material charges are fixed.
       </p>
       
       <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:14px 16px; margin-bottom:20px; text-align:left;">
         <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
-          <span style="color:var(--text-muted)">🚗 Travel Charge (Fixed)</span>
-          <span style="font-weight:600; color:var(--text-primary)" id="bargain-travel-val">₹0</span>
+          <span style="color:var(--text-muted)">ðŸš— Travel Charge (Fixed)</span>
+          <span style="font-weight:600; color:var(--text-primary)" id="bargain-travel-val">â‚¹0</span>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
-          <span style="color:var(--text-muted)">🛠️ Material Charge (Fixed)</span>
-          <span style="font-weight:600; color:var(--text-primary)" id="bargain-material-val">₹0</span>
+          <span style="color:var(--text-muted)">ðŸ› ï¸ Material Charge (Fixed)</span>
+          <span style="font-weight:600; color:var(--text-primary)" id="bargain-material-val">â‚¹0</span>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:0.82rem; border-top:1px solid rgba(255,255,255,0.08); padding-top:6px; margin-top:6px;">
           <span style="color:var(--text-muted)" id="bargain-ref-label">Original Service Fee</span>
-          <span style="font-weight:600; color:var(--amber)" id="bargain-ref-val">₹0</span>
+          <span style="font-weight:600; color:var(--amber)" id="bargain-ref-val">â‚¹0</span>
         </div>
       </div>
 
       <div style="text-align:left; margin-bottom:24px;">
-        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Enter your service fee offer (₹)</label>
+        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Enter your service fee offer (â‚¹)</label>
         <input type="number" id="bargain-input" style="width:100%; padding:12px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:1.1rem; font-weight:700; box-sizing:border-box; outline:none; text-align:center; font-family:'Space Grotesk',sans-serif;" placeholder="0" />
         <div id="bargain-limit-hint" style="font-size:0.72rem; color:var(--text-muted); margin-top:6px; text-align:left;"></div>
       </div>
@@ -3655,7 +3655,7 @@
 
 
 
-          <textarea id="fb-comment" rows="3" placeholder="Tell us more about your experience" style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text-primary);border-radius:10px;padding:10px 14px;font-size:.85rem;font-family:inherit;outline:none;resize:vertical;box-sizing:border-box;"></textarea>
+          <textarea id="fb-comment" rows="3" placeholder="Tell us more about your experience" style="width:100%;background:var(--bg-surface, rgba(0,0,0,0.03));border:1px solid var(--border, rgba(0,0,0,0.12));color:var(--text-pri);border-radius:10px;padding:10px 14px;font-size:.85rem;font-family:inherit;outline:none;resize:vertical;box-sizing:border-box;"></textarea>
 
 
 
@@ -3739,13 +3739,15 @@
 
   <!-- Premium Image Zoom Lightbox Modal -->
   <div id="image-zoom-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,8,16,0.9);backdrop-filter:blur(15px);align-items:center;justify-content:center;cursor:zoom-out;opacity:0;transition:opacity 0.3s ease;">
-    <button style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;">✕</button>
+    <button style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;">âœ•</button>
     <img id="image-zoom-img" src="" style="max-width:90%;max-height:90%;object-fit:contain;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,0.8);transform:scale(0.9);transition:transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);" />
   </div>
 
 
 
 </body>
+
+
 
 
 
