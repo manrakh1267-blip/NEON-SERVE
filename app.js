@@ -777,9 +777,83 @@ document.querySelectorAll('.faq-question').forEach(button => {
       answer.style.maxHeight = answer.scrollHeight + "px";
     } else {
       answer.style.maxHeight = null;
-    }
   });
 });
+
+/* ── 17. HOW IT WORKS ZIGZAG TIMELINE ────────────────────── */
+function initHowItWorksTimeline() {
+  const timeline = document.getElementById('hiw-timeline');
+  const svg = document.getElementById('hiw-road-svg');
+  const pathBg = document.getElementById('hiw-road-bg');
+  const pathFill = document.getElementById('hiw-road-fill');
+  const dots = document.querySelectorAll('.hiw-dot');
+  const cards = document.querySelectorAll('.hiw-card');
+  const steps = document.querySelectorAll('.hiw-step');
+
+  if (!timeline || !svg || !pathBg || !pathFill || dots.length === 0) return;
+
+  let pathLength = 0;
+
+  function drawPath() {
+    const timelineRect = timeline.getBoundingClientRect();
+    let d = '';
+
+    dots.forEach((dot, index) => {
+      const dotRect = dot.getBoundingClientRect();
+      const x = dotRect.left - timelineRect.left + (dotRect.width / 2);
+      const y = dotRect.top - timelineRect.top + (dotRect.height / 2);
+
+      if (index === 0) {
+        d += `M ${x} ${y} `;
+      } else {
+        d += `L ${x} ${y} `;
+      }
+    });
+
+    pathBg.setAttribute('d', d);
+    pathFill.setAttribute('d', d);
+
+    pathLength = pathBg.getTotalLength();
+    pathFill.style.strokeDasharray = pathLength;
+    pathFill.style.strokeDashoffset = pathLength;
+  }
+
+  function updateScroll() {
+    const timelineRect = timeline.getBoundingClientRect();
+    const windowHeight = window.innerHeight;
+    
+    // Calculate how far down the timeline we've scrolled
+    // Start drawing when the top of the timeline is halfway down the screen
+    const scrollPos = windowHeight * 0.6 - timelineRect.top;
+    let progress = Math.max(0, Math.min(1, scrollPos / timelineRect.height));
+
+    // Update SVG stroke
+    const drawLength = pathLength * progress;
+    pathFill.style.strokeDashoffset = pathLength - drawLength;
+
+    // Activate dots and cards
+    dots.forEach((dot, index) => {
+      const dotRect = dot.getBoundingClientRect();
+      const dotY = dotRect.top - timelineRect.top + (dotRect.height / 2);
+      
+      if (scrollPos >= dotY - 50) {
+        dot.classList.add('hiw-dot--active');
+        if (cards[index]) cards[index].classList.add('hiw-card--visible');
+      } else {
+        dot.classList.remove('hiw-dot--active');
+        if (cards[index]) cards[index].classList.remove('hiw-card--visible');
+      }
+    });
+  }
+
+  // Initial draw and events
+  setTimeout(drawPath, 100);
+  window.addEventListener('resize', drawPath);
+  window.addEventListener('scroll', updateScroll, { passive: true });
+}
+
+document.addEventListener('DOMContentLoaded', initHowItWorksTimeline);
+window.addEventListener('load', initHowItWorksTimeline);
 
 
 
