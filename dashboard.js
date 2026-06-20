@@ -1098,19 +1098,19 @@ function openBookingDetail(id) {
       paymentSection = `
         <div style="margin-top:14px;font-size:.8rem;font-weight:600;text-align:center;margin-bottom:10px">Select payment mode</div>
         <div style="display:flex;gap:10px">
-          <button onclick="processCustomerPayment('${b.id}', ${total}, 'online')" style="flex:1;padding:10px;border-radius:8px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.3);color:var(--cyan);font-weight:600;font-size:.8rem;cursor:pointer">💳 Pay Online (₹${total})</button>
+          <button onclick="processCustomerPayment('${b.id}', ${total}, 'online')" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.3);color:#FF6B35;font-weight:600;font-size:.8rem;cursor:pointer">💳 Pay Online (₹${total})</button>
           <button onclick="processCustomerPayment('${b.id}', ${total}, 'offline')" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:var(--text-primary);font-weight:600;font-size:.8rem;cursor:pointer">💵 Pay Offline</button>
         </div>`;
     }
 
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
-      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.2)">
-        <div style="font-weight:700;margin-bottom:10px;color:var(--cyan)">💰 Final Price from Pro</div>
-        <div style="font-size:.8rem;display:flex;justify-content:space-between;margin-bottom:6px"><span>Travel</span><span>₹${travel}</span></div>
+      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(255,107,53,.05);border:1px solid rgba(255,107,53,.2)">
+        <div style="font-weight:700;margin-bottom:10px;color:#FF6B35;font-size:1.05rem;">💰 Final Price provided by Service Professional</div>
+        <div style="font-size:.85rem;display:flex;justify-content:space-between;margin-bottom:6px"><span>Travel</span><span>₹${travel}</span></div>
         ${matsHtml}
-        <div style="font-size:.8rem;display:flex;justify-content:space-between;margin:8px 0"><span>Service</span><span>₹${service}</span></div>
-        <div style="border-top:1px dashed rgba(255,255,255,.15);padding-top:8px;display:flex;justify-content:space-between;font-weight:800;color:var(--cyan)"><span>Total</span><span>₹${total}</span></div>
+        <div style="font-size:.85rem;display:flex;justify-content:space-between;margin:8px 0"><span>Service</span><span>₹${service}</span></div>
+        <div style="border-top:1px solid rgba(255,107,53,.15);padding-top:12px;margin-top:10px;display:flex;justify-content:space-between;font-weight:800;color:#FF6B35;font-size:1.2rem"><span>Total</span><span>₹${total}</span></div>
         ${paymentSection}
       </div>`;
   } else if (b.status === 'awaiting_completion') {
