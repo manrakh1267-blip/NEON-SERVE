@@ -1062,8 +1062,8 @@ function openBookingDetail(id) {
   } else if (b.status === 'awaiting_arrival_confirm' || b.status === 'arrival_disputed') {
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
-      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.25);text-align:center">
-        <div style="font-size:.85rem;font-weight:700;margin-bottom:10px;color:var(--cyan)">Pro says they arrived at your location</div>
+      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(255,107,53,.05);border:1px solid rgba(255,107,53,.25);text-align:center">
+        <div style="font-size:.85rem;font-weight:700;margin-bottom:10px;color:#FF6B35">Pro says they arrived at your location</div>
         <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:14px">Please confirm if they are at the problem site</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button onclick="confirmCustomerArrival('${b.id}', true)" style="flex:1;min-width:120px;padding:10px;border-radius:8px;background:rgba(0,255,136,.15);border:1px solid rgba(0,255,136,.4);color:var(--green);font-weight:700;cursor:pointer">✅ Yes, Arrived</button>
