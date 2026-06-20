@@ -777,6 +777,7 @@ document.querySelectorAll('.faq-question').forEach(button => {
       answer.style.maxHeight = answer.scrollHeight + "px";
     } else {
       answer.style.maxHeight = null;
+    }
   });
 });
 
