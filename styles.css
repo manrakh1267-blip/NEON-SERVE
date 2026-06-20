@@ -154,7 +154,7 @@
   border-radius: 12px !important;
 }
 [data-theme="light"] .service-card {
-  background: #FFF9F4 !important;
+  background: #FCE8D8 !important;
 }
 
 [data-theme="light"] .service-card:hover,
@@ -2163,6 +2163,11 @@ section { padding: 100px 0; }
 .hiw-step[data-step="5"] .hiw-photo,
 .hiw-step[data-step="6"] .hiw-photo {
   object-fit: contain;
+  height: auto;
+}
+.hiw-step[data-step="5"] .hiw-photo-wrap,
+.hiw-step[data-step="6"] .hiw-photo-wrap {
+  height: auto !important;
 }
 .hiw-card:hover .hiw-photo { transform: scale(1.04); }
 
@@ -2656,9 +2661,21 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
     padding-right: 20px;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    scrollbar-width: auto;
+    scrollbar-color: #ff6b35 #FFFBF8;
   }
-  .services-grid::-webkit-scrollbar { display: none; }
+  .services-grid::-webkit-scrollbar {
+    display: block;
+    height: 8px;
+  }
+  .services-grid::-webkit-scrollbar-track {
+    background: #FFFBF8;
+    border-radius: 4px;
+  }
+  .services-grid::-webkit-scrollbar-thumb {
+    background: #ff6b35;
+    border-radius: 4px;
+  }
   .services-grid .service-card {
     flex: 0 0 78vw;
     max-width: 320px;
