@@ -153,6 +153,9 @@
   background: #FFFBF8 !important;
   border-radius: 12px !important;
 }
+[data-theme="light"] .service-card {
+  background: #FFF9F4 !important;
+}
 
 [data-theme="light"] .service-card:hover,
 [data-theme="light"] .testimonial-card:hover,
@@ -2156,6 +2159,10 @@ section { padding: 100px 0; }
   object-position: top;
   display: block;
   transition: transform 0.5s ease;
+}
+.hiw-step[data-step="5"] .hiw-photo,
+.hiw-step[data-step="6"] .hiw-photo {
+  object-fit: contain;
 }
 .hiw-card:hover .hiw-photo { transform: scale(1.04); }
 
