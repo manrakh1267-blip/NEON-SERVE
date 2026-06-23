@@ -23,11 +23,5 @@
         }
       ]
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron-reassign",
-      "schedule": "* * * * *"
-    }
   ]
 }
