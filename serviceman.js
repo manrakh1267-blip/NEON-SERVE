@@ -4803,52 +4803,7 @@ document.addEventListener('click', (e) => {
   syncPgStatus();
 })();
 
-/* ============================================================
-   CASCADING AUTO-REASSIGNMENT POLLER
-   Runs every 30s on the serviceman dashboard.
-   Checks all 'assigned' Standard orders whose 10-minute timer
-   has expired and triggers the next-in-queue transfer.
-============================================================ */
-(function startReassignmentPoller() {
-  if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
 
-  async function checkExpiredAssignments() {
-    try {
-      // Fetch all orders currently in 'assigned' state (Standard only)
-      const { data: orders } = await NSStore.supabase
-        .from('orders')
-        .select('id, status, type, assignedAt, smId')
-        .eq('status', 'assigned');
-
-      if (!orders || !orders.length) return;
-
-      const now = Date.now();
-      const TEN_MIN = 10 * 60 * 1000;
-
-      for (const order of orders) {
-        // Only Standard bookings cascade — Instant/Preferred have different rules
-        const type = (order.type || '').toLowerCase();
-        if (type.includes('instant') || type.includes('preferred') || type.includes('⚡') || type.includes('⭐')) continue;
-
-        // Check if 10 minutes have passed since last assignment
-        if (!order.assignedAt) continue;
-        const elapsed = now - new Date(order.assignedAt).getTime();
-        if (elapsed < TEN_MIN) continue;
-
-        // Trigger the cascading engine
-        console.log(`[AutoReassign] Order ${order.id} expired after 10min — cascading to next SM`);
-        await NSStore.autoReassignExpiredOrder(order.id);
-      }
-    } catch(e) {
-      console.warn('[AutoReassign] Poll error:', e.message);
-    }
-  }
-
-  // Run immediately on page load (catch any overnight expired orders)
-  setTimeout(checkExpiredAssignments, 5000);
-
-  // Then run every 30 seconds
-  setInterval(checkExpiredAssignments, 30 * 1000);
 
   // Also poll for freed-up pincode SMs to re-notify for live city_broadcast orders
   if (typeof NSStore !== 'undefined' && NSStore.checkAndNotifyPincodeSmForBroadcasts) {

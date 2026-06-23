@@ -1479,17 +1479,21 @@ const NSStore = (() => {
 
     if (isPreferred) {
       await pushSmNotification(smId,
-        `ℹ️ You have declined the Preferred booking (${orderId}). The system will attempt to reassign it as a Standard booking.`
+        `ℹ️ You have declined or timed out the Preferred booking (${orderId}). The system is initiating a City Broadcast.`
       ).catch(() => {});
 
+      // Instead of converting to Standard and cascading, immediately trigger City Broadcast
+      order.type = '✅ Standard';
       const extraUpdates = {
         type: '✅ Standard',
-        preferred_transfer_note: 'Your preferred service professional rejected this booking. It has been automatically converted to a Standard booking and assigned to another available professional.',
-        preferred_no_sm_pending: false
+        preferred_transfer_note: 'Your preferred service professional declined the booking or timed out. We are broadcasting it to all available professionals in your city.',
+        preferred_no_sm_pending: false,
+        rejectionLog: Array.isArray(order.rejectionLog) ? [...order.rejectionLog, { smId, smName: order.smName, reason: reason || 'Preferred SM declined/timeout', date: new Date().toISOString() }] : [{ smId, smName: order.smName, reason: reason || 'Preferred SM declined/timeout', date: new Date().toISOString() }]
       };
+      await supabase.from('orders').update({ ...extraUpdates, status: 'pending', smId: null, smName: 'Pending' }).eq('id', order.id);
       
-      order.type = '✅ Standard';
-      return await findNextStandardCandidateOrBroadcast(order, smId, order.smName, reason || 'Preferred SM declined', extraUpdates);
+      // Call triggerCityBroadcast directly. The target pool keeps the panel limits as requested.
+      return await triggerCityBroadcast(order.id, null, order.pincode);
     }
 
     // ── CITY BROADCAST: SM declining a city_broadcast order ──
@@ -1676,8 +1680,8 @@ const NSStore = (() => {
     });
 
     // Limit is 3 for standard, 4 if it started as preferred (1 pref + 3 std)
-    const hasPrefNote = !!order.preferred_transfer_note || !!extraUpdates.preferred_transfer_note;
-    const maxAttempts = hasPrefNote ? 4 : 3;
+    // 3-STRIKE RULE: Limit is always 3 for standard bookings
+    const maxAttempts = 3;
 
     // 3-STRIKE RULE: If we hit the failed attempt limit, trigger City Broadcast
     if (rejectionLog.length >= maxAttempts) {
@@ -2009,13 +2013,13 @@ const NSStore = (() => {
         }).eq('id', orderId);
         return { success: false, reason: 'no_city_sm_auto_cancelled' };
       }
-      // Fresh standard booking with no SM in city — leave as pending so it
-      // can be picked up when a professional registers or comes online.
+      // Fresh standard booking with no SM in city — auto-cancel
       await supabase.from('orders').update({
-        status: 'pending',
-        smId: null, smName: 'Pending',
+        status: 'cancelled',
+        smId: null, smName: 'Cancelled',
+        cancellation_reason: 'All service professionals are busy, therefore your request is being auto-cancelled. Sorry for the inconvenience.',
       }).eq('id', orderId);
-      return { success: false, reason: 'no_city_sm_pending' };
+      return { success: false, reason: 'no_city_sm_auto_cancelled' };
     }
 
     const notifiedSMs = cityPool.map(s => s.id);

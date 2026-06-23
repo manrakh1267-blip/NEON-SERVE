@@ -452,7 +452,15 @@ function bookingItemHTML(b) {
   } else if (b.status === 'arrival_confirmed') {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--amber);font-size:.72rem">Final price pending</span>`;
   } else if (['pending', 'assigned', 'accepted_by_sm', 'city_broadcast'].includes(b.status)) {
-    priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">${b.status === 'city_broadcast' ? '📡 Broadcasting' : 'TBD'}</span>`;
+    let cbText = 'TBD';
+    if (b.status === 'city_broadcast') {
+      const cb = b.city_broadcast || {};
+      const ests = Array.isArray(cb.estimates) ? cb.estimates.length : 0;
+      const notifs = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs.length : 0;
+      const pending = Math.max(0, notifs - ests);
+      cbText = `📡 Broadcasting (${ests} received, ${pending} pending)`;
+    }
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">${cbText}</span>`;
   } else {
     priceHtml = `<span class="booking-amount-sm">${b.amount || '—'}</span>`;
   }
@@ -647,8 +655,10 @@ function openBookingDetail(id) {
     amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
   } else if (b.status === 'city_broadcast') {
     const cb = b.city_broadcast || {};
-    const ests = Array.isArray(cb.estimates) ? cb.estimates : [];
-    amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting — ${ests.length} estimate(s) received</span>`;
+    const ests = Array.isArray(cb.estimates) ? cb.estimates.length : 0;
+    const notifs = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs.length : 0;
+    const pending = Math.max(0, notifs - ests);
+    amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting — ${ests} estimate(s) received, ${pending} pending</span>`;
   } else if (b.status === 'assigned') {
     if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
       amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
