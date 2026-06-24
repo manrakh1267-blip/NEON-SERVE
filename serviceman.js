@@ -1364,8 +1364,10 @@ function jobActions(j) {
   // --- Normal flow for regular customers ---
   if (j.status === 'pending' || j.status === 'assigned') {
     const isInstant = j.type?.includes('Instant') || j.type === 'Instant Service (+₹10)';
+    const isPreferred = j.type?.includes('Preferred') || j.type?.includes('⭐');
+    const timerWindow = isPreferred ? 30 : 10;
     const timerHtml = !isInstant
-      ? `<div style="font-weight:600;color:var(--amber);margin-bottom:8px;font-size:0.8rem;text-align:center" class="sm-timer" data-id="${j.id}" data-assigned-at="${j.assignedAt}">⏳ 10:00</div>`
+      ? `<div style="font-weight:600;color:var(--amber);margin-bottom:8px;font-size:0.8rem;text-align:center" class="sm-timer" data-id="${j.id}" data-assigned-at="${j.assignedAt}" data-window="${timerWindow}">⏳ ${timerWindow}:00</div>`
       : `<div style="font-weight:600;color:var(--cyan);margin-bottom:8px;font-size:0.8rem;text-align:center">⚡ Instant — Accept Now!</div>`;
     return `
       ${timerHtml}
@@ -3800,8 +3802,9 @@ setInterval(() => {
     const assignedTime = new Date(at).getTime();
     if (isNaN(assignedTime)) return;
 
-    // 10 minutes window
-    const expiresAt = assignedTime + 10 * 60 * 1000;
+    // timer window
+    const timerWindow = el.dataset.window ? parseInt(el.dataset.window) : 10;
+    const expiresAt = assignedTime + timerWindow * 60 * 1000;
     const diff = expiresAt - Date.now();
 
     if (diff <= 0) {

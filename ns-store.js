@@ -1602,14 +1602,31 @@ const NSStore = (() => {
     // Only act on orders stuck in 'assigned' state (not yet accepted)
     if (order.status !== 'assigned') return false;
 
-    // NO TIMER FOR PREFERRED: They have unlimited time. Only manual rejection triggers transfer.
     const isPreferred = (order.type || '').toLowerCase().includes('preferred') || (order.type || '').includes('⭐');
-    if (isPreferred) return false;
 
-    // Check: 10-minute window must have elapsed since assignedAt
+    // Check: time elapsed since assignedAt
     if (order.assignedAt) {
       const elapsed = Date.now() - new Date(order.assignedAt).getTime();
-      if (elapsed < 10 * 60 * 1000) return false; // not expired yet
+      
+      if (isPreferred) {
+        if (elapsed < 30 * 60 * 1000) return false; // wait 30 mins for preferred
+        
+        // Timeout reached -> broadcast to city (including the preferred SM)
+        if (order.smId) {
+          await pushSmNotification(order.smId, `⏰ Job (${orderId}) not accepted within 30 min. It is now open to all professionals in the city.`).catch(() => {});
+        }
+        await supabase.from('orders').update({
+          preferred_transfer_note: `Preferred SM timed out after 30 mins. Broadcasted to city.`
+        }).eq('id', orderId);
+        
+        // Pass null for excludePincode so preferred SM also gets it
+        const broadcastResult = await triggerCityBroadcast(orderId, order.city || null, null);
+        return { success: true, broadcastResult };
+      } else {
+        if (elapsed < 10 * 60 * 1000) return false; // wait 10 mins for standard
+      }
+    } else if (isPreferred) {
+       return false; // No timer started yet
     }
 
     const smId = order.smId;
