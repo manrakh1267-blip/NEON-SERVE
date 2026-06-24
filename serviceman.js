@@ -4806,11 +4806,8 @@ document.addEventListener('click', (e) => {
   syncPgStatus();
 })();
 
-
-
   // Also poll for freed-up pincode SMs to re-notify for live city_broadcast orders
   if (typeof NSStore !== 'undefined' && NSStore.checkAndNotifyPincodeSmForBroadcasts) {
     setTimeout(() => NSStore.checkAndNotifyPincodeSmForBroadcasts(), 8000);
     setInterval(() => NSStore.checkAndNotifyPincodeSmForBroadcasts(), 30 * 1000);
   }
-})();
