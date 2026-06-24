@@ -337,6 +337,24 @@ function showNoSMPanel(pin, cityName) {
   if (msgEl)    msgEl.style.display    = 'none';
 
   if (!noCard) return;
+
+  const isLoggedIn = localStorage.getItem('ns_user') || CS.isAuth;
+  const primaryButtonHtml = isLoggedIn ? `
+    <a href="dashboard.html" class="nsm-btn-primary">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="14">
+        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+      </svg>
+      Go to Dashboard
+    </a>
+  ` : `
+    <a href="customer-login.html" class="nsm-btn-primary">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="14" style="margin-right: 4px;">
+        <path fill-rule="evenodd" d="M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm7.707 3.293a1 1 0 010 1.414L9.414 9H17a1 1 0 110 2H9.414l1.293 1.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z" clip-rule="evenodd" />
+      </svg>
+      Login / Sign Up
+    </a>
+  `;
+
   noCard.innerHTML = `
     <div class="nsm-icon-wrap">🔍</div>
 
@@ -360,12 +378,7 @@ function showNoSMPanel(pin, cityName) {
         onmouseout="this.style.background='transparent'">
         ← Change Pincode
       </button>
-      <a href="dashboard.html" class="nsm-btn-primary">
-        <svg viewBox="0 0 20 20" fill="currentColor" width="14">
-          <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-        </svg>
-        Go to Dashboard
-      </a>
+      ${primaryButtonHtml}
     </div>
 
     ${_buildWatchBadge(_watchMode())}`;
@@ -386,6 +399,24 @@ function showOfflineSMPanel(pin, cityName) {
   if (msgEl)    msgEl.style.display    = 'none';
 
   if (!offCard) return;
+
+  const isLoggedIn = localStorage.getItem('ns_user') || CS.isAuth;
+  const primaryButtonHtml = isLoggedIn ? `
+    <a href="dashboard.html" class="nsm-btn-primary">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="14">
+        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+      </svg>
+      Go to Dashboard
+    </a>
+  ` : `
+    <a href="customer-login.html" class="nsm-btn-primary">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="14" style="margin-right: 4px;">
+        <path fill-rule="evenodd" d="M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm7.707 3.293a1 1 0 010 1.414L9.414 9H17a1 1 0 110 2H9.414l1.293 1.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z" clip-rule="evenodd" />
+      </svg>
+      Login / Sign Up
+    </a>
+  `;
+
   offCard.innerHTML = `
     <div class="nsm-icon-wrap nsm-icon-offline">💤</div>
 
@@ -407,12 +438,7 @@ function showOfflineSMPanel(pin, cityName) {
         onmouseout="this.style.background='transparent'">
         ← Change Pincode
       </button>
-      <a href="dashboard.html" class="nsm-btn-primary">
-        <svg viewBox="0 0 20 20" fill="currentColor" width="14">
-          <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-        </svg>
-        Go to Dashboard
-      </a>
+      ${primaryButtonHtml}
     </div>
 
     ${_buildWatchBadge(_watchMode())}`;
