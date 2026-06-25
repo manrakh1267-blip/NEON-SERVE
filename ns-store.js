@@ -1913,22 +1913,16 @@ const NSStore = (() => {
 
       for (const order of broadcastOrders) {
         const cb             = order.city_broadcast || {};
-        const excludedPin    = String(cb.excludedPincode || '').trim();
-        if (!excludedPin) continue;                             // no pincode to re-check
-
         const notifiedSMs    = Array.isArray(cb.notifiedSMs)  ? [...cb.notifiedSMs]  : [];
         const rejectedSmIds  = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds]: [];
         const svcName        = (order.service || '').trim().toLowerCase();
 
-        // Find pincode SMs who match service, are online, and NOT yet notified or rejected
+        // Find SMs who are online, match service, have ≤2 active jobs, and NOT yet notified or rejected
         const candidates = (activeSMs || []).filter(sm => {
           if (sm.is_online === false) return false;
           if (sm.status !== 'active') return false;
           if (notifiedSMs.includes(sm.id)) return false;   // already in broadcast
           if (rejectedSmIds.includes(sm.id)) return false; // already rejected, never re-add
-          // Must be in the excluded pincode
-          const smPins = Array.isArray(sm.pincs) ? sm.pincs.map(String) : [];
-          if (!smPins.includes(excludedPin)) return false;
           // Spec match
           const smSpec = (sm.spec || '').trim().toLowerCase();
           if (!smSpec) return false;
@@ -1986,11 +1980,8 @@ const NSStore = (() => {
     const cityPool = (activeSMs || []).filter(s => {
       if (s.is_online === false) return false;            // must be online
       if (s.status !== 'active') return false;
-      // Exclude SMs who are in the overloaded pincode — they'll be re-notified by poller when free
-      if (exPin) {
-        const smPins = Array.isArray(s.pincs) ? s.pincs.map(String) : [];
-        if (smPins.includes(exPin)) return false;
-      }
+      // NOTE: We intentionally do NOT exclude the original pincode SM.
+      // If they timed out but are still online with ≤2 jobs, they deserve the city broadcast.
       
       // Filter out SMs who already rejected this broadcast
       if (rejectedSmIds.includes(s.id)) return false;
@@ -2045,7 +2036,7 @@ const NSStore = (() => {
       city_broadcast: {
         city: orderCityRaw,
         notifiedSMs,
-        excludedPincode: exPin || null,   // pincode SMs excluded initially
+        excludedPincode: null,              // no exclusion — all eligible SMs city-wide get it
         rejectedSmIds,                    // Preserve the running list of failures
         estimates: [],
         broadcastAt: new Date().toISOString(),
