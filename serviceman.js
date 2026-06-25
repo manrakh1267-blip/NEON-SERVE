@@ -1689,7 +1689,11 @@ window.openJobModal = function(id) {
   } else if (j.status === 'accepted_by_sm') {
      amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate</span>`;
   } else if (j.status === 'city_broadcast') {
-     amountHtml = `<span class="modal-row-val" style="color:var(--purple);font-weight:700">Claim Job First</span>`;
+     const myCb = (j.city_broadcast || {});
+     const myEst = (Array.isArray(myCb.estimates) ? myCb.estimates : []).find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
+     amountHtml = myEst
+       ? `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your estimate: ₹${myEst.total} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`
+       : `<span class="modal-row-val" style="color:var(--purple);font-weight:700">📡 Submit your estimate — customer will choose</span>`;
   } else if (j.status === 'estimated') {
      const est = j.estimate || {};
      amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${est.total || 0} (Travel ₹${smEstimateTravel(est)} + Material ₹${smEstimateMaterial(est)} + Service ₹${smEstimateService(est)})</span>`;
@@ -1775,40 +1779,78 @@ window.openJobModal = function(id) {
       actDiv.append(c);
     }
   } else if (j.status === 'city_broadcast') {
-     const c = makeBtn('btn-accept', '🚀 Claim Job');
-     c.onclick = async () => {
-       c.disabled = true;
-       try {
-         const res = await NSStore.claimCityBroadcastJob(j.id, SM_USER.id);
-         if (res && res.success) {
-           j.status = 'accepted_by_sm';
-           closeModal(); renderJobs(); 
-           showToast('🎉 Job claimed! You can now submit your estimate.', 'success');
-         } else {
-           showToast('Failed to claim job. Someone else might have claimed it first!', 'error');
-           c.disabled = false;
-         }
-       } catch (e) {
-         showToast(e.message || 'Error claiming job', 'error');
-         c.disabled = false;
-       }
-     };
+     const cbData = j.city_broadcast || {};
+     const cbEstimates = Array.isArray(cbData.estimates) ? cbData.estimates : [];
+     const myEstimate = cbEstimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
 
-     const d = makeBtn('btn-reject', '✗ Decline');
-     d.onclick = async () => {
-       d.disabled = true;
-       try {
-         await NSStore.declineBargainAndReassign(j.id, SM_USER.id, 'Declined City Broadcast');
-         const idx = JOBS.indexOf(j);
-         if (idx !== -1) JOBS.splice(idx, 1);
-         closeModal(); renderJobs();
-         showToast('Job declined.', 'info');
-       } catch (e) {
-         showToast('Error declining job', 'error');
-         d.disabled = false;
-       }
-     };
-     actDiv.append(c, d);
+     if (myEstimate) {
+       // Already submitted — show status
+       document.getElementById('modal-body').innerHTML += `
+         <div style="margin-top:14px;padding:12px;background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.25);border-radius:10px;font-size:0.82rem;">
+           <div style="font-weight:700;color:var(--cyan);margin-bottom:6px;">📤 Your Estimate Submitted</div>
+           <div style="color:var(--text-s);">Travel ₹${myEstimate.travel} + Material ₹${myEstimate.material} + Service ₹${myEstimate.service} = <strong style="color:var(--cyan)">₹${myEstimate.total}</strong></div>
+           <div style="color:var(--text-s);margin-top:4px;">⏳ Waiting for customer to review all estimates and select you.</div>
+         </div>`;
+       const wd = makeBtn('btn-reject', '✗ Withdraw Estimate');
+       wd.onclick = async () => {
+         wd.disabled = true;
+         try {
+           await NSStore.rejectCityBroadcastEstimate(j.id, SM_USER.id);
+           const cb2 = j.city_broadcast || {};
+           cb2.estimates = (Array.isArray(cb2.estimates) ? cb2.estimates : []).filter(e => String(e.smId).toLowerCase() !== String(SM_USER.id).toLowerCase());
+           j.city_broadcast = cb2;
+           closeModal(); renderJobs();
+           showToast('Estimate withdrawn. You can re-submit.', 'info');
+         } catch (e) {
+           showToast('Error withdrawing estimate', 'error');
+           wd.disabled = false;
+         }
+       };
+       actDiv.append(wd);
+     } else {
+       // Not yet submitted — show estimate form
+       document.getElementById('modal-body').innerHTML += buildCityBroadcastEstimateFormHTML();
+       const s = makeBtn('btn-primary', '📡 Submit Estimate to Customer');
+       s.onclick = async () => {
+         s.disabled = true;
+         const travelVal  = parseInt(document.getElementById('est-travel')?.value || smTravelPrice());
+         const matVal     = parseInt(document.getElementById('est-mat')?.value   || 0);
+         const svcVal     = parseInt(document.getElementById('est-svc')?.value   || 0);
+         const tot        = travelVal + matVal + svcVal;
+         if (tot <= 0) { showToast('Please enter valid costs', 'error'); s.disabled = false; return; }
+         try {
+           await NSStore.submitCityBroadcastEstimate(j.id, SM_USER.id, SM_USER.firstName + ' ' + (SM_USER.lastName||''), travelVal, matVal, svcVal);
+           const cb2 = j.city_broadcast || {};
+           cb2.estimates = cb2.estimates || [];
+           cb2.estimates.push({ smId: SM_USER.id, smName: SM_USER.firstName + ' ' + (SM_USER.lastName||''), travel: travelVal, material: matVal, service: svcVal, total: tot });
+           j.city_broadcast = cb2;
+           closeModal(); renderJobs();
+           showToast(`✅ Estimate of ₹${tot} sent! Customer will review and choose.`, 'success');
+         } catch (e) {
+           showToast(e.message || 'Error submitting estimate', 'error');
+           s.disabled = false;
+         }
+       };
+       const d = makeBtn('btn-reject', '✗ Not Interested');
+       d.onclick = async () => {
+         d.disabled = true;
+         try {
+           // Mark self as rejected so we don't keep getting notified
+           const cb2 = j.city_broadcast || {};
+           cb2.rejectedSmIds = Array.isArray(cb2.rejectedSmIds) ? cb2.rejectedSmIds : [];
+           if (!cb2.rejectedSmIds.includes(SM_USER.id)) cb2.rejectedSmIds.push(SM_USER.id);
+           await NSStore.supabase.from('orders').update({ city_broadcast: cb2 }).eq('id', j.id);
+           const idx = JOBS.indexOf(j);
+           if (idx !== -1) JOBS.splice(idx, 1);
+           closeModal(); renderJobs();
+           showToast('Removed from broadcast.', 'info');
+         } catch (e) {
+           showToast('Error declining job', 'error');
+           d.disabled = false;
+         }
+       };
+       actDiv.append(s, d);
+     }
   } else if (j.status === 'assigned') {
     const a = makeBtn('btn-accept','Accept Job'); 
     a.onclick = async () => { 
