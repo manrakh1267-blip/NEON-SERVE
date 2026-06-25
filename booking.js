@@ -365,14 +365,13 @@ function showNoSMPanel(pin, cityName) {
     </p>
 
     <p class="nsm-desc">
-      Filhaal aapke pincode (<strong>${pin}</strong>) aur city
-      (<strong>${cityName || 'your area'}</strong>) mein koi service professional NeonServe network par registered nahi hai. Jaise hi koi professional aapke area mein join karega, hum aapko immediately notify karenge. Aapke vishwaas aur sabr ke liye hum aapke aabhaari hain.
-      <br/><br/>
-      (Currently, we have no service professionals available in your provided
+      Currently, we have no service professionals available in your provided
       pincode (<strong>${pin}</strong>) and city
       (<strong>${cityName || 'your area'}</strong>).
       Whenever a service professional becomes available,
-      we will notify you. Thank you for your patience.)
+      we will notify you. Thank you for your patience.
+      <br/><br/>
+      (Filhaal aapke pincode (<strong>${pin}</strong>) aur city (<strong>${cityName || 'your area'}</strong>) mein koi service professional NeonServe network par registered nahi hai. Jaise hi koi professional aapke area mein join karega, hum aapko immediately notify karenge. Aapke vishwaas aur sabr ke liye hum aapke aabhaari hain.)
     </p>
 
     <div class="nsm-actions">
@@ -430,11 +429,11 @@ function showOfflineSMPanel(pin, cityName) {
     </p>
 
     <p class="nsm-desc">
-      Aapke service area mein ek verified professional hamare network par registered hain. We abhi temporarily offline hain aur jald hi available ho jaayenge. Aapki booking request hamari priority hai — kripya thodi der baad dobara visit karein. Is asuvidhaa ke liye NeonServe khed vyakt karta hai
-      <br/><br/>
-      (We have a service professional available in your area. However, due to
+      We have a service professional available in your area. However, due to
       certain reasons, they are currently offline. You may book after some
-      time. Thank you for your patience.)
+      time. Thank you for your patience.
+      <br/><br/>
+      (Aapke service area mein ek verified professional hamare network par registered hain. We abhi temporarily offline hain aur jald hi available ho jaayenge. Aapki booking request hamari priority hai — kripya thodi der baad dobara visit karein. Is asuvidhaa ke liye NeonServe khed vyakt karta hai)
     </p>
 
     <div class="nsm-actions">
