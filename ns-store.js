@@ -1017,7 +1017,7 @@ const NSStore = (() => {
       amount:                  data.amount       || 0,
       status:                  data.smId ? 'assigned' : 'pending',
       createdAt:               nowIso,
-      assignedAt:              data.smId ? nowIso : null,
+      assignedAt:              nowIso,
       payment:                 'Pending',
       completion_pin:          completionPin,
       neon_mitr_id:            mitrIdVal,
@@ -1044,7 +1044,7 @@ const NSStore = (() => {
       address:                 data.address      || '',
       amount:                  data.amount       || 0,
       status:                  data.smId ? 'assigned' : 'pending',
-      assignedAt:              data.smId ? nowIso : null,
+      assignedAt:              nowIso,
       payment:                 'Pending',
       completion_pin:          completionPin,
       neon_mitr_id:            mitrIdVal,
@@ -1604,9 +1604,10 @@ const NSStore = (() => {
 
     const isPreferred = (order.type || '').toLowerCase().includes('preferred') || (order.type || '').includes('⭐');
 
-    // Check: time elapsed since assignedAt
-    if (order.assignedAt) {
-      const elapsed = Date.now() - new Date(order.assignedAt).getTime();
+    // Check: time elapsed since booking creation (or assignedAt fallback)
+    const timerBase = order.createdAt || order.created_at || order.assignedAt;
+    if (timerBase) {
+      const elapsed = Date.now() - new Date(timerBase).getTime();
       
       if (isPreferred) {
         if (elapsed < 30 * 60 * 1000) return false; // wait 30 mins for preferred
