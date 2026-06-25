@@ -3809,9 +3809,13 @@ setInterval(() => {
 
     if (diff <= 0) {
       el.textContent = '⏳ Expired';
-      // NOTE: Do NOT disable Accept button here — the serviceman can still accept
-      // if the system has not reassigned it yet. NSStore.autoReassignExpiredOrder
-      // handles actual reassignment asynchronously.
+      // Trigger auto-reassign since the backend relies on clients
+      if (typeof NSStore !== 'undefined' && NSStore.autoReassignExpiredOrder) {
+        if (!el.dataset.reassignTriggered) {
+          el.dataset.reassignTriggered = 'true';
+          NSStore.autoReassignExpiredOrder(el.dataset.id).catch(() => {});
+        }
+      }
     } else {
       const m = Math.floor(diff / 60000);
       const s = Math.floor((diff % 60000) / 1000);
