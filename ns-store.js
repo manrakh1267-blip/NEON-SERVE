@@ -1604,10 +1604,9 @@ const NSStore = (() => {
 
     const isPreferred = (order.type || '').toLowerCase().includes('preferred') || (order.type || '').includes('⭐');
 
-    // Check: time elapsed since booking creation (or assignedAt fallback)
-    const timerBase = order.createdAt || order.created_at || order.assignedAt;
-    if (timerBase) {
-      const elapsed = Date.now() - new Date(timerBase).getTime();
+    // Check: time elapsed since assignedAt
+    if (order.assignedAt) {
+      const elapsed = Date.now() - new Date(order.assignedAt).getTime();
       
       if (isPreferred) {
         if (elapsed < 30 * 60 * 1000) return false; // wait 30 mins for preferred

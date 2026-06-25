@@ -602,7 +602,7 @@ async function initServicemanDashboard() {
           cancelReason:   o.cancelReason || null,
           cancellation:   o.cancellation || null,
           cancellation_pin: o.cancellation_pin || null,
-          assignedAt:     o.createdAt || o.created_at || o.assignedAt || null,
+          assignedAt:     o.assignedAt || null,
           completedAt:    o.completedAt || o.completed_at || null,
           completion_pin: o.completion_pin || null,
           city_broadcast: o.city_broadcast || null,
