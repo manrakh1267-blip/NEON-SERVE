@@ -99,10 +99,10 @@ async function triggerCityBroadcast(orderId, order, cityName, excludePincode) {
 
   const cityPool = (activeSMs || []).filter(s => {
     if (s.is_online === false || s.status !== 'active') return false;
-    if (exPin) {
-      const smPins = Array.isArray(s.pincs) ? s.pincs.map(String) : [];
-      if (smPins.includes(exPin)) return false;
-    }
+    // if (exPin) {
+    //   const smPins = Array.isArray(s.pincs) ? s.pincs.map(String) : [];
+    //   if (smPins.includes(exPin)) return false;
+    // }
     if (rejectedSmIds.includes(s.id)) return false;
 
     const slotMatches = !order.time || order.time === '—' || (Array.isArray(s.slots) && s.slots.includes(order.time));
