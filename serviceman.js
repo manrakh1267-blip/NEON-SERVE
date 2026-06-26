@@ -1304,6 +1304,15 @@ function jobCardHTML(j) {
       </div>`
     : '';
 
+  const didMiss = j.status === 'city_broadcast' && 
+                  Array.isArray(j.rejectionLog) && 
+                  j.rejectionLog.some(r => r.smId === SM_USER.id);
+  const missedTimerAlert = didMiss 
+    ? `<div style="margin-top:8px;font-size:11px;color:var(--amber);background:rgba(255,179,71,0.12);border:1px solid rgba(255,179,71,0.35);padding:6px 10px;border-radius:6px;line-height:1.4;">
+        You got that service but you didnt accepted this service within time limit.
+      </div>`
+    : '';
+
   return `
   <div class="job-card" id="jcard-${j.id}">
     <div class="job-card-head">
@@ -1325,6 +1334,7 @@ function jobCardHTML(j) {
     ${freeCommBadge}
     ${commissionBadge}
     ${arrivalAlert}
+    ${missedTimerAlert}
     <div class="job-card-actions">${actions}</div>
   </div>`;
 }
