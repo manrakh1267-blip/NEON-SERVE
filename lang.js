@@ -73,9 +73,9 @@ const langData = {
       "hin": { "title": "Sevak Karmi Mil Gaya", "desc": "Aapke sabse nazdeeki verified professional ko kuch hi minton mein aapki booking se joda jata hai." }
     },
     "hiw-step-3": {
-      "en": { "title": "Pro Accepted", "desc": "The service professional reviews your request and officially accepts the job, confirming availability." },
-      "hi": { "title": "प्रो ने स्वीकार किया", "desc": "सेवाकर्मी आपकी रिक्वेस्ट देखकर काम स्वीकार करता है और उपलब्धता पक्की करता है।" },
-      "hin": { "title": "Pro Ne Swikar Kiya", "desc": "Sevak karmi aapki request dekhkar kaam swikar karta hai aur uplabdhta pakki karta hai." }
+      "en": { "title": "Professional Accepted", "desc": "The service professional reviews your request and officially accepts the job, confirming availability." },
+      "hi": { "title": "प्रोफेशनल ने स्वीकार किया", "desc": "सेवाकर्मी आपकी रिक्वेस्ट देखकर काम स्वीकार करता है और उपलब्धता पक्की करता है।" },
+      "hin": { "title": "Professional Ne Swikar Kiya", "desc": "Sevak karmi aapki request dekhkar kaam swikar karta hai aur uplabdhta pakki karta hai." }
     },
     "hiw-step-4": {
       "en": { "title": "Estimate Sent", "desc": "The service professional provides a transparent cost estimate based on your selected issue and their experience before arriving at your home — no hidden charges, ever." },
