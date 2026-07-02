@@ -1243,7 +1243,7 @@ function openBookingDetail(id) {
   }
   if (cancelSub) {
     if (cancelPolicy === 'free') {
-      cancelSub.textContent = 'Free cancellation until your pro sends an estimate. Select a reason:';
+      cancelSub.innerHTML = '<mark style="background-color: #ffeb3b; color: #000; font-weight: bold; padding: 2px 5px; border-radius: 3px;">jabatak aap estimate swikar nahi karte free cancellation suvidha uplabdh hai uske baad apko travel fees + 50 percent of estimate service fees pay karni padni padegi</mark>';
     } else if (cancelPolicy === 'notice') {
       const preview = computeCancellationPreview(b);
       cancelSub.innerHTML = `After the estimate is provided, a <strong>cancellation charge will apply</strong> once you accept it: travel (₹${preview.travel}) + 50% of service charge (₹${preview.service_half}). Review or accept the estimate below — you cannot cancel for free anymore.`;
