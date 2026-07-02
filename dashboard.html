@@ -3196,6 +3196,23 @@
 
 
 
+  <!-- -- CUSTOM CONFIRM DIALOG -- -->
+  <div class="bd-backdrop" id="confirm-dialog-backdrop" hidden style="z-index: 10000;">
+    <div class="bd-modal glass-card" style="max-width:350px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center;">
+      <div style="font-size:2.5rem; margin-bottom:12px;">❓</div>
+      <h2 class="bd-title" style="font-size:1.2rem; margin-bottom:16px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">Kya aap sure hain?</h2>
+      
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button class="btn btn-ghost" id="confirm-dialog-btn-cancel" style="flex:1; padding:10px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
+          Nahi
+        </button>
+        <button class="btn btn-primary" id="confirm-dialog-btn-ok" style="flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #00f5ff, #00ff88); color:#050810; border:none; box-shadow: 0 4px 15px rgba(0,245,255,0.2);">
+          Haan, Sure
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- -- ESTIMATE WARNING MODAL -- -->
   <div class="bd-backdrop" id="estimate-warning-backdrop" hidden>
     <div class="bd-modal glass-card" style="max-width:440px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center;">

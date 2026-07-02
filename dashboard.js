@@ -1342,8 +1342,24 @@ window.acceptBargainEst = async function(id) {
       const confirmBtn = document.getElementById('warn-btn-confirm');
       const cancelBtn = document.getElementById('warn-btn-cancel');
       
-      const onConfirm = () => {
-        if (!confirm('Kya aap sure hain?')) {
+      const onConfirm = async () => {
+        const isSure = await new Promise((res) => {
+          const bd = document.getElementById('confirm-dialog-backdrop');
+          const okBtn = document.getElementById('confirm-dialog-btn-ok');
+          const noBtn = document.getElementById('confirm-dialog-btn-cancel');
+          bd.hidden = false;
+          const clean = () => {
+            okBtn.removeEventListener('click', onOk);
+            noBtn.removeEventListener('click', onNo);
+            bd.hidden = true;
+          };
+          const onOk = () => { clean(); res(true); };
+          const onNo = () => { clean(); res(false); };
+          okBtn.addEventListener('click', onOk);
+          noBtn.addEventListener('click', onNo);
+        });
+        
+        if (!isSure) {
           return;
         }
         confirmBtn.removeEventListener('click', onConfirm);
