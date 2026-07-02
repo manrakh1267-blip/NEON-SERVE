@@ -1446,7 +1446,7 @@ window.bargainCityBroadcastEstimateWrapper = async function(orderId, smId, curre
   travelVal.textContent = `₹${travel}`;
   materialVal.textContent = `₹${material}`;
   
-  desc.textContent = "Bargain on the service fee only. Travel and material charges are fixed.";
+  desc.innerHTML = '<span style="color: #d32f2f; font-weight: 500;">Sirf service fee par bargain karein.</span> Travel aur material charges fixed hain.';
   refLabel.textContent = "Original Service Fee";
   refVal.textContent = `₹${originalService}`;
   limitHint.textContent = `Your offer must be less than ₹${ceiling}`;
@@ -1590,7 +1590,7 @@ window.promptBargain = async function(id) {
     limitHint.textContent = `Your offer must be between ₹1 and ₹${ceiling - 1}`;
     input.max = ceiling - 1;
   } else {
-    desc.textContent = "Bargain on the service fee only. Travel and material charges are fixed.";
+    desc.innerHTML = '<span style="color: #d32f2f; font-weight: 500;">Sirf service fee par bargain karein.</span> Travel aur material charges fixed hain.';
     refLabel.textContent = "Original Service Fee";
     refVal.textContent = `₹${originalService}`;
     limitHint.textContent = `Your offer must be less than ₹${ceiling}`;
