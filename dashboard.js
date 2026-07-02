@@ -169,7 +169,7 @@ function finalPriceMaterialsSnippet(b, maxItems = 2) {
 const BOOKING_TIMELINE_STEPS = [
   { key: 'booked',      label: 'Booking Created' },
   { key: 'assigned',    label: 'Serviceman Assigned' },
-  { key: 'accepted',    label: 'Pro Accepted' },
+  { key: 'accepted',    label: 'Service Professional Accepted' },
   { key: 'estimated',   label: 'Estimate Sent' },
   { key: 'arrival',     label: 'Arrival Confirmed' },
   { key: 'final_price', label: 'Final Price' },
@@ -701,7 +701,7 @@ function openBookingDetail(id) {
     pending:           { label:'Pending',          msg:'Looking for a professional near you…',        color:'var(--amber)'  },
     city_broadcast:    { label:'City Broadcast',    msg:'Broadcast to nearby professionals in your city.', color:'var(--cyan)' },
     assigned:          { label:'Assigned',          msg:'Serviceman assigned — waiting for acceptance.',color:'var(--cyan)'   },
-    accepted_by_sm:    { label:'Accepted',          msg:'Pro accepted! Estimate incoming shortly.',     color:'var(--green)'  },
+    accepted_by_sm:    { label:'Accepted',          msg:'Service professional accepted! Estimate incoming shortly.',     color:'var(--green)'  },
     estimated:         { label:'Estimate Ready',    msg:'Review the estimate and accept or bargain.',   color:'var(--cyan)'   },
     bargaining:        { label:'Bargaining',        msg:'Your counter-offer is with the pro.',          color:'var(--amber)'  },
     counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered — accept or bargain again.',     color:'var(--purple)' },
@@ -982,18 +982,18 @@ function openBookingDetail(id) {
         <!-- Action buttons -->
         <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
           <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,255,136,.12);border:1.5px solid rgba(0,255,136,.35);color:var(--green);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
-            onmouseover="this.style.background='rgba(0,255,136,.22)'" onmouseout="this.style.background='rgba(0,255,136,.12)'">
+            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#10B981;border:none;color:#ffffff;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
+            onmouseover="this.style.background='#059669';this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)'" onmouseout="this.style.background='#10B981';this.style.boxShadow='0 1px 2px rgba(0,0,0,0.05)'">
             ✅ Accept ₹${total}
           </button>
           <button onclick="closeBookingDetail();promptBargain('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
-            onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
+            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #D1D5DB;color:#374151;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
+            onmouseover="this.style.background='#F3F4F6';this.style.borderColor='#9CA3AF'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#D1D5DB'">
             💰 Bargain Service Fee
           </button>
           <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
-            onmouseover="this.style.background='rgba(255,77,77,.18)'" onmouseout="this.style.background='rgba(255,77,77,.08)'">
+            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #FEE2E2;color:#EF4444;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
+            onmouseover="this.style.background='#FEF2F2';this.style.borderColor='#FCA5A5'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#FEE2E2'">
             🙏 Reject
           </button>
         </div>
@@ -1035,18 +1035,18 @@ function openBookingDetail(id) {
 
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,255,136,.12);border:1.5px solid rgba(0,255,136,.35);color:var(--green);font-weight:700;font-size:.82rem;cursor:pointer"
-            onmouseover="this.style.background='rgba(0,255,136,.22)'" onmouseout="this.style.background='rgba(0,255,136,.12)'">
+            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#10B981;border:none;color:#ffffff;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
+            onmouseover="this.style.background='#059669';this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)'" onmouseout="this.style.background='#10B981';this.style.boxShadow='0 1px 2px rgba(0,0,0,0.05)'">
             ✅ Accept (total ₹${counterTotal})
           </button>
           <button onclick="closeBookingDetail();promptBargain('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer"
-            onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
+            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #D1D5DB;color:#374151;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
+            onmouseover="this.style.background='#F3F4F6';this.style.borderColor='#9CA3AF'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#D1D5DB'">
             💰 Lower Service Fee
           </button>
           <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
-            onmouseover="this.style.background='rgba(255,77,77,.18)'" onmouseout="this.style.background='rgba(255,77,77,.08)'">
+            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #FEE2E2;color:#EF4444;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
+            onmouseover="this.style.background='#FEF2F2';this.style.borderColor='#FCA5A5'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#FEE2E2'">
             🙏 Reject
           </button>
         </div>
