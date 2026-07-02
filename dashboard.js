@@ -1343,6 +1343,9 @@ window.acceptBargainEst = async function(id) {
       const cancelBtn = document.getElementById('warn-btn-cancel');
       
       const onConfirm = () => {
+        if (!confirm('Kya aap sure hain?')) {
+          return;
+        }
         confirmBtn.removeEventListener('click', onConfirm);
         cancelBtn.removeEventListener('click', onCancel);
         backdrop.hidden = true;
