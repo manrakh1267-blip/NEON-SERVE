@@ -112,9 +112,6 @@ function mapOrderToBooking(o) {
     pincode:        o.pincode || '',
     city_broadcast: o.city_broadcast || null,
     warranty:       o.warranty || null,
-    cancellation_reason:      row.cancellation_reason      || null,
-    preferred_transfer_note:  row.preferred_transfer_note  || null,
-    preferred_no_sm_pending:  row.preferred_no_sm_pending  || false,
   };
 }
 
@@ -169,7 +166,7 @@ function finalPriceMaterialsSnippet(b, maxItems = 2) {
 const BOOKING_TIMELINE_STEPS = [
   { key: 'booked',      label: 'Booking Created' },
   { key: 'assigned',    label: 'Serviceman Assigned' },
-  { key: 'accepted',    label: 'Service Professional Accepted' },
+  { key: 'accepted',    label: 'Pro Accepted' },
   { key: 'estimated',   label: 'Estimate Sent' },
   { key: 'arrival',     label: 'Arrival Confirmed' },
   { key: 'final_price', label: 'Final Price' },
@@ -427,14 +424,10 @@ const isUpcoming = (s) => [
 initDashboard();
 
 function bookingItemHTML(b) {
-  const isAutoCancelled = b.status === 'cancelled' && !!(b.cancellation_reason || b.cancellationReason);
   const stClass = b.status === 'upcoming' ? 'ongoing' : b.status;
   const matsLine = finalPriceMaterialsSnippet(b);
   let priceHtml = '';
-  if (isAutoCancelled) {
-    // Preferred-rejection auto-cancel — amount was never finalised
-    priceHtml = `<span class="booking-amount-sm" style="color:var(--text-muted);font-size:.72rem">—</span>`;
-  } else if (['upcoming','ongoing','completed'].includes(b.status)) {
+  if (['upcoming','ongoing','completed'].includes(b.status)) {
     const finalPrice = b.amount || b.estimate?.total || b.rawAmount;
     priceHtml = finalPrice ? `<span class="booking-amount-sm">₹${finalPrice}</span>` : `<span class="booking-amount-sm">${b.amount || '—'}</span>`;
   } else if (b.status === 'bargaining') {
@@ -452,15 +445,7 @@ function bookingItemHTML(b) {
   } else if (b.status === 'arrival_confirmed') {
     priceHtml = `<span class="booking-amount-sm" style="color:var(--amber);font-size:.72rem">Final price pending</span>`;
   } else if (['pending', 'assigned', 'accepted_by_sm', 'city_broadcast'].includes(b.status)) {
-    let cbText = 'TBD';
-    if (b.status === 'city_broadcast') {
-      const cb = b.city_broadcast || {};
-      const ests = Array.isArray(cb.estimates) ? cb.estimates.length : 0;
-      const notifs = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs.length : 0;
-      const pending = Math.max(0, notifs - ests);
-      cbText = `📡 Broadcasting (${ests} received, ${pending} pending)`;
-    }
-    priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">${cbText}</span>`;
+    priceHtml = `<span class="booking-amount-sm" style="color:var(--cyan);font-size:.72rem">${b.status === 'city_broadcast' ? '📡 Broadcasting' : 'TBD'}</span>`;
   } else {
     priceHtml = `<span class="booking-amount-sm">${b.amount || '—'}</span>`;
   }
@@ -468,18 +453,12 @@ function bookingItemHTML(b) {
     <div class="booking-item-compact" onclick="openBookingDetail('${b.id}')" style="cursor:pointer">
       <div class="booking-item-icon-sm" style="background:transparent;border:none;padding:0;display:flex;align-items:center;justify-content:center;">${serviceIconHTML(b.serviceName || b.service || '', '32px') || b.icon}</div>
       <div class="booking-item-center">
-        <div class="booking-item-service">${b.service}${
-          (b.type||'').includes('Preferred')||(b.type||'').includes('⭐')
-            ? ` <span style="font-size:.68rem;padding:1px 6px;border-radius:8px;background:rgba(255,179,71,.15);border:1px solid rgba(255,179,71,.4);color:#d97706;font-weight:700;vertical-align:middle;">⭐ Preferred</span>`
-            : (b.type||'').includes('Instant')||(b.type||'').includes('⚡')
-            ? ` <span style="font-size:.68rem;padding:1px 6px;border-radius:8px;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.35);color:#16a34a;font-weight:700;vertical-align:middle;">⚡ Instant</span>`
-            : ''
-        }</div>
+        <div class="booking-item-service">${b.service}</div>
         <div class="booking-item-id">${b.id}</div>
         ${matsLine}
       </div>
       <div class="booking-item-right">
-        <span class="booking-status status-${stClass}">${statusLabel(b.status, b)}</span>
+        <span class="booking-status status-${stClass}">${statusLabel(b.status)}</span>
         ${priceHtml}
       </div>
     </div>
@@ -530,18 +509,11 @@ function renderBookingsTable(filter) {
           </div>
         </div>
       </td>
-      <td data-label="Type"><span style="font-size:0.78rem;padding:2px 8px;border-radius:12px;border:1px solid;font-weight:600;${
-  (b.type||'').includes('Preferred')||(b.type||'').includes('⭐')
-    ? 'background:rgba(255,179,71,.12);border-color:rgba(255,179,71,.4);color:#d97706;'
-    : (b.type||'').includes('Instant')||(b.type||'').includes('⚡')
-    ? 'background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.35);color:#16a34a;'
-    : 'background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.1);color:inherit;font-weight:normal;'
-}">${b.type || '✅ Standard'}</span></td>
+      <td data-label="Type"><span style="font-size:0.78rem;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">${b.type || 'Standard'}</span></td>
       <td data-label="Date">${b.date}</td>
       <td data-label="Technician">${techCell}</td>
-      <td data-label="Status"><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${statusLabel(b.status, b)}</span></td>
+      <td data-label="Status"><span class="booking-status status-${b.status === 'upcoming' ? 'ongoing' : b.status}">${statusLabel(b.status)}</span></td>
       <td data-label="Amount" style="font-weight:600">
-        ${(b.status === 'cancelled' && !!(b.cancellation_reason || b.cancellationReason)) ? '<span style="color:var(--text-muted);font-size:.82rem">—</span>' : ''}
         ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
         ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
@@ -655,10 +627,8 @@ function openBookingDetail(id) {
     amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
   } else if (b.status === 'city_broadcast') {
     const cb = b.city_broadcast || {};
-    const ests = Array.isArray(cb.estimates) ? cb.estimates.length : 0;
-    const notifs = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs.length : 0;
-    const pending = Math.max(0, notifs - ests);
-    amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting — ${ests} estimate(s) received, ${pending} pending</span>`;
+    const ests = Array.isArray(cb.estimates) ? cb.estimates : [];
+    amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting — ${ests.length} estimate(s) received</span>`;
   } else if (b.status === 'assigned') {
     if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
       amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
@@ -683,10 +653,8 @@ function openBookingDetail(id) {
       <div style="color:var(--cyan);font-size:.82rem;font-weight:600">Pro counter service fee: ₹${b.counterBargain} (total ₹${tot})</div>
       <div style="font-size:.7rem;color:var(--text-muted)">Your service offer was ₹${b.bargainAmount}</div>`;
   } else if (b.status === 'cancelled') {
-    const isAutoCancelledAmt = !!(b.cancellation_reason || b.cancellationReason);
-    amtEl.innerHTML = isAutoCancelledAmt
-      ? `<div style="color:var(--text-muted);font-size:.82rem">—</div>`
-      : `<div style="color:#ff6b6b;font-size:.82rem">Cancelled</div>
+    amtEl.innerHTML = `
+      <div style="color:#ff6b6b;font-size:.82rem">Cancelled</div>
       ${b.cancellation?.customer_charge > 0 ? `<div style="font-size:.7rem;color:var(--amber);margin-top:2px">Cancellation charge: ₹${Number(b.cancellation.customer_charge).toFixed(2)}</div>` : ''}
       ${b.cancelReason ? `<div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">Reason: ${b.cancelReason}</div>` : ''}`;
   } else if (b.status === 'awaiting_cancellation_payment') {
@@ -701,7 +669,7 @@ function openBookingDetail(id) {
     pending:           { label:'Pending',          msg:'Looking for a professional near you…',        color:'var(--amber)'  },
     city_broadcast:    { label:'City Broadcast',    msg:'Broadcast to nearby professionals in your city.', color:'var(--cyan)' },
     assigned:          { label:'Assigned',          msg:'Serviceman assigned — waiting for acceptance.',color:'var(--cyan)'   },
-    accepted_by_sm:    { label:'Accepted',          msg:'Service professional accepted! Estimate incoming shortly.',     color:'var(--green)'  },
+    accepted_by_sm:    { label:'Accepted',          msg:'Pro accepted! Estimate incoming shortly.',     color:'var(--green)'  },
     estimated:         { label:'Estimate Ready',    msg:'Review the estimate and accept or bargain.',   color:'var(--cyan)'   },
     bargaining:        { label:'Bargaining',        msg:'Your counter-offer is with the pro.',          color:'var(--amber)'  },
     counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered — accept or bargain again.',     color:'var(--purple)' },
@@ -719,54 +687,11 @@ function openBookingDetail(id) {
   };
   const st = statusMap[b.status] || { label: capitalise(b.status), msg:'—', color:'var(--text-muted)' };
   const pill = document.getElementById('bd-status-pill');
-
-  // Override label/msg for preferred-rejection auto-cancels
-  // cancellation_reason is only set when preferred SM rejected AND no SM was found in city after broadcast
-  const prefCancelNote = b.cancellation_reason || b.cancellationReason;
-  const isPreferredAutoCancelled = b.status === 'cancelled' && !!prefCancelNote;
-
-  pill.textContent = isPreferredAutoCancelled ? 'Auto Cancelled' : st.label;
+  pill.textContent = st.label;
   pill.style.background   = st.color + '22';
   pill.style.color        = st.color;
   pill.style.borderColor  = st.color + '55';
-  document.getElementById('bd-status-msg').textContent = isPreferredAutoCancelled
-    ? 'Your preferred professional rejected this booking. We converted it to a Standard booking, but unfortunately there are no service professionals available in your city for this category at this time. Your booking has been auto-cancelled. We are sorry for the inconvenience.'
-    : st.msg;
-
-  // ── Preferred rejection/transfer/cancel notice ──
-  const prefNoteEl = document.getElementById('bd-preferred-note');
-  if (prefNoteEl) prefNoteEl.remove(); // remove stale one
-  const prefTransferNote  = b.preferred_transfer_note || b.preferredTransferNote;
-  const isCityBroadcast   = b.status === 'city_broadcast' && !!prefTransferNote;
-  const isAutoCancelled   = isPreferredAutoCancelled;
-  const isTransferred     = !!prefTransferNote && !prefCancelNote && !isCityBroadcast;
-  const isOrigPref        = prefTransferNote || prefCancelNote;
-  if (isOrigPref) {
-    const noteDiv = document.createElement('div');
-    noteDiv.id = 'bd-preferred-note';
-    noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
-      word-break:break-word;overflow-wrap:break-word;overflow:hidden;`;
-    if (isCityBroadcast) {
-      // Cyan: broadcasting to city SMs
-      noteDiv.style.cssText += `background:rgba(0,245,255,.06);border:1.5px solid rgba(0,245,255,.3);color:var(--cyan);`;
-      noteDiv.innerHTML = `<strong>📢 Broadcast to City Professionals</strong><br>
-        <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefTransferNote}</span>`;
-    } else if (isAutoCancelled) {
-      // Red: auto-cancelled after preferred rejection, no SM in city
-      noteDiv.style.cssText += `background:rgba(220,38,38,.07);border:1.5px solid rgba(220,38,38,.3);color:#dc2626;`;
-      noteDiv.innerHTML = `<strong>⚠️ Why was this booking cancelled?</strong><br>
-        <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefCancelNote}</span>`;
-    } else if (isTransferred) {
-      // Amber: transferred to new SM
-      noteDiv.style.cssText += `background:rgba(255,179,71,.07);border:1.5px solid rgba(255,179,71,.3);color:#d97706;`;
-      noteDiv.innerHTML = `<strong>🔄 Transferred to Standard</strong><br>
-        <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefTransferNote}</span>`;
-    }
-    const statusMsgEl = document.getElementById('bd-status-msg');
-    if (statusMsgEl && statusMsgEl.parentNode) {
-      statusMsgEl.parentNode.insertBefore(noteDiv, statusMsgEl.nextSibling);
-    }
-  }
+  document.getElementById('bd-status-msg').textContent = st.msg;
 
   // ── Timeline ──
   renderBookingTimeline(b.status);
@@ -847,11 +772,6 @@ function openBookingDetail(id) {
                 style="flex:1;padding:12px;border-radius:10px;background:rgba(255,179,71,0.12);border:1.5px solid #ffb347;color:#ffb347;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
                 onmouseover="this.style.background='rgba(255,179,71,0.22)'" onmouseout="this.style.background='rgba(255,179,71,0.12)'">
                 ${est.counterStatus === 'declined' ? 'Re-bargain' : 'Bargain'}
-              </button>
-              <button onclick="rejectCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
-                style="flex:0.8;padding:12px;border-radius:10px;background:rgba(255,77,77,0.08);border:1.5px solid rgba(255,77,77,0.35);color:#ff6b6b;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
-                onmouseover="this.style.background='rgba(255,77,77,0.18)'" onmouseout="this.style.background='rgba(255,77,77,0.08)'">
-                Reject
               </button>
             </div>
           `;
@@ -934,10 +854,10 @@ function openBookingDetail(id) {
 
     estCard.style.display = 'block';
     estCard.innerHTML = `
-      <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(255,107,53,.06),rgba(255,140,90,.03));border:1.5px solid rgba(255,107,53,.2)">
+      <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(0,245,255,.05),rgba(0,255,136,.03));border:1.5px solid rgba(0,245,255,.2)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
           <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem">💰 Estimate from Serviceman</div>
-          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:#FF6B35">₹${total}</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:var(--cyan)">₹${total}</div>
         </div>
 
         <!-- Travel cost row -->
@@ -947,7 +867,7 @@ function openBookingDetail(id) {
             <span style="font-weight:600;color:var(--text-primary)">₹${travel}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(travel)}%;background:rgba(255,107,53,.6);border-radius:99px;transition:width .4s ease"></div>
+            <div style="height:100%;width:${pct(travel)}%;background:rgba(0,245,255,.6);border-radius:99px;transition:width .4s ease"></div>
           </div>
         </div>
 
@@ -958,7 +878,7 @@ function openBookingDetail(id) {
             <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(material)}%;background:rgba(255,140,90,.7);border-radius:99px;transition:width .4s ease"></div>
+            <div style="height:100%;width:${pct(material)}%;background:rgba(255,179,71,.7);border-radius:99px;transition:width .4s ease"></div>
           </div>
         </div>
 
@@ -969,31 +889,31 @@ function openBookingDetail(id) {
             <span style="font-weight:600;color:var(--text-primary)">₹${service}</span>
           </div>
           <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(service)}%;background:rgba(255,179,71,.7);border-radius:99px;transition:width .4s ease"></div>
+            <div style="height:100%;width:${pct(service)}%;background:rgba(0,255,136,.7);border-radius:99px;transition:width .4s ease"></div>
           </div>
         </div>
 
         <!-- Divider + Total -->
-        <div style="border-top:1px solid rgba(255,107,53,.15);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <div style="border-top:1px solid rgba(0,245,255,.15);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
           <span style="font-size:.78rem;color:var(--text-muted)">Total payable after service</span>
-          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:#FF6B35">₹${total}</span>
+          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:var(--cyan)">₹${total}</span>
         </div>
 
         <!-- Action buttons -->
         <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
           <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#10B981;border:none;color:#ffffff;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#059669';this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)'" onmouseout="this.style.background='#10B981';this.style.boxShadow='0 1px 2px rgba(0,0,0,0.05)'">
+            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,255,136,.12);border:1.5px solid rgba(0,255,136,.35);color:var(--green);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
+            onmouseover="this.style.background='rgba(0,255,136,.22)'" onmouseout="this.style.background='rgba(0,255,136,.12)'">
             ✅ Accept ₹${total}
           </button>
           <button onclick="closeBookingDetail();promptBargain('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #D1D5DB;color:#374151;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#F3F4F6';this.style.borderColor='#9CA3AF'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#D1D5DB'">
+            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
+            onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
             💰 Bargain Service Fee
           </button>
           <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #FEE2E2;color:#EF4444;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#FEF2F2';this.style.borderColor='#FCA5A5'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#FEE2E2'">
+            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
+            onmouseover="this.style.background='rgba(255,77,77,.18)'" onmouseout="this.style.background='rgba(255,77,77,.08)'">
             🙏 Reject
           </button>
         </div>
@@ -1035,18 +955,18 @@ function openBookingDetail(id) {
 
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#10B981;border:none;color:#ffffff;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#059669';this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)'" onmouseout="this.style.background='#10B981';this.style.boxShadow='0 1px 2px rgba(0,0,0,0.05)'">
+            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,255,136,.12);border:1.5px solid rgba(0,255,136,.35);color:var(--green);font-weight:700;font-size:.82rem;cursor:pointer"
+            onmouseover="this.style.background='rgba(0,255,136,.22)'" onmouseout="this.style.background='rgba(0,255,136,.12)'">
             ✅ Accept (total ₹${counterTotal})
           </button>
           <button onclick="closeBookingDetail();promptBargain('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #D1D5DB;color:#374151;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#F3F4F6';this.style.borderColor='#9CA3AF'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#D1D5DB'">
+            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,179,71,.1);border:1.5px solid rgba(255,179,71,.3);color:var(--amber);font-weight:700;font-size:.82rem;cursor:pointer"
+            onmouseover="this.style.background='rgba(255,179,71,.2)'" onmouseout="this.style.background='rgba(255,179,71,.1)'">
             💰 Lower Service Fee
           </button>
           <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #FEE2E2;color:#EF4444;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#FEF2F2';this.style.borderColor='#FCA5A5'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#FEE2E2'">
+            style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(255,77,77,.08);border:1.5px solid rgba(255,77,77,.25);color:#ff6b6b;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s"
+            onmouseover="this.style.background='rgba(255,77,77,.18)'" onmouseout="this.style.background='rgba(255,77,77,.08)'">
             🙏 Reject
           </button>
         </div>
@@ -1072,8 +992,8 @@ function openBookingDetail(id) {
   } else if (b.status === 'awaiting_arrival_confirm' || b.status === 'arrival_disputed') {
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
-      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(255,107,53,.05);border:1px solid rgba(255,107,53,.25);text-align:center">
-        <div style="font-size:.85rem;font-weight:700;margin-bottom:10px;color:#FF6B35">Pro says they arrived at your location</div>
+      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.25);text-align:center">
+        <div style="font-size:.85rem;font-weight:700;margin-bottom:10px;color:var(--cyan)">Pro says they arrived at your location</div>
         <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:14px">Please confirm if they are at the problem site</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button onclick="confirmCustomerArrival('${b.id}', true)" style="flex:1;min-width:120px;padding:10px;border-radius:8px;background:rgba(0,255,136,.15);border:1px solid rgba(0,255,136,.4);color:var(--green);font-weight:700;cursor:pointer">✅ Yes, Arrived</button>
@@ -1108,19 +1028,19 @@ function openBookingDetail(id) {
       paymentSection = `
         <div style="margin-top:14px;font-size:.8rem;font-weight:600;text-align:center;margin-bottom:10px">Select payment mode</div>
         <div style="display:flex;gap:10px">
-          <button onclick="processCustomerPayment('${b.id}', ${total}, 'online')" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.3);color:#FF6B35;font-weight:600;font-size:.8rem;cursor:pointer">💳 Pay Online (₹${total})</button>
+          <button onclick="processCustomerPayment('${b.id}', ${total}, 'online')" style="flex:1;padding:10px;border-radius:8px;background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.3);color:var(--cyan);font-weight:600;font-size:.8rem;cursor:pointer">💳 Pay Online (₹${total})</button>
           <button onclick="processCustomerPayment('${b.id}', ${total}, 'offline')" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:var(--text-primary);font-weight:600;font-size:.8rem;cursor:pointer">💵 Pay Offline</button>
         </div>`;
     }
 
     extraActions.style.display = 'block';
     extraActions.innerHTML = `
-      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(255,107,53,.05);border:1px solid rgba(255,107,53,.2)">
-        <div style="font-weight:700;margin-bottom:10px;color:#FF6B35;font-size:1.05rem;">💰 Final Price provided by Service Professional</div>
-        <div style="font-size:.85rem;display:flex;justify-content:space-between;margin-bottom:6px"><span>Travel</span><span>₹${travel}</span></div>
+      <div style="margin:12px 0;padding:16px;border-radius:12px;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.2)">
+        <div style="font-weight:700;margin-bottom:10px;color:var(--cyan)">💰 Final Price from Pro</div>
+        <div style="font-size:.8rem;display:flex;justify-content:space-between;margin-bottom:6px"><span>Travel</span><span>₹${travel}</span></div>
         ${matsHtml}
-        <div style="font-size:.85rem;display:flex;justify-content:space-between;margin:8px 0"><span>Service</span><span>₹${service}</span></div>
-        <div style="border-top:1px solid rgba(255,107,53,.15);padding-top:12px;margin-top:10px;display:flex;justify-content:space-between;font-weight:800;color:#FF6B35;font-size:1.2rem"><span>Total</span><span>₹${total}</span></div>
+        <div style="font-size:.8rem;display:flex;justify-content:space-between;margin:8px 0"><span>Service</span><span>₹${service}</span></div>
+        <div style="border-top:1px dashed rgba(255,255,255,.15);padding-top:8px;display:flex;justify-content:space-between;font-weight:800;color:var(--cyan)"><span>Total</span><span>₹${total}</span></div>
         ${paymentSection}
       </div>`;
   } else if (b.status === 'awaiting_completion') {
@@ -1243,7 +1163,7 @@ function openBookingDetail(id) {
   }
   if (cancelSub) {
     if (cancelPolicy === 'free') {
-      cancelSub.innerHTML = '<span style="color: #d32f2f; font-weight: 500; font-size: 0.95em;">Jab tak aap estimate accept nahi karte, cancellation free hai. Uske baad cancel karne par travel aur 50% service fee ka charge lagega.</span>';
+      cancelSub.textContent = 'Free cancellation until your pro sends an estimate. Select a reason:';
     } else if (cancelPolicy === 'notice') {
       const preview = computeCancellationPreview(b);
       cancelSub.innerHTML = `After the estimate is provided, a <strong>cancellation charge will apply</strong> once you accept it: travel (₹${preview.travel}) + 50% of service charge (₹${preview.service_half}). Review or accept the estimate below — you cannot cancel for free anymore.`;
@@ -1342,26 +1262,7 @@ window.acceptBargainEst = async function(id) {
       const confirmBtn = document.getElementById('warn-btn-confirm');
       const cancelBtn = document.getElementById('warn-btn-cancel');
       
-      const onConfirm = async () => {
-        const isSure = await new Promise((res) => {
-          const bd = document.getElementById('confirm-dialog-backdrop');
-          const okBtn = document.getElementById('confirm-dialog-btn-ok');
-          const noBtn = document.getElementById('confirm-dialog-btn-cancel');
-          bd.hidden = false;
-          const clean = () => {
-            okBtn.removeEventListener('click', onOk);
-            noBtn.removeEventListener('click', onNo);
-            bd.hidden = true;
-          };
-          const onOk = () => { clean(); res(true); };
-          const onNo = () => { clean(); res(false); };
-          okBtn.addEventListener('click', onOk);
-          noBtn.addEventListener('click', onNo);
-        });
-        
-        if (!isSure) {
-          return;
-        }
+      const onConfirm = () => {
         confirmBtn.removeEventListener('click', onConfirm);
         cancelBtn.removeEventListener('click', onCancel);
         backdrop.hidden = true;
@@ -1465,7 +1366,7 @@ window.bargainCityBroadcastEstimateWrapper = async function(orderId, smId, curre
   travelVal.textContent = `₹${travel}`;
   materialVal.textContent = `₹${material}`;
   
-  desc.innerHTML = '<span style="color: #d32f2f; font-weight: 500;">Sirf service fee par bargain karein.</span> Travel aur material charges fixed hain.';
+  desc.textContent = "Bargain on the service fee only. Travel and material charges are fixed.";
   refLabel.textContent = "Original Service Fee";
   refVal.textContent = `₹${originalService}`;
   limitHint.textContent = `Your offer must be less than ₹${ceiling}`;
@@ -1533,31 +1434,6 @@ window.bargainCityBroadcastEstimateWrapper = async function(orderId, smId, curre
   });
 };
 
-// Reject a city broadcast estimate — removes this pro from the broadcast,
-// broadcast stays open for remaining professionals.
-window.rejectCityBroadcastEstimateWrapper = async function(orderId, smId) {
-  if (!confirm('Reject this professional? The booking will stay open for other professionals to submit estimates.')) return;
-  try {
-    if (typeof NSStore !== 'undefined' && NSStore.rejectCityBroadcastEstimate) {
-      const res = await NSStore.rejectCityBroadcastEstimate(orderId, smId);
-      showToast('Professional rejected. Your booking is still open to other professionals.', 'info');
-      const b = BOOKINGS.find(x => x.id === orderId);
-      if (b && b.city_broadcast) {
-        const cb = b.city_broadcast;
-        cb.estimates = (Array.isArray(cb.estimates) ? cb.estimates : []).filter(e => e.smId !== smId);
-        const rejectedSmIds = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds] : [];
-        if (!rejectedSmIds.includes(smId)) rejectedSmIds.push(smId);
-        cb.rejectedSmIds = rejectedSmIds;
-      }
-      closeBookingDetail();
-      const currentFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
-      renderBookingsTable(currentFilter);
-    }
-  } catch (e) {
-    showToast('Failed to reject: ' + e.message, 'error');
-  }
-};
-
 window.confirmCustomerArrival = async function(id, arrived) {
   if (typeof NSStore === 'undefined' || !NSStore.confirmCustomerArrival) return;
   await NSStore.confirmCustomerArrival(id, arrived);
@@ -1609,7 +1485,7 @@ window.promptBargain = async function(id) {
     limitHint.textContent = `Your offer must be between ₹1 and ₹${ceiling - 1}`;
     input.max = ceiling - 1;
   } else {
-    desc.innerHTML = '<span style="color: #d32f2f; font-weight: 500;">Sirf service fee par bargain karein.</span> Travel aur material charges fixed hain.';
+    desc.textContent = "Bargain on the service fee only. Travel and material charges are fixed.";
     refLabel.textContent = "Original Service Fee";
     refVal.textContent = `₹${originalService}`;
     limitHint.textContent = `Your offer must be less than ₹${ceiling}`;
@@ -2221,11 +2097,7 @@ document.getElementById('export-data-btn')?.addEventListener('click', () => {
 /* â”€â”€ 15. HELPERS â”€â”€ */
 function capitalise(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
 
-function statusLabel(s, b) {
-  // cancellation_reason is only set when preferred SM rejected AND no SM in city after broadcast
-  if (b && s === 'cancelled' && (b.cancellation_reason || b.cancellationReason)) {
-    return 'Auto Cancelled';
-  }
+function statusLabel(s) {
   const map = {
     pending:            'Pending',
     city_broadcast:     'City Broadcast',
