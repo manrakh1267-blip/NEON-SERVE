@@ -2040,17 +2040,14 @@ function renderB2BTable(data) {
       let triggered = 0;
 
       for (const order of allOrders) {
-        // Standard bookings cascade after 10m, Preferred bindings cascade after 30m
+        // Only Standard bookings cascade
         const type = (order.type || '').toLowerCase();
-        if (type.includes('instant') || type.includes('priority')) continue;
+        if (type.includes('instant') || type.includes('preferred') || type.includes('priority')) continue;
         if (order.status !== 'assigned') continue;
         if (!order.assignedAt) continue;
 
-        const isPreferred = type.includes('preferred');
         const elapsed = now - new Date(order.assignedAt).getTime();
-        const timeoutLimit = isPreferred ? (30 * 60 * 1000) : TEN_MINUTES;
-
-        if (elapsed >= timeoutLimit) {
+        if (elapsed >= TEN_MINUTES) {
           console.log(`[AdminPoller] Order ${order.id} expired (${Math.floor(elapsed/60000)}min) — triggering reassign`);
           await NSStore.autoReassignExpiredOrder(order.id);
           triggered++;
