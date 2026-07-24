@@ -1385,9 +1385,9 @@ function jobActions(j) {
     const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
     const alreadyBid = estimates.some(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
     if (alreadyBid) {
-      return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}" style="width:100%">Estimate Sent (Awaiting Customer)</button>`;
+      return `<button class="btn btn-ghost" onclick="openJobModal('${j.id}')" style="width:100%">Estimate Sent (Awaiting Customer)</button>`;
     } else {
-      return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}" style="width:100%">📡 Submit Estimate</button>`;
+      return `<button class="btn btn-primary" onclick="openJobModal('${j.id}')" style="width:100%">📡 Submit Estimate</button>`;
     }
   }
 
@@ -1401,47 +1401,47 @@ function jobActions(j) {
       : `<div style="font-weight:600;color:var(--cyan);margin-bottom:8px;font-size:0.8rem;text-align:center">⚡ Instant — Accept Now!</div>`;
     return `
       ${timerHtml}
-      <button class="btn btn-accept" data-action="accept" data-id="${j.id}">✓ Accept</button><button class="btn btn-reject" data-action="reject" data-id="${j.id}">✗ Reject</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>
+      <button class="btn btn-accept" data-action="accept" data-id="${j.id}">✓ Accept</button><button class="btn btn-reject" data-action="reject" data-id="${j.id}">✗ Reject</button><button class="btn btn-ghost" onclick="openJobModal('${j.id}')">Details</button>
     `;
   }
   if (j.status === 'accepted_by_sm') {
-    return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">Provide Estimate</button>`;
+    return `<button class="btn btn-primary" onclick="openJobModal('${j.id}')">Provide Estimate</button>`;
   }
   if (j.status === 'estimated' || j.status === 'counter_bargaining') {
-    return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Waiting for Customer</button>`;
+    return `<button class="btn btn-ghost" onclick="openJobModal('${j.id}')">Waiting for Customer</button>`;
   }
   if (j.status === 'bargaining') {
-    return `<button class="btn btn-accept" data-action="detail" data-id="${j.id}">Review Offer</button>`;
+    return `<button class="btn btn-accept" onclick="openJobModal('${j.id}')">Review Offer</button>`;
   }
   if (j.status === 'estimate_accepted') {
-    return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">📍 Arrived at Home</button>`;
+    return `<button class="btn btn-primary" onclick="openJobModal('${j.id}')">📍 Arrived at Home</button>`;
   }
   if (j.status === 'awaiting_arrival_confirm') {
-    return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}" disabled style="opacity:0.7">⏳ Waiting for customer…</button>`;
+    return `<button class="btn btn-ghost" onclick="openJobModal('${j.id}')" disabled style="opacity:0.7">⏳ Waiting for customer…</button>`;
   }
   if (j.status === 'arrival_disputed') {
-    return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">📍 I'm at the Site</button>`;
+    return `<button class="btn btn-primary" onclick="openJobModal('${j.id}')">📍 I'm at the Site</button>`;
   }
   if (j.status === 'arrival_confirmed') {
-    return `<button class="btn btn-primary" data-action="detail" data-id="${j.id}">💰 Submit Final Price</button>`;
+    return `<button class="btn btn-primary" onclick="openJobModal('${j.id}')">💰 Submit Final Price</button>`;
   }
   if (j.status === 'final_price_sent') {
-    return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}" disabled style="opacity:0.7">⏳ Awaiting payment</button>`;
+    return `<button class="btn btn-ghost" onclick="openJobModal('${j.id}')" disabled style="opacity:0.7">⏳ Awaiting payment</button>`;
   }
   if (j.status === 'awaiting_cancellation_payment') {
-    return `<button class="btn btn-reject" data-action="detail" data-id="${j.id}">🚫 Confirm Cancel PIN</button>`;
+    return `<button class="btn btn-reject" onclick="openJobModal('${j.id}')">🚫 Confirm Cancel PIN</button>`;
   }
   if (j.status === 'awaiting_completion') {
-    return `<button class="btn btn-complete" data-action="complete" data-id="${j.id}">✔ Complete (Enter PIN)</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+    return `<button class="btn btn-complete" data-action="complete" data-id="${j.id}">✔ Complete (Enter PIN)</button><button class="btn btn-ghost" onclick="openJobModal('${j.id}')">Details</button>`;
   }
   if (j.status === 'upcoming') {
-    return `<button class="btn btn-primary" data-action="start" data-id="${j.id}">▶ Start Job</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+    return `<button class="btn btn-primary" data-action="start" data-id="${j.id}">▶ Start Job</button><button class="btn btn-ghost" onclick="openJobModal('${j.id}')">Details</button>`;
   }
   if (j.status === 'ongoing') {
-    return `<button class="btn btn-complete" data-action="complete" data-id="${j.id}">✔ Mark Complete</button><button class="btn btn-ghost" data-action="detail" data-id="${j.id}">Details</button>`;
+    return `<button class="btn btn-complete" data-action="complete" data-id="${j.id}">✔ Mark Complete</button><button class="btn btn-ghost" onclick="openJobModal('${j.id}')">Details</button>`;
   }
   if (j.status === 'completed') {
-    return `<button class="btn btn-ghost" data-action="detail" data-id="${j.id}">📋 View Summary</button>`;
+    return `<button class="btn btn-ghost" onclick="openJobModal('${j.id}')">📋 View Summary</button>`;
   }
   return '';
 }
