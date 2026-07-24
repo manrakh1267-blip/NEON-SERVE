@@ -1948,11 +1948,11 @@ window.openJobModal = async function(id) {
        const s = makeBtn('btn-primary', '📡 Submit Estimate to Customer');
        s.onclick = async () => {
          s.disabled = true;
-         const travelVal  = parseInt(document.getElementById('est-travel')?.value || smTravelPrice());
-         const matVal     = parseInt(document.getElementById('est-mat')?.value   || 0);
-         const svcVal     = parseInt(document.getElementById('est-svc')?.value   || 0);
+         const travelVal  = parseInt(document.getElementById('est-travel')?.value) || smTravelPrice();
+         const matVal     = parseInt(document.getElementById('est-mat')?.value)   || 0;
+         const svcVal     = parseInt(document.getElementById('est-svc')?.value)   || 0;
          const tot        = travelVal + matVal + svcVal;
-         if (tot <= 0) { showToast('Please enter valid costs', 'error'); s.disabled = false; return; }
+         if (svcVal <= 0) { showToast('Please enter a service cost greater than ₹0', 'error'); s.disabled = false; return; }
          try {
            await NSStore.submitCityBroadcastEstimate(j.id, SM_USER.id, SM_USER.firstName + ' ' + (SM_USER.lastName||''), travelVal, matVal, svcVal);
            const cb2 = j.city_broadcast || {};
@@ -2033,17 +2033,23 @@ window.openJobModal = async function(id) {
     const s = makeBtn('btn-primary','Submit Estimate'); 
     s.onclick = async () => { 
       const travel = smTravelPrice();
-      const mat = parseInt(document.getElementById('est-mat').value || 0);
-      const svc = parseInt(document.getElementById('est-svc').value || 0);
+      const mat = parseInt(document.getElementById('est-mat')?.value) || 0;
+      const svc = parseInt(document.getElementById('est-svc')?.value) || 0;
       const tot = travel + mat + svc;
-      if (tot <= travel) { showToast('Please enter valid costs', 'error'); return; }
-      
-      const matDetails = getSelectedMaterialDetails();
-      const payload = { travel, material: mat, service: svc, total: tot };
-      if (matDetails) payload.materialDetails = matDetails;
-      await NSStore.submitEstimate(j.id, payload);
-      j.status = 'estimated'; j.estimate = { travel, material: mat, service: svc, total: tot };
-      closeModal(); renderJobs(); showToast(`Estimate of ₹${tot} sent to customer!`, 'success');
+      if (svc <= 0) { showToast('Please enter a service cost greater than ₹0', 'error'); return; }
+      s.disabled = true;
+      try {
+        const matDetails = getSelectedMaterialDetails();
+        const payload = { travel, material: mat, service: svc, total: tot };
+        if (matDetails) payload.materialDetails = matDetails;
+        await NSStore.submitEstimate(j.id, payload);
+        j.status = 'estimated'; j.estimate = { travel, material: mat, service: svc, total: tot };
+        closeModal(); renderJobs(); showToast(`Estimate of ₹${tot} sent to customer!`, 'success');
+      } catch (err) {
+        console.error('Submit estimate error:', err);
+        showToast(err.message || 'Failed to submit estimate. Please try again.', 'error');
+        s.disabled = false;
+      }
     };
     actDiv.append(s);
   } else if (j.status === 'bargaining') {
