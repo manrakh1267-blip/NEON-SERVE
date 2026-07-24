@@ -1577,20 +1577,31 @@ function smPriceFormRow(label, rightHtml) {
 }
 
 function getMaterialCategoryForJob(job) {
-  const catalog = (typeof NSStore !== 'undefined' && NSStore.getMaterialsCatalog) 
-    ? NSStore.getMaterialsCatalog() 
-    : (window.NS_MATERIALS_CATALOG || window.DEFAULT_MATERIALS_CATALOG || {});
-  
   if (!job) return null;
-  const issueTitle = job.issue || '';
-  const issueId = getIssueIdByTitle(issueTitle);
-  
-  if (issueId && catalog[issueId]) return catalog[issueId];
-  for (const k in catalog) {
-    if (catalog[k] && (catalog[k].title === issueTitle || k === issueId)) {
-      return catalog[k];
-    }
+  const issueTitle = (job.issue || job.note || '').trim();
+  if (!issueTitle) return null;
+
+  // Use already-loaded catalog (populated async at page load + refreshed before modal open)
+  const catalog = (smMaterialsCatalog && Object.keys(smMaterialsCatalog).length > 0)
+    ? smMaterialsCatalog
+    : (window.DEFAULT_MATERIALS_CATALOG || {});
+
+  // Resolve issue ID from title
+  let issueId = getIssueIdByTitle(issueTitle);
+
+  // Fallback: split service string if issue alone didn't match
+  if (!issueId && job.service) {
+    const parts = job.service.split(/[—\-–]{1,3}/);
+    if (parts.length > 1) issueId = getIssueIdByTitle(parts[parts.length - 1].trim());
   }
+
+  if (issueId && catalog[issueId]) return catalog[issueId];
+
+  // Last resort: check DEFAULT directly
+  if (issueId && window.DEFAULT_MATERIALS_CATALOG && window.DEFAULT_MATERIALS_CATALOG[issueId]) {
+    return window.DEFAULT_MATERIALS_CATALOG[issueId];
+  }
+
   return null;
 }
 
@@ -1899,6 +1910,10 @@ window.openJobModal = function(id) {
        actDiv.append(wd);
      } else {
        // Not yet submitted — show estimate form
+       if (!smMaterialsCatalog || Object.keys(smMaterialsCatalog).length === 0) {
+         try { const fresh = await NSStore.getMaterialsCatalog(); if (fresh && Object.keys(fresh).length > 0) smMaterialsCatalog = fresh; } catch(e) {}
+         if (!smMaterialsCatalog || Object.keys(smMaterialsCatalog).length === 0) smMaterialsCatalog = window.DEFAULT_MATERIALS_CATALOG || {};
+       }
        document.getElementById('modal-body').innerHTML += buildCityBroadcastEstimateFormHTML(j);
        const s = makeBtn('btn-primary', '📡 Submit Estimate to Customer');
        s.onclick = async () => {
@@ -1976,6 +1991,14 @@ window.openJobModal = function(id) {
     };
     actDiv.append(a, r);
   } else if (j.status === 'accepted_by_sm') {
+    // Refresh catalog so getMaterialCategoryForJob has latest data
+    try {
+      const fresh = await NSStore.getMaterialsCatalog();
+      if (fresh && Object.keys(fresh).length > 0) smMaterialsCatalog = fresh;
+    } catch(e) {}
+    if (!smMaterialsCatalog || Object.keys(smMaterialsCatalog).length === 0) {
+      smMaterialsCatalog = window.DEFAULT_MATERIALS_CATALOG || {};
+    }
     document.getElementById('modal-body').innerHTML += buildEstimateFormHTML(j);
     const s = makeBtn('btn-primary','Submit Estimate'); 
     s.onclick = async () => { 
@@ -1985,7 +2008,10 @@ window.openJobModal = function(id) {
       const tot = travel + mat + svc;
       if (tot <= travel) { showToast('Please enter valid costs', 'error'); return; }
       
-      const matDetails = getSelectedMaterialDetails();\n        const payload = { travel, material: mat, service: svc, total: tot };\n        if (matDetails) payload.materialDetails = matDetails;\n        await NSStore.submitEstimate(j.id, payload);
+      const matDetails = getSelectedMaterialDetails();
+      const payload = { travel, material: mat, service: svc, total: tot };
+      if (matDetails) payload.materialDetails = matDetails;
+      await NSStore.submitEstimate(j.id, payload);
       j.status = 'estimated'; j.estimate = { travel, material: mat, service: svc, total: tot };
       closeModal(); renderJobs(); showToast(`Estimate of ₹${tot} sent to customer!`, 'success');
     };
