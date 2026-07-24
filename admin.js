@@ -267,6 +267,7 @@ const PAGE_TITLES = {
   ai:            ['AI Insights', 'Bookings trends, rejection analysis, chat risk and off-deal signals'],
   support:       ['Support Team', 'Manage support team employee accounts'],
   'manage-issues': ['Manage Services', 'Add and manage custom service issues'],
+  'manage-materials': ['Manage Materials & Brands', 'Add and edit material items and brand choices per service issue'],
 };
 function setupNavigation() {
   document.querySelectorAll('.adm-nav-item[data-panel]').forEach(btn => {
@@ -2040,14 +2041,22 @@ function renderB2BTable(data) {
       let triggered = 0;
 
       for (const order of allOrders) {
-        // Only Standard bookings cascade
+        // Standard bookings cascade after 10m, Preferred bindings cascade after 30m
         const type = (order.type || '').toLowerCase();
-        if (type.includes('instant') || type.includes('preferred') || type.includes('priority')) continue;
+        if (type.includes('instant') || type.includes('priority')) continue;
         if (order.status !== 'assigned') continue;
         if (!order.assignedAt) continue;
 
-        const elapsed = now - new Date(order.assignedAt).getTime();
-        if (elapsed >= TEN_MINUTES) {
+        const isPreferred = type.includes('preferred');
+        
+        // Use createdAt for timer base if available, same as ns-store
+        const timerBase = order.createdAt || order.created_at || order.assignedAt;
+        if (!timerBase) continue;
+        
+        const elapsed = now - new Date(timerBase).getTime();
+        const timeoutLimit = isPreferred ? (30 * 60 * 1000) : TEN_MINUTES;
+
+        if (elapsed >= timeoutLimit) {
           console.log(`[AdminPoller] Order ${order.id} expired (${Math.floor(elapsed/60000)}min) — triggering reassign`);
           await NSStore.autoReassignExpiredOrder(order.id);
           triggered++;
@@ -4258,4 +4267,199 @@ window.openEmployeeDetail = function(empId) {
       }
     });
   }
+
+  /* ── MANAGE MATERIALS & BRANDS LOGIC ─────────────────────── */
+  function setupManageMaterials() {
+    const catSelect = document.getElementById('mm-category-select');
+    const issueSelect = document.getElementById('mm-issue-select');
+    const editorContainer = document.getElementById('mm-editor-container');
+    const matList = document.getElementById('mm-materials-list');
+    const manList = document.getElementById('mm-manufacturers-list');
+    const matCount = document.getElementById('mm-mat-count');
+    const manCount = document.getElementById('mm-man-count');
+    const addMatBtn = document.getElementById('mm-add-mat-btn');
+    const addManBtn = document.getElementById('mm-add-man-btn');
+    const newMatInput = document.getElementById('mm-new-mat-input');
+    const newManInput = document.getElementById('mm-new-man-input');
+
+    if (!catSelect || !issueSelect) return;
+
+    let currentCatalog = {};
+
+    // Load catalog from DB (with DEFAULT fallback) when panel is opened
+    async function loadCatalog() {
+      try {
+        if (typeof NSStore !== 'undefined' && NSStore.getMaterialsCatalog) {
+          currentCatalog = await NSStore.getMaterialsCatalog();
+        }
+      } catch(e) {}
+      if (!currentCatalog || Object.keys(currentCatalog).length === 0) {
+        currentCatalog = JSON.parse(JSON.stringify(window.DEFAULT_MATERIALS_CATALOG || {}));
+      }
+    }
+
+    // Populate categories into the select
+    function populateCategories() {
+      if (catSelect.options.length <= 1 && window.NS_SERVICES) {
+        catSelect.innerHTML = '<option value="">-- Select Category --</option>';
+        window.NS_SERVICES.forEach(svc => {
+          const opt = document.createElement('option');
+          opt.value = svc.name;
+          opt.textContent = svc.name;
+          catSelect.appendChild(opt);
+        });
+      }
+    }
+
+    // Trigger catalog load when nav button is clicked
+    document.getElementById('anav-manage-materials')?.addEventListener('click', async () => {
+      populateCategories();
+      await loadCatalog();
+    });
+
+    // On category change → populate issues
+    catSelect.addEventListener('change', () => {
+      const selectedCat = catSelect.value;
+      issueSelect.innerHTML = '<option value="">-- Select Issue --</option>';
+      issueSelect.disabled = true;
+      editorContainer.style.display = 'none';
+      if (!selectedCat) return;
+
+      const issues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[selectedCat] || []) : [];
+      if (issues.length === 0) {
+        issueSelect.innerHTML = '<option value="">No issues found</option>';
+        return;
+      }
+      issues.forEach(iss => {
+        const opt = document.createElement('option');
+        opt.value = iss.id;
+        opt.textContent = iss.title;
+        issueSelect.appendChild(opt);
+      });
+      issueSelect.disabled = false;
+    });
+
+    // On issue change → render editor
+    issueSelect.addEventListener('change', () => renderMaterialsAndBrands());
+
+    function renderMaterialsAndBrands() {
+      const issueId = issueSelect.value;
+      const catName = catSelect.value;
+      if (!issueId) { editorContainer.style.display = 'none'; return; }
+
+      editorContainer.style.display = 'grid';
+
+      // Seed from DEFAULT if not in catalog yet
+      if (!currentCatalog[issueId]) {
+        const def = window.DEFAULT_MATERIALS_CATALOG && window.DEFAULT_MATERIALS_CATALOG[issueId];
+        if (def) {
+          currentCatalog[issueId] = { materials: [...def.materials], manufacturers: [...def.manufacturers] };
+        } else {
+          currentCatalog[issueId] = { materials: [], manufacturers: [] };
+        }
+      }
+
+      const item = currentCatalog[issueId];
+      const mats = item.materials || [];
+      const mans = item.manufacturers || [];
+
+      matCount.textContent = mats.length + ' Items';
+      manCount.textContent = mans.length + ' Items';
+
+      matList.innerHTML = mats.length === 0
+        ? '<div style="font-size:0.85rem;color:var(--adm-text-muted);text-align:center;padding:16px;">No materials added yet.</div>'
+        : mats.map((m, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);padding:8px 12px;border-radius:6px;font-size:0.85rem;color:#fff;">
+            <span>🔩 ${m}</span>
+            <button class="adm-btn" onclick="deleteMaterialItem('${issueId}',${idx})" style="background:rgba(255,77,77,0.2);color:#ff6b6b;padding:3px 10px;font-size:0.75rem;border:1px solid rgba(255,77,77,0.3);border-radius:5px;">✕</button>
+          </div>`).join('');
+
+      manList.innerHTML = mans.length === 0
+        ? '<div style="font-size:0.85rem;color:var(--adm-text-muted);text-align:center;padding:16px;">No brands added yet.</div>'
+        : mans.map((m, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);padding:8px 12px;border-radius:6px;font-size:0.85rem;color:#fff;">
+            <span>🏭 ${m}</span>
+            <button class="adm-btn" onclick="deleteManufacturerItem('${issueId}',${idx})" style="background:rgba(255,77,77,0.2);color:#ff6b6b;padding:3px 10px;font-size:0.75rem;border:1px solid rgba(255,77,77,0.3);border-radius:5px;">✕</button>
+          </div>`).join('');
+    }
+
+    async function saveCatalog() {
+      try {
+        if (typeof NSStore !== 'undefined' && NSStore.updateMaterialsCatalog) {
+          await NSStore.updateMaterialsCatalog(currentCatalog);
+        }
+      } catch(e) { console.error('Save catalog error:', e); }
+    }
+
+    // Add material
+    addMatBtn?.addEventListener('click', async () => {
+      const issueId = issueSelect.value;
+      const val = newMatInput.value.trim();
+      if (!issueId || !val) return;
+      if (!currentCatalog[issueId]) currentCatalog[issueId] = { materials: [], manufacturers: [] };
+      if (!currentCatalog[issueId].materials.includes(val)) {
+        currentCatalog[issueId].materials.push(val);
+        await saveCatalog();
+        newMatInput.value = '';
+        renderMaterialsAndBrands();
+      }
+    });
+    newMatInput?.addEventListener('keydown', e => { if (e.key === 'Enter') addMatBtn?.click(); });
+
+    // Add manufacturer
+    addManBtn?.addEventListener('click', async () => {
+      const issueId = issueSelect.value;
+      const val = newManInput.value.trim();
+      if (!issueId || !val) return;
+      if (!currentCatalog[issueId]) currentCatalog[issueId] = { materials: [], manufacturers: [] };
+      if (!currentCatalog[issueId].manufacturers.includes(val)) {
+        currentCatalog[issueId].manufacturers.push(val);
+        await saveCatalog();
+        newManInput.value = '';
+        renderMaterialsAndBrands();
+      }
+    });
+    newManInput?.addEventListener('keydown', e => { if (e.key === 'Enter') addManBtn?.click(); });
+
+    window.deleteMaterialItem = async function(issueId, index) {
+      if (!currentCatalog[issueId]?.materials) return;
+      currentCatalog[issueId].materials.splice(index, 1);
+      await saveCatalog();
+      renderMaterialsAndBrands();
+    };
+
+    window.deleteManufacturerItem = async function(issueId, index) {
+      if (!currentCatalog[issueId]?.manufacturers) return;
+      currentCatalog[issueId].manufacturers.splice(index, 1);
+      await saveCatalog();
+      renderMaterialsAndBrands();
+    };
+
+    // Seed all defaults to DB
+    window.seedDefaultsToDB = async function() {
+      const btn = document.getElementById('mm-seed-btn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Seeding...'; }
+      try {
+        const def = JSON.parse(JSON.stringify(window.DEFAULT_MATERIALS_CATALOG || {}));
+        // Merge: preserve any existing custom additions
+        Object.keys(def).forEach(k => {
+          if (currentCatalog[k]) {
+            def[k].materials = [...new Set([...def[k].materials, ...currentCatalog[k].materials])];
+            def[k].manufacturers = [...new Set([...def[k].manufacturers, ...currentCatalog[k].manufacturers])];
+          }
+        });
+        currentCatalog = { ...currentCatalog, ...def };
+        await saveCatalog();
+        if (btn) { btn.textContent = '✅ Done!'; setTimeout(() => { btn.disabled = false; btn.textContent = '⬆️ Seed Defaults to DB'; }, 3000); }
+        renderMaterialsAndBrands();
+      } catch(e) {
+        if (btn) { btn.disabled = false; btn.textContent = '⬆️ Seed Defaults to DB'; }
+      }
+    };
+
+    // Init: load catalog on setup too (in case panel is already visible)
+    loadCatalog().then(populateCategories);
+  }
+
+  setupManageMaterials();
 })();

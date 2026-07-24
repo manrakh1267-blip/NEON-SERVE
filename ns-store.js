@@ -162,6 +162,216 @@ window.NS_SERVICES = [
   { id:'pump',  name:'Water Pump',   desc:'Motor repair, winding, borewell check',icon:'🚜', image:'assets/icons/pump.png', price:699,  spec:'Water Pump' },
 ];
 
+window.DEFAULT_MATERIALS_CATALOG = {
+  'plum_1': {
+    title: 'Tap & Sink Leakage Fix',
+    category: 'Plumbing',
+    materials: [
+      'Taps/faucets (pillar cock, bib cock, mixer)',
+      'Tap ke washer',
+      'O-ring',
+      'Ceramic disc cartridge',
+      'Teflon/PTFE tape',
+      'Thread seal paste',
+      'Flexible SS hose (braided)',
+      'Angle valve/stop cock',
+      'Sink waste coupling',
+      'P-trap/S-trap',
+      'Silicone sealant',
+      'Plumber ki putty'
+    ],
+    manufacturers: [
+      'Jaquar',
+      'Cera',
+      'Hindware',
+      'Kohler India',
+      'Parryware (Roca)',
+      'Grohe',
+      'Somany',
+      'Kerovit',
+      'Prayag',
+      'Anabond',
+      'Pidilite (Fevicol/M-Seal)',
+      'Dow Corning'
+    ]
+  },
+  'plum_2': {
+    title: 'Motor Pump Install/Repair',
+    category: 'Plumbing',
+    materials: [
+      'Monoblock/submersible/self-priming pump',
+      'Foot valve',
+      'Non-return valve (NRV)',
+      'Suction-delivery pipe (GI/PVC)',
+      'Starter panel',
+      'Capacitor',
+      'Submersible cable',
+      'Pressure switch',
+      'Pipe clamp/union',
+      'Mechanical seal/bearing'
+    ],
+    manufacturers: [
+      'Kirloskar Brothers Ltd',
+      'Crompton Greaves',
+      'Havells',
+      'CRI Pumps',
+      'Texmo Industries',
+      'V-Guard',
+      'Shakti Pumps',
+      'KSB Pumps India',
+      'Lubi',
+      'Usha',
+      'Orient',
+      'Polycab',
+      'KEI',
+      'Finolex Cables'
+    ]
+  },
+  'plum_3': {
+    title: 'Drain/Pipe Unclogging',
+    category: 'Plumbing',
+    materials: [
+      'PVC/CPVC/SWR pipe aur fittings',
+      'Drain rod/plumbing snake',
+      'Coupler/elbow/tee/reducer',
+      'Solvent cement',
+      'Rubber gasket',
+      'Gully trap'
+    ],
+    manufacturers: [
+      'Astral Pipes',
+      'Supreme Industries',
+      'Finolex Industries',
+      'Prince Pipes & Fittings',
+      'Ashirvad Pipes',
+      'Apollo Pipes',
+      'Astral Adhesives',
+      'Pidilite'
+    ]
+  },
+  'plum_4': {
+    title: 'Flush/Commode Repair',
+    category: 'Plumbing',
+    materials: [
+      'Flush tank ki fitting (inlet/outlet/float valve)',
+      'Flush cock assembly',
+      'Commode seat/hinge',
+      'Wax ring/gasket',
+      'Cistern fill valve',
+      'Flapper valve',
+      'Angle valve'
+    ],
+    manufacturers: [
+      'Jaquar',
+      'Hindware',
+      'Cera',
+      'Parryware (Roca)',
+      'Kohler India',
+      'Geberit',
+      'Somany',
+      'Kerovit'
+    ]
+  },
+  'plum_5': {
+    title: 'Bathroom Fittings Install',
+    category: 'Plumbing',
+    materials: [
+      'Wash basin',
+      'Health faucet',
+      'Shower set/overhead shower',
+      'Diverter',
+      'Concealed valve/mixer',
+      'CP fitting',
+      'Towel rod',
+      'Mounting hardware'
+    ],
+    manufacturers: [
+      'Jaquar/Artize',
+      'Hindware',
+      'Cera',
+      'Kohler India',
+      'Parryware (Roca Group)',
+      'Grohe',
+      'Roca',
+      'TOTO',
+      'Duravit',
+      'Somany Ceramics',
+      'RAK Ceramics',
+      'Vitra',
+      'Truflo'
+    ]
+  },
+  'plum_6': {
+    title: 'Water Tank Installation',
+    category: 'Plumbing',
+    materials: [
+      'Overhead PVC/HDPE tank',
+      'Underground sump/RCC ya PE tank',
+      'Ball/float valve',
+      'Tank connector',
+      'Tank stand',
+      'Level indicator'
+    ],
+    manufacturers: [
+      'Sintex',
+      'Supreme Industries',
+      'Ashirvad',
+      'Vectus',
+      'Storwel',
+      'Plasto',
+      'Penguin Tanks',
+      'Astral',
+      'Prince Pipes',
+      'Finolex'
+    ]
+  },
+  'plum_7': {
+    title: 'Concealed Pipeline Work',
+    category: 'Plumbing',
+    materials: [
+      'CPVC pipe (hot/cold water line, deewar ke andar)',
+      'PPR pipe',
+      'Concealed valve/diverter',
+      'Pipe clamp',
+      'Elbow/tee/coupler fitting',
+      'Solvent cement',
+      'Concealed cistern box'
+    ],
+    manufacturers: [
+      'Astral Pipes',
+      'Ashirvad',
+      'Supreme Industries',
+      'Finolex',
+      'Prince Pipes',
+      'Apollo Pipes',
+      'Truflo',
+      'Ajay Pipes',
+      'Vikram Pipes',
+      'Geberit'
+    ]
+  }
+};
+
+window.getMaterialsCatalog = function() {
+  try {
+    const saved = localStorage.getItem('NS_MATERIALS_CATALOG');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return Object.assign({}, window.DEFAULT_MATERIALS_CATALOG, parsed);
+    }
+  } catch(e) { console.error('Error loading materials catalog:', e); }
+  return window.DEFAULT_MATERIALS_CATALOG;
+};
+
+window.saveMaterialsCatalog = function(catalog) {
+  try {
+    localStorage.setItem('NS_MATERIALS_CATALOG', JSON.stringify(catalog));
+    window.NS_MATERIALS_CATALOG = catalog;
+  } catch(e) { console.error('Error saving materials catalog:', e); }
+};
+
+window.NS_MATERIALS_CATALOG = window.getMaterialsCatalog();
+
 
 
 
@@ -1017,7 +1227,7 @@ const NSStore = (() => {
       amount:                  data.amount       || 0,
       status:                  data.smId ? 'assigned' : 'pending',
       createdAt:               nowIso,
-      assignedAt:              data.smId ? nowIso : null,
+      assignedAt:              nowIso,
       payment:                 'Pending',
       completion_pin:          completionPin,
       neon_mitr_id:            mitrIdVal,
@@ -1044,7 +1254,7 @@ const NSStore = (() => {
       address:                 data.address      || '',
       amount:                  data.amount       || 0,
       status:                  data.smId ? 'assigned' : 'pending',
-      assignedAt:              data.smId ? nowIso : null,
+      assignedAt:              nowIso,
       payment:                 'Pending',
       completion_pin:          completionPin,
       neon_mitr_id:            mitrIdVal,
@@ -1471,346 +1681,327 @@ const NSStore = (() => {
 
     if (!order) return false;
 
-    
-
     const logEntry = { smId: smId, smName: order.smName, reason: reason, date: new Date().toISOString(), lastBargain: order.bargainAmount };
 
-    
+    // ── PREFERRED BOOKING: Fallback to Standard ──
+    const isPreferred = (order.type || '').toLowerCase().includes('preferred') ||
+                        (order.type || '').includes('⭐');
 
-    // Find active SMs
+    if (isPreferred) {
+      await pushSmNotification(smId,
+        `ℹ️ You have declined or timed out the Preferred booking (${orderId}). The system is initiating a City Broadcast.`
+      ).catch(() => {});
 
+      // Instead of converting to Standard and cascading, immediately trigger City Broadcast
+      order.type = '✅ Standard';
+      const extraUpdates = {
+        type: '✅ Standard',
+        preferred_transfer_note: 'Your preferred service professional declined the booking or timed out. We are broadcasting it to all available professionals in your city.',
+        preferred_no_sm_pending: false,
+        rejectionLog: Array.isArray(order.rejectionLog) ? [...order.rejectionLog, { smId, smName: order.smName, reason: reason || 'Preferred SM declined/timeout', date: new Date().toISOString() }] : [{ smId, smName: order.smName, reason: reason || 'Preferred SM declined/timeout', date: new Date().toISOString() }]
+      };
+      await supabase.from('orders').update({ ...extraUpdates, status: 'pending', smId: null, smName: 'Pending' }).eq('id', order.id);
+      
+      // Call triggerCityBroadcast directly. The target pool keeps the panel limits as requested.
+      return await triggerCityBroadcast(order.id, null, order.pincode);
+    }
+
+    // ── CITY BROADCAST: SM declining a city_broadcast order ──
+    if (order.status === 'city_broadcast') {
+      const cb = order.city_broadcast || {};
+      const rejectedSmIds = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds] : [];
+      const notifiedSMs   = Array.isArray(cb.notifiedSMs)   ? [...cb.notifiedSMs]   : [];
+      // Add to rejected list (no duplicates)
+      if (!rejectedSmIds.includes(smId)) rejectedSmIds.push(smId);
+      // Remove their estimate if they had one
+      const estimates = (Array.isArray(cb.estimates) ? cb.estimates : []).filter(e => e.smId !== smId);
+      const updatedCb = { ...cb, rejectedSmIds, estimates };
+
+      // Check if ALL notified SMs have now rejected
+      const allRejected = notifiedSMs.length > 0 && notifiedSMs.every(id => rejectedSmIds.includes(id));
+
+      if (allRejected) {
+        // Auto-cancel — every SM in city rejected
+        const wasPreferred = !!order.preferred_transfer_note;
+        const cancellation_reason = wasPreferred 
+          ? 'your preferred service proffesional was rejct your booking because of some reason so we started city broadcast but all service provider are busy so your booking is auto cancelled , sorry for inconvience'
+          : 'All service professionals are busy, therefore your request is being auto-cancelled. Sorry for the inconvenience.';
+
+        await updateOrderStatus(orderId, {
+          status: 'cancelled',
+          smId: null,
+          smName: 'Cancelled',
+          city_broadcast: updatedCb,
+          cancellation_reason,
+        });
+        return { cancelled: true, reason: 'all_rejected' };
+      }
+
+      // Still some SMs remaining — just update the broadcast JSONB
+      await supabase.from('orders').update({ city_broadcast: updatedCb }).eq('id', orderId);
+      return { updated: true, remainingSMs: notifiedSMs.length - rejectedSmIds.length };
+    }
+
+    // ── CITY BROADCAST LOOP: FFF Winner Failed / Customer Rejected Estimate ──
+    if (order.city_broadcast && order.city_broadcast.notifiedSMs && order.status !== 'city_broadcast') {
+      const cb = order.city_broadcast;
+      const rejectedSmIds = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds] : [];
+      if (!rejectedSmIds.includes(smId)) rejectedSmIds.push(smId);
+      
+      // Update order to reflect the failure
+      await supabase.from('orders').update({
+        city_broadcast: { ...cb, rejectedSmIds }
+      }).eq('id', orderId);
+
+      // Re-trigger the city broadcast to notify the remaining professionals!
+      await triggerCityBroadcast(orderId, null, cb.excludedPincode);
+      return { re_broadcasted: true };
+    }
+
+    // ── STANDARD: 3-strike rule + 5-Tier sort + City Broadcast ──
+    if ((order.type || '').includes('Standard')) {
+      return await findNextStandardCandidateOrBroadcast(order, smId, order.smName, logEntry.reason);
+    }
+
+    // ── INSTANT: existing random reassignment ──
     const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
 
-    
-
-    
-    const candidates = (activeSMs || []).filter(s => 
+    const candidates = (activeSMs || []).filter(s =>
       s.is_online !== false &&
-      s.spec === order.service && 
+      s.spec === order.service &&
       (s.pincs.includes(order.pincode) || s.pincs.length === 0) &&
       (s.slots.includes(order.time) || order.time === '—' || s.slots.length === 0) &&
       (order.service === 'Relocation' && order.vehicleType ? s.vehicle === order.vehicleType : true) &&
       s.id !== smId
     );
 
-
-    
-
     let newSmId = '';
-
     let newSmName = 'Pending';
-
     let newStatus = 'pending';
 
-    
-
     if (candidates.length > 0) {
-
       const nextSM = candidates[Math.floor(Math.random() * candidates.length)];
-
       newSmId = nextSM.id;
-
       newSmName = nextSM.name;
-
       newStatus = 'assigned';
-
     }
 
-    
-
     const rejectionLog = order.rejectionLog || [];
-
     rejectionLog.push(logEntry);
 
-    
-
     return updateOrderStatus(orderId, {
-
       rejectionLog,
-
       smId: newSmId,
-
       smName: newSmName,
-
       status: newStatus,
-
       assignedAt: newSmId ? new Date().toISOString() : null,
-
       estimate: null,
-
       bargainAmount: null,
-
-      counterBargain: null
-
+      counterBargain: null,
     });
 
   }
 
-
-
   // ── SMART CASCADING AUTO-REASSIGNMENT ENGINE ──
-
   // Called when a serviceman doesn't accept within 10 minutes.
-
-  // Picks the next serviceman from the sorted Tier 1-5 queue.
-
-  // If all decline → wraps back to #1 (first top-ranked) so job is never lost.
-
+  // For Standard bookings, uses the 3-strike rule + 5-Tier sort.
   async function autoReassignExpiredOrder(orderId) {
-
     const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
-
     if (!order) return false;
 
-
-
     // Only act on orders stuck in 'assigned' state (not yet accepted)
-
     if (order.status !== 'assigned') return false;
 
+    const isPreferred = (order.type || '').toLowerCase().includes('preferred') || (order.type || '').includes('⭐');
 
-
-    // Check: 10-minute window must have elapsed since assignedAt
-
+    // Check: time elapsed since assignedAt
     if (order.assignedAt) {
-
       const elapsed = Date.now() - new Date(order.assignedAt).getTime();
-
-      if (elapsed < 10 * 60 * 1000) return false; // not expired yet
-
-    }
-
-
-
-    // ── Build / retrieve the ranked reassignment queue ──
-
-    let queue = Array.isArray(order.reassignQueue) ? order.reassignQueue : [];
-
-    let queueIndex = typeof order.reassignIndex === 'number' ? order.reassignIndex : 0;
-
-
-
-    if (queue.length === 0) {
-
-      // First timeout — build the queue using Tier 1-5 logic
-
-      const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
-
-      const { data: allOrds }   = await supabase.from('orders').select('*');
-
-      const svcName = (order.service || '').replace(/^[^\w]+/, '').trim();
-
-
-
-      // Tier 1: spec + pincode + timeslot match
-
       
-      const pool = (activeSMs || []).filter(s =>
-        s.is_online !== false &&
-        (s.spec && (svcName.toLowerCase().includes(s.spec.toLowerCase()) ||
-                    s.spec.toLowerCase().includes(svcName.toLowerCase().split(' ')[0]))) &&
-        s.pincs && s.pincs.includes(order.pincode) &&
-        s.slots && s.slots.includes(order.time) &&
-        (order.service === 'Relocation' && order.vehicleType ? s.vehicle === order.vehicleType : true)
-      );
-
-
-
-
-      // Build per-SM stats
-
-      const smStats = {};
-
-      pool.forEach(s => {
-
-        const smOrds = (allOrds || []).filter(o => o.smId === s.id);
-
-        smStats[s.id] = {
-
-          completed:  smOrds.filter(o => o.status === 'completed').length,
-
-          stdActive:  smOrds.filter(o => (o.type||'').includes('Standard') && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
-
-          ipActive:   smOrds.filter(o => ((o.type||'').includes('Instant') || (o.type||'').includes('Priority')) && ['pending','assigned','accepted_by_sm'].includes(o.status)).length,
-
-        };
-
-      });
-
-
-
-      // Tier 2-5 sort: load limit → highest rating → fewest IP → fewest completed
-
-      const sorted = [...pool]
-
-        .filter(s => (smStats[s.id]?.stdActive || 0) < 2) // Tier 2: load limit
-
-        .sort((a, b) => {
-
-          const ra = a.rating || 0, rb = b.rating || 0;
-
-          if (ra !== rb) return rb - ra;                    // Tier 3: highest rating (swapped from Tier 5)
-
-          const ia = smStats[a.id]?.ipActive  || 0, ib = smStats[b.id]?.ipActive  || 0;
-
-          if (ia !== ib) return ia - ib;                    // Tier 4: fewest IP jobs
-
-          const ca = smStats[a.id]?.completed || 0, cb = smStats[b.id]?.completed || 0;
-
-          return ca - cb;                                   // Tier 5: fewest completed (swapped from Tier 3)
-
-        });
-
-
-
-      queue = sorted.map(s => s.id);
-
-      queueIndex = 0;
-
-
-
-      // Make sure the current assigned SM is at position 0 (already tried)
-
-      // Move current SM to front so next iteration goes to index 1
-
-      if (order.smId && queue[0] !== order.smId) {
-
-        queue = queue.filter(id => id !== order.smId);
-
-        queue.unshift(order.smId);
-
+      if (isPreferred) {
+        if (elapsed < 30 * 60 * 1000) return false; // wait 30 mins for preferred
+        
+        // Timeout reached -> broadcast to city (including the preferred SM)
+        if (order.smId) {
+          await pushSmNotification(order.smId, `⏰ Job (${orderId}) not accepted within 30 min. It is now open to all professionals in the city.`).catch(() => {});
+        }
+        await supabase.from('orders').update({
+          preferred_transfer_note: `Preferred SM timed out after 30 mins. Broadcasted to city.`
+        }).eq('id', orderId);
+        
+        // Pass null for excludePincode so preferred SM also gets it
+        const broadcastResult = await triggerCityBroadcast(orderId, order.city || null, null);
+        return { success: true, broadcastResult };
+      } else {
+        if (elapsed < 10 * 60 * 1000) return false; // wait 10 mins for standard
       }
-
+    } else if (isPreferred) {
+       return false; // No timer started yet
     }
 
-
-
-    // ── Restore cycle count ──
-
-    let cycle = typeof order.reassignCycle === 'number' ? order.reassignCycle : 0;
-
-
-
-    // The current SM at queueIndex has timed out — move to next (INFINITE LOOP)
-
-    let nextIndex  = queueIndex + 1;
-
-    let nextSmId   = null;
-
-    let nextSmName = 'Pending';
-
-    let wrapAround = false;
-
-
-
-    if (nextIndex >= queue.length) {
-
-      // All SMs tried in this round — wrap back to #1 and keep going
-
-      nextIndex  = 0;
-
-      wrapAround = true;
-
-      cycle++;   // Track how many full rounds have completed
-
+    const smId = order.smId;
+    if (smId) {
+      await pushSmNotification(smId, `⏰ Job (${orderId}) not accepted within 10 min — transferred to next professional.`).catch(() => {});
     }
 
-
-
-    nextSmId = queue[nextIndex];
-
-
-
-    // Fetch SM details
-
-    if (nextSmId) {
-
-      const { data: smData } = await supabase.from('servicemen').select('name').eq('id', nextSmId).single();
-
-      if (smData) nextSmName = smData.name;
-
+    // If it's Standard, route to the unified reassignment logic
+    if ((order.type || '').includes('Standard')) {
+      await findNextStandardCandidateOrBroadcast(order, smId, order.smName, 'System Auto-Timeout: 10-minute acceptance window expired.');
+      return true;
     }
 
+    // ── Fallback for Instant/Priority (Simple random reassignment) ──
+    let newSmId = '';
+    let newSmName = 'Pending';
+    let newStatus = 'pending';
 
+    const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    const pastRejectors = (order.rejectionLog || []).map(r => r.smId);
+    if (smId) pastRejectors.push(smId);
 
-    // Notify the previous SM that the job was taken away
+    const candidates = (activeSMs || []).filter(s =>
+      s.is_online !== false &&
+      s.spec === order.service &&
+      (s.pincs.includes(order.pincode) || s.pincs.length === 0) &&
+      (s.slots.includes(order.time) || order.time === '—' || s.slots.length === 0) &&
+      (order.service === 'Relocation' && order.vehicleType ? s.vehicle === order.vehicleType : true) &&
+      !pastRejectors.includes(s.id)
+    );
 
-    if (order.smId) {
-
-      await pushSmNotification(order.smId,
-
-        `⏰ Job (${orderId}) not accepted within 10 min — transferred to next serviceman.`
-
-      );
-
+    if (candidates.length > 0) {
+      const nextSM = candidates[Math.floor(Math.random() * candidates.length)];
+      newSmId = nextSM.id;
+      newSmName = nextSM.name;
+      newStatus = 'assigned';
     }
 
-
-
-    // Log the skip with cycle + position info
-
-    const rejectionLog = Array.isArray(order.rejectionLog) ? order.rejectionLog : [];
-
-    const position     = queueIndex + 1;
-
-    const totalInQueue = queue.length;
-
-    rejectionLog.push({
-
-      smId:   order.smId,
-
-      smName: order.smName,
-
-      reason: wrapAround
-
-        ? `System Auto-Timeout: All servicemen in queue timed out. Restarting assignment (Cycle ${cycle}).`
-
-        : `System Auto-Timeout: 10-minute acceptance window expired (Queue position ${position}/${totalInQueue}).`,
-
-      date: new Date().toISOString(),
-
-    });
-
-
+    const rejectionLog = Array.isArray(order.rejectionLog) ? [...order.rejectionLog] : [];
+    rejectionLog.push({ smId, smName: order.smName, reason: 'System Auto-Timeout: 10-minute acceptance window expired.', date: new Date().toISOString() });
 
     await updateOrderStatus(orderId, {
-
-      smId:          nextSmId   || null,
-
-      smName:        nextSmName,
-
-      status:        nextSmId ? 'assigned' : 'pending',
-
-      assignedAt:    nextSmId ? new Date().toISOString() : null,
-
-      reassignQueue: queue,
-
-      reassignIndex: nextIndex,
-
-      reassignCycle: cycle,
-
       rejectionLog,
+      smId: newSmId,
+      smName: newSmName,
+      status: newStatus,
+      assignedAt: newSmId ? new Date().toISOString() : null,
+      estimate: null,
+      bargainAmount: null,
+      counterBargain: null,
+      reassignQueue: null,
+      reassignIndex: null,
+      reassignCycle: null,
+    });
+    return true;
+  }
 
+  // ── UNIFIED STANDARD REASSIGNMENT (3-Strike + 5-Tier Sort) ──
+  async function findNextStandardCandidateOrBroadcast(order, currentSmId, currentSmName, failReason, extraUpdates = {}) {
+    const rejectionLog = Array.isArray(order.rejectionLog) ? [...order.rejectionLog] : [];
+    
+    // Add the failing SM to rejection log
+    rejectionLog.push({
+      smId: currentSmId,
+      smName: currentSmName,
+      reason: failReason,
+      date: new Date().toISOString()
     });
 
+    // Limit is 3 for standard, 4 if it started as preferred (1 pref + 3 std)
+    // 3-STRIKE RULE: Limit is always 3 for standard bookings
+    const maxAttempts = 3;
 
-
-    // Notify the newly assigned SM
-
-    if (nextSmId) {
-
-      await pushSmNotification(nextSmId,
-
-        `🔔 New Standard job assigned to you! Order ${orderId}. You have 10 minutes to accept before it is transferred.`
-
-      );
-
+    // 3-STRIKE RULE: If we hit the failed attempt limit, trigger City Broadcast
+    if (rejectionLog.length >= maxAttempts) {
+      await updateOrderStatus(order.id, { ...extraUpdates, rejectionLog, status: 'pending', smId: null, smName: 'Pending' });
+      await triggerCityBroadcast(order.id, null, order.pincode);
+      return { updated: true, broadcast: true };
     }
 
+    const pastRejectors = rejectionLog.map(r => r.smId);
+    const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    const { data: allOrds } = await supabase.from('orders').select('id,smId,type,status');
 
+    const svcName = (order.service || '').replace(/^[^\w]+/, '').trim().toLowerCase();
 
-    return true;
+    // Build stats and eligible pool
+    const pool = [];
+    const smStats = {};
 
+    for (const sm of (activeSMs || [])) {
+      if (sm.is_online === false || sm.status !== 'active') continue;
+      if (pastRejectors.includes(sm.id)) continue;
+      
+      const smSpec = (sm.spec || '').trim().toLowerCase();
+      if (!smSpec || (smSpec !== svcName && !smSpec.includes(svcName.split(' ')[0]) && !svcName.includes(smSpec))) continue;
+
+      if (sm.pincs && sm.pincs.length > 0 && !sm.pincs.includes(order.pincode)) continue;
+      if (sm.slots && sm.slots.length > 0 && order.time !== '—' && !sm.slots.includes(order.time)) continue;
+      if (order.service === 'Relocation' && order.vehicleType && sm.vehicle !== order.vehicleType) continue;
+
+      const smOrds = (allOrds || []).filter(o => o.smId === sm.id);
+      const stdActive = smOrds.filter(o => (o.type || '').includes('Standard') && ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)).length;
+      
+      if (stdActive > 2) continue; // Must be <= 2 active Standard jobs
+
+      const stdCompletedCount = smOrds.filter(o => o.status === 'completed' && (o.type || '').includes('Standard')).length;
+      const totalCompletedCount = smOrds.filter(o => o.status === 'completed').length;
+
+      smStats[sm.id] = { stdActive, stdCompletedCount, totalCompletedCount };
+      pool.push(sm);
+    }
+
+    if (pool.length === 0) {
+      // No more eligible local SMs — immediately trigger City Broadcast
+      await updateOrderStatus(order.id, { ...extraUpdates, rejectionLog, status: 'pending', smId: null, smName: 'Pending' });
+      await triggerCityBroadcast(order.id, null, order.pincode);
+      return { updated: true, broadcast: true };
+    }
+
+    // 5-Tier Rule Sort
+    const shuffled = pool.sort(() => Math.random() - 0.5);
+    const sorted = shuffled.sort((a, b) => {
+      const statsA = smStats[a.id];
+      const statsB = smStats[b.id];
+
+      // Tier 1: Fewest active standard bookings
+      if (statsA.stdActive !== statsB.stdActive) return statsA.stdActive - statsB.stdActive;
+      
+      // Tier 2: Highest rating
+      const rA = a.rating || 0;
+      const rB = b.rating || 0;
+      if (rA !== rB) return rB - rA;
+      
+      // Tier 3: Fewest completed standard jobs
+      if (statsA.stdCompletedCount !== statsB.stdCompletedCount) return statsA.stdCompletedCount - statsB.stdCompletedCount;
+      
+      // Tier 4: Fewest total completed jobs
+      if (statsA.totalCompletedCount !== statsB.totalCompletedCount) return statsA.totalCompletedCount - statsB.totalCompletedCount;
+      
+      // Tier 5: Random
+      return 0;
+    });
+
+    const nextSM = sorted[0];
+
+    await updateOrderStatus(order.id, {
+      ...extraUpdates,
+      rejectionLog,
+      smId: nextSM.id,
+      smName: nextSM.name,
+      status: 'assigned',
+      assignedAt: new Date().toISOString(),
+      estimate: null,
+      bargainAmount: null,
+      counterBargain: null,
+      reassignQueue: null,
+      reassignIndex: null,
+      reassignCycle: null,
+    });
+
+    // Notify newly assigned SM
+    await pushSmNotification(nextSM.id, `🔔 New Standard job assigned to you! Order ${order.id}. You have 10 minutes to accept before it is transferred.`).catch(() => {});
+
+    return { updated: true, broadcast: false };
   }
 
 
@@ -1818,6 +2009,59 @@ const NSStore = (() => {
 
 
   
+
+  // -- CUSTOMER REJECTS ASSIGNED SM (Standard / Instant bookings) --
+  // Called when the customer taps "Change Professional" on an assigned booking.
+  // Logs the rejection against the SM, clears the assignment, and immediately
+  // triggers a city-wide broadcast so the first professional to accept wins.
+  async function customerRejectAssignedSM(orderId, smId) {
+    const { data: order, error: ordErr } = await supabase
+      .from('orders').select('*').eq('id', orderId).single();
+    if (ordErr || !order) throw new Error('Order not found');
+
+    // Only valid for assigned / accepted_by_sm / pending status
+    if (!['assigned', 'accepted_by_sm', 'pending'].includes(order.status)) {
+      throw new Error(`Cannot reject SM at status "${order.status}"`);
+    }
+
+    // Build updated rejection log
+    const rejectionLog = Array.isArray(order.rejectionLog) ? [...order.rejectionLog] : [];
+    rejectionLog.push({
+      smId: smId || order.smId,
+      smName: order.smName,
+      reason: 'Customer changed professional',
+      date: new Date().toISOString(),
+      by: 'customer',
+    });
+
+    // Notify the rejected SM
+    const rejSmId = smId || order.smId;
+    if (rejSmId) {
+      await pushSmNotification(
+        rejSmId,
+        `INFO: The customer has changed their service professional for booking ${orderId}. This job has been released.`
+      ).catch(() => {});
+    }
+
+    // Clear assignment and set pending so broadcast can fire
+    await updateOrderStatus(orderId, {
+      smId: null,
+      smName: 'Pending',
+      status: 'pending',
+      assignedAt: null,
+      estimate: null,
+      bargainAmount: null,
+      counterBargain: null,
+      reassignQueue: null,
+      reassignIndex: null,
+      reassignCycle: null,
+      rejectionLog,
+    });
+
+    // Trigger city-wide broadcast -- first SM to accept gets the job
+    const broadcastResult = await triggerCityBroadcast(orderId, order.city || null, order.pincode || null);
+    return { success: true, broadcastResult };
+  }
   // -- CITY-BROADCAST MULTI-ESTIMATE ENGINE --
   // When no SM matches pincode+spec, the order is broadcast city-wide.
   // All matching SMs in the same city can submit estimates (with custom travel).
@@ -1831,7 +2075,10 @@ const NSStore = (() => {
     '560001':'Bengaluru','560008':'Bengaluru','560037':'Bengaluru',
     '600001':'Chennai','700001':'Kolkata',
     '388315':'Anand','388001':'Anand','388120':'Anand','388430':'Anand',
-    '395006':'Surat','395010':'Surat',
+    '395001':'Surat','395002':'Surat','395003':'Surat','395004':'Surat',
+    '395005':'Surat','395006':'Surat','395007':'Surat','395008':'Surat',
+    '395009':'Surat','395010':'Surat',
+    '394101':'Surat','394105':'Surat','394107':'Surat','394110':'Surat','394210':'Surat',
   };
 
   function resolveCityFromPincode(pincode) {
@@ -1857,7 +2104,72 @@ const NSStore = (() => {
     return [...cities];
   }
 
-  async function triggerCityBroadcast(orderId, cityName = null) {
+  // ── POLLER HELPER: re-notify freed-up pincode SMs for live city_broadcast orders ──
+  // Called every 30s from serviceman.js poller.
+  // When all pincode SMs were busy at booking time, they were excluded from the initial broadcast.
+  // As soon as any of them drop below 2 active Standard jobs AND come online, they get notified.
+  async function checkAndNotifyPincodeSmForBroadcasts() {
+    try {
+      // Fetch all live city_broadcast orders
+      const { data: broadcastOrders } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('status', 'city_broadcast');
+
+      if (!broadcastOrders || !broadcastOrders.length) return;
+
+      const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+      const { data: allOrds }   = await supabase.from('orders').select('id,smId,type,status');
+
+      for (const order of broadcastOrders) {
+        const cb             = order.city_broadcast || {};
+        const notifiedSMs    = Array.isArray(cb.notifiedSMs)  ? [...cb.notifiedSMs]  : [];
+        const rejectedSmIds  = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds]: [];
+        const svcName        = (order.service || '').trim().toLowerCase();
+
+        // Find SMs who are online, match service, have ≤2 active jobs, and NOT yet notified or rejected
+        const candidates = (activeSMs || []).filter(sm => {
+          if (sm.is_online === false) return false;
+          if (sm.status !== 'active') return false;
+          if (notifiedSMs.includes(sm.id)) return false;   // already in broadcast
+          if (rejectedSmIds.includes(sm.id)) return false; // already rejected, never re-add
+          // Spec match
+          const smSpec = (sm.spec || '').trim().toLowerCase();
+          if (!smSpec) return false;
+          return smSpec === svcName || svcName.includes(smSpec) || smSpec.includes(svcName.split(' ')[0]);
+        });
+
+        const newlyEligible = candidates.filter(sm => {
+          // Check active Standard job count — must be <= 2 now
+          const smOrds = (allOrds || []).filter(o => o.smId === sm.id);
+          const stdActive = smOrds.filter(o =>
+            (o.type || '').includes('Standard') &&
+            ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)
+          ).length;
+          return stdActive <= 2;
+        });
+
+        if (!newlyEligible.length) continue;
+
+        // Add them to notifiedSMs and notify
+        const newIds = newlyEligible.map(sm => sm.id);
+        const updatedNotified = [...notifiedSMs, ...newIds];
+        await supabase.from('orders').update({
+          city_broadcast: { ...cb, notifiedSMs: updatedNotified },
+        }).eq('id', order.id);
+
+        for (const sm of newlyEligible) {
+          await pushSmNotification(sm.id,
+            `📢 City Broadcast (Update): A job in your area is still open — ${order.service} (Job: ${order.id}). You are now available — submit your estimate to win it!`
+          ).catch(() => {});
+        }
+      }
+    } catch (e) {
+      console.warn('[CityBroadcastPoller] Error:', e.message);
+    }
+  }
+
+  async function triggerCityBroadcast(orderId, cityName = null, excludePincode = null) {
     const { data: order, error: ordErr } = await supabase.from('orders').select('*').eq('id', orderId).single();
     if (ordErr || !order) return { success: false, reason: 'order_not_found' };
 
@@ -1865,12 +2177,37 @@ const NSStore = (() => {
     const orderCityRaw = (cityName || order.city || resolveCityFromPincode(order.pincode) || '').trim();
     if (!orderCityRaw) return { success: false, reason: 'city_unknown' };
     const orderCity = orderCityRaw.toLowerCase();
+    const exPin = String(excludePincode || order.pincode || '').trim();
 
     const { data: activeSMs } = await supabase.from('servicemen').select('*').eq('status', 'active');
+    const { data: allOrds } = await supabase.from('orders').select('id,smId,type,status');
     const svcName = (order.service || '').split(' ')[0].trim().toLowerCase();
+    
+    // Preserve previously rejected SMs in the broadcast loop
+    const existingCb = order.city_broadcast || {};
+    const rejectedSmIds = Array.isArray(existingCb.rejectedSmIds) ? [...existingCb.rejectedSmIds] : [];
 
     const cityPool = (activeSMs || []).filter(s => {
-      if (s.is_online === false) return false;
+      if (s.is_online === false) return false;            // must be online
+      if (s.status !== 'active') return false;
+      // NOTE: We intentionally do NOT exclude the original pincode SM.
+      // If they timed out but are still online with ≤2 jobs, they deserve the city broadcast.
+      
+      // Filter out SMs who already rejected this broadcast
+      if (rejectedSmIds.includes(s.id)) return false;
+
+      // Filter by matching timeslot
+      const slotMatches = !order.time || order.time === '—' || (Array.isArray(s.slots) && s.slots.includes(order.time));
+      if (!slotMatches) return false;
+
+      // Check active Standard job count <= 2
+      const smOrds = (allOrds || []).filter(o => o.smId === s.id);
+      const stdActive = smOrds.filter(o =>
+        (o.type || '').includes('Standard') &&
+        ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)
+      ).length;
+      if (stdActive > 2) return false;
+
       // Specialization match
       const specMatch = s.spec && (
         svcName.includes(s.spec.toLowerCase()) ||
@@ -1883,19 +2220,68 @@ const NSStore = (() => {
       return smCities.some(c => c.includes(orderCity) || orderCity.includes(c));
     });
 
-    if (!cityPool.length) return { success: false, reason: 'no_city_sm' };
+    if (!cityPool.length) {
+      const wasPreferred = !!order.preferred_transfer_note;
+      if (wasPreferred) {
+        // Preferred rejection path — no one in city → auto-cancel with explanation
+        await supabase.from('orders').update({
+          status: 'cancelled',
+          smId: null, smName: 'Cancelled',
+          cancellation_reason: 'Your preferred service professional rejected this booking. We searched the entire city but no professionals are currently available. Your booking has been auto-cancelled. Sorry for the inconvenience.',
+        }).eq('id', orderId);
+        return { success: false, reason: 'no_city_sm_auto_cancelled' };
+      }
+      // Fresh standard booking with no SM in city — auto-cancel
+      await supabase.from('orders').update({
+        status: 'cancelled',
+        smId: null, smName: 'Cancelled',
+        cancellation_reason: 'All service professionals are busy, therefore your request is being auto-cancelled. Sorry for the inconvenience.',
+      }).eq('id', orderId);
+      return { success: false, reason: 'no_city_sm_auto_cancelled' };
+    }
+
     const notifiedSMs = cityPool.map(s => s.id);
     await supabase.from('orders').update({
       status: 'city_broadcast',
-      city_broadcast: { city: orderCityRaw, notifiedSMs, estimates: [], broadcastAt: new Date().toISOString() },
+      city_broadcast: {
+        city: orderCityRaw,
+        notifiedSMs,
+        excludedPincode: null,              // no exclusion — all eligible SMs city-wide get it
+        rejectedSmIds,                    // Preserve the running list of failures
+        estimates: [],
+        broadcastAt: new Date().toISOString(),
+      },
       smId: null, smName: null,
     }).eq('id', orderId);
+
     for (const sm of cityPool) {
       await pushSmNotification(sm.id,
-        `City Broadcast: Customer needs ${order.service} in ${orderCityRaw}. No local pro available — submit your estimate with your travel cost! Job: ${orderId}`
-      );
+        `📢 City Broadcast: Customer needs ${order.service} in ${orderCityRaw}. First to claim gets it! (Job: ${orderId})`
+      ).catch(() => {});
     }
     return { success: true, city: orderCityRaw, notifiedCount: notifiedSMs.length };
+  }
+
+  // ── NEW: Fastest Finger First Claim System ──
+  async function claimCityBroadcastJob(orderId, smId) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) throw new Error('Order not found');
+    if (order.status !== 'city_broadcast') throw new Error('Job is no longer available in broadcast');
+    
+    const { data: smData } = await supabase.from('servicemen').select('name,firstName,lastName').eq('id', smId).single();
+    const smName = smData ? (`${smData.firstName||''} ${smData.lastName||''}`.trim() || smData.name) : 'Service Professional';
+    
+    // Assign to this SM and let them submit an estimate normally
+    await updateOrderStatus(orderId, {
+      status: 'accepted_by_sm', // Immediately put in estimate-ready mode
+      smId,
+      smName,
+      type: '✅ Standard',      // Always standard
+      assignedAt: new Date().toISOString()
+    });
+
+    await pushSmNotification(smId, `🎉 You claimed job ${orderId}! Please submit your estimate to the customer immediately.`);
+    return { success: true, smId, smName };
   }
 
   async function submitCityBroadcastEstimate(orderId, smId, smName, travelCost, materialCost, serviceCost) {
@@ -1932,6 +2318,33 @@ const NSStore = (() => {
       if (e.smId !== smId) await pushSmNotification(e.smId, `ℹ️ Job ${orderId}: Customer chose another pro. Better luck next time!`);
     }
     return { success: true, smId, smName, amount: chosen.total };
+  }
+
+  // ── CUSTOMER REJECTS A CITY BROADCAST ESTIMATE ──
+  // Removes the SM's estimate and adds them to rejectedSmIds so they are never
+  // re-notified. The broadcast stays alive for remaining professionals.
+  // If no other estimates are left the broadcast simply waits for more SMs to bid.
+  async function rejectCityBroadcastEstimate(orderId, smId) {
+    const { data: order } = await supabase.from('orders').select('*').eq('id', orderId).single();
+    if (!order) throw new Error('Order not found');
+    if (order.status !== 'city_broadcast') throw new Error('Not a city broadcast order');
+
+    const cb = order.city_broadcast || {};
+    const rejectedSmIds = Array.isArray(cb.rejectedSmIds) ? [...cb.rejectedSmIds] : [];
+    const estimates = (Array.isArray(cb.estimates) ? cb.estimates : []).filter(e => e.smId !== smId);
+
+    if (!rejectedSmIds.includes(smId)) rejectedSmIds.push(smId);
+
+    await supabase.from('orders').update({
+      city_broadcast: { ...cb, estimates, rejectedSmIds },
+    }).eq('id', orderId);
+
+    // Notify the rejected SM
+    await pushSmNotification(smId,
+      `ℹ️ The customer declined your estimate for job ${orderId}. The job has been re-opened to other professionals.`
+    ).catch(() => {});
+
+    return { success: true, remainingEstimates: estimates.length };
   }
 
   async function submitCityBroadcastBargain(orderId, smId, bargainServiceFee) {
@@ -2054,6 +2467,10 @@ async function submitCounterBargain(orderId, amount) {
       cancellation: o.cancellation ?? null,
       cancellation_pin: o.cancellation_pin ?? o.cancellationPin ?? null,
       cancelled_at: o.cancelled_at ?? o.cancelledAt ?? null,
+      // Preferred rejection/transfer fields
+      preferred_transfer_note: o.preferred_transfer_note ?? o.preferredTransferNote ?? null,
+      cancellation_reason: o.cancellation_reason ?? o.cancellationReason ?? null,
+      preferred_no_sm_pending: o.preferred_no_sm_pending ?? o.preferredNoSmPending ?? null,
     };
   }
 
@@ -2805,6 +3222,8 @@ async function submitCounterBargain(orderId, amount) {
     supabase,
 
     // Neon Mitrs
+    getMaterialsCatalog: window.getMaterialsCatalog,
+    saveMaterialsCatalog: window.saveMaterialsCatalog,
     getNeonMitrById,
     authenticateNeonMitr,
     getBookingsForNeonMitr,
@@ -2863,10 +3282,13 @@ async function submitCounterBargain(orderId, amount) {
     submitCounterBargain,
 
     triggerCityBroadcast,
+    customerRejectAssignedSM,
+    checkAndNotifyPincodeSmForBroadcasts,
 
     submitCityBroadcastEstimate,
 
     acceptCityBroadcastEstimate,
+    rejectCityBroadcastEstimate,
 
     submitCityBroadcastBargain,
 
@@ -2991,6 +3413,10 @@ async function submitCounterBargain(orderId, amount) {
     deleteHostel,
 
     createHostelBooking,
+
+    resolveCityFromPincode,
+
+    // Hostel Bookings
 
     getHostelBookings,
 

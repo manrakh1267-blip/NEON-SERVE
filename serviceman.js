@@ -1304,13 +1304,28 @@ function jobCardHTML(j) {
       </div>`
     : '';
 
+  const didMiss = j.status === 'city_broadcast' && 
+                  Array.isArray(j.rejectionLog) && 
+                  j.rejectionLog.some(r => r.smId === SM_USER.id);
+  const missedTimerAlert = didMiss 
+    ? `<div style="margin-top:8px;font-size:11px;color:var(--amber);background:rgba(255,179,71,0.12);border:1px solid rgba(255,179,71,0.35);padding:6px 10px;border-radius:6px;line-height:1.4;">
+        You got that service but you didnt accepted this service within time limit.
+      </div>`
+    : '';
+
   return `
   <div class="job-card" id="jcard-${j.id}">
     <div class="job-card-head">
       <div class="job-service">
         <div class="job-icon" style="background:transparent;border:none;padding:0;display:flex;align-items:center;justify-content:center;">${smIconHTML(j.service.split(" — ")[0] || "", "32px") || j.icon}</div>
         <div style="display: flex; flex-direction: column; gap: 4px;">
-          <div class="job-service-name" style="line-height: 1.3;">${j.service} <br><span style="display:inline-block;margin-top:4px;font-size:0.75rem;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);vertical-align:middle;font-weight:normal;color:var(--text-s)">${j.type || 'Standard'}</span></div>
+          <div class="job-service-name" style="line-height: 1.3;">${j.service} <br><span style="display:inline-block;margin-top:4px;font-size:0.75rem;padding:2px 8px;border-radius:10px;border:1px solid;vertical-align:middle;font-weight:600;${
+  (j.type || '').includes('Preferred') || (j.type || '').includes('⭐')
+    ? 'background:rgba(255,179,71,.15);border-color:rgba(255,179,71,.45);color:#d97706;'
+    : (j.type || '').includes('Instant') || (j.type || '').includes('⚡')
+    ? 'background:rgba(22,163,74,.12);border-color:rgba(22,163,74,.4);color:#16a34a;'
+    : 'background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.1);color:var(--text-s);font-weight:normal;'
+}">${j.type || '✅ Standard'}</span></div>
           <div class="job-id">${j.id}</div>
         </div>
       </div>
@@ -1319,6 +1334,7 @@ function jobCardHTML(j) {
     ${freeCommBadge}
     ${commissionBadge}
     ${arrivalAlert}
+    ${missedTimerAlert}
     <div class="job-card-actions">${actions}</div>
   </div>`;
 }
@@ -1358,8 +1374,10 @@ function jobActions(j) {
   // --- Normal flow for regular customers ---
   if (j.status === 'pending' || j.status === 'assigned') {
     const isInstant = j.type?.includes('Instant') || j.type === 'Instant Service (+₹10)';
+    const isPreferred = j.type?.includes('Preferred') || j.type?.includes('⭐');
+    const timerWindow = isPreferred ? 30 : 10;
     const timerHtml = !isInstant
-      ? `<div style="font-weight:600;color:var(--amber);margin-bottom:8px;font-size:0.8rem;text-align:center" class="sm-timer" data-id="${j.id}" data-assigned-at="${j.assignedAt}">⏳ 10:00</div>`
+      ? `<div style="font-weight:600;color:var(--amber);margin-bottom:8px;font-size:0.8rem;text-align:center" class="sm-timer" data-id="${j.id}" data-assigned-at="${j.assignedAt}" data-window="${timerWindow}">⏳ ${timerWindow}:00</div>`
       : `<div style="font-weight:600;color:var(--cyan);margin-bottom:8px;font-size:0.8rem;text-align:center">⚡ Instant — Accept Now!</div>`;
     return `
       ${timerHtml}
@@ -1460,14 +1478,34 @@ function attachJobActions() {
         showToast(`🎉 Hostel Job marked complete!`, 'success');
         renderJobs(); renderTodayJobs();
       } else if (action === 'reject') {
-        const reason = prompt('Reason for declining this job?');
-        if (!reason) return;
-        if (typeof NSStore !== 'undefined' && NSStore.declineBargainAndReassign) await NSStore.declineBargainAndReassign(id, (SM_USER ? SM_USER.id : 'sm'), reason);
-        job.status = 'cancelled';
-        JOBS.splice(JOBS.indexOf(job), 1);
-        showToast(`❌ Job ${id} rejected and reassigned.`, 'error');
-        renderJobs(); renderTodayJobs();
-        setEl('jobs-badge', String(JOBS.filter(j => j.status === 'pending' || j.status === 'assigned').length));
+        const reason = prompt('Reason for declining this job? (required)');
+        if (reason === null) return; // user cancelled the dialog
+        const trimmedReason = reason.trim();
+        if (!trimmedReason) {
+          showToast('Please provide a reason to reject the job.', 'error');
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const resp = await fetch('/api/reject-job', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId: id, smId: SM_USER ? SM_USER.id : 'sm', reason: trimmedReason }),
+          });
+          const text = await resp.text();
+          let data = {};
+          try { data = JSON.parse(text); } catch { throw new Error(`API not reachable (${resp.status}). Please redeploy.`); }
+          if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
+          const idx = JOBS.indexOf(job);
+          if (idx !== -1) JOBS.splice(idx, 1);
+          showToast(`❌ Job ${id} rejected and reassigned.`, 'error');
+          renderJobs(); renderTodayJobs();
+          setEl('jobs-badge', String(JOBS.filter(j => j.status === 'pending' || j.status === 'assigned').length));
+        } catch (err) {
+          console.error('Reject job error:', err);
+          showToast(`Failed to reject job: ${err.message}`, 'error');
+          btn.disabled = false;
+        }
       } else if (action === 'start') {
         if (typeof NSStore !== 'undefined' && NSStore.updateOrderStatus) await NSStore.updateOrderStatus(id, {status:'ongoing'});
         job.status = 'ongoing';
@@ -1538,24 +1576,104 @@ function smPriceFormRow(label, rightHtml) {
   </div>`;
 }
 
-function buildEstimateFormHTML() {
+function getMaterialCategoryForJob(job) {
+  const catalog = (typeof NSStore !== 'undefined' && NSStore.getMaterialsCatalog) 
+    ? NSStore.getMaterialsCatalog() 
+    : (window.NS_MATERIALS_CATALOG || window.DEFAULT_MATERIALS_CATALOG || {});
+  
+  if (!job) return null;
+  const issueTitle = job.issue || '';
+  const issueId = getIssueIdByTitle(issueTitle);
+  
+  if (issueId && catalog[issueId]) return catalog[issueId];
+  for (const k in catalog) {
+    if (catalog[k] && (catalog[k].title === issueTitle || k === issueId)) {
+      return catalog[k];
+    }
+  }
+  return null;
+}
+
+function buildEstimateFormHTML(job) {
   const travel = smTravelPrice();
+  let matCat = getMaterialCategoryForJob(job);
+  
+  let matRow = smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`);
+  if (matCat && (matCat.materials.length > 0 || matCat.manufacturers.length > 0)) {
+    let matOpts = '<option value="">Select Material...</option>';
+    matCat.materials.forEach(m => matOpts += `<option value="${m}">${m}</option>`);
+    matOpts += '<option value="Other">Other (Specify)</option>';
+    
+    let manOpts = '<option value="">Select Manufacturer/Brand...</option>';
+    matCat.manufacturers.forEach(m => manOpts += `<option value="${m}">${m}</option>`);
+    manOpts += '<option value="Other">Other (Specify)</option>';
+    
+    matRow = `
+      <div style="margin-bottom:12px; font-size:0.85rem;">
+        <div style="margin-bottom:6px;">Material:</div>
+        <select id="est-mat-select" class="sm-input" style="width:100%; padding:8px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white;" onchange="if(this.value==='Other'){document.getElementById('est-mat-other').style.display='block';}else{document.getElementById('est-mat-other').style.display='none';}">
+          ${matOpts}
+        </select>
+        <input type="text" id="est-mat-other" class="sm-input" placeholder="Specify Material Name" style="width:100%; padding:8px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white; display:none;">
+        
+        <div style="margin-bottom:6px; margin-top:8px;">Manufacturer/Brand:</div>
+        <select id="est-man-select" class="sm-input" style="width:100%; padding:8px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white;" onchange="if(this.value==='Other'){document.getElementById('est-man-other').style.display='block';}else{document.getElementById('est-man-other').style.display='none';}">
+          ${manOpts}
+        </select>
+        <input type="text" id="est-man-other" class="sm-input" placeholder="Specify Manufacturer/Brand Name" style="width:100%; padding:8px; margin-bottom:10px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white; display:none;">
+        
+        ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+      </div>
+    `;
+  }
+  
   return `
     <div class="sm-price-form" style="margin-top:20px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
       <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Estimate</h4>
       ${smPriceFormRow('Travel Cost (Fixed):', `<span>₹${travel}</span>`)}
-      ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+      ${matRow}
       ${smPriceFormRow('Service Cost (₹):', `<input type="number" id="est-svc" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
     </div>`;
 }
 
-function buildCityBroadcastEstimateFormHTML() {
+function buildCityBroadcastEstimateFormHTML(job) {
   const travel = smTravelPrice();
+  let matCat = getMaterialCategoryForJob(job);
+  
+  let matRow = smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`);
+  if (matCat && (matCat.materials.length > 0 || matCat.manufacturers.length > 0)) {
+    let matOpts = '<option value="">Select Material...</option>';
+    matCat.materials.forEach(m => matOpts += `<option value="${m}">${m}</option>`);
+    matOpts += '<option value="Other">Other (Specify)</option>';
+    
+    let manOpts = '<option value="">Select Manufacturer/Brand...</option>';
+    matCat.manufacturers.forEach(m => manOpts += `<option value="${m}">${m}</option>`);
+    manOpts += '<option value="Other">Other (Specify)</option>';
+    
+    matRow = `
+      <div style="margin-bottom:12px; font-size:0.85rem;">
+        <div style="margin-bottom:6px;">Material:</div>
+        <select id="est-mat-select" class="sm-input" style="width:100%; padding:8px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white;" onchange="if(this.value==='Other'){document.getElementById('est-mat-other').style.display='block';}else{document.getElementById('est-mat-other').style.display='none';}">
+          ${matOpts}
+        </select>
+        <input type="text" id="est-mat-other" class="sm-input" placeholder="Specify Material Name" style="width:100%; padding:8px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white; display:none;">
+        
+        <div style="margin-bottom:6px; margin-top:8px;">Manufacturer/Brand:</div>
+        <select id="est-man-select" class="sm-input" style="width:100%; padding:8px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white;" onchange="if(this.value==='Other'){document.getElementById('est-man-other').style.display='block';}else{document.getElementById('est-man-other').style.display='none';}">
+          ${manOpts}
+        </select>
+        <input type="text" id="est-man-other" class="sm-input" placeholder="Specify Manufacturer/Brand Name" style="width:100%; padding:8px; margin-bottom:10px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white; display:none;">
+        
+        ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+      </div>
+    `;
+  }
+
   return `
     <div class="sm-price-form" style="margin-top:20px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
       <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Estimate (City Broadcast)</h4>
       ${smPriceFormRow('Travel Cost (₹):', `<input type="number" id="est-travel" min="0" value="${travel}" style="${SM_PRICE_INPUT_STYLE}">`)}
-      ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+      ${matRow}
       ${smPriceFormRow('Service Cost (₹):', `<input type="number" id="est-svc" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
     </div>`;
 }
@@ -1661,19 +1779,11 @@ window.openJobModal = function(id) {
   } else if (j.status === 'accepted_by_sm') {
      amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate</span>`;
   } else if (j.status === 'city_broadcast') {
-     const cb = j.city_broadcast || {};
-     const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
-     const myEst = estimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
-     if (myEst) {
-        if (myEst.counterStatus === 'pending') {
-          const totalWithCounter = myEst.travel + myEst.material + myEst.counterOffer;
-          amountHtml = `<span class="modal-row-val" style="color:var(--amber);font-weight:700">Counter offer: ₹${myEst.counterOffer} service fee (Total: ₹${totalWithCounter})</span>`;
-        } else {
-          amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your Bid: ₹${myEst.total || 0} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`;
-        }
-     } else {
-        amountHtml = `<span class="modal-row-val" style="color:var(--text-s)">Pending Estimate Submission</span>`;
-     }
+     const myCb = (j.city_broadcast || {});
+     const myEst = (Array.isArray(myCb.estimates) ? myCb.estimates : []).find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
+     amountHtml = myEst
+       ? `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your estimate: ₹${myEst.total} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`
+       : `<span class="modal-row-val" style="color:var(--purple);font-weight:700">📡 Submit your estimate — customer will choose</span>`;
   } else if (j.status === 'estimated') {
      const est = j.estimate || {};
      amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${est.total || 0} (Travel ₹${smEstimateTravel(est)} + Material ₹${smEstimateMaterial(est)} + Service ₹${smEstimateService(est)})</span>`;
@@ -1759,57 +1869,77 @@ window.openJobModal = function(id) {
       actDiv.append(c);
     }
   } else if (j.status === 'city_broadcast') {
-     const cb = j.city_broadcast || {};
-     const estimates = Array.isArray(cb.estimates) ? cb.estimates : [];
-     const myEst = estimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
-     if (myEst) {
-       if (myEst.counterStatus === 'pending') {
-         const a = makeBtn('btn-accept', '✓ Accept Counter');
-         a.onclick = async () => {
-           await NSStore.respondToCityBroadcastBargain(j.id, SM_USER.id, true);
-           myEst.service = myEst.counterOffer;
-           myEst.total = myEst.travel + myEst.material + myEst.service;
-           myEst.counterStatus = 'accepted';
-           closeModal(); renderJobs(); showToast('✅ Counter offer accepted! Customer notified.', 'success');
-         };
-         const d = makeBtn('btn-reject', '✗ Decline');
-         d.onclick = async () => {
-           await NSStore.respondToCityBroadcastBargain(j.id, SM_USER.id, false);
-           myEst.counterStatus = 'declined';
-           closeModal(); renderJobs(); showToast('Counter offer declined.', 'info');
-         };
-         actDiv.append(a, d);
-       } else {
-         const w = document.createElement('span');
-         w.style.color = 'var(--text-s)';
-         w.style.fontSize = '0.85rem';
-         w.innerHTML = myEst.counterStatus === 'declined'
-           ? '❌ Counter offer declined. Awaiting customer choice.'
-           : '📡 Estimate Sent. Awaiting customer choice.';
-         actDiv.append(w);
-       }
-     } else {
-       const formContainer = document.createElement('div');
-       formContainer.innerHTML = buildCityBroadcastEstimateFormHTML();
-       document.getElementById('modal-body').appendChild(formContainer);
+     const cbData = j.city_broadcast || {};
+     const cbEstimates = Array.isArray(cbData.estimates) ? cbData.estimates : [];
+     const myEstimate = cbEstimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
 
-       const s = makeBtn('btn-primary','📡 Submit Estimate'); 
-       s.onclick = async () => { 
-         const travel = parseInt(document.getElementById('est-travel').value || 0);
-         const mat = parseInt(document.getElementById('est-mat').value || 0);
-         const svc = parseInt(document.getElementById('est-svc').value || 0);
-         const tot = travel + mat + svc;
-         if (tot <= 0) { showToast('Please enter valid costs', 'error'); return; }
-         
-         await NSStore.submitCityBroadcastEstimate(j.id, SM_USER.id, SM_USER.name || SM.name, travel, mat, svc);
-         
-         if (!j.city_broadcast) j.city_broadcast = { estimates: [] };
-         if (!Array.isArray(j.city_broadcast.estimates)) j.city_broadcast.estimates = [];
-         j.city_broadcast.estimates.push({ smId: SM_USER.id, smName: SM_USER.name || SM.name, travel, material: mat, service: svc, total: tot, submittedAt: new Date().toISOString() });
-         
-         closeModal(); renderJobs(); showToast(`Broadcast estimate of ₹${tot} sent to customer!`, 'success');
+     if (myEstimate) {
+       // Already submitted — show status
+       document.getElementById('modal-body').innerHTML += `
+         <div style="margin-top:14px;padding:12px;background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.25);border-radius:10px;font-size:0.82rem;">
+           <div style="font-weight:700;color:var(--cyan);margin-bottom:6px;">📤 Your Estimate Submitted</div>
+           <div style="color:var(--text-s);">Travel ₹${myEstimate.travel} + Material ₹${myEstimate.material} + Service ₹${myEstimate.service} = <strong style="color:var(--cyan)">₹${myEstimate.total}</strong></div>
+           <div style="color:var(--text-s);margin-top:4px;">⏳ Waiting for customer to review all estimates and select you.</div>
+         </div>`;
+       const wd = makeBtn('btn-reject', '✗ Withdraw Estimate');
+       wd.onclick = async () => {
+         wd.disabled = true;
+         try {
+           await NSStore.rejectCityBroadcastEstimate(j.id, SM_USER.id);
+           const cb2 = j.city_broadcast || {};
+           cb2.estimates = (Array.isArray(cb2.estimates) ? cb2.estimates : []).filter(e => String(e.smId).toLowerCase() !== String(SM_USER.id).toLowerCase());
+           j.city_broadcast = cb2;
+           closeModal(); renderJobs();
+           showToast('Estimate withdrawn. You can re-submit.', 'info');
+         } catch (e) {
+           showToast('Error withdrawing estimate', 'error');
+           wd.disabled = false;
+         }
        };
-       actDiv.append(s);
+       actDiv.append(wd);
+     } else {
+       // Not yet submitted — show estimate form
+       document.getElementById('modal-body').innerHTML += buildCityBroadcastEstimateFormHTML(j);
+       const s = makeBtn('btn-primary', '📡 Submit Estimate to Customer');
+       s.onclick = async () => {
+         s.disabled = true;
+         const travelVal  = parseInt(document.getElementById('est-travel')?.value || smTravelPrice());
+         const matVal     = parseInt(document.getElementById('est-mat')?.value   || 0);
+         const svcVal     = parseInt(document.getElementById('est-svc')?.value   || 0);
+         const tot        = travelVal + matVal + svcVal;
+         if (tot <= 0) { showToast('Please enter valid costs', 'error'); s.disabled = false; return; }
+         try {
+           await NSStore.submitCityBroadcastEstimate(j.id, SM_USER.id, SM_USER.firstName + ' ' + (SM_USER.lastName||''), travelVal, matVal, svcVal);
+           const cb2 = j.city_broadcast || {};
+           cb2.estimates = cb2.estimates || [];
+           cb2.estimates.push({ smId: SM_USER.id, smName: SM_USER.firstName + ' ' + (SM_USER.lastName||''), travel: travelVal, material: matVal, service: svcVal, total: tot });
+           j.city_broadcast = cb2;
+           closeModal(); renderJobs();
+           showToast(`✅ Estimate of ₹${tot} sent! Customer will review and choose.`, 'success');
+         } catch (e) {
+           showToast(e.message || 'Error submitting estimate', 'error');
+           s.disabled = false;
+         }
+       };
+       const d = makeBtn('btn-reject', '✗ Not Interested');
+       d.onclick = async () => {
+         d.disabled = true;
+         try {
+           // Mark self as rejected so we don't keep getting notified
+           const cb2 = j.city_broadcast || {};
+           cb2.rejectedSmIds = Array.isArray(cb2.rejectedSmIds) ? cb2.rejectedSmIds : [];
+           if (!cb2.rejectedSmIds.includes(SM_USER.id)) cb2.rejectedSmIds.push(SM_USER.id);
+           await NSStore.supabase.from('orders').update({ city_broadcast: cb2 }).eq('id', j.id);
+           const idx = JOBS.indexOf(j);
+           if (idx !== -1) JOBS.splice(idx, 1);
+           closeModal(); renderJobs();
+           showToast('Removed from broadcast.', 'info');
+         } catch (e) {
+           showToast('Error declining job', 'error');
+           d.disabled = false;
+         }
+       };
+       actDiv.append(s, d);
      }
   } else if (j.status === 'assigned') {
     const a = makeBtn('btn-accept','Accept Job'); 
@@ -1820,15 +1950,33 @@ window.openJobModal = function(id) {
     };
     const r = makeBtn('btn-reject','Reject');    
     r.onclick = async () => { 
-      const reason = prompt('Reason for declining this job?');
-      if (!reason) return;
-      await NSStore.declineBargainAndReassign(j.id, SM_USER.id, reason);
-      JOBS.splice(JOBS.indexOf(j), 1);
-      closeModal(); renderJobs(); showToast('Job rejected and transferred.', 'error');
+      const reason = prompt('Reason for declining this job? (required)');
+      if (reason === null) return;
+      const trimmedReason = reason.trim();
+      if (!trimmedReason) { showToast('Please provide a reason to reject the job.', 'error'); return; }
+      r.disabled = true;
+      try {
+        const resp = await fetch('/api/reject-job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: j.id, smId: SM_USER.id, reason: trimmedReason }),
+        });
+        const text = await resp.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch { throw new Error(`API not reachable (${resp.status}). Please redeploy.`); }
+        if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
+        const idx = JOBS.indexOf(j);
+        if (idx !== -1) JOBS.splice(idx, 1);
+        closeModal(); renderJobs(); showToast('Job rejected and transferred.', 'error');
+      } catch (err) {
+        console.error('Reject job error:', err);
+        showToast(`Failed to reject job: ${err.message}`, 'error');
+        r.disabled = false;
+      }
     };
     actDiv.append(a, r);
   } else if (j.status === 'accepted_by_sm') {
-    document.getElementById('modal-body').innerHTML += buildEstimateFormHTML();
+    document.getElementById('modal-body').innerHTML += buildEstimateFormHTML(j);
     const s = makeBtn('btn-primary','Submit Estimate'); 
     s.onclick = async () => { 
       const travel = smTravelPrice();
@@ -1837,7 +1985,7 @@ window.openJobModal = function(id) {
       const tot = travel + mat + svc;
       if (tot <= travel) { showToast('Please enter valid costs', 'error'); return; }
       
-      await NSStore.submitEstimate(j.id, { travel, material: mat, service: svc, total: tot });
+      const matDetails = getSelectedMaterialDetails();\n        const payload = { travel, material: mat, service: svc, total: tot };\n        if (matDetails) payload.materialDetails = matDetails;\n        await NSStore.submitEstimate(j.id, payload);
       j.status = 'estimated'; j.estimate = { travel, material: mat, service: svc, total: tot };
       closeModal(); renderJobs(); showToast(`Estimate of ₹${tot} sent to customer!`, 'success');
     };
@@ -1941,10 +2089,28 @@ window.openJobModal = function(id) {
     const r = makeBtn('btn-reject','Decline & Release');    
     r.onclick = async () => { 
       const reason = prompt('Reason for declining? (Customer service offer ₹' + customerSvc + ')');
-      if (!reason) return;
-      await NSStore.declineBargainAndReassign(j.id, SM_USER.id, reason);
-      JOBS.splice(JOBS.indexOf(j), 1);
-      closeModal(); renderJobs(); showToast('Job declined and reassigned.', 'error');
+      if (reason === null) return;
+      const trimmedReason = reason.trim();
+      if (!trimmedReason) { showToast('Please provide a reason.', 'error'); return; }
+      r.disabled = true;
+      try {
+        const resp = await fetch('/api/reject-job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId: j.id, smId: SM_USER.id, reason: trimmedReason }),
+        });
+        const text = await resp.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch { throw new Error(`API not reachable (${resp.status}). Please redeploy.`); }
+        if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
+        const idx = JOBS.indexOf(j);
+        if (idx !== -1) JOBS.splice(idx, 1);
+        closeModal(); renderJobs(); showToast('Job declined and reassigned.', 'error');
+      } catch (err) {
+        console.error('Decline & Release error:', err);
+        showToast(`Failed to decline job: ${err.message}`, 'error');
+        r.disabled = false;
+      }
     };
     actDiv.append(a, c, r);
   } else if (j.status === 'estimate_accepted') {
@@ -3768,15 +3934,20 @@ setInterval(() => {
     const assignedTime = new Date(at).getTime();
     if (isNaN(assignedTime)) return;
 
-    // 10 minutes window
-    const expiresAt = assignedTime + 10 * 60 * 1000;
+    // timer window
+    const timerWindow = el.dataset.window ? parseInt(el.dataset.window) : 10;
+    const expiresAt = assignedTime + timerWindow * 60 * 1000;
     const diff = expiresAt - Date.now();
 
     if (diff <= 0) {
       el.textContent = '⏳ Expired';
-      // NOTE: Do NOT disable Accept button here — the serviceman can still accept
-      // if the system has not reassigned it yet. NSStore.autoReassignExpiredOrder
-      // handles actual reassignment asynchronously.
+      // Trigger auto-reassign since the backend relies on clients
+      if (typeof NSStore !== 'undefined' && NSStore.autoReassignExpiredOrder) {
+        if (!el.dataset.reassignTriggered) {
+          el.dataset.reassignTriggered = 'true';
+          NSStore.autoReassignExpiredOrder(el.dataset.id).catch(() => {});
+        }
+      }
     } else {
       const m = Math.floor(diff / 60000);
       const s = Math.floor((diff % 60000) / 1000);
@@ -4771,50 +4942,35 @@ document.addEventListener('click', (e) => {
   syncPgStatus();
 })();
 
-/* ============================================================
-   CASCADING AUTO-REASSIGNMENT POLLER
-   Runs every 30s on the serviceman dashboard.
-   Checks all 'assigned' Standard orders whose 10-minute timer
-   has expired and triggers the next-in-queue transfer.
-============================================================ */
-(function startReassignmentPoller() {
-  if (typeof NSStore === 'undefined' || !NSStore.supabase) return;
-
-  async function checkExpiredAssignments() {
-    try {
-      // Fetch all orders currently in 'assigned' state (Standard only)
-      const { data: orders } = await NSStore.supabase
-        .from('orders')
-        .select('id, status, type, assignedAt, smId')
-        .eq('status', 'assigned');
-
-      if (!orders || !orders.length) return;
-
-      const now = Date.now();
-      const TEN_MIN = 10 * 60 * 1000;
-
-      for (const order of orders) {
-        // Only Standard bookings cascade — Instant/Preferred have different rules
-        const type = (order.type || '').toLowerCase();
-        if (type.includes('instant') || type.includes('preferred') || type.includes('⚡') || type.includes('⭐')) continue;
-
-        // Check if 10 minutes have passed since last assignment
-        if (!order.assignedAt) continue;
-        const elapsed = now - new Date(order.assignedAt).getTime();
-        if (elapsed < TEN_MIN) continue;
-
-        // Trigger the cascading engine
-        console.log(`[AutoReassign] Order ${order.id} expired after 10min — cascading to next SM`);
-        await NSStore.autoReassignExpiredOrder(order.id);
-      }
-    } catch(e) {
-      console.warn('[AutoReassign] Poll error:', e.message);
-    }
+  // Also poll for freed-up pincode SMs to re-notify for live city_broadcast orders
+  if (typeof NSStore !== 'undefined' && NSStore.checkAndNotifyPincodeSmForBroadcasts) {
+    setTimeout(() => NSStore.checkAndNotifyPincodeSmForBroadcasts(), 8000);
+    setInterval(() => NSStore.checkAndNotifyPincodeSmForBroadcasts(), 30 * 1000);
   }
 
-  // Run immediately on page load (catch any overnight expired orders)
-  setTimeout(checkExpiredAssignments, 5000);
+function getIssueIdByTitle(title) {
+  if (!window.NS_RATE_CARD_ISSUES) return null;
+  for (const cat in window.NS_RATE_CARD_ISSUES) {
+    const found = window.NS_RATE_CARD_ISSUES[cat].find(i => i.title === title);
+    if (found) return found.id;
+  }
+  return null;
+}
 
-  // Then run every 30 seconds
-  setInterval(checkExpiredAssignments, 30 * 1000);
-})();
+function getSelectedMaterialDetails() {
+  const selMat = document.getElementById('est-mat-select');
+  const selOther = document.getElementById('est-mat-other');
+  const selMan = document.getElementById('est-man-select');
+  const selManOther = document.getElementById('est-man-other');
+  
+  if (!selMat && !selMan) return null;
+  
+  let material = selMat ? selMat.value : '';
+  if (material === 'Other' && selOther) material = selOther.value.trim();
+  
+  let manufacturer = selMan ? selMan.value : '';
+  if (manufacturer === 'Other' && selManOther) manufacturer = selManOther.value.trim();
+  
+  if (!material && !manufacturer) return null;
+  return { name: material, manufacturer: manufacturer };
+}
