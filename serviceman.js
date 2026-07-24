@@ -1103,12 +1103,12 @@ function generateMonthlyReportPDF() {
       .summary-row { display:flex; justify-content:space-between; padding:6px 12px 6px 0; font-size:13px; border-bottom:1px solid #e5e7eb; }
       .summary-row:nth-child(even) { padding-left:20px; border-left:1px solid #e5e7eb; }
       .summary-row:last-child, .summary-row:nth-last-child(2) { border-bottom:none; }
-      .net-box { background:#ecfdf5; border:2px solid #16a34a; border-radius:8px; padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; }
-      .net-label { font-size:15px; font-weight:700; color:#166534; }
-      .net-amount { font-size:22px; font-weight:800; color:#16a34a; }
-      .section-title { font-size:14px; font-weight:700; margin:20px 0 8px; color:#111; border-left:4px solid #f97316; padding-left:10px; }
-      .section-title.red { border-color:#dc2626; }
-      .total-row td { background:#f0fdf4; font-weight:700; border-top:2px solid #16a34a; }
+      .net-box { background:#EAF3DE; border:2px solid #639922; border-radius:8px; padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; }
+      .net-label { font-size:15px; font-weight:700; color:#3A6010; }
+      .net-amount { font-size:22px; font-weight:800; color:#639922; }
+      .section-title { font-size:14px; font-weight:700; margin:20px 0 8px; color:#111; border-left:4px solid #D85A30; padding-left:10px; }
+      .section-title.red { border-color:#A32D2D; }
+      .total-row td { background:#EAF3DE; font-weight:700; border-top:2px solid #639922; }
       .footer { font-size:10px; color:#9ca3af; margin-top:32px; text-align:center; border-top:1px solid #e5e7eb; padding-top:14px; line-height:1.6; }
       @media print { body { padding:20px; } }
     </style>
@@ -1129,10 +1129,10 @@ function generateMonthlyReportPDF() {
 
     <div class="summary-box">
       <div class="summary-row"><span>Total Jobs This Month</span><strong>${totalMonthJobs}</strong></div>
-      <div class="summary-row"><span>Completed Jobs</span><strong style="color:#16a34a">${completed.length}</strong></div>
-      <div class="summary-row"><span>Cancelled Jobs</span><strong style="color:#dc2626">${cancelled.length}</strong></div>
+      <div class="summary-row"><span>Completed Jobs</span><strong style="color:#639922">${completed.length}</strong></div>
+      <div class="summary-row"><span>Cancelled Jobs</span><strong style="color:#A32D2D">${cancelled.length}</strong></div>
       <div class="summary-row"><span>Gross Booking Amount</span><strong>&#8377;${grossTotal.toLocaleString('en-IN')}</strong></div>
-      <div class="summary-row"><span>NeonServe Commission</span><strong style="color:#dc2626">&#8377;${commTotal.toLocaleString('en-IN')}</strong></div>
+      <div class="summary-row"><span>NeonServe Commission</span><strong style="color:#A32D2D">&#8377;${commTotal.toLocaleString('en-IN')}</strong></div>
       <div class="summary-row"><span>Commission Rate</span><strong>${SM_USER?.spec || smSpec}</strong></div>
     </div>
 
@@ -1182,12 +1182,12 @@ function generateMonthlyReportPDF() {
       <tbody>${cancelledRows}</tbody>
     </table>` : ''}
 
-    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px 18px;margin-top:8px;margin-bottom:4px;">
-      <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:6px;">Earnings Summary</div>
-      <div style="display:flex;gap:32px;flex-wrap:wrap;font-size:12px;color:#78350f;">
+    <div style="background:#FAEEDA;border:1px solid rgba(186,117,23,.35);border-radius:8px;padding:14px 18px;margin-top:8px;margin-bottom:4px;">
+      <div style="font-size:13px;font-weight:700;color:#BA7517;margin-bottom:6px;">Earnings Summary</div>
+      <div style="display:flex;gap:32px;flex-wrap:wrap;font-size:12px;color:#5F5E5A;">
         <span>Gross Booking Amount: <strong>&#8377;${grossTotal.toLocaleString('en-IN')}</strong></span>
-        <span>NeonServe Commission: <strong style="color:#dc2626;">- &#8377;${commTotal.toLocaleString('en-IN')}</strong></span>
-        <span>Your Total Earnings: <strong style="color:#16a34a;font-size:14px;">&#8377;${netTotal.toLocaleString('en-IN')}</strong></span>
+        <span>NeonServe Commission: <strong style="color:#A32D2D;">- &#8377;${commTotal.toLocaleString('en-IN')}</strong></span>
+        <span>Your Total Earnings: <strong style="color:#639922;font-size:14px;">&#8377;${netTotal.toLocaleString('en-IN')}</strong></span>
       </div>
     </div>
 
@@ -1719,14 +1719,14 @@ function buildFinalPriceFormHTML(lockedService, defaultMaterial) {
       ${smPriceFormRow('Travel Cost (Fixed):', `<span>₹${travel}</span>`)}
       ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="fp-mat" min="0" placeholder="0" value="${mat || ''}" style="${SM_PRICE_INPUT_STYLE}">`)}
       ${smPriceFormRow('Service Cost (₹):', `<input type="number" id="fp-service" min="0" value="${svc}" readonly title="Locked from agreed estimate" style="${SM_PRICE_INPUT_STYLE};opacity:0.92;cursor:not-allowed">`)}
-      <div style="font-size:0.72rem;color:var(--text-m);margin-top:-4px;margin-bottom:4px;text-align:right">Agreed service charge — locked</div>
+      <div style="font-size:0.72rem;color:#5F5E5A;background:#F1EFE8;padding:3px 8px;border-radius:4px;margin-top:-4px;margin-bottom:4px;text-align:right">Agreed service charge — locked</div>
       <div id="fp-material-details-wrap" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
         <div style="font-size:0.78rem;color:var(--text-s);margin-bottom:8px">Material line items (optional — name &amp; warranty)</div>
         <div id="fp-materials-list"></div>
         <button type="button" class="btn btn-ghost" id="fp-add-material" style="width:100%;margin-top:6px;font-size:0.78rem">+ Add material line</button>
       </div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:0.9rem">
-        <span>Total</span><span id="fp-total-preview" style="color:var(--cyan);font-size:1.1rem">₹${(travel + mat + svc).toFixed(2)}</span>
+        <span>Total</span><span id="fp-total-preview" style="color:#185FA5;font-size:1.1rem;font-weight:700">₹${(travel + mat + svc).toFixed(2)}</span>
       </div>
     </div>`;
 }
@@ -1798,9 +1798,9 @@ window.openJobModal = async function(id) {
   let rejLogHtml = '';
   if (j.rejectionLog && j.rejectionLog.length > 0) {
     const lastRej = j.rejectionLog[j.rejectionLog.length - 1];
-    rejLogHtml = `<div class="modal-row" style="background:rgba(255,77,77,.1);padding:10px;border-radius:8px;margin-bottom:10px;display:block;">
-      <span style="color:#ff6b6b;font-weight:700;font-size:0.8rem">⚠️ Transferred Job</span><br>
-      <span style="font-size:0.8rem;color:var(--text-s)">Previous Pro (${lastRej.smName}) declined because: "${lastRej.reason}"</span>
+    rejLogHtml = `<div class="modal-row" style="background:#FCEBEB;padding:10px;border-radius:8px;margin-bottom:10px;display:block;border-left:3px solid #A32D2D;">
+      <span style="color:#A32D2D;font-weight:700;font-size:0.8rem">⚠️ Transferred Job</span><br>
+      <span style="font-size:0.8rem;color:#5F5E5A">Previous Pro (${lastRej.smName}) declined because: "${lastRej.reason}"</span>
     </div>`;
   }
 
@@ -1813,31 +1813,31 @@ window.openJobModal = async function(id) {
      const myCb = (j.city_broadcast || {});
      const myEst = (Array.isArray(myCb.estimates) ? myCb.estimates : []).find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
      amountHtml = myEst
-       ? `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your estimate: ₹${myEst.total} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`
-       : `<span class="modal-row-val" style="color:var(--purple);font-weight:700">📡 Submit your estimate — customer will choose</span>`;
+       ? `<span class="modal-row-val" style="color:#185FA5;font-weight:700">Your estimate: ₹${myEst.total} (Travel ₹${myEst.travel} + Material ₹${myEst.material} + Service ₹${myEst.service})</span>`
+       : `<span class="modal-row-val" style="color:#BA7517;font-weight:700">📡 Submit your estimate — customer will choose</span>`;
   } else if (j.status === 'estimated') {
      const est = j.estimate || {};
-     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${est.total || 0} (Travel ₹${smEstimateTravel(est)} + Material ₹${smEstimateMaterial(est)} + Service ₹${smEstimateService(est)})</span>`;
+     amountHtml = `<span class="modal-row-val" style="color:#185FA5;font-weight:700">₹${est.total || 0} (Travel ₹${smEstimateTravel(est)} + Material ₹${smEstimateMaterial(est)} + Service ₹${smEstimateService(est)})</span>`;
   } else if (j.status === 'bargaining') {
      const est = j.estimate || {};
      const travel = smEstimateTravel(est);
      const mat = smEstimateMaterial(est);
      const svcOffer = Number(j.bargainAmount) || 0;
-     amountHtml = `<span class="modal-row-val" style="color:var(--amber);font-weight:700">Service ₹${svcOffer} → Total ₹${smOrderTotalFromParts(travel, mat, svcOffer)} (customer offer)</span>`;
+     amountHtml = `<span class="modal-row-val" style="color:#BA7517;font-weight:700">Service ₹${svcOffer} → Total ₹${smOrderTotalFromParts(travel, mat, svcOffer)} (customer offer)</span>`;
   } else if (j.status === 'counter_bargaining') {
      const est = j.estimate || {};
      const travel = smEstimateTravel(est);
      const mat = smEstimateMaterial(est);
      const svcCounter = Number(j.counterBargain) || 0;
-     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">Your counter: service ₹${svcCounter} → Total ₹${smOrderTotalFromParts(travel, mat, svcCounter)}</span>`;
+     amountHtml = `<span class="modal-row-val" style="color:#185FA5;font-weight:700">Your counter: service ₹${svcCounter} → Total ₹${smOrderTotalFromParts(travel, mat, svcCounter)}</span>`;
   } else if (['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed'].includes(j.status)) {
      const agreedTotal = j.amount || j.estimate?.total || smOrderTotalFromParts(smEstimateTravel(j.estimate), smEstimateMaterial(j.estimate), smAgreedServiceCharge(j));
-     amountHtml = `<span class="modal-row-val" style="color:var(--green);font-weight:700">₹${agreedTotal} agreed (service ₹${smAgreedServiceCharge(j)} locked)</span>`;
+     amountHtml = `<span class="modal-row-val" style="color:#639922;font-weight:700">₹${agreedTotal} agreed (service ₹${smAgreedServiceCharge(j)} locked)</span>`;
   } else if (j.status === 'final_price_sent' || j.status === 'awaiting_completion') {
      const tot = j.final_price?.total || j.amount || 0;
-     amountHtml = `<span class="modal-row-val" style="color:var(--cyan);font-weight:700">₹${tot} (Final)</span>`;
+     amountHtml = `<span class="modal-row-val" style="color:#185FA5;font-weight:700">₹${tot} (Final — awaiting approval)</span>`;
   } else {
-     amountHtml = `<span class="modal-row-val" style="color:var(--green);font-weight:700">₹${j.amount}</span>`;
+     amountHtml = `<span class="modal-row-val" style="color:#639922;font-weight:700">₹${j.amount}</span>`;
   }
 
   const canSeeCustomer = smCanViewCustomerDetails(j);
