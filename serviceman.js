@@ -944,25 +944,45 @@ async function revealOverview() {
   setEl('stat-today', String(todayEarnings));
   setEl('stat-today-trend', todayEarnings > 0 ? `+₹${todayEarnings.toLocaleString('en-IN')} today` : 'No completed earning today');
 
+  // Dynamic color formatting for Today's Earnings
+  const todayEarnValEl = document.querySelector('.stat-val--earnings');
+  const todayEarnIconEl = document.querySelector('.stat-icon-earnings');
+  const todayEarnTrendEl = document.getElementById('stat-today-trend');
+
+  if (todayEarnings === 0) {
+    if (todayEarnValEl) { todayEarnValEl.style.color = '#BA7517'; todayEarnValEl.style.webkitTextFillColor = '#BA7517'; }
+    if (todayEarnIconEl) { todayEarnIconEl.style.background = 'rgba(186, 117, 23, 0.12)'; todayEarnIconEl.style.color = '#BA7517'; }
+    if (todayEarnTrendEl) { todayEarnTrendEl.className = 'stat-trend amber'; todayEarnTrendEl.style.color = '#BA7517'; todayEarnTrendEl.style.background = 'rgba(186, 117, 23, 0.12)'; }
+  } else {
+    if (todayEarnValEl) { todayEarnValEl.style.color = '#639922'; todayEarnValEl.style.webkitTextFillColor = '#639922'; }
+    if (todayEarnIconEl) { todayEarnIconEl.style.background = 'rgba(99, 153, 34, 0.12)'; todayEarnIconEl.style.color = '#639922'; }
+    if (todayEarnTrendEl) { todayEarnTrendEl.className = 'stat-trend up'; todayEarnTrendEl.style.color = '#639922'; todayEarnTrendEl.style.background = 'rgba(99, 153, 34, 0.12)'; }
+  }
+
   // Safety score from customer reviews (out of 8)
   try {
-    if (typeof NSStore !== 'undefined' && typeof NSStore.getServicemanReviewSummary === 'function' && SM_USER?.id) {
-      const reviewSummary = await NSStore.getServicemanReviewSummary(SM_USER.id);
+    const smId = (typeof SM_USER !== 'undefined' && SM_USER?.id) || SM?.id;
+    if (typeof NSStore !== 'undefined' && typeof NSStore.getServicemanReviewSummary === 'function' && smId) {
+      const reviewSummary = await NSStore.getServicemanReviewSummary(smId);
       const avg = Number(reviewSummary.averageScore || 0);
       setEl('stat-rating', reviewSummary.totalReviews ? avg.toFixed(2) : '--');
       setEl('ov-rating', reviewSummary.totalReviews ? `${avg.toFixed(2)}/8` : 'No review score');
       const ratingTrendEl = document.getElementById('stat-rating-trend');
-      if (ratingTrendEl) {
-        if (!reviewSummary.totalReviews) {
-          ratingTrendEl.textContent = 'No customer reviews yet';
-          ratingTrendEl.className = 'stat-trend neutral';
-        } else if (reviewSummary.isSafe) {
-          ratingTrendEl.textContent = `Safe (>=5). ${reviewSummary.totalReviews} reviews`;
-          ratingTrendEl.className = 'stat-trend up';
-        } else {
-          ratingTrendEl.textContent = `Risk (<5). ${reviewSummary.lowScoreCount} low-score reviews`;
-          ratingTrendEl.className = 'stat-trend down';
-        }
+      const safetyValEl = document.querySelector('.stat-val--safety');
+      const safetyIconEl = document.querySelector('.stat-icon-safety');
+
+      if (!reviewSummary.totalReviews) {
+        if (ratingTrendEl) { ratingTrendEl.textContent = 'Needs review data'; ratingTrendEl.className = 'stat-trend amber'; ratingTrendEl.style.color = '#BA7517'; ratingTrendEl.style.background = 'rgba(186, 117, 23, 0.12)'; }
+        if (safetyValEl) { safetyValEl.style.color = '#BA7517'; safetyValEl.style.webkitTextFillColor = '#BA7517'; }
+        if (safetyIconEl) { safetyIconEl.style.background = 'rgba(186, 117, 23, 0.12)'; safetyIconEl.style.color = '#BA7517'; }
+      } else if (reviewSummary.isSafe) {
+        if (ratingTrendEl) { ratingTrendEl.textContent = `Safe (>=5). ${reviewSummary.totalReviews} reviews`; ratingTrendEl.className = 'stat-trend up'; ratingTrendEl.style.color = '#639922'; ratingTrendEl.style.background = 'rgba(99, 153, 34, 0.12)'; }
+        if (safetyValEl) { safetyValEl.style.color = '#639922'; safetyValEl.style.webkitTextFillColor = '#639922'; }
+        if (safetyIconEl) { safetyIconEl.style.background = 'rgba(99, 153, 34, 0.12)'; safetyIconEl.style.color = '#639922'; }
+      } else {
+        if (ratingTrendEl) { ratingTrendEl.textContent = `Risk (<5). ${reviewSummary.lowScoreCount} low-score reviews`; ratingTrendEl.className = 'stat-trend amber'; ratingTrendEl.style.color = '#BA7517'; ratingTrendEl.style.background = 'rgba(186, 117, 23, 0.12)'; }
+        if (safetyValEl) { safetyValEl.style.color = '#BA7517'; safetyValEl.style.webkitTextFillColor = '#BA7517'; }
+        if (safetyIconEl) { safetyIconEl.style.background = 'rgba(186, 117, 23, 0.12)'; safetyIconEl.style.color = '#BA7517'; }
       }
     } else {
       setEl('stat-rating', '--');
@@ -3898,25 +3918,25 @@ window.addEventListener('storage', (e) => {
 function statusClass(s) {
   const map = {
     pending: 'badge-amber',
-    assigned: 'badge-cyan',
-    city_broadcast: 'badge-purple',
-    accepted_by_sm: 'badge-cyan',
-    estimated: 'badge-cyan',
+    assigned: 'badge-blue',
+    city_broadcast: 'badge-blue',
+    accepted_by_sm: 'badge-blue',
+    estimated: 'badge-blue',
     bargaining: 'badge-amber',
-    counter_bargaining: 'badge-purple',
+    counter_bargaining: 'badge-blue',
     estimate_accepted: 'badge-green',
-    awaiting_arrival_confirm: 'badge-cyan',
+    awaiting_arrival_confirm: 'badge-blue',
     arrival_disputed: 'badge-amber',
     arrival_confirmed: 'badge-amber',
-    final_price_sent: 'badge-cyan',
-    awaiting_completion: 'badge-purple',
-    upcoming: 'badge-cyan',
-    ongoing: 'badge-cyan',
+    final_price_sent: 'badge-blue',
+    awaiting_completion: 'badge-blue',
+    upcoming: 'badge-blue',
+    ongoing: 'badge-blue',
     completed: 'badge-green',
     awaiting_cancellation_payment: 'badge-red',
     cancelled: 'badge-red',
   };
-  return map[s] || 'badge-cyan';
+  return map[s] || 'badge-blue';
 }
 function statusBadge(s) { return statusClass(s); }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }

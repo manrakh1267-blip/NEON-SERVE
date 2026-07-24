@@ -5,74 +5,53 @@
    ============================================================ */
 
 :root {
-
-  --cyan:    #FF6B35;
-
-  --green:   #FF8C5A;
-
-  --purple:  #7b61ff;
-
-  --amber:   #ffb347;
-
-  --red:     #ff4d4d;
-
-  --blue:    #4d9fff;
-
-
+  --coral:   #D85A30;
+  --cyan:    #378ADD;
+  --green:   #639922;
+  --amber:   #BA7517;
+  --red:     #A32D2D;
+  --blue:    #378ADD;
+  --gray:    #888780;
 
   --bg:      #050810;
-
   --bg-s:    #0d1117;
-
   --bg-c:    #111827;
-
-  --border:  rgba(255,255,255,0.07);
-
-  --border-a:rgba(255,107,53,0.25);
-
+  --border:  rgba(136,135,128,0.18);
+  --border-a:rgba(216,90,48,0.25);
   --text:    #f0f6ff;
+  --text-s:  #888780;
+  --text-m:  #888780;
 
-  --text-s:  #8b97a9;
-
-  --text-m:  #4a5568;
-
-
-
-  --grad:    linear-gradient(135deg, #FF6B35, #FF8C5A);
-
-  --glow:    0 4px 20px rgba(255,107,53,.45);
-
-
+  --grad:    #D85A30;
+  --glow:    0 4px 20px rgba(216,90,48,.35);
 
   --sw: 240px;   /* sidebar width */
-
   --swc: 68px;   /* collapsed */
-
   --th: 64px;    /* topbar height */
-
   --t: 260ms cubic-bezier(0.4,0,0.2,1);
-
 }
 
 [data-theme="light"] {
-  --primary: #FF6B35;
-  --primary-dark: #E85520;
-  --primary-light: #FF8C5A;
+  --primary: #D85A30;
+  --primary-dark: #B84720;
+  --primary-light: #E86B40;
   --primary-bg: #FFF4EF;
   --bg-main: #F4F6F8;
   --bg-section-alt: #FFF4EF;
   --bg-card: #FFFFFF;
   --border-color: #FFE0D3;
   --text-primary: #1A1A1A;
-  --text-secondary: #6B6B6B;
-  --shadow-card: 0 1px 6px rgba(255,107,53,0.08);
+  --text-secondary: #888780;
+  --shadow-card: 0 1px 6px rgba(216,90,48,0.08);
 
-  --cyan: #FF6B35;
-  --green: #15803d;
-  --purple: #4f46e5;
-  --amber: #b45309;
-  --red: #b91c1c;
-  --blue: #2563eb;
+  --coral: #D85A30;
+  --cyan: #378ADD;
+  --green: #639922;
+  --amber: #BA7517;
+  --red: #A32D2D;
+  --blue: #378ADD;
+  --gray: #888780;
+
   --bg: var(--bg-main);
   --bg-s: var(--bg-section-alt);
   --bg-c: var(--bg-card);
@@ -82,8 +61,8 @@
   --text-s: var(--text-secondary);
   --text-m: var(--text-secondary);
   --shadow-card: var(--shadow-card);
-  --grad: linear-gradient(135deg, var(--primary), var(--primary-light));
-  --glow: 0 4px 14px rgba(255, 107, 53, 0.25);
+  --grad: #D85A30;
+  --glow: 0 4px 14px rgba(216, 90, 48, 0.25);
 }
 
 /* Light mode legibility overrides */
@@ -162,85 +141,47 @@ input,select,textarea{font-family:inherit;}
 
 .card-section-title{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:18px;}
 
-.link-btn{background:none;border:none;color:var(--cyan);font-size:.82rem;font-weight:600;cursor:pointer;transition:opacity var(--t);}
-
-.link-btn:hover{opacity:.7;}
-
-
+.link-btn{background:none;border:none;color:#378ADD !important;font-size:.82rem;font-weight:600;cursor:pointer;transition:opacity var(--t);}
+.link-btn:hover{opacity:.8;}
 
 /* ── Buttons ── */
-
 .btn{display:inline-flex;align-items:center;gap:8px;padding:.55rem 1.2rem;border-radius:50px;font-weight:600;font-size:.83rem;cursor:pointer;transition:all var(--t);white-space:nowrap;border:none;}
+.btn-primary{background:#D85A30 !important;color:#FFFFFF !important;border:none !important;box-shadow:0 2px 10px rgba(216,90,48,.25);}
+.btn-primary:hover{background:#C44E27 !important;box-shadow:0 4px 14px rgba(216,90,48,.4);transform:translateY(-1px);}
 
-.btn-primary{background:var(--grad);color:#050810;box-shadow:0 2px 10px rgba(0,245,255,.2);}
+.btn-secondary, .btn-ghost{background:transparent !important;border:1.5px solid #D85A30 !important;color:#D85A30 !important;}
+.btn-secondary:hover, .btn-ghost:hover{background:rgba(216,90,48,0.08) !important;}
 
-.btn-primary:hover{box-shadow:var(--glow);transform:translateY(-1px);}
-
-.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text-s);}
-
-.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
-
-.btn-accept{background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.3);color:var(--green);}
-
-.btn-accept:hover{background:rgba(0,255,136,.22);}
-
-.btn-reject{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.25);color:#ff6b6b;}
-
-.btn-reject:hover{background:rgba(255,77,77,.2);}
-
-.btn-start{background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.25);color:var(--cyan);}
-
-.btn-start:hover{background:rgba(0,245,255,.2);}
-
-.btn-complete{background:rgba(123,97,255,.12);border:1px solid rgba(123,97,255,.3);color:var(--purple);}
-
-.btn-complete:hover{background:rgba(123,97,255,.22);}
-
-
+.btn-accept{background:rgba(99,153,34,.12);border:1px solid rgba(99,153,34,.3);color:#639922;}
+.btn-accept:hover{background:rgba(99,153,34,.22);}
+.btn-reject{background:rgba(163,45,45,.1);border:1px solid rgba(163,45,45,.25);color:#A32D2D;}
+.btn-reject:hover{background:rgba(163,45,45,.2);}
+.btn-start{background:rgba(55,138,221,.1);border:1px solid rgba(55,138,221,.25);color:#378ADD;}
+.btn-start:hover{background:rgba(55,138,221,.2);}
+.btn-complete{background:rgba(99,153,34,.12);border:1px solid rgba(99,153,34,.3);color:#639922;}
+.btn-complete:hover{background:rgba(99,153,34,.22);}
 
 /* ── Forms ── */
-
 .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
-
 .form-group label{font-size:.77rem;font-weight:500;color:var(--text-s);}
-
 .form-group input,.form-group select,.form-group textarea{
-
   padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05);
-
   border:1px solid var(--border);color:var(--text);font-size:.88rem;outline:none;resize:none;
-
   transition:border-color var(--t),box-shadow var(--t);
-
 }
-
 [data-theme="light"] .form-group input,
-
 [data-theme="light"] .form-group select,
-
 [data-theme="light"] .form-group textarea{background:#f0f4f8;color:#0d1117;}
-
-.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,245,255,.1);}
-
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#378ADD;box-shadow:0 0 0 3px rgba(55,138,221,.15);}
 .form-group input::placeholder,.form-group textarea::placeholder{color:var(--text-m);}
-
 .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 
-
-
 /* ── Badges ── */
-
 .badge-pill{padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;}
-
-.badge-cyan{background:rgba(0,245,255,.1);color:var(--cyan);}
-
-.badge-green{background:rgba(0,255,136,.1);color:var(--green);}
-
-.badge-amber{background:rgba(255,179,71,.1);color:var(--amber);}
-
-.badge-red{background:rgba(255,77,77,.1);color:#ff6b6b;}
-
-.badge-purple{background:rgba(123,97,255,.1);color:var(--purple);}
+.badge-cyan, .badge-blue, .badge-purple{background:rgba(55,138,221,.12) !important;color:#378ADD !important;}
+.badge-green{background:rgba(99,153,34,.12) !important;color:#639922 !important;}
+.badge-amber{background:rgba(186,117,23,.12) !important;color:#BA7517 !important;}
+.badge-red{background:rgba(163,45,45,.12) !important;color:#A32D2D !important;}
 
 
 
@@ -1600,84 +1541,72 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
    STAT CARD — FIXED SEMANTIC COLORS (both dark & light mode)
    ============================================================ */
 
-/* ── 1. TOTAL COMPLETED — dark green ── */
+/* ── 1. TOTAL COMPLETED — Green #639922 ── */
 .stat-icon-completed {
-  background: rgba(21, 128, 61, 0.15) !important;
-  color: #15803d !important;
+  background: rgba(99, 153, 34, 0.12) !important;
+  color: #639922 !important;
 }
-.stat-val--completed {
+.stat-val--completed, .ms-val-completed, #ms-done, #ms-completed {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  -webkit-text-fill-color: #15803d !important;
-  color: #15803d !important;
+  -webkit-text-fill-color: #639922 !important;
+  color: #639922 !important;
 }
 
-/* ── 2. ACTIVE JOBS — dark blue ── */
+/* ── 2. ACTIVE JOBS — Blue #378ADD ── */
 .stat-icon-active {
-  background: rgba(29, 78, 216, 0.15) !important;
-  color: #1d4ed8 !important;
+  background: rgba(55, 138, 221, 0.12) !important;
+  color: #378ADD !important;
 }
 .stat-val--active {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
-  color: #1d4ed8 !important;
+  -webkit-text-fill-color: #378ADD !important;
+  color: #378ADD !important;
 }
 
-/* ── 3. TODAY'S EARNINGS — dark green ── */
+/* ── 3. TODAY'S EARNINGS ── */
 .stat-icon-earnings {
-  background: rgba(21, 128, 61, 0.15) !important;
-  color: #15803d !important;
+  background: rgba(186, 117, 23, 0.12) !important;
+  color: #BA7517 !important;
 }
 .stat-val--earnings {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  -webkit-text-fill-color: #15803d !important;
-  color: #15803d !important;
+  -webkit-text-fill-color: #BA7517 !important;
+  color: #BA7517 !important;
 }
 
-/* ── 4. SAFETY SCORE — orange ── */
+/* ── 4. SAFETY SCORE ── */
 .stat-icon-safety {
-  background: rgba(234, 88, 12, 0.15) !important;
-  color: #ea580c !important;
+  background: rgba(99, 153, 34, 0.12) !important;
+  color: #639922 !important;
 }
 .stat-val--safety {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  -webkit-text-fill-color: #ea580c !important;
-  color: #ea580c !important;
+  -webkit-text-fill-color: #639922 !important;
+  color: #639922 !important;
 }
 
-/* ── Monthly Summary values default (dark mode) ── */
+/* ── Cancelled Jobs — Red #A32D2D ── */
+.ms-val-cancelled, #ms-cancelled {
+  color: #A32D2D !important;
+  -webkit-text-fill-color: #A32D2D !important;
+}
+
+/* ── Monthly Summary values default ── */
 .ms-val-jobs {
-  color: #e2e8f0;
+  color: #888780;
   font-size: 1.05rem;
   font-weight: 700;
 }
 .ms-val-earnings {
-  color: #e2e8f0;
+  color: #639922;
   font-size: 1.05rem;
   font-weight: 700;
-}
-
-/* ── Light mode: Monthly Jobs + Earnings → black ── */
-[data-theme="light"] .ms-val-jobs {
-  color: #0f172a !important;
-}
-[data-theme="light"] .ms-val-earnings {
-  color: #0f172a !important;
-}
-
-/* Also fix the inline style override for ms-month-earnings in light mode */
-[data-theme="light"] #ms-month-earnings {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-}
-[data-theme="light"] #ms-jobs {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
 }
