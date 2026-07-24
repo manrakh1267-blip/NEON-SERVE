@@ -1770,7 +1770,7 @@ function updateFinalPricePreview() {
 }
 
 /* ── 9. JOB MODAL ── */
-window.openJobModal = function(id) {
+window.openJobModal = async function(id) {
   const j = JOBS.find(x => x.id === id);
   if (!j) return;
   document.getElementById('modal-title').textContent = `${j.service} — ${j.id}`;
