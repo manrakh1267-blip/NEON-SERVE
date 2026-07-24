@@ -536,6 +536,7 @@ async function refreshCommissionRateUI() {
 /* ── 3. JOBS DATA — live from NSStore ── */
 const SM_USER = JSON.parse(localStorage.getItem('ns_sm_user') || 'null');
 let JOBS = [];
+let smMaterialsCatalog = {}; // initialized properly below after ns-store loads
 
 async function initServicemanDashboard() {
   await refreshIssueCommissionRulesCache();
@@ -696,7 +697,13 @@ async function initServicemanDashboard() {
           }
           
           // If modal is open for this booking, update it
-          if (!document.getElementById('job-modal-backdrop').hidden && document.getElementById('jm-id').textContent === mapped.id) {
+          const jmIdEl = document.getElementById('jm-id');
+          if (!document.getElementById('job-modal-backdrop').hidden && jmIdEl && jmIdEl.textContent === mapped.id) {
+            openJobModal(mapped.id);
+          }
+          // Also update if modal title matches (fallback when jm-id is absent)
+          const modalTitle = document.getElementById('modal-title');
+          if (!document.getElementById('job-modal-backdrop').hidden && !jmIdEl && modalTitle && modalTitle.textContent.includes(mapped.id)) {
             openJobModal(mapped.id);
           }
         }
@@ -1797,8 +1804,9 @@ function updateFinalPricePreview() {
 /* ── 9. JOB MODAL ── */
 window.openJobModal = async function(id) {
   console.log('[NeonServe Modal Debug] openJobModal called for ID:', id);
+  try {
   const j = JOBS.find(x => x.id === id);
-  console.log('[NeonServe Modal Debug] Found job:', j);
+  console.log('[NeonServe Modal Debug] Found job:', j ? JSON.stringify({id:j.id, status:j.status, type:j.type, city_broadcast: !!j.city_broadcast}) : 'NOT FOUND');
   if (!j) {
     console.warn('[NeonServe Modal Debug] Job not found in JOBS list for ID:', id);
     return;
@@ -1910,6 +1918,16 @@ window.openJobModal = async function(id) {
       actDiv.append(c);
     }
   } else if (j.status === 'city_broadcast') {
+     // Always re-fetch fresh city_broadcast data before rendering modal
+     try {
+       const { data: freshOrder } = await NSStore.supabase.from('orders').select('city_broadcast').eq('id', j.id).single();
+       if (freshOrder && freshOrder.city_broadcast) {
+         j.city_broadcast = freshOrder.city_broadcast;
+         console.log('[NeonServe Modal Debug] Refreshed city_broadcast data for', j.id);
+       }
+     } catch(e) {
+       console.warn('[NeonServe Modal Debug] Could not refresh city_broadcast:', e);
+     }
      const cbData = j.city_broadcast || {};
      const cbEstimates = Array.isArray(cbData.estimates) ? cbData.estimates : [];
      const myEstimate = cbEstimates.find(e => String(e.smId).toLowerCase() === String(SM_USER.id).toLowerCase());
@@ -2301,6 +2319,18 @@ window.openJobModal = async function(id) {
   const cl = makeBtn('btn-ghost','Close'); cl.onclick = closeModal;
   actDiv.append(cl);
   document.getElementById('job-modal-backdrop').hidden = false;
+  console.log('[NeonServe Modal Debug] Modal shown for job:', id, 'status:', j.status);
+  } catch(err) {
+    console.error('[NeonServe Modal Debug] ERROR in openJobModal:', err);
+    // Show modal anyway with error message
+    try {
+      document.getElementById('modal-body').innerHTML = `<div style="color:#ff6b6b;padding:12px">Error loading job details: ${err.message}</div>`;
+      document.getElementById('modal-actions').innerHTML = '';
+      const cl = makeBtn('btn-ghost','Close'); cl.onclick = closeModal;
+      document.getElementById('modal-actions').append(cl);
+      document.getElementById('job-modal-backdrop').hidden = false;
+    } catch(e2) {}
+  }
 };
 
 function makeBtn(cls, text) {
