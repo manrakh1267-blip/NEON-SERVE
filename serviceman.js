@@ -1453,11 +1453,16 @@ function attachJobActions() {
   document.addEventListener('click', async e => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
+    console.log('[NeonServe Click Debug] Clicked data-action element:', btn);
     e.stopPropagation();
       const id = btn.dataset.id;
       const action = btn.dataset.action;
       const job = JOBS.find(j => j.id === id);
-      if (!job) return;
+      console.log('[NeonServe Click Debug] Action:', action, 'ID:', id, 'Found job:', job);
+      if (!job) {
+        console.warn('[NeonServe Click Debug] Job not found in JOBS list for ID:', id);
+        return;
+      }
       if (action === 'accept') {
         if (typeof NSStore !== 'undefined' && NSStore.acceptJob) await NSStore.acceptJob(id);
         job.status = 'accepted_by_sm';
@@ -1791,8 +1796,13 @@ function updateFinalPricePreview() {
 
 /* ── 9. JOB MODAL ── */
 window.openJobModal = async function(id) {
+  console.log('[NeonServe Modal Debug] openJobModal called for ID:', id);
   const j = JOBS.find(x => x.id === id);
-  if (!j) return;
+  console.log('[NeonServe Modal Debug] Found job:', j);
+  if (!j) {
+    console.warn('[NeonServe Modal Debug] Job not found in JOBS list for ID:', id);
+    return;
+  }
   document.getElementById('modal-title').textContent = `${j.service} — ${j.id}`;
   
   let rejLogHtml = '';
