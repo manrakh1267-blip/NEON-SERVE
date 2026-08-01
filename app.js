@@ -472,6 +472,29 @@ if (video && videoBtn) {
 
 
 
+// Loop the last second of the video
+if (video) {
+  const runLoop = () => {
+    if (!video.duration) return;
+    const loopStartTime = Math.max(0, video.duration - 1.0);
+    video.currentTime = loopStartTime;
+    video.play().catch(() => {});
+  };
+
+  video.addEventListener('timeupdate', () => {
+    if (!video.duration) return;
+    const loopStartTime = Math.max(0, video.duration - 1.0);
+    if (video.currentTime >= video.duration - 0.25) {
+      video.currentTime = loopStartTime;
+      video.play().catch(() => {});
+    }
+  });
+
+  video.addEventListener('ended', runLoop);
+}
+
+
+
 /* ── 7. MOUSE PARALLAX FOR FLOATING ICONS ────────────────── */
 
 const floatIcons = document.querySelectorAll('.float-icon');
@@ -592,7 +615,7 @@ document.querySelectorAll('.services-grid .service-card').forEach((card, i) => {
 
 });
 
-document.querySelectorAll('.testimonials-grid .reveal-card').forEach((card, i) => {
+document.querySelectorAll('.testimonials-carousel-container .testimonial-card').forEach((card, i) => {
 
   card.dataset.revealDelay = i * 100;
 
@@ -866,6 +889,89 @@ function initHowItWorksTimeline() {
 
 document.addEventListener('DOMContentLoaded', initHowItWorksTimeline);
 window.addEventListener('load', initHowItWorksTimeline);
+
+/* ── 12. TESTIMONIALS 3D ROTATION CAROUSEL ────────────────── */
+function initTestimonialsCarousel() {
+  const container = document.querySelector('.testimonials-carousel-container');
+  if (!container) return;
+
+  const track = container.querySelector('.testimonials-carousel-track');
+  const cards = Array.from(container.querySelectorAll('.testimonial-card'));
+  if (!cards.length) return;
+
+  let currentIndex = 0;
+  let autoRotateInterval;
+
+  function updateCarousel() {
+    const isMobile = window.innerWidth < 700;
+    const radius = isMobile ? 120 : 360;
+    const numCards = cards.length;
+
+    cards.forEach((card, index) => {
+      // Calculate angle offset relative to current active index
+      const angle = ((index - currentIndex) * (2 * Math.PI)) / numCards;
+
+      // X: horizontal shift along circle circumference
+      // Z: depth scale (negative pushes it back into screen)
+      const x = Math.sin(angle) * radius;
+      const z = (Math.cos(angle) - 1) * radius;
+
+      // Scale and opacity relative to Z-depth (front cards are larger/fully visible)
+      const cosVal = Math.cos(angle);
+      const scale = 0.75 + 0.25 * (cosVal + 1) / 2;
+      const opacity = 0.4 + 0.6 * (cosVal + 1) / 2;
+
+      // Transform translation and scaling
+      card.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0, ${z}px) scale(${scale})`;
+      card.style.opacity = opacity;
+      
+      // Keep pointer events enabled so hover highlights work on all cards
+      card.style.pointerEvents = 'auto';
+
+      if (index === currentIndex) {
+        card.classList.add('active-card');
+      } else {
+        card.classList.remove('active-card');
+      }
+    });
+  }
+
+  function nextCard() {
+    currentIndex = (currentIndex + 1) % cards.length;
+    updateCarousel();
+  }
+
+  // Auto-rotation every 4 seconds
+  function startAutoRotate() {
+    stopAutoRotate();
+    autoRotateInterval = setInterval(nextCard, 4000);
+  }
+
+  function stopAutoRotate() {
+    if (autoRotateInterval) clearInterval(autoRotateInterval);
+  }
+
+  // Click handler to bring clicked card to front
+  cards.forEach((card, index) => {
+    card.addEventListener('click', () => {
+      currentIndex = index;
+      updateCarousel();
+      startAutoRotate();
+    });
+  });
+
+  // Event bindings
+  container.addEventListener('mouseenter', stopAutoRotate);
+  container.addEventListener('mouseleave', startAutoRotate);
+  window.addEventListener('resize', updateCarousel);
+
+  // Initialize
+  updateCarousel();
+  startAutoRotate();
+}
+
+document.addEventListener('DOMContentLoaded', initTestimonialsCarousel);
+window.addEventListener('load', initTestimonialsCarousel);
 
 
 

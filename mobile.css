@@ -144,7 +144,7 @@ body {
 
   .nav-links { display: none !important; }
 
-  .hamburger { display: flex !important; }
+  .hamburger { display: none !important; }
 
   .nav-container {
 
