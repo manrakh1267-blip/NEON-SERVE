@@ -2162,11 +2162,17 @@ section { padding: 100px 0; }
   display: block;
   transition: transform 0.5s ease;
 }
+/* Steps 2 & 3 are portrait phone screenshots — use contain so nothing is cropped */
+.hiw-step[data-step="2"] .hiw-photo,
+.hiw-step[data-step="3"] .hiw-photo,
 .hiw-step[data-step="5"] .hiw-photo,
 .hiw-step[data-step="6"] .hiw-photo {
   object-fit: contain;
+  object-position: center;
   height: auto;
 }
+.hiw-step[data-step="2"] .hiw-photo-wrap,
+.hiw-step[data-step="3"] .hiw-photo-wrap,
 .hiw-step[data-step="5"] .hiw-photo-wrap,
 .hiw-step[data-step="6"] .hiw-photo-wrap {
   height: auto !important;
@@ -2271,6 +2277,11 @@ section { padding: 100px 0; }
   .hiw-step--right .hiw-photo-wrap { margin-left: 0; }
   /* Taller photo wrap looks better relative to card width on small screens */
   .hiw-photo-wrap { height: 160px; }
+  /* Steps with portrait/contain images — let them size naturally */
+  .hiw-step[data-step="2"] .hiw-photo-wrap,
+  .hiw-step[data-step="3"] .hiw-photo-wrap,
+  .hiw-step[data-step="5"] .hiw-photo-wrap,
+  .hiw-step[data-step="6"] .hiw-photo-wrap { height: auto !important; }
   /* Shrink placeholder photo-wrap so it doesn't dominate the card */
   .hiw-photo--placeholder { height: 80px !important; margin-bottom: 12px; }
   /* Card padding tighter on mobile */
