@@ -904,7 +904,7 @@ function initTestimonialsCarousel() {
 
   function updateCarousel() {
     const isMobile = window.innerWidth < 700;
-    const radius = isMobile ? 120 : 360;
+    const radius = isMobile ? 90 : 360;
     const numCards = cards.length;
 
     cards.forEach((card, index) => {

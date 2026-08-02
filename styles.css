@@ -405,7 +405,7 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; font-size: 16px; width: 100%; }
+html { scroll-behavior: smooth; font-size: 16px; width: 100%; overflow-x: hidden; }
 
 body {
 
@@ -2288,7 +2288,7 @@ section { padding: 100px 0; }
 
    ============================================================ */
 
-.testimonials { background: transparent; }
+.testimonials { background: transparent; overflow: hidden; }
 
 [data-theme="light"] .testimonials { background: var(--bg-base); }
 
@@ -2343,6 +2343,7 @@ section { padding: 100px 0; }
   .testimonials-carousel-container {
     height: 250px;
     margin: 20px auto 0;
+    overflow: hidden;
   }
   .testimonial-card {
     width: 240px;
