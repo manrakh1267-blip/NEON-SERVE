@@ -2288,7 +2288,7 @@ section { padding: 100px 0; }
 
    ============================================================ */
 
-.testimonials { background: transparent; overflow: hidden; }
+.testimonials { background: transparent; overflow-x: clip; }
 
 [data-theme="light"] .testimonials { background: var(--bg-base); }
 
@@ -2343,7 +2343,9 @@ section { padding: 100px 0; }
   .testimonials-carousel-container {
     height: 250px;
     margin: 20px auto 0;
-    overflow: hidden;
+    /* overflow: clip clips visually but does NOT create a scroll container,
+       so touch-scroll events pass through to the page — no scroll blocking */
+    overflow: clip;
   }
   .testimonial-card {
     width: 240px;
