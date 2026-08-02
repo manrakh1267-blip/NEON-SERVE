@@ -975,3 +975,45 @@ window.addEventListener('load', initTestimonialsCarousel);
 
 
 
+
+/* ── 18. SERVICES CAROUSEL — VERTICAL SCROLL PASS-THROUGH ── */
+(function initServicesScrollFix() {
+  const grid = document.getElementById('services-grid');
+  if (!grid) return;
+
+  let startX = 0;
+  let startY = 0;
+  let isDecided = false;
+  let isHorizontal = false;
+
+  grid.addEventListener('touchstart', function(e) {
+    const t = e.touches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+    isDecided = false;
+    isHorizontal = false;
+  }, { passive: true });
+
+  grid.addEventListener('touchmove', function(e) {
+    if (!isDecided) {
+      const dx = Math.abs(e.touches[0].clientX - startX);
+      const dy = Math.abs(e.touches[0].clientY - startY);
+
+      // Need at least 5px movement to decide direction
+      if (dx < 5 && dy < 5) return;
+
+      isDecided = true;
+      isHorizontal = dx > dy;
+    }
+
+    if (!isHorizontal) {
+      // Vertical swipe — stop the carousel from consuming it
+      // Manually scroll the page instead
+      const dy = startY - e.touches[0].clientY;
+      window.scrollBy({ top: dy, behavior: 'instant' });
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+    }
+  }, { passive: true });
+
+})();
