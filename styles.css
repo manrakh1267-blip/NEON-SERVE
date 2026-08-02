@@ -2233,23 +2233,34 @@ section { padding: 100px 0; }
 
 /* ── Mobile responsive ── */
 @media (max-width: 700px) {
-  .hiw-timeline { padding: 10px 0 20px; }
+  .hiw-timeline {
+    padding: 10px 0 20px;
+    /* Remove max-width cap so it fills the container evenly */
+    max-width: 100%;
+  }
   .hiw-road-svg { display: none; }
   .hiw-step,
   .hiw-step--left,
   .hiw-step--right {
     flex-direction: row !important;
     align-items: flex-start !important;
-    justify-content: flex-start !important;
-    padding: 24px 16px;
-    gap: 16px;
+    /* Center the dot+card row within the container */
+    justify-content: center !important;
+    padding: 20px 0;
+    gap: 14px;
+    /* No side padding here — let .container handle it */
   }
   .hiw-dot-wrap {
     order: 1 !important;
-    padding-top: 0 !important;
+    padding-top: 4px !important;
+    flex-shrink: 0;
   }
   .hiw-card {
     order: 2 !important;
+    /* Allow card to shrink below its content size on narrow screens */
+    min-width: 0;
+    flex: 1 1 0;
+    max-width: none !important;
   }
   .hiw-step--right .hiw-card,
   .hiw-step--left .hiw-card {
@@ -2258,7 +2269,12 @@ section { padding: 100px 0; }
   }
   .hiw-step--right .hiw-step-badge { margin-left: 0; margin-right: auto; }
   .hiw-step--right .hiw-photo-wrap { margin-left: 0; }
-  .hiw-photo-wrap { height: 180px; }
+  /* Taller photo wrap looks better relative to card width on small screens */
+  .hiw-photo-wrap { height: 160px; }
+  /* Shrink placeholder photo-wrap so it doesn't dominate the card */
+  .hiw-photo--placeholder { height: 80px !important; margin-bottom: 12px; }
+  /* Card padding tighter on mobile */
+  .hiw-card { padding: 18px 16px 16px; }
 }
 
 /* ── Keep old step-* selectors for any lingering references ── */
