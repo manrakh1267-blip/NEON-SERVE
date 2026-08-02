@@ -37,7 +37,7 @@ html {
 
 body {
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: contain;
+  /* overscroll-behavior-y: contain was blocking scroll on some Android builds — removed */
   overflow-x: hidden !important; /* No sideways scroll ever */
   width: 100%;
   max-width: 100%;
@@ -276,11 +276,15 @@ body {
 
   }
 
-  /* Make sure the page body can scroll freely */
+  /* Make sure the page body can scroll freely on homepage and non-dashboard pages */
 
-  body:not(:has(.sidebar)) {
+  body:not(:has(.sidebar)):not(:has(.main-wrap)) {
 
     height: auto !important;
+
+    overflow-y: auto !important;
+
+    overflow-x: hidden !important;
 
   }
 
@@ -1100,9 +1104,15 @@ body {
 
 
 
-/* Smooth scrolling everywhere */
+/* Smooth scrolling — only on html element, NOT on every * element
+   (applying -webkit-overflow-scrolling:touch to * breaks Android scroll) */
 
-* { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+html { scroll-behavior: smooth; }
+
+/* Only apply momentum scroll to actual scroll containers */
+.panel, .overflow-scroll, [data-scroll] {
+  -webkit-overflow-scrolling: touch;
+}
 
 
 
