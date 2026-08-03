@@ -766,11 +766,11 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
 .sm-modal-backdrop[hidden]{display:none;}
 
-.sm-modal{width:100%;max-width:480px;border-radius:20px;padding:26px;animation:modalIn .35s cubic-bezier(.34,1.2,.64,1);}
+.sm-modal{width:100%;max-width:480px;border-radius:20px;padding:26px;animation:modalIn .35s cubic-bezier(.34,1.2,.64,1);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;}
 
 @keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
 
-.sm-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.sm-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-shrink:0;}
 
 .sm-modal-header h3{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.15rem;}
 
@@ -778,7 +778,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
 .modal-close-btn:hover{color:#ff6b6b;}
 
-.modal-body{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;}
+.modal-body{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;overflow-y:auto;flex:1;min-height:0;padding-right:4px;}
 
 .modal-row{display:flex;gap:10px;align-items:flex-start;}
 
@@ -786,7 +786,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 .modal-row-label{font-size:.75rem;font-weight:600;color:#5F5E5A;width:100px;flex-shrink:0;padding-top:1px;text-transform:uppercase;letter-spacing:0.04em;}
 .modal-row-val{font-size:.875rem;color:var(--text);}
 
-.modal-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;flex-shrink:0;padding-top:4px;}
 
 .modal-actions .btn{flex:1;justify-content:center;}
 
@@ -1221,7 +1221,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
   .sm-modal-backdrop{ padding:0; align-items:flex-end; }
 
-  .sm-modal{ max-width:100%; border-radius:20px 20px 0 0; padding:20px 18px; }
+  .sm-modal{ max-width:100%; border-radius:20px 20px 0 0; padding:20px 18px; max-height:85vh; }
 
 
 
