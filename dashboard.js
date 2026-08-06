@@ -772,6 +772,35 @@ function openBookingDetail(id) {
   renderBookingTimeline(b.status);
 
   // ——— Warranty Card ———
+  
+  // GUARANTEE QR CARD
+  const gqWrap = document.createElement('div');
+  if (b.guarantee_status && b.guarantee_status !== 'NOT_APPLICABLE') {
+    let html = `<div style="margin-top:16px;padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);background:rgba(255,255,255,0.02)">
+      <div style="font-weight:600;font-size:1rem;margin-bottom:8px;display:flex;align-items:center;gap:6px;color:#fff;">
+        🛡️ Service Guarantee
+      </div>`;
+      
+    if (b.guarantee_status === 'PENDING_QR') {
+      html += `<div style="color:var(--text-s);font-size:0.85rem;line-height:1.4;">Guarantee will activate once the technician completes verification on-site.</div>`;
+    } else if (b.guarantee_status === 'ACTIVATED') {
+      html += `
+        <div style="color:#4CAF50;font-size:0.95rem;margin-bottom:8px;font-weight:600;">✅ Service Guarantee Period Activated</div>
+        <div style="color:var(--text-s);font-size:0.85rem;line-height:1.5;">
+          <strong>Covers:</strong> ${b.service || b.category || 'Service'}<br>
+          <strong>Valid:</strong> ${b.warranty_start_date} to ${b.warranty_end_date}<br>
+          <strong>Provider:</strong> ${b.smName || 'NeonServe Technician'}
+        </div>
+      `;
+    }
+    html += `</div>`;
+    gqWrap.innerHTML = html;
+  }
+  
+  if (warrCard) {
+    warrCard.parentElement.insertBefore(gqWrap, warrCard);
+  }
+
   const warrCard = document.getElementById('bd-warranty-card');
   if (warrCard) {
     warrCard.style.display = 'none';

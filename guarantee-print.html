@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Print Guarantee QR Batch</title>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f0f0f0;
+    }
+    .print-controls {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .print-btn {
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #45a049; }
+    
+    .sheet {
+      background: white;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 10mm;
+      box-sizing: border-box;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 40mm;
+      gap: 5mm;
+      page-break-after: always;
+    }
+    
+    .sticker {
+      border: 1px dashed #ccc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      box-sizing: border-box;
+      page-break-inside: avoid;
+    }
+    
+    .qr-container {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 4px;
+    }
+    
+    .code-text {
+      font-family: monospace;
+      font-size: 10px;
+      font-weight: bold;
+    }
+    
+    .brand-text {
+      font-size: 9px;
+      color: #666;
+      margin-top: 2px;
+    }
+    
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .print-controls { display: none; }
+      .sheet {
+        box-shadow: none;
+        margin: 0;
+        padding: 5mm;
+      }
+      .sticker { border: 1px dotted #999; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+  <div class="print-controls">
+    <h2 id="batch-title">Loading Batch...</h2>
+    <button class="print-btn" onclick="window.print()">🖨️ Print Sheet</button>
+  </div>
+
+  <div id="sheets-container"></div>
+
+  <script src="ns-store.js"></script>
+  <script>
+    async function loadBatch() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const batchId = urlParams.get('batch');
+      if (!batchId) {
+        document.getElementById('batch-title').textContent = 'No Batch ID provided';
+        return;
+      }
+
+      document.getElementById('batch-title').textContent = 'Batch: ' + batchId;
+      
+      const codes = await NSStore.getGuaranteeQRCodes({ batchId });
+      
+      if (!codes || codes.length === 0) {
+        document.getElementById('batch-title').textContent = 'No codes found in this batch';
+        return;
+      }
+      
+      const container = document.getElementById('sheets-container');
+      const CODES_PER_PAGE = 24; // 4x6 grid
+      
+      for (let i = 0; i < codes.length; i += CODES_PER_PAGE) {
+        const pageCodes = codes.slice(i, i + CODES_PER_PAGE);
+        
+        const sheet = document.createElement('div');
+        sheet.className = 'sheet';
+        
+        pageCodes.forEach(c => {
+          const sticker = document.createElement('div');
+          sticker.className = 'sticker';
+          
+          const qrDiv = document.createElement('div');
+          qrDiv.className = 'qr-container';
+          qrDiv.id = 'qr-' + c.qr_code_value;
+          
+          const textDiv = document.createElement('div');
+          textDiv.className = 'code-text';
+          textDiv.textContent = c.qr_code_value;
+          
+          const brandDiv = document.createElement('div');
+          brandDiv.className = 'brand-text';
+          brandDiv.textContent = 'NeonServe Guarantee';
+          
+          sticker.appendChild(qrDiv);
+          sticker.appendChild(textDiv);
+          sticker.appendChild(brandDiv);
+          sheet.appendChild(sticker);
+        });
+        
+        container.appendChild(sheet);
+      }
+      
+      // Generate QR codes after DOM is ready
+      setTimeout(() => {
+        codes.forEach(c => {
+          const el = document.getElementById('qr-' + c.qr_code_value);
+          if (el) {
+            new QRCode(el, {
+              text: "https://neon-serve.vercel.app/guarantee-scan.html?code=" + c.qr_code_value,
+              width: 80,
+              height: 80,
+              colorDark : "#000000",
+              colorLight : "#ffffff",
+              correctLevel : QRCode.CorrectLevel.M
+            });
+          }
+        });
+      }, 100);
+    }
+    
+    window.addEventListener('DOMContentLoaded', loadBatch);
+  </script>
+</body>
+</html>

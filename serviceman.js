@@ -766,6 +766,81 @@ function showCompletionPinModal(jobId, onConfirmed, dbPin) {
     const el = document.getElementById(id);
     if (el) { el.value = ''; el.style.borderColor = 'rgba(0,245,255,0.25)'; }
   });
+  document.getElementById('mcm-container').style.display = 'none';
+  document.getElementById('mcm-overlay').style.display = 'none';
+}
+
+function openGuaranteeScanner(booking) {
+  const modal = document.getElementById('sm-qr-scanner-modal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  const html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+  html5QrcodeScanner.render((decodedText, decodedResult) => {
+    html5QrcodeScanner.clear();
+    modal.style.display = 'none';
+    processGuaranteeQR(booking, decodedText);
+  }, (errorMessage) => {
+    // ignore parse error
+  });
+}
+
+async function processGuaranteeQR(booking, qrData) {
+  if (typeof NSStore !== 'undefined' && NSStore.validateGuaranteeQRCode) {
+    try {
+      const valid = await NSStore.validateGuaranteeQRCode(qrData);
+      if (valid) {
+        showGuaranteeConfirmScreen(booking, qrData);
+      } else {
+        showToast('Invalid Guarantee QR', 'error');
+      }
+    } catch(e) {
+      showToast('Validation failed', 'error');
+    }
+  }
+}
+
+function showGuaranteeConfirmScreen(booking, qrData) {
+  const screen = document.getElementById('sm-guarantee-confirm-screen');
+  if (!screen) return;
+  screen.style.display = 'flex';
+  screen.innerHTML = `
+    <div style="background:var(--card);padding:20px;border-radius:12px;text-align:center;">
+      <h3 style="margin-bottom:12px;">Confirm Guarantee Activation</h3>
+      <p style="margin-bottom:12px;color:var(--text-s);">Booking ID: ${booking.id}</p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button class="btn btn-primary" id="activate-guarantee-btn">Activate</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('sm-guarantee-confirm-screen').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('activate-guarantee-btn').onclick = async () => {
+    screen.style.display = 'none';
+    if (typeof NSStore !== 'undefined' && NSStore.activateGuaranteeQR) {
+      await NSStore.activateGuaranteeQR(booking.id, qrData);
+      booking.guarantee_status = 'ACTIVATED';
+      showToast('Guarantee Activated!', 'success');
+      renderJobs();
+      refreshGuaranteeStickers();
+    }
+  };
+}
+
+async function refreshGuaranteeStickers() {
+  if (typeof NSStore !== 'undefined' && NSStore.getSMGuaranteeInventory && SM_USER && SM_USER.id) {
+    try {
+      const inv = await NSStore.getSMGuaranteeInventory(SM_USER.id);
+      const availEl = document.getElementById('gs-avail');
+      const usedEl = document.getElementById('gs-used');
+      if (availEl) availEl.textContent = inv.available || 0;
+      if (usedEl) usedEl.textContent = inv.used || 0;
+    } catch(e) {
+      console.error('Failed to get guarantee inventory', e);
+    }
+  }
+}
+
+setTimeout(refreshGuaranteeStickers, 1500);
+
   if (errMsg) errMsg.style.display = 'none';
   confirm.disabled = false;
   confirm.textContent = 'Confirm Complete';
@@ -1362,6 +1437,7 @@ function jobCardHTML(j) {
     ${commissionBadge}
     ${arrivalAlert}
     ${missedTimerAlert}
+    ${(j.guarantee_required === true && j.guarantee_status !== 'ACTIVATED') ? `<div style="margin-top:8px;font-size:11px;color:#10b981;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:4px 8px;border-radius:6px;display:inline-block;font-weight:600;">🛡️ Guarantee Applicable</div>` : ''}
     <div class="job-card-actions">${actions}</div>
   </div>`;
 }
@@ -2241,6 +2317,11 @@ window.openJobModal = async function(id) {
       showToast(`Final price ₹${fp.total.toFixed(2)} sent to customer.`, 'success');
     };
     actDiv.append(sub);
+    if (j.guarantee_required) {
+      const gBtn = makeBtn('btn-secondary', '🛡️ Scan Guarantee QR');
+      gBtn.onclick = () => { openGuaranteeScanner(j); };
+      actDiv.append(gBtn);
+    }
   } else if (j.status === 'awaiting_cancellation_payment') {
     const c = j.cancellation || {};
     document.getElementById('modal-body').innerHTML += `

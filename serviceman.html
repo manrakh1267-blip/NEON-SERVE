@@ -134,6 +134,7 @@
 
   <link rel="icon" type="image/jpeg" href="assets/ns-logo.jpeg">
   <link rel="apple-touch-icon" href="assets/ns-logo.jpeg">
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 </head>
 
 
@@ -1731,7 +1732,13 @@
 
         <p class="prof-since">Member since <strong id="psm-joined">—</strong></p>
 
-
+        <div id="guarantee-stickers-summary" style="margin-top:20px;padding:12px;background:rgba(0,245,255,0.05);border:1px solid rgba(0,245,255,0.2);border-radius:8px;text-align:left;">
+          <h4 style="font-size:0.85rem;color:var(--cyan);margin-bottom:8px;">🛡️ My Guarantee Stickers</h4>
+          <div style="font-size:0.75rem;color:var(--text-s);">
+            Available: <strong id="gs-avail" style="color:var(--text-primary);">...</strong> <br/>
+            Used: <strong id="gs-used" style="color:var(--text-primary);">...</strong>
+          </div>
+        </div>
 
       </div>
 
@@ -3050,7 +3057,48 @@
 
 <script src="serviceman.js?v=4.5"></script>
 
-    </body>
+<div id="sm-qr-scanner-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:100000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:var(--card);border-radius:12px;width:100%;max-width:400px;padding:20px;border:1px solid rgba(255,255,255,0.1);">
+    <h3 style="margin-bottom:16px;text-align:center;">Scan Guarantee QR</h3>
+    <div id="reader" style="width:100%;"></div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:16px;" onclick="document.getElementById('sm-qr-scanner-modal').style.display='none'">Cancel</button>
+  </div>
+</div>
+
+<div id="sm-guarantee-confirm-screen" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:100000;align-items:center;justify-content:center;padding:20px;">
+</div>
+
+  <!-- Guarantee QR Scanner Modal -->
+  <div id="sm-qr-scanner-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:9999;flex-direction:column;align-items:center;justify-content:center;">
+    <h3 style="color:#fff;margin-bottom:20px;text-align:center;">Scan Guarantee QR Sticker</h3>
+    <div id="qr-reader" style="width: 300px; max-width: 100%; background: #000;"></div>
+    <div style="margin-top:20px;display:flex;gap:10px;">
+      <button class="btn btn-secondary" onclick="closeQRScanner()">Cancel</button>
+    </div>
+    
+    <div style="margin-top:20px;color:#fff;text-align:center;font-size:0.8rem;">
+      <p>Or enter code manually if unreadable:</p>
+      <input type="text" id="manual-qr-code" placeholder="NS-GQR-XXXXXX" style="padding:10px;border-radius:6px;border:1px solid #444;background:#222;color:#fff;text-align:center;text-transform:uppercase;margin-bottom:10px;width:200px;">
+      <button class="btn btn-primary" onclick="submitManualQR()">Verify</button>
+    </div>
+  </div>
+
+  <!-- Guarantee Confirm Screen -->
+  <div id="sm-guarantee-confirm-screen" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);z-index:10000;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;">
+    <div style="background:#111;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:24px;width:100%;max-width:400px;">
+      <h3 style="color:#fff;margin-bottom:16px;text-align:center;font-size:1.2rem;">Activate Service Guarantee</h3>
+      <div id="gq-confirm-details" style="color:var(--text-m);font-size:0.9rem;line-height:1.6;margin-bottom:20px;">
+        <!-- Filled by JS -->
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="cancelGuaranteeActivation()">Cancel</button>
+        <button class="btn btn-primary" style="flex:1;" id="btn-activate-guarantee" onclick="confirmGuaranteeActivation()">Confirm & Activate</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+</body>
 
 
 

@@ -541,7 +541,11 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
             <span>Materials & Brands</span>
           </button>
-
+          
+          <button class="adm-nav-item" data-panel="guarantee-qr" id="anav-guarantee-qr">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+            <span>Guarantee QR Codes</span>
+          </button>
 
           
           <div style="height:1px; background:rgba(255,255,255,0.08); margin: 8px 12px;"></div>
@@ -3998,6 +4002,62 @@
 
 
 
+      <!-- GUARANTEE QR PANEL -->
+      <section class="adm-panel" id="panel-guarantee-qr">
+        <div class="adm-header">
+          <div>
+            <div class="adm-title">Guarantee QR Codes</div>
+            <div class="adm-subtitle">Manage, generate, and track service guarantee QR codes</div>
+          </div>
+          <button class="adm-btn adm-btn-primary" onclick="openGenerateQRModal()">+ Generate Batch</button>
+        </div>
+        
+        <div class="adm-content">
+          <div class="adm-filters" style="display:flex; gap:12px; margin-bottom: 20px;">
+            <select id="filter-qr-batch" class="adm-input" style="flex:1;" onchange="renderQRInventory()">
+              <option value="all">All Batches</option>
+            </select>
+            <select id="filter-qr-status" class="adm-input" style="flex:1;" onchange="renderQRInventory()">
+              <option value="all">All Statuses</option>
+              <option value="UNASSIGNED">Unassigned</option>
+              <option value="ASSIGNED">Assigned</option>
+              <option value="ACTIVATED">Activated</option>
+              <option value="VOID">Void</option>
+            </select>
+            <select id="filter-qr-sm" class="adm-input" style="flex:1;" onchange="renderQRInventory()">
+              <option value="all">All Servicemen</option>
+            </select>
+            <button class="adm-btn adm-btn-secondary" id="btn-print-batch" style="display:none;" onclick="printSelectedBatch()">Print Batch</button>
+          </div>
+          
+          <div class="adm-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:1rem; font-weight:600; color:var(--text-p);">QR Code Inventory</h3>
+              <button class="adm-btn adm-btn-secondary" onclick="openAssignQRModal()">Assign to Serviceman</button>
+            </div>
+            
+            <div style="overflow-x:auto;">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th style="width:40px;"><input type="checkbox" id="qr-select-all" onclick="toggleAllQRSelection(this)"></th>
+                    <th>QR Code</th>
+                    <th>Status</th>
+                    <th>Batch ID</th>
+                    <th>Assigned SM</th>
+                    <th>Booking ID</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="qr-inventory-tbody">
+                  <!-- JS populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
         </div><!-- /adm-content -->
 
 
@@ -4089,6 +4149,42 @@
 
 
 
+
+  <!-- GUARANTEE QR MODALS -->
+  <div class="adm-modal-backdrop hidden" id="qr-generate-modal">
+    <div class="adm-modal">
+      <div class="adm-modal-header">
+        <h3 class="adm-modal-title">Generate QR Batch</h3>
+        <button class="adm-modal-close" onclick="closeGenerateQRModal()">×</button>
+      </div>
+      <div class="adm-modal-body">
+        <div style="margin-bottom:16px;">
+          <label style="font-size:0.8rem;color:var(--text-s);margin-bottom:4px;display:block;">Number of QR Codes</label>
+          <input type="number" id="qr-generate-qty" class="adm-input" value="50" min="1" max="1000" style="width:100%;background:var(--bg-elevated);color:#fff;border:1px solid var(--border);padding:8px 12px;border-radius:6px;">
+        </div>
+        <button class="adm-btn adm-btn-primary" onclick="generateQRBatch()" style="width:100%;">Generate Batch</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="adm-modal-backdrop hidden" id="qr-assign-modal">
+    <div class="adm-modal">
+      <div class="adm-modal-header">
+        <h3 class="adm-modal-title">Assign QR Codes</h3>
+        <button class="adm-modal-close" onclick="closeAssignQRModal()">×</button>
+      </div>
+      <div class="adm-modal-body">
+        <div style="margin-bottom:16px;">
+          <label style="font-size:0.8rem;color:var(--text-s);margin-bottom:4px;display:block;">Select Serviceman</label>
+          <select id="qr-assign-sm" class="adm-input" style="width:100%;background:var(--bg-elevated);color:#fff;border:1px solid var(--border);padding:8px 12px;border-radius:6px;"></select>
+        </div>
+        <div style="margin-bottom:16px; font-size:0.85rem; color:var(--text-m);">
+          Assigning <span id="qr-assign-count" style="font-weight:bold; color:#fff;">0</span> selected codes.
+        </div>
+        <button class="adm-btn adm-btn-primary" onclick="assignSelectedQRs()" style="width:100%;">Assign to Serviceman</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Order Detail Modal (global) -->
 

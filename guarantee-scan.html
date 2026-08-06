@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Service Guarantee Verification - NeonServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050810;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #ffffff;
+      --text-muted: #a0aab8;
+      --primary: #4fc3f7;
+      --success: #4CAF50;
+      --warning: #FFC107;
+      --error: #f44336;
+    }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px;
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .logo {
+      width: 120px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+    }
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 30px;
+    }
+    
+    .status-card {
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .status-card.active {
+      background: rgba(76, 175, 80, 0.1);
+      border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+    .status-card.expired {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .status-card.pending {
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px solid rgba(255, 193, 7, 0.3);
+    }
+    .status-card.invalid {
+      background: rgba(244, 67, 54, 0.1);
+      border: 1px solid rgba(244, 67, 54, 0.3);
+    }
+    
+    .status-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .active .status-header { color: var(--success); }
+    .expired .status-header { color: var(--text-muted); }
+    .pending .status-header { color: var(--warning); }
+    .invalid .status-header { color: var(--error); }
+    
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+    }
+    .detail-row:last-child { margin-bottom: 0; }
+    .detail-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .detail-val {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    
+    .qr-badge {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    
+    #loading {
+      color: var(--text-muted);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <div class="container">
+    <img src="ns-logo.png" alt="NeonServe" class="logo" onerror="this.src='ns-logo.jpeg'">
+    <h1>Service Guarantee</h1>
+    <p class="subtitle">Digital Warranty Verification</p>
+
+    <div id="loading">Verifying code...</div>
+    <div id="result-container" style="display:none;"></div>
+  </div>
+
+  <script src="ns-store.js"></script>
+  <script>
+    async function verifyCode() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const code = urlParams.get('code');
+      const resEl = document.getElementById('result-container');
+      const loadEl = document.getElementById('loading');
+      
+      if (!code) {
+        loadEl.style.display = 'none';
+        resEl.style.display = 'block';
+        resEl.innerHTML = `
+          <div class="status-card invalid">
+            <div class="status-header">⚠️ Invalid Link</div>
+            <p style="font-size:0.9rem;color:#ccc;margin:0;">No guarantee code provided in URL.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const qrInfo = await NSStore.getGuaranteeQRPublic(code);
+      
+      loadEl.style.display = 'none';
+      resEl.style.display = 'block';
+      
+      if (!qrInfo) {
+        resEl.innerHTML = `
+          <div class="status-card invalid">
+            <div class="status-header">❌ Invalid Code</div>
+            <p style="font-size:0.9rem;color:#ccc;margin:0;">This guarantee code does not exist in our system.</p>
+          </div>
+          <div class="qr-badge">${code}</div>
+        `;
+        return;
+      }
+      
+      if (!qrInfo.activated) {
+        resEl.innerHTML = `
+          <div class="status-card pending">
+            <div class="status-header">⏳ Not Activated Yet</div>
+            <p style="font-size:0.9rem;color:#ccc;margin:0;">This guarantee sticker has not been activated by the technician yet.</p>
+          </div>
+          <div class="qr-badge">${code}</div>
+        `;
+        return;
+      }
+      
+      // Activated! Check if expired
+      const today = new Date().toISOString().slice(0, 10);
+      const isExpired = qrInfo.warrantyEnd < today;
+      
+      const cardClass = isExpired ? 'expired' : 'active';
+      const headerText = isExpired ? '⌛ Guarantee Expired' : '✅ Guarantee Active';
+      
+      resEl.innerHTML = `
+        <div class="status-card ${cardClass}">
+          <div class="status-header">${headerText}</div>
+          
+          <div class="detail-row">
+            <div class="detail-label">Service / Issue</div>
+            <div class="detail-val">${qrInfo.service || qrInfo.category || 'N/A'}</div>
+          </div>
+          
+          <div class="detail-row">
+            <div class="detail-label">Valid Period</div>
+            <div class="detail-val">${qrInfo.warrantyStart} to ${qrInfo.warrantyEnd}</div>
+          </div>
+          
+          <div class="detail-row">
+            <div class="detail-label">Provider</div>
+            <div class="detail-val">${qrInfo.providerName || 'NeonServe Professional'}</div>
+          </div>
+        </div>
+        
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;">
+          * This guarantee covers the specific repair work performed. Physical damage after repair is not covered.
+        </p>
+        
+        <div class="qr-badge">${code}</div>
+      `;
+    }
+    
+    window.addEventListener('DOMContentLoaded', verifyCode);
+  </script>
+</body>
+</html>

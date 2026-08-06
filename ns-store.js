@@ -3461,6 +3461,17 @@ async function submitCounterBargain(orderId, amount) {
     getCustomerReviews,
     getServicemanReviewSummary,
     getServicemanReviewDetails,
+
+    // Guarantee QR
+    generateGuaranteeQRBatch,
+    getGuaranteeQRCodes,
+    assignGuaranteeQRToSM,
+    voidGuaranteeQRCode,
+    validateGuaranteeQRCode,
+    activateGuaranteeQR,
+    getSMGuaranteeInventory,
+    getBookingGuaranteeStatus,
+    getGuaranteeQRPublic,
   };
 
 
@@ -3909,6 +3920,240 @@ async function submitCounterBargain(orderId, amount) {
     }).eq('id', hostelId);
 
     return !error;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+
+     GUARANTEE QR SYSTEM
+
+  ═══════════════════════════════════════════════════════════ */
+
+  /** Generate a short human-readable unique code, e.g. NS-GQR-8F42K1 */
+  function _generateQRCodeValue() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return 'NS-GQR-' + code;
+  }
+
+  /** Generate a batch of N unique QR codes in guarantee_qr_codes */
+  async function generateGuaranteeQRBatch(quantity) {
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+    // Count existing batches today
+    const { data: existing } = await supabase
+      .from('guarantee_qr_codes')
+      .select('assigned_batch_id')
+      .like('assigned_batch_id', `BATCH-${dateStr}%`);
+    const batchNum = String(((existing || []).map(r => r.assigned_batch_id)
+      .filter(Boolean)
+      .reduce((max, b) => {
+        const n = parseInt(b.split('-').pop(), 10);
+        return n > max ? n : max;
+      }, 0)) + 1).padStart(3, '0');
+    const batchId = `BATCH-${dateStr}-${batchNum}`;
+
+    const rows = [];
+    const usedCodes = new Set();
+    let attempts = 0;
+    while (rows.length < quantity && attempts < quantity * 3) {
+      attempts++;
+      const code = _generateQRCodeValue();
+      if (!usedCodes.has(code)) {
+        usedCodes.add(code);
+        rows.push({
+          qr_code_value: code,
+          status: 'UNASSIGNED',
+          assigned_batch_id: batchId,
+          created_at: now.toISOString(),
+        });
+      }
+    }
+
+    const { data, error } = await supabase
+      .from('guarantee_qr_codes')
+      .insert(rows)
+      .select();
+    if (error) { console.error('generateGuaranteeQRBatch error:', error); return null; }
+    return { batchId, codes: data || [] };
+  }
+
+  /** List guarantee QR codes with optional filters */
+  async function getGuaranteeQRCodes({ status, batchId, smId, limit = 200 } = {}) {
+    let q = supabase.from('guarantee_qr_codes').select('*').order('created_at', { ascending: false }).limit(limit);
+    if (status) q = q.eq('status', status);
+    if (batchId) q = q.eq('assigned_batch_id', batchId);
+    if (smId) q = q.eq('assigned_sm_id', smId);
+    const { data, error } = await q;
+    if (error) { console.error('getGuaranteeQRCodes error:', error); return []; }
+    return data || [];
+  }
+
+  /** Assign one or more QR codes to a serviceman */
+  async function assignGuaranteeQRToSM(qrIds, smId) {
+    const now = new Date().toISOString();
+    const { error } = await supabase
+      .from('guarantee_qr_codes')
+      .update({ assigned_sm_id: smId, status: 'ASSIGNED_TO_SM', assigned_at: now })
+      .in('id', qrIds)
+      .eq('status', 'UNASSIGNED'); // safety: only assign unassigned
+    return !error;
+  }
+
+  /** Void/revoke a QR code */
+  async function voidGuaranteeQRCode(qrId) {
+    const { error } = await supabase
+      .from('guarantee_qr_codes')
+      .update({ status: 'VOID' })
+      .eq('id', qrId)
+      .in('status', ['UNASSIGNED', 'ASSIGNED_TO_SM']);
+    return !error;
+  }
+
+  /**
+   * Validate a QR code for a given SM before activation.
+   * Returns { valid: true, code: {...} } or { valid: false, error: 'MESSAGE' }
+   */
+  async function validateGuaranteeQRCode(codeValue, smId) {
+    const { data, error } = await supabase
+      .from('guarantee_qr_codes')
+      .select('*')
+      .eq('qr_code_value', codeValue)
+      .single();
+    if (error || !data) return { valid: false, error: 'QR code not found. Check the code and try again.' };
+    if (data.status === 'ACTIVATED') return { valid: false, error: 'This QR is already used on another job.' };
+    if (data.status === 'VOID') return { valid: false, error: 'This QR has been revoked. Contact admin for a replacement sticker.' };
+    if (data.status === 'UNASSIGNED') return { valid: false, error: 'This QR is not assigned to you.' };
+    if (data.assigned_sm_id !== smId) return { valid: false, error: 'This QR is not assigned to you.' };
+    return { valid: true, code: data };
+  }
+
+  /**
+   * Activate a guarantee QR code for a booking.
+   * Looks up warranty_days from issue_warranties setting for the booking's category+issue.
+   */
+  async function activateGuaranteeQR(codeValue, bookingId, smId) {
+    // Re-validate
+    const validation = await validateGuaranteeQRCode(codeValue, smId);
+    if (!validation.valid) return { success: false, error: validation.error };
+
+    // Get booking details
+    const { data: booking, error: bErr } = await supabase
+      .from('orders')
+      .select('*')
+      .eq('id', bookingId)
+      .single();
+    if (bErr || !booking) return { success: false, error: 'Booking not found.' };
+    if (booking.guarantee_status === 'ACTIVATED') return { success: false, error: 'Guarantee already activated for this booking.' };
+
+    // Get warranty days from issue_warranties setting
+    const { data: settings } = await supabase
+      .from('admin_settings')
+      .select('value')
+      .eq('key', 'issue_warranties')
+      .single();
+    let warrantyDays = 30; // default
+    if (settings?.value) {
+      try {
+        const iw = JSON.parse(settings.value);
+        // key format: "category::issue_id" or issue id
+        const bookingIssueId = booking.serviceId || booking.service_id || '';
+        const found = iw[bookingIssueId];
+        if (found && !isNaN(parseInt(found, 10))) warrantyDays = parseInt(found, 10);
+      } catch(e) {}
+    }
+
+    const today = new Date();
+    const startDate = today.toISOString().slice(0, 10);
+    const endDate = new Date(today.getTime() + warrantyDays * 86400000).toISOString().slice(0, 10);
+    const now = new Date().toISOString();
+
+    // Update QR code
+    const { error: qrErr } = await supabase
+      .from('guarantee_qr_codes')
+      .update({ status: 'ACTIVATED', booking_id: bookingId, activated_at: now })
+      .eq('qr_code_value', codeValue);
+    if (qrErr) return { success: false, error: 'Failed to activate QR: ' + qrErr.message };
+
+    // Update booking
+    const { error: bUpdErr } = await supabase
+      .from('orders')
+      .update({
+        guarantee_status: 'ACTIVATED',
+        guarantee_qr_id: validation.code.id,
+        warranty_start_date: startDate,
+        warranty_end_date: endDate,
+      })
+      .eq('id', bookingId);
+    if (bUpdErr) return { success: false, error: 'Failed to update booking: ' + bUpdErr.message };
+
+    // Push notification to customer
+    try {
+      if (booking.userId || booking.customer_id) {
+        await supabase.from('notifications').insert([{
+          user_id: booking.userId || booking.customer_id,
+          user_type: 'customer',
+          title: '🛡️ Service Guarantee Activated!',
+          message: `Your service guarantee for ${booking.service || booking.category || 'your service'} is now active until ${endDate}.`,
+          read: false,
+        }]);
+      }
+    } catch(e) { /* non-fatal */ }
+
+    return { success: true, startDate, endDate, warrantyDays, codeValue };
+  }
+
+  /** Get guarantee sticker inventory counts for a serviceman */
+  async function getSMGuaranteeInventory(smId) {
+    const { data, error } = await supabase
+      .from('guarantee_qr_codes')
+      .select('status')
+      .eq('assigned_sm_id', smId);
+    if (error) return { assigned: 0, activated: 0, remaining: 0 };
+    const codes = data || [];
+    const assigned = codes.filter(c => c.status === 'ASSIGNED_TO_SM').length;
+    const activated = codes.filter(c => c.status === 'ACTIVATED').length;
+    return { assigned, activated, remaining: assigned };
+  }
+
+  /** Get guarantee status for a booking (customer-facing) */
+  async function getBookingGuaranteeStatus(bookingId) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('guarantee_required, guarantee_status, guarantee_qr_id, warranty_start_date, warranty_end_date, smName, service, category')
+      .eq('id', bookingId)
+      .single();
+    if (error) return null;
+    return data;
+  }
+
+  /** Public read of a QR code — no PII, just warranty status info */
+  async function getGuaranteeQRPublic(codeValue) {
+    const { data: qr, error } = await supabase
+      .from('guarantee_qr_codes')
+      .select('id, qr_code_value, status, activated_at, booking_id')
+      .eq('qr_code_value', codeValue)
+      .single();
+    if (error || !qr) return null;
+    if (qr.status !== 'ACTIVATED' || !qr.booking_id) {
+      return { status: qr.status, codeValue, activated: false };
+    }
+    const { data: booking } = await supabase
+      .from('orders')
+      .select('service, category, warranty_start_date, warranty_end_date, smName')
+      .eq('id', qr.booking_id)
+      .single();
+    return {
+      status: qr.status,
+      codeValue,
+      activated: true,
+      activatedAt: qr.activated_at,
+      service: booking?.service || '',
+      category: booking?.category || '',
+      warrantyStart: booking?.warranty_start_date || '',
+      warrantyEnd: booking?.warranty_end_date || '',
+      providerName: booking?.smName || '',
+    };
   }
 
   return window.NSStore;
