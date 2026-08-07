@@ -3974,7 +3974,7 @@ async function submitCounterBargain(orderId, amount) {
       .from('guarantee_qr_codes')
       .insert(rows)
       .select();
-    if (error) { console.error('generateGuaranteeQRBatch error:', error); return null; }
+    if (error) { console.error('generateGuaranteeQRBatch error:', error?.message || error?.code || JSON.stringify(error)); return null; }
     return { batchId, codes: data || [] };
   }
 

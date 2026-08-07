@@ -4644,7 +4644,7 @@ window.generateQRBatch = async function() {
     
     renderQRInventory();
   } else {
-    showToast('Failed to generate QR batch', 'error');
+    showToast('Failed to generate QR batch — check console (F12) for Supabase error', 'error');
   }
 };
 
