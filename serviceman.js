@@ -1939,12 +1939,12 @@ window.openJobModal = async function(id) {
 
      if (myEstimate) {
        // Already submitted — show status
-       document.getElementById('modal-body').innerHTML += `
+       appendToModalBody(`
          <div style="margin-top:14px;padding:12px;background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.25);border-radius:10px;font-size:0.82rem;">
            <div style="font-weight:700;color:var(--cyan);margin-bottom:6px;">📤 Your Estimate Submitted</div>
            <div style="color:var(--text-s);">Travel ₹${myEstimate.travel} + Material ₹${myEstimate.material} + Service ₹${myEstimate.service} = <strong style="color:var(--cyan)">₹${myEstimate.total}</strong></div>
            <div style="color:var(--text-s);margin-top:4px;">⏳ Waiting for customer to review all estimates and select you.</div>
-         </div>`;
+         </div>`);
        const wd = makeBtn('btn-reject', '✗ Withdraw Estimate');
        wd.onclick = async () => {
          wd.disabled = true;
@@ -1967,7 +1967,7 @@ window.openJobModal = async function(id) {
          try { const fresh = await NSStore.getMaterialsCatalog(); if (fresh && Object.keys(fresh).length > 0) smMaterialsCatalog = fresh; } catch(e) {}
          if (!smMaterialsCatalog || Object.keys(smMaterialsCatalog).length === 0) smMaterialsCatalog = window.DEFAULT_MATERIALS_CATALOG || {};
        }
-       document.getElementById('modal-body').innerHTML += buildCityBroadcastEstimateFormHTML(j);
+       appendToModalBody(buildCityBroadcastEstimateFormHTML(j));
        const s = makeBtn('btn-primary', '📡 Submit Estimate to Customer');
        s.onclick = async () => {
          s.disabled = true;
@@ -2052,7 +2052,7 @@ window.openJobModal = async function(id) {
     if (!smMaterialsCatalog || Object.keys(smMaterialsCatalog).length === 0) {
       smMaterialsCatalog = window.DEFAULT_MATERIALS_CATALOG || {};
     }
-    document.getElementById('modal-body').innerHTML += buildEstimateFormHTML(j);
+    appendToModalBody(buildEstimateFormHTML(j));
     const s = makeBtn('btn-primary','Submit Estimate'); 
     s.onclick = async () => { 
       const travel = smTravelPrice();
@@ -2213,10 +2213,10 @@ window.openJobModal = async function(id) {
     wait.disabled = true;
     actDiv.append(wait);
   } else if (j.status === 'arrival_disputed') {
-    document.getElementById('modal-body').innerHTML += `
+    appendToModalBody(`
       <div style="margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,77,77,0.1);border:1px solid rgba(255,77,77,0.3);font-size:0.82rem;color:#ff9999">
         Customer declined that you arrived at the problem site. Tap below if you are at the site.
-      </div>`;
+      </div>`);
     const again = makeBtn('btn-primary', "Yes, I'm at the Problem Site");
     again.onclick = async () => {
       await NSStore.reconfirmServicemanAtSite(j.id);
@@ -2228,7 +2228,7 @@ window.openJobModal = async function(id) {
   } else if (j.status === 'arrival_confirmed') {
     const agreedSvc = smAgreedServiceCharge(j);
     const estMat = smEstimateMaterial(j.estimate);
-    document.getElementById('modal-body').innerHTML += buildFinalPriceFormHTML(agreedSvc, estMat);
+    appendToModalBody(buildFinalPriceFormHTML(agreedSvc, estMat));
     initFinalPriceForm();
     const sub = makeBtn('btn-primary', 'Submit Final Price');
     sub.onclick = async () => {
@@ -2253,7 +2253,7 @@ window.openJobModal = async function(id) {
     }
   } else if (j.status === 'awaiting_cancellation_payment') {
     const c = j.cancellation || {};
-    document.getElementById('modal-body').innerHTML += `
+    appendToModalBody(`
       <div style="margin-top:16px;padding:15px;background:rgba(255,77,77,0.08);border-radius:10px;border:1px solid rgba(255,77,77,0.35)">
         <h4 style="margin-bottom:10px;font-size:0.9rem;color:#ff6b6b">Cancellation payment</h4>
         <div style="font-size:0.82rem;color:var(--text-s);margin-bottom:10px;line-height:1.5">
@@ -2264,7 +2264,7 @@ window.openJobModal = async function(id) {
         <div style="font-size:0.78rem;color:var(--text-m);margin-bottom:8px">Enter the 4-digit PIN the customer gives you after paying:</div>
         <input type="text" id="sm-cancel-pin" maxlength="4" inputmode="numeric" placeholder="0000"
           style="width:100%;padding:10px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid var(--border);color:#fff;text-align:center;font-size:1.2rem;letter-spacing:.2em;box-sizing:border-box">
-      </div>`;
+      </div>`);
     const confirm = makeBtn('btn-reject', 'Confirm cancellation payment');
     confirm.onclick = async () => {
       const pin = document.getElementById('sm-cancel-pin')?.value?.trim();
@@ -2348,6 +2348,9 @@ function makeBtn(cls, text) {
   b.className = 'btn ' + cls;
   b.textContent = text;
   return b;
+}
+function appendToModalBody(html) {
+  document.getElementById('modal-body').insertAdjacentHTML('beforeend', html);
 }
 function closeModal() { document.getElementById('job-modal-backdrop').hidden = true; }
 document.getElementById('modal-close-btn').addEventListener('click', closeModal);
