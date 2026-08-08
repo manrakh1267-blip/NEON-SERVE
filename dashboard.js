@@ -797,11 +797,11 @@ function openBookingDetail(id) {
     gqWrap.innerHTML = html;
   }
   
+  const warrCard = document.getElementById('bd-warranty-card');
   if (warrCard) {
     warrCard.parentElement.insertBefore(gqWrap, warrCard);
   }
 
-  const warrCard = document.getElementById('bd-warranty-card');
   if (warrCard) {
     warrCard.style.display = 'none';
     warrCard.innerHTML = '';
