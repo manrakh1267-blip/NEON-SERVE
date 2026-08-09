@@ -84,6 +84,60 @@ let CS = {
 
 };
 
+/* ── Marketing Attribution Helper ─────────────────────────────────────────
+   nsTrackLead(actionType, service)
+   - Only fires on explicit user intent (not page load)
+   - Reads UTM from sessionStorage (saved by index.html on landing)
+   - Sends idempotency_key = sessionId + actionType to prevent duplicates
+   - Saves returned lead_id to sessionStorage for conversion linking
+   - Fire-and-forget — never blocks booking flow
+   ─────────────────────────────────────────────────────────────────────── */
+function nsTrackLead(actionType, service) {
+  try {
+    const utmRaw = sessionStorage.getItem('ns_utm');
+    const utm = utmRaw ? JSON.parse(utmRaw) : {};
+
+    // Only track if there's a real UTM source — no tracking of organic direct visits
+    if (!utm.utm_source && !utm.campaign_id && !utm.platform) return;
+
+    // FIX 1: Generate stable idempotency_key per session + action
+    // Even if this function is called multiple times, same key = no duplicate DB row
+    let sessionId = sessionStorage.getItem('ns_session_id');
+    if (!sessionId) {
+      sessionId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem('ns_session_id', sessionId);
+    }
+    const idempotency_key = `${sessionId}_${actionType}`;
+
+    const payload = {
+      action_type:     actionType,
+      platform:        utm.platform    || utm.utm_source || 'Direct',
+      campaign_id:     utm.campaign_id || null,
+      service:         service         || utm.service    || null,
+      utm_source:      utm.utm_source   || null,
+      utm_medium:      utm.utm_medium   || null,
+      utm_campaign:    utm.utm_campaign || null,
+      utm_content:     utm.utm_content  || null,
+      utm_term:        utm.utm_term     || null,
+      idempotency_key: idempotency_key,
+    };
+
+    fetch('/api/track-lead', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (d && d.lead_id && !d.duplicate) {
+        sessionStorage.setItem('ns_lead_id', d.lead_id);
+      }
+    })
+    .catch(() => {}); // never block the booking flow
+  } catch (_) {}
+}
+
+
 
 
 /* ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ SERVICEMEN DB ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â live from NSStore ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ */
@@ -923,6 +977,13 @@ document.querySelectorAll('.btype-card').forEach(card => {
     CS.bookingType = card.dataset.type;
 
     document.getElementById('s0-next').disabled = false;
+
+    // ── FIX 1: Fire lead ONLY on explicit booking intent ──────────
+    // This is the first real user action — not a page load/scroll
+    if (!sessionStorage.getItem('ns_lead_id')) {
+      nsTrackLead('booking_started', CS.serviceName || null);
+    }
+    // ─────────────────────────────────────────────────────────────
 
     // Preferred: go to SM lookup step instead of service selection
     if (card.dataset.type === 'preferred') {
@@ -3267,12 +3328,20 @@ async function showConfirmation() {
       try {
         const leadId = sessionStorage.getItem('ns_lead_id');
         if (leadId) {
-          fetch('/api/convert-lead', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lead_id: leadId, order_id: bId }),
-          }).catch(() => {});
-          sessionStorage.removeItem('ns_lead_id');
+          try {
+            const convRes = await fetch('/api/convert-lead', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ lead_id: leadId, order_id: bId }),
+            });
+            if (convRes.ok) {
+              // Only remove lead_id after confirmed success
+              // so retry is possible if this failed
+              sessionStorage.removeItem('ns_lead_id');
+            }
+          } catch(_) {
+            // API failed — keep lead_id for retry on next booking attempt
+          }
         }
       } catch(_) {}
       // ────────────────────────────────────────────────────────────────
