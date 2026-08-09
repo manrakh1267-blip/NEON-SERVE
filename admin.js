@@ -268,6 +268,7 @@ const PAGE_TITLES = {
   support:       ['Support Team', 'Manage support team employee accounts'],
   'manage-issues': ['Manage Services', 'Add and manage custom service issues'],
   'manage-materials': ['Manage Materials & Brands', 'Add and edit material items and brand choices per service issue'],
+  marketing:         ['Marketing Intelligence', 'Platform performance, campaign analytics and lead attribution'],
 };
 function setupNavigation() {
   document.querySelectorAll('.adm-nav-item[data-panel]').forEach(btn => {
@@ -304,6 +305,7 @@ function switchPanel(name) {
   if (name === 'chat-safety') loadChatViolations();
   // Load Support Team when panel is opened
   if (name === 'support') renderSupportTeam();
+  if (name === 'marketing') loadMarketingStats();
 }
 /* ── ADVANCED ANALYTICS & REPORTS ───────────────────────── */
 function switchAnalyticsTab(tabId) {
@@ -4828,3 +4830,408 @@ window.switchPanel = function(name) {
     }, 500);
   }
 };
+
+
+/* ============================================================
+   MARKETING INTELLIGENCE MODULE
+   All reads go through /api/marketing-stats — no service key
+   in browser, no direct Supabase marketing view queries.
+   Additive only — does not modify any existing admin function.
+   ============================================================ */
+
+(function() {
+  'use strict';
+
+  // ── Module state ──────────────────────────────────────────
+  let _mktData        = null;   // last API response
+  let _mktPeriod      = '30d';  // selected period
+  let _mktCampaignQ   = '';     // campaign search query
+  let _mktCharts      = {};     // Chart.js instances keyed by canvas id
+  let _mktLoading     = false;
+
+  // ── Platform icon map ────────────────────────────────────
+  const PLATFORM_ICONS = {
+    Instagram: '📸', Facebook: '👤', YouTube: '▶️',
+    Google: '🔍', X: '✖️', WhatsApp: '💬',
+    Referral: '🔗', Direct: '🏠', Other: '📡',
+  };
+
+  // ── Helpers ───────────────────────────────────────────────
+  function el(id)  { return document.getElementById(id); }
+  function fmt(n)  { return (n == null || n === '') ? '—' : Number(n).toLocaleString('en-IN'); }
+  function fmtPct(n) { return (n == null || n === '') ? '—' : Number(n).toFixed(2) + '%'; }
+  function fmtRs(n)  { return (n == null || n === '') ? '—' : '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); }
+    catch { return iso.slice(0,10); }
+  }
+
+  function destroyChart(id) {
+    if (_mktCharts[id]) { try { _mktCharts[id].destroy(); } catch(_){} _mktCharts[id] = null; }
+  }
+
+  function showError(msg) {
+    const b = el('mkt-error-banner');
+    if (!b) return;
+    b.style.display = 'flex';
+    b.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor" width="16" style="flex-shrink:0"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>' + msg;
+  }
+
+  function hideError() {
+    const b = el('mkt-error-banner');
+    if (b) { b.style.display = 'none'; b.innerHTML = ''; }
+  }
+
+  // ── Period tabs setup ─────────────────────────────────────
+  function setupPeriodTabs() {
+    const container = el('mkt-period-tabs');
+    if (!container) return;
+    container.addEventListener('click', function(e) {
+      const btn = e.target.closest('.mkt-ptab');
+      if (!btn) return;
+      const period = btn.dataset.period;
+      if (period === _mktPeriod) return;
+      _mktPeriod = period;
+      container.querySelectorAll('.mkt-ptab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadMarketingStats();
+    });
+  }
+
+  // ── Show skeletons ────────────────────────────────────────
+  function showSkeletons() {
+    const grid = el('mkt-kpi-grid');
+    if (grid) {
+      grid.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const d = document.createElement('div');
+        d.className = 'mkt-kpi-card mkt-skeleton';
+        grid.appendChild(d);
+      }
+    }
+    ['mkt-platform-tbody','mkt-campaign-tbody','mkt-leads-tbody'].forEach(id => {
+      const t = el(id);
+      if (t) t.innerHTML = '<tr><td colspan="9" class="mkt-loading-cell">Loading...</td></tr>';
+    });
+    ['mkt-service-list','mkt-active-campaigns'].forEach(id => {
+      const d = el(id);
+      if (d) d.innerHTML = '<div class="mkt-loading-cell">Loading...</div>';
+    });
+  }
+
+  // ── Main load function (exposed globally) ─────────────────
+  window.loadMarketingStats = async function() {
+    if (_mktLoading) return;
+    _mktLoading = true;
+    hideError();
+    showSkeletons();
+
+    try {
+      const url = '/api/marketing-stats?period=' + encodeURIComponent(_mktPeriod);
+      const res = await fetch(url);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'API error ' + res.status);
+      }
+      _mktData = await res.json();
+      renderAll(_mktData);
+    } catch (e) {
+      showError('Failed to load marketing data: ' + e.message + ' — check that /api/marketing-stats is deployed and SUPABASE_SERVICE_KEY is set in Vercel.');
+      showEmptyAll();
+    } finally {
+      _mktLoading = false;
+    }
+  };
+
+  // ── Render all sections ───────────────────────────────────
+  function renderAll(data) {
+    renderKPIs(data.kpis);
+    renderPlatformTable(data.platform_summary);
+    renderPlatformChart(data.platform_summary);
+    renderTrends(data.daily_trends, data.period);
+    renderCampaigns(data.campaign_perf);
+    renderServicePerf(data.service_perf, data.period);
+    renderFunnelChart(data.platform_summary);
+    renderActiveCampaigns(data.active_campaigns);
+    renderRecentLeads(data.recent_leads);
+  }
+
+  function showEmptyAll() {
+    renderKPIs(null);
+    ['mkt-platform-tbody'].forEach(id => { const t = el(id); if (t) t.innerHTML = '<tr><td colspan="6" class="mkt-loading-cell">No data available.</td></tr>'; });
+    ['mkt-campaign-tbody'].forEach(id => { const t = el(id); if (t) t.innerHTML = '<tr><td colspan="9" class="mkt-loading-cell">No data available.</td></tr>'; });
+    ['mkt-leads-tbody'].forEach(id => { const t = el(id); if (t) t.innerHTML = '<tr><td colspan="6" class="mkt-loading-cell">No data available.</td></tr>'; });
+    ['mkt-service-list','mkt-active-campaigns'].forEach(id => { const d = el(id); if (d) d.innerHTML = '<div class="mkt-loading-cell">No data available.</div>'; });
+    ['mkt-platform-chart','mkt-trends-chart','mkt-funnel-chart'].forEach(id => { destroyChart(id); const c = el(id); if (c) c.style.display = 'none'; const e2 = el(id.replace('-chart','-empty')); if (e2) e2.style.display = 'block'; });
+  }
+
+  // ── KPI Cards ─────────────────────────────────────────────
+  function renderKPIs(kpis) {
+    const grid = el('mkt-kpi-grid');
+    if (!grid) return;
+    const defs = [
+      { key:'total_leads',        label:'Total Leads',           fmt: fmt,   accent: false },
+      { key:'total_conversions',  label:'Total Conversions',     fmt: fmt,   accent: false },
+      { key:'conversion_rate',    label:'Conversion Rate',       fmt: v => v != null ? Number(v).toFixed(2)+'%' : '—', accent: true },
+      { key:'total_spend',        label:'Total Spend',           fmt: fmtRs, accent: false },
+      { key:'cpl',                label:'Cost per Lead',         fmt: fmtRs, accent: false },
+      { key:'cost_per_conversion',label:'Cost per Conversion',   fmt: fmtRs, accent: false },
+    ];
+    grid.innerHTML = defs.map(d => {
+      const raw = kpis ? kpis[d.key] : null;
+      const hasData = kpis != null && raw != null;
+      const display = hasData ? d.fmt(raw) : null;
+      return `<div class="mkt-kpi-card">
+        <div class="mkt-kpi-label">${d.label}</div>
+        ${hasData
+          ? `<div class="mkt-kpi-value${d.accent ? ' mkt-accent' : ''}">${display}</div>`
+          : `<div class="mkt-kpi-value mkt-kpi-empty">—</div><div style="font-size:0.72rem;color:var(--text-m);margin-top:4px">No data yet</div>`
+        }
+      </div>`;
+    }).join('');
+  }
+
+  // ── Platform Table ────────────────────────────────────────
+  function renderPlatformTable(rows) {
+    const tbody = el('mkt-platform-tbody');
+    if (!tbody) return;
+    if (!rows || !rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="mkt-loading-cell">No platform data yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform] || '📡'} ${r.platform}</span></td>
+      <td>${fmt(r.total_leads)}</td>
+      <td>${fmt(r.conversions)}</td>
+      <td>${fmtPct(r.conversion_rate_pct)}</td>
+      <td>${r.total_spend > 0 ? fmtRs(r.total_spend) : '—'}</td>
+      <td>${r.cost_per_lead > 0 ? fmtRs(r.cost_per_lead) : '—'}</td>
+    </tr>`).join('');
+  }
+
+  // ── Platform Chart ────────────────────────────────────────
+  function renderPlatformChart(rows) {
+    destroyChart('mkt-platform-chart');
+    const canvas = el('mkt-platform-chart');
+    const empty  = el('mkt-platform-empty');
+    if (!canvas) return;
+    if (!rows || !rows.length) {
+      canvas.style.display = 'none';
+      if (empty) empty.style.display = 'block';
+      return;
+    }
+    canvas.style.display = '';
+    if (empty) empty.style.display = 'none';
+    const labels = rows.map(r => r.platform);
+    const leads  = rows.map(r => Number(r.total_leads) || 0);
+    const convs  = rows.map(r => Number(r.conversions) || 0);
+    const isDark = document.documentElement.dataset.theme !== 'light';
+    const textColor = isDark ? '#8b97a9' : '#6B6B6B';
+    const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+    _mktCharts['mkt-platform-chart'] = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label:'Leads', data:leads, backgroundColor:'rgba(255,107,53,0.7)', borderRadius:4 },
+          { label:'Conversions', data:convs, backgroundColor:'rgba(34,197,94,0.6)', borderRadius:4 },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: true,
+        plugins: { legend:{ labels:{ color:textColor, font:{size:11} } }, tooltip:{ mode:'index', intersect:false } },
+        scales: {
+          x: { ticks:{ color:textColor }, grid:{ color:gridColor } },
+          y: { ticks:{ color:textColor }, grid:{ color:gridColor }, beginAtZero:true },
+        },
+      },
+    });
+  }
+
+  // ── Daily Trends Chart ────────────────────────────────────
+  function renderTrends(rows, period) {
+    destroyChart('mkt-trends-chart');
+    const canvas = el('mkt-trends-chart');
+    const empty  = el('mkt-trends-empty');
+    const lbl    = el('mkt-trends-period-label');
+    if (lbl && period) lbl.textContent = period.from + ' → ' + period.to;
+    if (!canvas) return;
+    if (!rows || !rows.length) {
+      canvas.style.display = 'none';
+      if (empty) empty.style.display = 'block';
+      return;
+    }
+    canvas.style.display = '';
+    if (empty) empty.style.display = 'none';
+    // Aggregate by date across platforms
+    const dateMap = {};
+    rows.forEach(r => {
+      const d = r.date;
+      if (!dateMap[d]) dateMap[d] = { leads:0, conversions:0, spend:0 };
+      dateMap[d].leads       += Number(r.leads)       || 0;
+      dateMap[d].conversions += Number(r.conversions) || 0;
+      dateMap[d].spend       += Number(r.spend)       || 0;
+    });
+    const dates  = Object.keys(dateMap).sort();
+    const leads  = dates.map(d => dateMap[d].leads);
+    const convs  = dates.map(d => dateMap[d].conversions);
+    const isDark = document.documentElement.dataset.theme !== 'light';
+    const textColor = isDark ? '#8b97a9' : '#6B6B6B';
+    const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+    _mktCharts['mkt-trends-chart'] = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: dates.map(d => { try { return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'}); } catch { return d; } }),
+        datasets: [
+          { label:'Leads', data:leads, borderColor:'rgba(255,107,53,0.9)', backgroundColor:'rgba(255,107,53,0.08)', tension:0.3, fill:true, pointRadius:3 },
+          { label:'Conversions', data:convs, borderColor:'rgba(34,197,94,0.9)', backgroundColor:'rgba(34,197,94,0.06)', tension:0.3, fill:true, pointRadius:3 },
+        ],
+      },
+      options: {
+        responsive:true, maintainAspectRatio:true,
+        plugins:{ legend:{ labels:{ color:textColor, font:{size:11} } }, tooltip:{ mode:'index', intersect:false } },
+        scales:{
+          x:{ ticks:{ color:textColor, maxRotation:45, maxTicksLimit:14 }, grid:{ color:gridColor } },
+          y:{ ticks:{ color:textColor }, grid:{ color:gridColor }, beginAtZero:true },
+        },
+      },
+    });
+  }
+
+  // ── Campaign Table ────────────────────────────────────────
+  let _allCampaignRows = [];
+  function renderCampaigns(rows) {
+    _allCampaignRows = rows || [];
+    filterMarketingCampaigns();
+  }
+
+  window.filterMarketingCampaigns = function() {
+    const q     = (el('mkt-campaign-search')?.value || '').toLowerCase().trim();
+    _mktCampaignQ = q;
+    const tbody = el('mkt-campaign-tbody');
+    if (!tbody) return;
+    const filtered = q
+      ? _allCampaignRows.filter(r => (r.campaign_name||'').toLowerCase().includes(q) || (r.platform||'').toLowerCase().includes(q) || (r.service||'').toLowerCase().includes(q))
+      : _allCampaignRows;
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="9" class="mkt-loading-cell">' + (q ? 'No campaigns match your search.' : 'No campaign data yet.') + '</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(r => `<tr>
+      <td style="font-weight:600;color:var(--text-p)">${r.campaign_name || '—'}</td>
+      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform]||'📡'} ${r.platform||'—'}</span></td>
+      <td>${r.service || '—'}</td>
+      <td><span class="mkt-camp-status mkt-camp-status-${r.status||'active'}">${r.status||'active'}</span></td>
+      <td>${fmt(r.total_leads)}</td>
+      <td>${fmt(r.conversions)}</td>
+      <td>${fmtPct(r.conversion_rate_pct)}</td>
+      <td>${r.total_spend > 0 ? fmtRs(r.total_spend) : '—'}</td>
+      <td>${r.cost_per_lead > 0 ? fmtRs(r.cost_per_lead) : '—'}</td>
+    </tr>`).join('');
+  };
+
+  // ── Service Performance ───────────────────────────────────
+  function renderServicePerf(rows, period) {
+    const container = el('mkt-service-list');
+    const lbl = el('mkt-service-period-label');
+    if (lbl && period) lbl.textContent = period.from + ' → ' + period.to;
+    if (!container) return;
+    if (!rows || !rows.length) {
+      container.innerHTML = '<div class="mkt-loading-cell">No service data for this period.</div>';
+      return;
+    }
+    const max = Math.max(...rows.map(r => r.leads)) || 1;
+    container.innerHTML = rows.map(r => `
+      <div class="mkt-service-row">
+        <div class="mkt-service-name" title="${r.service}">${r.service}</div>
+        <div class="mkt-service-bar-wrap">
+          <div class="mkt-service-bar" style="width:${Math.round((r.leads/max)*100)}%"></div>
+        </div>
+        <div class="mkt-service-meta">${fmt(r.leads)} leads · ${fmtPct(r.conversion_rate_pct)} conv</div>
+      </div>`).join('');
+  }
+
+  // ── Funnel Chart ──────────────────────────────────────────
+  function renderFunnelChart(platformRows) {
+    destroyChart('mkt-funnel-chart');
+    const canvas = el('mkt-funnel-chart');
+    const empty  = el('mkt-funnel-empty');
+    if (!canvas) return;
+    const totalLeads = platformRows ? platformRows.reduce((s,r) => s + (Number(r.total_leads)||0), 0) : 0;
+    const totalConvs = platformRows ? platformRows.reduce((s,r) => s + (Number(r.conversions)||0), 0) : 0;
+    if (!totalLeads) {
+      canvas.style.display = 'none';
+      if (empty) empty.style.display = 'block';
+      return;
+    }
+    canvas.style.display = '';
+    if (empty) empty.style.display = 'none';
+    const isDark = document.documentElement.dataset.theme !== 'light';
+    const textColor = isDark ? '#8b97a9' : '#6B6B6B';
+    _mktCharts['mkt-funnel-chart'] = new Chart(canvas, {
+      type: 'doughnut',
+      data: {
+        labels: ['Converted', 'Not Converted'],
+        datasets:[{ data:[totalConvs, totalLeads - totalConvs], backgroundColor:['rgba(34,197,94,0.75)','rgba(255,107,53,0.35)'], borderWidth:0 }],
+      },
+      options:{
+        responsive:true, maintainAspectRatio:true, cutout:'65%',
+        plugins:{
+          legend:{ position:'bottom', labels:{ color:textColor, font:{size:11}, padding:16 } },
+          tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}: ${ctx.parsed} leads` } },
+        },
+      },
+    });
+  }
+
+  // ── Active Campaigns list ─────────────────────────────────
+  function renderActiveCampaigns(rows) {
+    const container = el('mkt-active-campaigns');
+    if (!container) return;
+    if (!rows || !rows.length) {
+      container.innerHTML = '<div class="mkt-loading-cell">No active campaigns.</div>';
+      return;
+    }
+    container.innerHTML = rows.map(r => `
+      <div class="mkt-campaign-card">
+        <div class="mkt-campaign-dot"></div>
+        <div class="mkt-campaign-info">
+          <div class="mkt-campaign-name">${r.campaign_name}</div>
+          <div class="mkt-campaign-meta">${PLATFORM_ICONS[r.platform]||'📡'} ${r.platform}${r.service ? ' · ' + r.service : ''}${r.start_date ? ' · From ' + r.start_date : ''}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── Recent Leads Table ────────────────────────────────────
+  function renderRecentLeads(rows) {
+    const tbody = el('mkt-leads-tbody');
+    if (!tbody) return;
+    if (!rows || !rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="mkt-loading-cell">No recent leads.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td style="font-size:0.78rem;color:var(--text-s)">${fmtDate(r.created_at)}</td>
+      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform]||'📡'} ${r.platform||'—'}</span></td>
+      <td>${r.service || '—'}</td>
+      <td><span class="mkt-status mkt-status-${r.lead_status||'new'}">${r.lead_status||'new'}</span></td>
+      <td style="font-size:0.78rem">${r.utm_source||'—'} / ${r.utm_medium||'—'}</td>
+      <td style="font-size:0.78rem;color:var(--text-s)">${r.utm_campaign||'—'}</td>
+    </tr>`).join('');
+  }
+
+  // ── Init: attach period tabs when DOM is ready ────────────
+  // Called after the panel first becomes visible
+  const _origSwitchPanel = window.switchPanel;
+  let _mktTabsSetup = false;
+  window.switchPanel = function(name) {
+    _origSwitchPanel(name);
+    if (name === 'marketing' && !_mktTabsSetup) {
+      setupPeriodTabs();
+      _mktTabsSetup = true;
+    }
+  };
+
+})();
