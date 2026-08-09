@@ -3277,6 +3277,8 @@ async function showConfirmation() {
       } catch(_) {}
       // ────────────────────────────────────────────────────────────────
 
+    }
+
   } catch(e) {
 
     // Log silently ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â booking UI has already shown success to user
