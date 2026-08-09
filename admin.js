@@ -4861,6 +4861,16 @@ window.switchPanel = function(name) {
   function fmt(n)  { return (n == null || n === '') ? '—' : Number(n).toLocaleString('en-IN'); }
   function fmtPct(n) { return (n == null || n === '') ? '—' : Number(n).toFixed(2) + '%'; }
   function fmtRs(n)  { return (n == null || n === '') ? '—' : '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  // XSS protection — escape HTML entities in all free-text API/DB values
+  function esc(s) {
+    if (s == null || s === '') return '—';
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   function fmtDate(iso) {
     if (!iso) return '—';
@@ -5002,7 +5012,7 @@ window.switchPanel = function(name) {
       return;
     }
     tbody.innerHTML = rows.map(r => `<tr>
-      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform] || '📡'} ${r.platform}</span></td>
+      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform] || '📡'} ${esc(r.platform)}</span></td>
       <td>${fmt(r.total_leads)}</td>
       <td>${fmt(r.conversions)}</td>
       <td>${fmtPct(r.conversion_rate_pct)}</td>
@@ -5120,9 +5130,9 @@ window.switchPanel = function(name) {
       return;
     }
     tbody.innerHTML = filtered.map(r => `<tr>
-      <td style="font-weight:600;color:var(--text-p)">${r.campaign_name || '—'}</td>
-      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform]||'📡'} ${r.platform||'—'}</span></td>
-      <td>${r.service || '—'}</td>
+      <td style="font-weight:600;color:var(--text-p)">${esc(r.campaign_name) || '—'}</td>
+      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform]||'📡'} ${esc(r.platform)||'—'}</span></td>
+      <td>${esc(r.service) || '—'}</td>
       <td><span class="mkt-camp-status mkt-camp-status-${r.status||'active'}">${r.status||'active'}</span></td>
       <td>${fmt(r.total_leads)}</td>
       <td>${fmt(r.conversions)}</td>
@@ -5145,7 +5155,7 @@ window.switchPanel = function(name) {
     const max = Math.max(...rows.map(r => r.leads)) || 1;
     container.innerHTML = rows.map(r => `
       <div class="mkt-service-row">
-        <div class="mkt-service-name" title="${r.service}">${r.service}</div>
+        <div class="mkt-service-name" title="${esc(r.service)}">${esc(r.service)}</div>
         <div class="mkt-service-bar-wrap">
           <div class="mkt-service-bar" style="width:${Math.round((r.leads/max)*100)}%"></div>
         </div>
@@ -5198,8 +5208,8 @@ window.switchPanel = function(name) {
       <div class="mkt-campaign-card">
         <div class="mkt-campaign-dot"></div>
         <div class="mkt-campaign-info">
-          <div class="mkt-campaign-name">${r.campaign_name}</div>
-          <div class="mkt-campaign-meta">${PLATFORM_ICONS[r.platform]||'📡'} ${r.platform}${r.service ? ' · ' + r.service : ''}${r.start_date ? ' · From ' + r.start_date : ''}</div>
+          <div class="mkt-campaign-name">${esc(r.campaign_name)}</div>
+          <div class="mkt-campaign-meta">${PLATFORM_ICONS[r.platform]||'📡'} ${esc(r.platform)}${r.service ? ' · ' + esc(r.service) : ''}${r.start_date ? ' · From ' + esc(r.start_date) : ''}</div>
         </div>
       </div>`).join('');
   }
@@ -5214,11 +5224,11 @@ window.switchPanel = function(name) {
     }
     tbody.innerHTML = rows.map(r => `<tr>
       <td style="font-size:0.78rem;color:var(--text-s)">${fmtDate(r.created_at)}</td>
-      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform]||'📡'} ${r.platform||'—'}</span></td>
-      <td>${r.service || '—'}</td>
+      <td><span class="mkt-platform-badge">${PLATFORM_ICONS[r.platform]||'📡'} ${esc(r.platform)||'—'}</span></td>
+      <td>${esc(r.service) || '—'}</td>
       <td><span class="mkt-status mkt-status-${r.lead_status||'new'}">${r.lead_status||'new'}</span></td>
-      <td style="font-size:0.78rem">${r.utm_source||'—'} / ${r.utm_medium||'—'}</td>
-      <td style="font-size:0.78rem;color:var(--text-s)">${r.utm_campaign||'—'}</td>
+      <td style="font-size:0.78rem">${esc(r.utm_source)||'—'} / ${esc(r.utm_medium)||'—'}</td>
+      <td style="font-size:0.78rem;color:var(--text-s)">${esc(r.utm_campaign)||'—'}</td>
     </tr>`).join('');
   }
 
