@@ -1100,6 +1100,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
   opacity:0; transition: opacity var(--t);
 
+  pointer-events: none;
+
 }
 
 .btype-card[data-type="preferred"]::before { background: radial-gradient(circle at 60% 0%, rgba(255,179,71,.07), transparent 65%); }
