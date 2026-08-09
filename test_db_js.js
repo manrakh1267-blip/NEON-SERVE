@@ -1,5 +1,9 @@
 const { createClient } = require('@supabase/supabase-js');
-const supabase = createClient('https://scabvygsdaibzpoeonsm.supabase.co', 'sb_publishable_WtAJ5x-2LpPv4NjYcUobQg_OkKYUO3k');
+require('dotenv').config();
+const supabase = createClient(
+  process.env.SUPABASE_URL || 'https://scabvygsdaibzpoeonsm.supabase.co',
+  process.env.SUPABASE_ANON_KEY || ''
+);
 
 async function test() {
   const { data: list, error: errList } = await supabase.from('servicemen').select('*').limit(5);

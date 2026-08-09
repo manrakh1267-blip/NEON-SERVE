@@ -1740,7 +1740,7 @@ window.processCustomerPayment = async function(orderId, amount, mode) {
   if (!amount || amount <= 0) amount = 100; // fallback if parsing failed
 
   var options = {
-      "key": "rzp_test_SgGT27zqNCMtuH", 
+      "key": window.NS_RAZORPAY_KEY || "rzp_test_SgGT27zqNCMtuH", 
       "amount": Math.round(Number(amount) * 100).toString(),
       "currency": "INR",
       "name": "NeonServe",
@@ -1808,7 +1808,7 @@ window.processCancellationPayment = async function(orderId, amount, mode) {
   if (!amount || amount <= 0) amount = 100;
 
   const options = {
-    key: 'rzp_test_SgGT27zqNCMtuH',
+    key: window.NS_RAZORPAY_KEY || 'rzp_test_SgGT27zqNCMtuH',
     amount: Math.round(Number(amount) * 100).toString(),
     currency: 'INR',
     name: 'NeonServe',

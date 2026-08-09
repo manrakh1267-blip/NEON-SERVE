@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
@@ -1231,7 +1231,12 @@
 
   <!-- SUPABASE CDN & CORE STORES -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="ns-store.js"></script>
+  <script>
+  /* NeonServe — Public config (safe to be in frontend) */
+  window.NS_SUPABASE_URL      = 'https://scabvygsdaibzpoeonsm.supabase.co';
+  window.NS_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjYWJ2eWdzZGFpYnpwb2VvbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1NzQ0NzcsImV4cCI6MjA5MjE1MDQ3N30.SdPSAA--6aq_mDc0s1e-PFUzezhinEoI_8hZqvJUfzE';
+  window.NS_RAZORPAY_KEY      = 'rzp_test_SgGT27zqNCMtuH';
+</script><script src="ns-store.js"></script>
   <script src="mitr-dashboard.js"></script>
 
 </body>

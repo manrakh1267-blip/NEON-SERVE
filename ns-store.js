@@ -380,14 +380,14 @@ const NSStore = (() => {
 
 
 
-  const SUPABASE_URL = 'https://scabvygsdaibzpoeonsm.supabase.co';
-
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjYWJ2eWdzZGFpYnpwb2VvbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1NzQ0NzcsImV4cCI6MjA5MjE1MDQ3N30.SdPSAA--6aq_mDc0s1e-PFUzezhinEoI_8hZqvJUfzE';
-
-  
+  // ── Supabase config ──────────────────────────────────────────────────────
+  // These are the PUBLIC browser-side keys (anon key = safe to be in frontend).
+  // They are protected by Supabase Row Level Security (RLS) policies.
+  // To rotate: update your Supabase project and replace values here + in Vercel env vars.
+  const SUPABASE_URL = window.NS_SUPABASE_URL || 'https://scabvygsdaibzpoeonsm.supabase.co';
+  const SUPABASE_KEY = window.NS_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjYWJ2eWdzZGFpYnpwb2VvbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1NzQ0NzcsImV4cCI6MjA5MjE1MDQ3N30.SdPSAA--6aq_mDc0s1e-PFUzezhinEoI_8hZqvJUfzE';
 
   // Create Supabase client (requires supabase-js CDN in HTML)
-
   const supabase = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 

@@ -4237,7 +4237,7 @@ async function payCommission(commissionId, amount) {
   if (!amount || Number(amount) <= 0) return;
 
   var options = {
-      "key": "rzp_test_SgGT27zqNCMtuH", // Razorpay Test Key
+      "key": window.NS_RAZORPAY_KEY || "rzp_test_SgGT27zqNCMtuH", // Razorpay Key (set window.NS_RAZORPAY_KEY to override)
       "amount": Math.round(Number(amount) * 100).toString(), // paise
       "currency": "INR",
       "name": "NeonServe",

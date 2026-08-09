@@ -1,5 +1,9 @@
 const { createClient } = require('@supabase/supabase-js');
-const supabase = createClient('https://scabvygsdaibzpoeonsm.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjYWJ2eWdzZGFpYnpwb2VvbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1NzQ0NzcsImV4cCI6MjA5MjE1MDQ3N30.SdPSAA--6aq_mDc0s1e-PFUzezhinEoI_8hZqvJUfzE');
+require('dotenv').config();
+const supabase = createClient(
+  process.env.SUPABASE_URL || 'https://scabvygsdaibzpoeonsm.supabase.co',
+  process.env.SUPABASE_ANON_KEY || ''
+);
 
 async function test() {
   // Get full error from the most recent run of jobid 5
