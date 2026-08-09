@@ -3263,7 +3263,19 @@ async function showConfirmation() {
         await NSStore.triggerCityBroadcast(bId, CS.city, CS.pincode);
       }
 
-    }
+      // ── Marketing attribution: mark lead as converted ──────────────
+      try {
+        const leadId = sessionStorage.getItem('ns_lead_id');
+        if (leadId) {
+          fetch('/api/convert-lead', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ lead_id: leadId, order_id: bId }),
+          }).catch(() => {});
+          sessionStorage.removeItem('ns_lead_id');
+        }
+      } catch(_) {}
+      // ────────────────────────────────────────────────────────────────
 
   } catch(e) {
 

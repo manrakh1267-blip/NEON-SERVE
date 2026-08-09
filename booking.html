@@ -630,6 +630,42 @@
       console.error('[NeonServe] NS_RATE_CARD_ISSUES not loaded from ns-store.js');
     }
   </script>
-  <script src="booking.js?v=2.5"></script>
+  <script src="booking.js?v=2.6"></script>
+
+  <!-- ── Marketing UTM Restore (if user lands directly on booking page) ── -->
+  <script>
+  (function() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (!sessionStorage.getItem('ns_lead_id') && (params.get('utm_source') || params.get('cid'))) {
+        var platformMap = {
+          'instagram':'Instagram','ig':'Instagram','facebook':'Facebook','fb':'Facebook',
+          'youtube':'YouTube','yt':'YouTube','google':'Google','twitter':'X','x':'X',
+          'whatsapp':'WhatsApp','wa':'WhatsApp','referral':'Referral','direct':'Direct',
+        };
+        var src = params.get('utm_source') || 'Direct';
+        var utmData = {
+          platform:     platformMap[src.toLowerCase()] || src,
+          utm_source:   params.get('utm_source')   || null,
+          utm_medium:   params.get('utm_medium')   || null,
+          utm_campaign: params.get('utm_campaign') || null,
+          utm_content:  params.get('utm_content')  || null,
+          utm_term:     params.get('utm_term')     || null,
+          campaign_id:  params.get('cid')          || null,
+          service:      params.get('service')      || null,
+        };
+        sessionStorage.setItem('ns_utm', JSON.stringify(utmData));
+        fetch('/api/track-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(utmData),
+        })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if(d.lead_id) sessionStorage.setItem('ns_lead_id', d.lead_id); })
+        .catch(function(){});
+      }
+    } catch(e) {}
+  })();
+  </script>
 </body>
 </html>

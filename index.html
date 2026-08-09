@@ -220,13 +220,13 @@
       <!-- Stats -->
       <div class="hero-stats animate-in" data-delay="4">
         <div class="stat-item">
-          <span class="stat-num" data-target="50">0</span><span class="stat-suffix">K+</span>
-          <span class="stat-label">Customers</span>
+          <span class="stat-num" data-target="11">0</span><span class="stat-suffix">+</span>
+          <span class="stat-label">Services</span>
         </div>
         <div class="stat-divider"></div>
         <div class="stat-item">
-          <span class="stat-num" data-target="98">0</span><span class="stat-suffix">%</span>
-          <span class="stat-label">Satisfaction</span>
+          <span class="stat-num" data-target="100">0</span><span class="stat-suffix">%</span>
+          <span class="stat-label">Verified Pros</span>
         </div>
         <div class="stat-divider"></div>
         <div class="stat-item">
@@ -899,6 +899,56 @@
 
 
   <script src="lang.js"></script>
+
+  <!-- ── Marketing UTM Tracker ── -->
+  <script>
+  (function() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var platform = params.get('utm_source') || params.get('platform') || 'Direct';
+
+      // Normalize platform name
+      var platformMap = {
+        'instagram': 'Instagram', 'ig': 'Instagram',
+        'facebook': 'Facebook',   'fb': 'Facebook',
+        'youtube': 'YouTube',     'yt': 'YouTube',
+        'google': 'Google',       'goog': 'Google',
+        'twitter': 'X',           'x': 'X',
+        'whatsapp': 'WhatsApp',   'wa': 'WhatsApp',
+        'referral': 'Referral',
+        'direct': 'Direct',
+      };
+      var normalizedPlatform = platformMap[platform.toLowerCase()] || platform || 'Direct';
+
+      var utmData = {
+        platform:     normalizedPlatform,
+        utm_source:   params.get('utm_source')   || null,
+        utm_medium:   params.get('utm_medium')   || null,
+        utm_campaign: params.get('utm_campaign') || null,
+        utm_content:  params.get('utm_content')  || null,
+        utm_term:     params.get('utm_term')     || null,
+        campaign_id:  params.get('cid')          || null,
+        service:      params.get('service')      || null,
+      };
+
+      // Only track if came from a real UTM source (not direct homepage visit)
+      if (utmData.utm_source || utmData.utm_medium || utmData.utm_campaign || params.get('cid')) {
+        // Save UTM to sessionStorage so booking page can use it
+        sessionStorage.setItem('ns_utm', JSON.stringify(utmData));
+
+        // Fire track-lead API
+        fetch('/api/track-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(utmData),
+        })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if(d.lead_id) sessionStorage.setItem('ns_lead_id', d.lead_id); })
+        .catch(function(){});
+      }
+    } catch(e) {}
+  })();
+  </script>
 </body>
 </html>
 
