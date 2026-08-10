@@ -3063,9 +3063,17 @@ async function showConfirmation() {
 
     if (!pool.length) {
 
-      match = null;
-
-      CS._auditLog = [{ sm: '—', smId: null, result: 'NO_MATCH', reason: 'No serviceman matched Specialization + Pincode + Time Slot' }];
+      alert("Sorry, the professional available for this time slot just went offline. Please go back and select a different time.");
+      
+      const doneSub = document.getElementById('done-sub');
+      if (doneSub) doneSub.innerHTML = `<span style="color:#ef4444;font-weight:600">Assignment Failed</span><br><br>The professional went offline.`;
+      
+      // Stop the process and go back to Step 4 (Time Slot selection)
+      setTimeout(() => {
+        goToStep('4', 'back');
+      }, 500);
+      
+      return;
 
     } else {
 
