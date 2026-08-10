@@ -1304,6 +1304,16 @@ const NSStore = (() => {
 
     }
 
+    // ── Fix #1: Notify the assigned SM immediately after booking is created ──
+    // Without this, SMs only learned about bookings via Realtime (only works
+    // if their dashboard tab was already open) — leading to missed bookings.
+    if (data.smId) {
+      await pushSmNotification(
+        data.smId,
+        `📨 New booking assigned to you! Order ${newId} — ${data.service || 'Service'} for ${data.customerName || 'a customer'} on ${data.date || 'the scheduled date'}. Open your dashboard to accept.`
+      ).catch(() => {});
+    }
+
     return fullOrder;
 
   }
