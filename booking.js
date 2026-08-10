@@ -2875,12 +2875,10 @@ async function showConfirmation() {
 
 
 
-  // Reload SERVICEMEN in case async initBookingData() hadn't finished yet (race condition fix)
-
-  if (SERVICEMEN.length === 0 && typeof NSStore !== 'undefined') {
-
+  // Fix #3: ALWAYS reload SERVICEMEN right before matching to avoid stale cache issues
+  // (e.g. an SM just came online and would be missed if we relied on the page load cache).
+  if (typeof NSStore !== 'undefined') {
     SERVICEMEN = await NSStore.getActiveServicemen();
-
   }
 
 
@@ -2991,14 +2989,26 @@ async function showConfirmation() {
   } else if (CS.bookingType === 'instant') {
 
     // Instant: spec + pincode match, sorted by rating (highest first)
-
-    const candidates = SERVICEMEN.filter(sm =>
+    // ── Fix: Added Workload Cap to Instant Mode ──
+    const baseCandidates = SERVICEMEN.filter(sm =>
       sm.status === 'active' &&
       sm.is_online !== false &&
       sm.spec && sm.spec.trim().toLowerCase() === svc.spec.trim().toLowerCase() &&
       sm.pincs && sm.pincs.map(p => String(p).trim()).includes(String(CS.pincode).trim())
+    );
 
-    ).sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    let ordersData = [];
+    try {
+      if (typeof NSStore !== 'undefined') ordersData = await NSStore.getOrders();
+    } catch { ordersData = []; }
+
+    const candidates = baseCandidates.filter(sm => {
+      const smOrders = ordersData.filter(o => o.smId === sm.id);
+      const activeJobs = smOrders.filter(o =>
+        ['pending', 'assigned', 'accepted_by_sm'].includes(o.status)
+      ).length;
+      return activeJobs <= 2;
+    }).sort((a, b) => (b.rating || 0) - (a.rating || 0));
 
     match = candidates[0] || null;
 
@@ -3114,10 +3124,11 @@ async function showConfirmation() {
       } else {
 
         // STEP 3: Sort using 5-Tier Rule
-        // To handle the Random tiebreaker (Tier 5), we can shuffle the array first
-        const shuffledEligible = [...eligible].sort(() => Math.random() - 0.5);
+        // To handle the final tiebreaker (Tier 5), we sort by SM ID deterministically
+        // instead of random shuffle, making the decision auditable.
+        const preSortedEligible = [...eligible].sort((a, b) => (a.id || '').localeCompare(b.id || ''));
 
-        const sorted = shuffledEligible.sort((a, b) => {
+        const sorted = preSortedEligible.sort((a, b) => {
           const statsA = smStats[a.id] || { stdActive: 0, stdCompletedCount: 0, totalCompletedCount: 0 };
           const statsB = smStats[b.id] || { stdActive: 0, stdCompletedCount: 0, totalCompletedCount: 0 };
 
@@ -3135,7 +3146,7 @@ async function showConfirmation() {
           // Tier 4: Fewest total completed jobs
           if (statsA.totalCompletedCount !== statsB.totalCompletedCount) return statsA.totalCompletedCount - statsB.totalCompletedCount;
 
-          // Tier 5: Random (already shuffled)
+          // Tier 5: Deterministic ID sort (handled by initial preSort)
           return 0;
         });
 
@@ -3304,6 +3315,8 @@ async function showConfirmation() {
 
         pincode:       CS.pincode,
 
+        city:          CS.city || '',
+
         area:          CS.area,
 
         address:       CS.address,
@@ -3321,7 +3334,13 @@ async function showConfirmation() {
       });
 
       if (!match) {
-        await NSStore.triggerCityBroadcast(bId, CS.city, CS.pincode);
+        // Fix #2: Derive city from pincode lookup if CS.city is empty —
+        // prevents the silent city_unknown failure in triggerCityBroadcast.
+        const broadcastCity = CS.city ||
+          (typeof NSStore.resolveCityFromPincode === 'function'
+            ? NSStore.resolveCityFromPincode(CS.pincode)
+            : null) || '';
+        await NSStore.triggerCityBroadcast(bId, broadcastCity, CS.pincode);
       }
 
       // ── Marketing attribution: mark lead as converted ──────────────
@@ -3585,6 +3604,68 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // ── Helper: Get Top 3 Alternatives in the City ──
+  function getTop3AlternativesHtml(targetPin) {
+    const city = (typeof NSStore !== 'undefined' && NSStore.resolveCityFromPincode && targetPin) 
+      ? NSStore.resolveCityFromPincode(targetPin) || CS.city 
+      : CS.city;
+    const normalizedCity = (city || '').toLowerCase();
+    
+    // Find the requested spec based on CS.serviceId
+    const svc = (window.NS_SERVICES || []).find(s => s.id === CS.serviceId);
+    const spec = svc ? (svc.spec || '').toLowerCase() : '';
+
+    const candidates = SERVICEMEN.filter(sm => {
+      if (sm.status !== 'active' || sm.is_online === false) return false;
+      if (spec && (!sm.spec || sm.spec.toLowerCase() !== spec)) return false;
+      
+      if (normalizedCity) {
+        let cityMatch = false;
+        const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
+        cityMatch = pwc.some(entry => {
+          const c = (typeof entry === 'object' ? (entry.city || '') : String(entry || ''));
+          const sc = (c.split(',')[0] || '').trim().toLowerCase();
+          return sc && (sc.includes(normalizedCity) || normalizedCity.includes(sc));
+        });
+        if (!cityMatch) {
+          const smPins = Array.isArray(sm.pincs) ? sm.pincs : String(sm.pincs || '').split(',').map(p => p.trim()).filter(Boolean);
+          if (typeof NSStore !== 'undefined' && NSStore.resolveCityFromPincode) {
+            for (const p of smPins) {
+              const c = NSStore.resolveCityFromPincode(p);
+              if (c && c.toLowerCase().includes(normalizedCity)) {
+                cityMatch = true; break;
+              }
+            }
+          }
+        }
+        if (!cityMatch) return false;
+      }
+      return true;
+    }).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 3);
+
+    if (candidates.length === 0) return '';
+
+    let html = `<div style="margin-top:16px;text-align:left;padding:0 4px;">
+      <div style="font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:10px;">Top 3 Available Professionals in your City:</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">`;
+
+    candidates.forEach(sm => {
+      const smPins = Array.isArray(sm.pincs) ? sm.pincs.map(String) : String(sm.pincs || '').split(',').map(p => p.trim());
+      const isNearer = targetPin && smPins.includes(String(targetPin));
+      html += `
+        <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;font-size:0.95rem;color:var(--text);">${sm.name || sm.id}</div>
+            <div style="font-size:0.75rem;color:var(--text-s);margin-top:4px;">⭐ ${sm.rating || 'New'} <span style="margin:0 4px;color:var(--border);">|</span> ID: <strong>${sm.id}</strong></div>
+          </div>
+          ${isNearer ? `<div style="font-size:0.65rem;font-weight:700;color:var(--green);background:rgba(22,163,74,0.1);padding:4px 8px;border-radius:6px;border:1px solid rgba(22,163,74,0.2);text-transform:uppercase;letter-spacing:0.02em;">📍 Nearer to you</div>` : ''}
+        </div>`;
+    });
+
+    html += `</div></div>`;
+    return html;
+  }
+
   /* ── offline card ── */
   function showOfflineCard(sm) {
     if (!psmProfileCard) return;
@@ -3611,7 +3692,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ⚠️ This service professional is currently <strong>not available</strong> due to some reason.<br><br>
         You can book service through <strong>Standard Service</strong>.<br>
         <span style="color:var(--text-m);font-size:.8rem;">Thank you for your patience.</span>
-      </div>`;
+      </div>
+      ${getTop3AlternativesHtml(null)}`;
     if (psmNextBtn) psmNextBtn.disabled = true;
   }
 
@@ -3738,7 +3820,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!exactMatch && !cityMatch) {
       pinAreaEl.style.background = 'rgba(220,38,38,.06)';
       pinAreaEl.style.borderColor = 'rgba(220,38,38,.3)';
-      pinLabelEl.textContent = '❌ This professional doesn\'t serve your pincode or city. Please try another.';
+      
+      const altHtml = getTop3AlternativesHtml(pin);
+      pinLabelEl.innerHTML = `❌ This professional doesn't serve your pincode or city. Please try another.${altHtml ? `<div style="margin-top:12px;border-top:1px solid rgba(220,38,38,.2);padding-top:12px;">${altHtml}</div>` : ''}`;
       _selectedPin = null;
       checkPsmNext();
       return;
@@ -3961,3 +4045,4 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
 })();
+
