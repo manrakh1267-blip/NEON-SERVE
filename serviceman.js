@@ -1438,6 +1438,16 @@ function jobActions(j) {
     return `<button class="btn btn-primary" onclick="openJobModal('${j.id}')">💰 Submit Final Price</button>`;
   }
   if (j.status === 'final_price_sent') {
+    if (j.guarantee_required === true && j.guarantee_status !== 'ACTIVATED') {
+      return `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="padding:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:0.8rem;color:#10b981;text-align:center;font-weight:600;">
+            🛡️ Scan QR sticker before payment
+          </div>
+          <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;" onclick="openGuaranteeScanner(${JSON.stringify(j).replace(/"/g,'&quot;')})" data-guarantee-job-id="${j.id}">📷 Scan Guarantee QR Code</button>
+          <button class="btn btn-ghost" onclick="openJobModal('${j.id}')" disabled style="opacity:0.5;font-size:0.8rem;">⏳ Awaiting payment</button>
+        </div>`;
+    }
     return `<button class="btn btn-ghost" onclick="openJobModal('${j.id}')" disabled style="opacity:0.7">⏳ Awaiting payment</button>`;
   }
   if (j.status === 'awaiting_cancellation_payment') {
@@ -5079,3 +5089,352 @@ function getSelectedMaterialDetails() {
   if (!material && !manufacturer) return null;
   return { name: material, manufacturer: manufacturer };
 }
+
+// ═══════════════════════════════════════════════════════════════
+// GUARANTEE QR SCANNER — Full Implementation
+// ═══════════════════════════════════════════════════════════════
+
+let _qrScannerInstance = null;
+let _qrActiveJob = null;      // The job object for which we opened the scanner
+let _qrScannedCode = null;    // The code successfully looked up
+let _qrRecord = null;         // The guarantee_qr_codes row from Supabase
+let _qrWarrantyDays = 0;      // Resolved warranty period in days
+
+/** Show a modal (flex) */
+function _showModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'flex';
+}
+/** Hide a modal */
+function _hideModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'none';
+}
+
+/** Entry point: SM taps "Scan Guarantee QR" on a job card */
+function openGuaranteeScanner(job) {
+  // Accept both a plain object or JSON string (from inline onclick attr)
+  if (typeof job === 'string') { try { job = JSON.parse(job); } catch(e) { return; } }
+  _qrActiveJob = job;
+  _qrScannedCode = null;
+  _qrRecord = null;
+
+  // Clear previous manual input
+  const inp = document.getElementById('manual-qr-code');
+  if (inp) inp.value = '';
+  const status = document.getElementById('qr-scan-status');
+  if (status) status.textContent = 'Align the QR sticker within the frame';
+
+  _showModal('sm-qr-scanner-modal');
+  _startQRCamera();
+}
+
+/** Start the html5-qrcode camera */
+function _startQRCamera() {
+  if (!window.Html5Qrcode) {
+    console.warn('html5-qrcode library not loaded');
+    return;
+  }
+  // Stop any previous instance
+  if (_qrScannerInstance) {
+    _qrScannerInstance.stop().catch(() => {}).finally(() => {
+      _qrScannerInstance = null;
+      _initCamera();
+    });
+  } else {
+    _initCamera();
+  }
+}
+
+function _initCamera() {
+  _qrScannerInstance = new Html5Qrcode('qr-reader');
+  _qrScannerInstance.start(
+    { facingMode: 'environment' },
+    { fps: 10, qrbox: { width: 230, height: 230 } },
+    (decodedText) => {
+      // Success: stop camera and look up the code
+      _qrScannerInstance.stop().catch(() => {});
+      _qrScannerInstance = null;
+      _hideModal('sm-qr-scanner-modal');
+      _lookupQRCode(decodedText.trim().toUpperCase());
+    },
+    () => {} // frame error — ignore
+  ).catch(err => {
+    const status = document.getElementById('qr-scan-status');
+    if (status) status.textContent = 'Camera unavailable — please enter code manually.';
+    console.warn('QR camera start failed:', err);
+  });
+}
+
+/** SM taps "Verify" on the manual input */
+function submitManualQR() {
+  const val = (document.getElementById('manual-qr-code')?.value || '').trim().toUpperCase();
+  if (!val) { showToast('Please enter a QR code', 'error'); return; }
+  _hideModal('sm-qr-scanner-modal');
+  if (_qrScannerInstance) { _qrScannerInstance.stop().catch(() => {}); _qrScannerInstance = null; }
+  _lookupQRCode(val);
+}
+
+/** Cancel / close scanner */
+function closeQRScanner() {
+  if (_qrScannerInstance) {
+    _qrScannerInstance.stop().catch(() => {});
+    _qrScannerInstance = null;
+  }
+  _hideModal('sm-qr-scanner-modal');
+}
+
+/** Close registration form modal */
+function closeGuaranteeRegister() {
+  _hideModal('sm-qr-register-modal');
+}
+
+/** Close verification modal */
+function closeGuaranteeVerify() {
+  _hideModal('sm-qr-verify-modal');
+}
+
+// ── LEGACY compat shim ──
+function cancelGuaranteeActivation() { closeGuaranteeRegister(); }
+
+/** Look up the scanned code in Supabase */
+async function _lookupQRCode(code) {
+  showToast('Looking up QR code…', 'info');
+  try {
+    const { data, error } = await supabase
+      .from('guarantee_qr_codes')
+      .select('*')
+      .eq('qr_code_value', code)
+      .single();
+
+    if (error || !data) {
+      showToast('QR code not found or invalid. Use codes generated by NeonServe Admin.', 'error');
+      return;
+    }
+
+    _qrScannedCode = code;
+    _qrRecord = data;
+
+    if (data.status === 'UNASSIGNED') {
+      // First time this sticker is scanned: show registration form
+      _openRegistrationForm(data);
+    } else if (data.status === 'ASSIGNED_TO_SM') {
+      // Assigned to SM but not yet linked to any booking
+      if (data.assigned_sm_id && data.assigned_sm_id !== SM_USER?.id) {
+        showToast('This QR code is assigned to a different serviceman.', 'error');
+        return;
+      }
+      _openRegistrationForm(data);
+    } else if (data.status === 'ACTIVATED') {
+      // Already registered: show verification details
+      _openVerificationModal(data);
+    } else if (data.status === 'VOID') {
+      showToast('This QR code has been voided and cannot be used.', 'error');
+    } else {
+      showToast(`Unknown QR status: ${data.status}`, 'error');
+    }
+  } catch (e) {
+    showToast('Network error while looking up QR code. Please try again.', 'error');
+    console.error(e);
+  }
+}
+
+/** Populate and show the Registration Form (Modal 2) */
+async function _openRegistrationForm(qrRow) {
+  if (!_qrActiveJob) { showToast('No active job context. Please try again.', 'error'); return; }
+  const job = _qrActiveJob;
+
+  // ── Fill QR code display ──
+  document.getElementById('qr-reg-code').textContent = qrRow.qr_code_value;
+
+  // ── Fill booking context (read-only) ──
+  const infoEl = document.getElementById('qr-reg-booking-info');
+  infoEl.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:0.82rem;">
+      ${_infoRow('Service', job.service || '—')}
+      ${_infoRow('Issue', job.issue || '—')}
+      ${_infoRow('Customer', job.customerName || '—')}
+      ${_infoRow('Booking ID', job.id || '—')}
+    </div>`;
+
+  // ── Clear previous appliance inputs ──
+  document.getElementById('qr-appliance-model').value = '';
+  document.getElementById('qr-appliance-serial').value = '';
+
+  // ── Resolve warranty days from admin financial settings ──
+  _qrWarrantyDays = await _resolveWarrantyDays(job.service, job.issue);
+
+  const today = new Date();
+  const endDate = new Date(today);
+  endDate.setDate(today.getDate() + _qrWarrantyDays);
+
+  const fmt = d => d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+  const datesEl = document.getElementById('qr-warranty-dates');
+  const srcEl = document.getElementById('qr-warranty-source');
+
+  if (_qrWarrantyDays > 0) {
+    datesEl.innerHTML = `<span style="color:#10b981;font-weight:700;">${fmt(today)}</span> → <span style="color:#f59e0b;font-weight:700;">${fmt(endDate)}</span>`;
+    srcEl.textContent = `${_qrWarrantyDays} days — auto-filled from Admin warranty settings`;
+  } else {
+    datesEl.innerHTML = `<span style="color:rgba(255,255,255,0.5);">No warranty configured for this issue</span>`;
+    srcEl.textContent = 'Contact Admin to configure warranty period';
+  }
+
+  _showModal('sm-qr-register-modal');
+}
+
+/** Resolve warranty days from financial_settings or issue_warranties table */
+async function _resolveWarrantyDays(service, issue) {
+  try {
+    // Try financial_settings table (issue-specific warranty text like "30 days", "90 days")
+    const { data } = await supabase
+      .from('financial_settings')
+      .select('issue_warranties')
+      .single();
+
+    if (data?.issue_warranties) {
+      const warranties = typeof data.issue_warranties === 'string'
+        ? JSON.parse(data.issue_warranties)
+        : data.issue_warranties;
+
+      // Look up by service category, then by issue name
+      const cat = warranties[service] || warranties[Object.keys(warranties).find(k => k.toLowerCase().includes((service || '').toLowerCase().split(' ')[0]))] || {};
+      const issueKey = Object.keys(cat).find(k => k.toLowerCase() === (issue || '').toLowerCase()) || Object.keys(cat)[0];
+      const rawText = cat[issueKey] || '';
+
+      const match = rawText.match(/(\d+)/);
+      if (match) return parseInt(match[1], 10);
+    }
+  } catch (e) { /* silently fall through */ }
+  return 0; // No warranty configured
+}
+
+/** Helper: a labelled info row */
+function _infoRow(label, value) {
+  return `<div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(255,255,255,0.04);border-radius:6px;">
+    <span style="color:rgba(255,255,255,0.4);">${label}</span>
+    <span style="color:#fff;font-weight:500;text-align:right;max-width:60%;word-break:break-word;">${value}</span>
+  </div>`;
+}
+
+/** SM confirms — write to Supabase and update job */
+async function confirmGuaranteeActivation() {
+  const model = document.getElementById('qr-appliance-model')?.value?.trim();
+  if (!model) {
+    showToast('Please enter the appliance brand & model', 'error');
+    document.getElementById('qr-appliance-model')?.focus();
+    return;
+  }
+
+  const btn = document.getElementById('btn-confirm-guarantee');
+  if (btn) { btn.disabled = true; btn.textContent = 'Activating…'; }
+
+  const job = _qrActiveJob;
+  const serial = document.getElementById('qr-appliance-serial')?.value?.trim() || null;
+
+  const today = new Date();
+  const endDate = new Date(today);
+  endDate.setDate(today.getDate() + (_qrWarrantyDays || 0));
+
+  const warrantyStart = today.toISOString().split('T')[0];
+  const warrantyEnd = _qrWarrantyDays > 0 ? endDate.toISOString().split('T')[0] : null;
+
+  try {
+    // 1. Update guarantee_qr_codes row → ACTIVATED
+    const { error: qrErr } = await supabase
+      .from('guarantee_qr_codes')
+      .update({
+        status: 'ACTIVATED',
+        booking_id: job.id,
+        assigned_sm_id: SM_USER?.id || null,
+        activated_at: new Date().toISOString(),
+      })
+      .eq('qr_code_value', _qrScannedCode);
+
+    if (qrErr) throw qrErr;
+
+    // 2. Update the orders row with guarantee info + appliance details
+    const { error: ordErr } = await supabase
+      .from('orders')
+      .update({
+        guarantee_status: 'ACTIVATED',
+        guarantee_qr_id: _qrRecord?.id || null,
+        warranty_start_date: warrantyStart,
+        warranty_end_date: warrantyEnd,
+        appliance_model: model,
+        appliance_serial: serial,
+      })
+      .eq('id', job.id);
+
+    if (ordErr) throw ordErr;
+
+    // 3. Update local JOBS cache so card re-renders immediately
+    const localJob = JOBS.find(j => j.id === job.id);
+    if (localJob) {
+      localJob.guarantee_status = 'ACTIVATED';
+      localJob.appliance_model = model;
+    }
+
+    closeGuaranteeRegister();
+    renderJobs();
+    showToast('✅ Guarantee QR Activated! Sticker is now registered to this appliance.', 'success');
+
+  } catch (e) {
+    console.error('Guarantee activation failed:', e);
+    showToast('Activation failed. Please try again.', 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✔ Activate Guarantee'; }
+  }
+}
+
+/** Show verification details for an already-activated QR (warranty check / fraud prevention) */
+async function _openVerificationModal(qrRow) {
+  // Fetch the linked order for full details
+  let order = null;
+  if (qrRow.booking_id) {
+    const { data } = await supabase
+      .from('orders')
+      .select('service, issue, customerName, smName, warranty_start_date, warranty_end_date, appliance_model, appliance_serial')
+      .eq('id', qrRow.booking_id)
+      .single();
+    order = data;
+  }
+
+  // ── Warranty status ──
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let warrantyActive = false;
+  let warrantyLabel = 'No warranty on record';
+
+  if (order?.warranty_end_date) {
+    const end = new Date(order.warranty_end_date);
+    warrantyActive = today <= end;
+    const fmt = d => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    warrantyLabel = `${fmt(order.warranty_start_date)} → ${fmt(order.warranty_end_date)}`;
+  }
+
+  // ── Populate header ──
+  document.getElementById('qr-verify-status-icon').textContent = warrantyActive ? '✅' : '⚠️';
+  document.getElementById('qr-verify-title').textContent = warrantyActive ? 'Warranty ACTIVE' : 'Warranty EXPIRED / Not Covered';
+  document.getElementById('qr-verify-subtitle').style.color = warrantyActive ? '#10b981' : '#f59e0b';
+  document.getElementById('qr-verify-subtitle').textContent = warrantyActive
+    ? 'This appliance is covered — claim is valid'
+    : 'This appliance is no longer under warranty';
+
+  // ── Populate details ──
+  const detailsEl = document.getElementById('qr-verify-details');
+  detailsEl.innerHTML = [
+    _infoRow('QR Code', qrRow.qr_code_value),
+    _infoRow('Appliance Model', order?.appliance_model || '—'),
+    _infoRow('Serial / Model No.', order?.appliance_serial || '—'),
+    _infoRow('Service Done', order?.service || '—'),
+    _infoRow('Issue Fixed', order?.issue || '—'),
+    _infoRow('Repaired By', order?.smName || '—'),
+    _infoRow('Warranty Period', warrantyLabel),
+    _infoRow('Booking ID', qrRow.booking_id || '—'),
+  ].join('');
+
+  _showModal('sm-qr-verify-modal');
+}
+

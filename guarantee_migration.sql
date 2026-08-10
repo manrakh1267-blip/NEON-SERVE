@@ -112,6 +112,30 @@ BEGIN
         RAISE NOTICE 'Column already exists, skipping: orders.warranty_end_date';
     END IF;
 
+    -- appliance_model (entered by SM at QR registration)
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'orders' AND column_name = 'appliance_model'
+    ) THEN
+        ALTER TABLE orders
+            ADD COLUMN appliance_model TEXT;
+        RAISE NOTICE 'Added column: orders.appliance_model';
+    ELSE
+        RAISE NOTICE 'Column already exists, skipping: orders.appliance_model';
+    END IF;
+
+    -- appliance_serial (optional serial/model number entered by SM)
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'orders' AND column_name = 'appliance_serial'
+    ) THEN
+        ALTER TABLE orders
+            ADD COLUMN appliance_serial TEXT;
+        RAISE NOTICE 'Added column: orders.appliance_serial';
+    ELSE
+        RAISE NOTICE 'Column already exists, skipping: orders.appliance_serial';
+    END IF;
+
 END $$;
 
 COMMENT ON COLUMN orders.guarantee_required IS

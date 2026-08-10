@@ -3071,37 +3071,105 @@
   </div>
 </div>
 
-<div id="sm-guarantee-confirm-screen" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:100000;align-items:center;justify-content:center;padding:20px;">
-</div>
-
-  <!-- Guarantee QR Scanner Modal -->
-  <div id="sm-qr-scanner-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:9999;flex-direction:column;align-items:center;justify-content:center;">
-    <h3 style="color:#fff;margin-bottom:20px;text-align:center;">Scan Guarantee QR Sticker</h3>
-    <div id="qr-reader" style="width: 300px; max-width: 100%; background: #000;"></div>
-    <div style="margin-top:20px;display:flex;gap:10px;">
-      <button class="btn btn-secondary" onclick="closeQRScanner()">Cancel</button>
-    </div>
-    
-    <div style="margin-top:20px;color:#fff;text-align:center;font-size:0.8rem;">
-      <p>Or enter code manually if unreadable:</p>
-      <input type="text" id="manual-qr-code" placeholder="NS-GQR-XXXXXX" style="padding:10px;border-radius:6px;border:1px solid #444;background:#222;color:#fff;text-align:center;text-transform:uppercase;margin-bottom:10px;width:200px;">
-      <button class="btn btn-primary" onclick="submitManualQR()">Verify</button>
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- GUARANTEE QR — MODAL 1: CAMERA SCANNER                  -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="sm-qr-scanner-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;">
+    <div style="width:100%;max-width:380px;">
+      <!-- Header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h3 style="color:#fff;font-size:1.1rem;margin:0;">📷 Scan Guarantee QR</h3>
+        <button onclick="closeQRScanner()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1.2rem;">✕</button>
+      </div>
+      <!-- Camera feed -->
+      <div id="qr-reader" style="width:100%;border-radius:12px;overflow:hidden;border:2px solid rgba(16,185,129,0.5);background:#000;min-height:260px;"></div>
+      <!-- Status text -->
+      <p id="qr-scan-status" style="color:rgba(255,255,255,0.6);font-size:0.85rem;text-align:center;margin:14px 0 0;">Align the QR sticker within the frame</p>
+      <!-- Divider -->
+      <div style="display:flex;align-items:center;gap:10px;margin:16px 0;">
+        <div style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></div>
+        <span style="color:rgba(255,255,255,0.4);font-size:0.75rem;">OR ENTER MANUALLY</span>
+        <div style="flex:1;height:1px;background:rgba(255,255,255,0.12);"></div>
+      </div>
+      <!-- Manual input -->
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="manual-qr-code" placeholder="NS-GQR-XXXXXX"
+          style="flex:1;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;font-size:0.9rem;text-transform:uppercase;outline:none;"
+          oninput="this.value=this.value.toUpperCase()">
+        <button onclick="submitManualQR()" style="padding:10px 16px;background:#10b981;border:none;color:#fff;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap;">Verify →</button>
+      </div>
     </div>
   </div>
 
-  <!-- Guarantee Confirm Screen -->
-  <div id="sm-guarantee-confirm-screen" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);z-index:10000;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;">
-    <div style="background:#111;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:24px;width:100%;max-width:400px;">
-      <h3 style="color:#fff;margin-bottom:16px;text-align:center;font-size:1.2rem;">Activate Service Guarantee</h3>
-      <div id="gq-confirm-details" style="color:var(--text-m);font-size:0.9rem;line-height:1.6;margin-bottom:20px;">
-        <!-- Filled by JS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- GUARANTEE QR — MODAL 2: REGISTRATION FORM (UNASSIGNED)  -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="sm-qr-register-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);z-index:10001;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;">
+    <div style="background:#111827;border:1px solid rgba(16,185,129,0.3);border-radius:20px;padding:28px;width:100%;max-width:400px;">
+      <!-- Icon + title -->
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 12px;">🛡️</div>
+        <h3 style="color:#fff;font-size:1.1rem;margin:0 0 4px;">Register Service Guarantee</h3>
+        <p style="color:rgba(255,255,255,0.5);font-size:0.8rem;margin:0;">Attach this QR sticker to the repaired appliance</p>
       </div>
+
+      <!-- QR code being activated -->
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:10px;padding:12px;margin-bottom:18px;text-align:center;">
+        <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;">QR Code</div>
+        <div id="qr-reg-code" style="color:#10b981;font-weight:700;font-size:1rem;font-family:monospace;"></div>
+      </div>
+
+      <!-- Booking info (read-only) -->
+      <div id="qr-reg-booking-info" style="margin-bottom:18px;"></div>
+
+      <!-- Appliance Model (manual entry) -->
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.6);margin-bottom:6px;font-weight:600;">Appliance Brand & Model <span style="color:#ef4444;">*</span></label>
+        <input type="text" id="qr-appliance-model" placeholder="e.g. Samsung Split AC 1.5T, LG 5-Star"
+          style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;font-size:0.9rem;outline:none;box-sizing:border-box;">
+      </div>
+
+      <!-- Appliance Serial / Unique ID (optional) -->
+      <div style="margin-bottom:18px;">
+        <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.6);margin-bottom:6px;font-weight:600;">Serial / Model Number <span style="color:rgba(255,255,255,0.3);font-weight:400;">(optional)</span></label>
+        <input type="text" id="qr-appliance-serial" placeholder="e.g. SAAC2026BF123"
+          style="width:100%;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;font-size:0.9rem;outline:none;box-sizing:border-box;">
+      </div>
+
+      <!-- Warranty period (auto-filled from admin settings) -->
+      <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:12px;margin-bottom:20px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Warranty Period</div>
+        <div id="qr-warranty-dates" style="font-size:0.9rem;color:#fff;"></div>
+        <div id="qr-warranty-source" style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:4px;"></div>
+      </div>
+
+      <!-- Actions -->
       <div style="display:flex;gap:12px;">
-        <button class="btn btn-secondary" style="flex:1;" onclick="cancelGuaranteeActivation()">Cancel</button>
-        <button class="btn btn-primary" style="flex:1;" id="btn-activate-guarantee" onclick="confirmGuaranteeActivation()">Confirm & Activate</button>
+        <button onclick="closeGuaranteeRegister()" style="flex:1;padding:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#fff;border-radius:10px;cursor:pointer;font-size:0.9rem;">Cancel</button>
+        <button id="btn-confirm-guarantee" onclick="confirmGuaranteeActivation()" style="flex:1;padding:12px;background:linear-gradient(135deg,#10b981,#059669);border:none;color:#fff;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.9rem;">✔ Activate Guarantee</button>
       </div>
     </div>
   </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- GUARANTEE QR — MODAL 3: VERIFICATION (ALREADY ACTIVATED)-->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="sm-qr-verify-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);z-index:10001;flex-direction:column;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;">
+    <div style="background:#111827;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:28px;width:100%;max-width:400px;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div id="qr-verify-status-icon" style="font-size:2.5rem;margin-bottom:10px;"></div>
+        <h3 id="qr-verify-title" style="color:#fff;font-size:1.1rem;margin:0 0 4px;"></h3>
+        <p id="qr-verify-subtitle" style="font-size:0.8rem;margin:0;"></p>
+      </div>
+      <!-- Details grid -->
+      <div id="qr-verify-details" style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;"></div>
+      <!-- Close -->
+      <button onclick="closeGuaranteeVerify()" style="width:100%;padding:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#fff;border-radius:10px;cursor:pointer;font-size:0.9rem;font-weight:600;">Close</button>
+    </div>
+  </div>
+
+  <!-- Legacy confirm screen (kept for compat) -->
+  <div id="sm-guarantee-confirm-screen" style="display:none;"></div>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
 </body>
