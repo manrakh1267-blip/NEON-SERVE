@@ -3063,7 +3063,54 @@ async function showConfirmation() {
 
     if (!pool.length) {
 
-      alert("Sorry, the professional available for this time slot just went offline. Please go back and select a different time.");
+      // Show custom toast with English and Hinglish message
+      const oldToast = document.getElementById('sm-offline-error-toast');
+      if (oldToast) oldToast.remove();
+      
+      const toast = document.createElement('div');
+      toast.id = 'sm-offline-error-toast';
+      toast.style.cssText = `
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #fff;
+        border-left: 4px solid #ef4444;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        padding: 16px 20px;
+        width: 90%;
+        max-width: 420px;
+        z-index: 99999;
+        font-family: inherit;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        animation: slideUp 0.3s ease-out;
+      `;
+      
+      if (!document.querySelector('#toast-styles')) {
+        const style = document.createElement('style');
+        style.id = 'toast-styles';
+        style.textContent = `@keyframes slideUp { from { transform: translate(-50%, 100%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }`;
+        document.head.appendChild(style);
+      }
+
+      toast.innerHTML = `
+        <div style="font-weight:700;color:#ef4444;font-size:1rem;display:flex;align-items:center;gap:8px;">
+          ⚠️ Assignment Failed
+        </div>
+        <div style="font-size:0.9rem;color:#333;line-height:1.4;">
+          Sorry, the professional available for this time slot just went offline. Please go back and select a different time.
+        </div>
+        <div style="font-size:0.85rem;color:#666;line-height:1.4;border-top:1px solid #eee;padding-top:8px;">
+          <i>Sorry, is time slot ke liye available professional offline chala gaya hai. Kripya wapas jakar dusra time select karein.</i>
+        </div>
+        <button onclick="this.parentElement.remove()" style="position:absolute;top:12px;right:16px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#999;padding:0;">&times;</button>
+      `;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => { if(document.body.contains(toast)) toast.remove(); }, 6000);
       
       const doneSub = document.getElementById('done-sub');
       if (doneSub) doneSub.innerHTML = `<span style="color:#ef4444;font-weight:600">Assignment Failed</span><br><br>The professional went offline.`;
@@ -3071,7 +3118,7 @@ async function showConfirmation() {
       // Stop the process and go back to Step 4 (Time Slot selection)
       setTimeout(() => {
         goToStep('4', 'back');
-      }, 500);
+      }, 1000);
       
       return;
 
