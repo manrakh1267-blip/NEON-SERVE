@@ -3660,20 +3660,32 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ── Helper: Get Top 3 Alternatives in the City ──
-  function getTop3AlternativesHtml(targetPin) {
+  function getTop3AlternativesHtml(targetPin, currentSm) {
     const city = (typeof NSStore !== 'undefined' && NSStore.resolveCityFromPincode && targetPin) 
       ? NSStore.resolveCityFromPincode(targetPin) || CS.city 
       : CS.city;
     const normalizedCity = (city || '').toLowerCase();
     
-    // Find the requested spec based on CS.serviceId
-    const svc = (window.NS_SERVICES || []).find(s => s.id === CS.serviceId);
-    const spec = svc ? (svc.spec || '').toLowerCase() : '';
+    // Determine spec: prefer current SM's spec for exact same-category matching
+    // fallback to service spec from CS.serviceId
+    let spec = '';
+    if (currentSm && currentSm.spec) {
+      spec = currentSm.spec.toLowerCase();
+    } else {
+      const svc = (window.NS_SERVICES || []).find(s => s.id === CS.serviceId);
+      spec = svc ? (svc.spec || '').toLowerCase() : '';
+    }
+
+    const excludeId = currentSm ? currentSm.id : null;
 
     const candidates = SERVICEMEN.filter(sm => {
       if (sm.status !== 'active' || sm.is_online === false) return false;
-      if (spec && (!sm.spec || sm.spec.toLowerCase() !== spec)) return false;
+      // Must be same category/spec as the searched SM
+      if (!sm.spec || sm.spec.toLowerCase() !== spec) return false;
+      // Exclude the current SM from suggestions
+      if (excludeId && sm.id === excludeId) return false;
       
+      // Must be in same city
       if (normalizedCity) {
         let cityMatch = false;
         const pwc = Array.isArray(sm.pincs_with_city) ? sm.pincs_with_city : [];
@@ -3698,10 +3710,27 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     }).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 3);
 
-    if (candidates.length === 0) return '';
+    const specLabel = spec
+      ? spec.charAt(0).toUpperCase() + spec.slice(1)
+      : 'Service';
+    const cityLabel = city || 'your city';
+
+    if (candidates.length === 0) {
+      return `<div style="margin-top:14px;text-align:left;padding:10px 14px;background:rgba(255,107,53,.05);border:1px dashed rgba(255,107,53,.3);border-radius:10px;">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:4px;">❌ No Professionals Available</div>
+        <div style="font-size:0.78rem;color:var(--text-s);line-height:1.6;">
+          No active <strong>${specLabel}</strong> professionals found in <strong>${cityLabel}</strong> right now.<br>
+          Please try again after a few hours.
+        </div>
+        <div style="font-size:0.74rem;color:var(--text-m);margin-top:6px;font-style:italic;line-height:1.5;">
+          (Aapki city mein abhi koi ${specLabel} professional available nahi hai. Kuch ghante baad dobara try karein — hum jald hi aapki help karenge! 🙏)
+        </div>
+      </div>`;
+    }
 
     let html = `<div style="margin-top:16px;text-align:left;padding:0 4px;">
-      <div style="font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:10px;">Top 3 Available Professionals in your City:</div>
+      <div style="font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:6px;">Top ${candidates.length} Available ${specLabel} Professionals in ${cityLabel}:</div>
+      <div style="font-size:0.72rem;color:var(--text-m);margin-bottom:10px;font-style:italic;">(Yeh ${specLabel} professionals aapki city mein available hain — inhe try karein! 👇)</div>
       <div style="display:flex;flex-direction:column;gap:8px;">`;
 
     candidates.forEach(sm => {
@@ -3748,7 +3777,7 @@ document.addEventListener('DOMContentLoaded', () => {
         You can book service through <strong>Standard Service</strong>.<br>
         <span style="color:var(--text-m);font-size:.8rem;">Thank you for your patience.</span>
       </div>
-      ${getTop3AlternativesHtml(null)}`;
+      ${getTop3AlternativesHtml(null, sm)}`;
     if (psmNextBtn) psmNextBtn.disabled = true;
   }
 
@@ -3876,8 +3905,10 @@ document.addEventListener('DOMContentLoaded', () => {
       pinAreaEl.style.background = 'rgba(220,38,38,.06)';
       pinAreaEl.style.borderColor = 'rgba(220,38,38,.3)';
       
-      const altHtml = getTop3AlternativesHtml(pin);
-      pinLabelEl.innerHTML = `❌ This professional doesn't serve your pincode or city. Please try another.${altHtml ? `<div style="margin-top:12px;border-top:1px solid rgba(220,38,38,.2);padding-top:12px;">${altHtml}</div>` : ''}`;
+      const altHtml = getTop3AlternativesHtml(pin, sm);
+      pinLabelEl.innerHTML = `❌ This professional doesn't serve your pincode or city. Please try another.
+        <div style="font-size:0.74rem;color:rgba(220,38,38,.8);margin-top:3px;font-style:italic;">(Yeh professional aapke pincode ya city mein service nahi karta. Koi aur try karein.)</div>
+        ${altHtml ? `<div style="margin-top:12px;border-top:1px solid rgba(220,38,38,.2);padding-top:12px;">${altHtml}</div>` : ''}`;
       _selectedPin = null;
       checkPsmNext();
       return;
