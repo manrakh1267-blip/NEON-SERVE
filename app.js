@@ -222,28 +222,32 @@ window.addEventListener('load', () => {
 
 
 
-  /* Render loop */
-
+  /* Render loop - optimized to pause when offscreen */
   const clock = new THREE.Clock();
+  let isHeroVisible = true;
+
+  if ('IntersectionObserver' in window) {
+    const heroEl = document.getElementById('hero');
+    if (heroEl) {
+      const heroObs = new IntersectionObserver(([entry]) => {
+        isHeroVisible = entry.isIntersecting;
+      }, { threshold: 0.05 });
+      heroObs.observe(heroEl);
+    }
+  }
 
   function animate() {
-
     requestAnimationFrame(animate);
+    if (!isHeroVisible) return; // Save battery & GPU when scrolled down
 
     const t = clock.getElapsedTime();
-
     material.uniforms.time.value = t;
-
     particles.rotation.y = t * 0.025 + mx * 0.08;
-
     particles.rotation.x = my * 0.04;
-
     renderer.render(scene, camera);
-
   }
 
   animate();
-
 })();
 
 

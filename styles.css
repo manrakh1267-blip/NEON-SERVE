@@ -1713,11 +1713,12 @@ input, select, textarea { font-family: inherit; }
 
 .animate-in[data-delay="5"] { animation-delay: 0.75s; }
 
-/* Mobile: edge-to-edge marquee, fast smooth speed */
+/* Mobile: edge-to-edge marquee, GPU-accelerated and buttery-smooth */
 @media (max-width: 768px) {
   .photo-marquees-section {
-    padding: 30px 0 10px;
+    padding: 24px 0 10px;
     overflow: hidden;
+    contain: paint;
   }
 
   .hero-marquees {
@@ -1730,17 +1731,28 @@ input, select, textarea { font-family: inherit; }
     mask-image: none;
   }
 
+  .marquee-track {
+    will-change: transform;
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
   .marquee-track img {
-    width: 150px;
-    height: 94px;
+    width: 140px;
+    height: 88px;
+    filter: none !important; /* Remove heavy brightness/contrast filter that taxes mobile GPU */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    transform: translateZ(0);
+    will-change: auto;
   }
 
   .marquee-right .marquee-track {
-    animation-duration: 5.5s;
+    animation-duration: 14s;
   }
 
   .marquee-left .marquee-track {
-    animation-duration: 5.5s;
+    animation-duration: 14s;
   }
 }
 
