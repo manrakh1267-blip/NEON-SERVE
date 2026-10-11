@@ -2852,10 +2852,6 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
   .btn-lg { width: 100%; justify-content: center; }
 
-  .hero-stats { flex-direction: column; gap: 12px; }
-
-  .stat-divider { width: 44px; height: 1px; }
-
   .footer-grid { grid-template-columns: 1fr; }
 
 }
