@@ -1,0 +1,914 @@
+/* ============================================================
+   NEONSERVE — PREMIUM SERVICE & TRUST PAGE STYLES
+   Designed for maximum credibility, trust & conversion.
+   Works seamlessly in both Light and Dark themes.
+   ============================================================ */
+
+:root {
+  --sp-primary: #FF6B35;
+  --sp-primary-hover: #E85520;
+  --sp-primary-light: rgba(255, 107, 53, 0.08);
+  --sp-primary-glow: rgba(255, 107, 53, 0.25);
+  
+  --sp-success: #16a34a;
+  --sp-success-light: rgba(22, 163, 74, 0.1);
+  --sp-success-border: rgba(22, 163, 74, 0.25);
+
+  --sp-card-bg: #ffffff;
+  --sp-card-border: rgba(0, 0, 0, 0.08);
+  --sp-card-hover-border: rgba(255, 107, 53, 0.35);
+  --sp-card-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  --sp-card-shadow-hover: 0 12px 30px rgba(255, 107, 53, 0.12);
+
+  --sp-text-main: #111827;
+  --sp-text-muted: #4b5563;
+  --sp-text-sub: #6b7280;
+  
+  --sp-surface: #fff8f3;
+  --sp-surface-alt: #fef3ec;
+  --sp-hero-bg: linear-gradient(180deg, #fff2eb 0%, #ffffff 100%);
+  --sp-strip-bg: #ffffff;
+}
+
+[data-theme="dark"] {
+  --sp-primary: #FF6B35;
+  --sp-primary-hover: #ff8555;
+  --sp-primary-light: rgba(255, 107, 53, 0.12);
+  --sp-primary-glow: rgba(255, 107, 53, 0.35);
+
+  --sp-success: #22c55e;
+  --sp-success-light: rgba(34, 197, 94, 0.12);
+  --sp-success-border: rgba(34, 197, 94, 0.3);
+
+  --sp-card-bg: #0b111a;
+  --sp-card-border: rgba(255, 255, 255, 0.08);
+  --sp-card-hover-border: rgba(255, 107, 53, 0.5);
+  --sp-card-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --sp-card-shadow-hover: 0 12px 30px rgba(255, 107, 53, 0.2);
+
+  --sp-text-main: #f9fafb;
+  --sp-text-muted: #9ca3af;
+  --sp-text-sub: #6b7280;
+
+  --sp-surface: #04080e;
+  --sp-surface-alt: #080e18;
+  --sp-hero-bg: radial-gradient(circle at 50% 20%, rgba(255, 107, 53, 0.08) 0%, rgba(4, 8, 14, 1) 70%);
+  --sp-strip-bg: #0b111a;
+}
+
+/* ── Global Service Page Layout ── */
+.sp-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Top Navigation Bar ── */
+.sp-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--sp-card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--sp-card-border);
+  transition: all 0.2s ease;
+}
+
+.sp-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sp-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--sp-text-main);
+  font-weight: 700;
+  font-size: 1.25rem;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.sp-nav-brand img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.sp-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sp-nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--sp-text-main);
+  background: var(--sp-primary-light);
+  border: 1px solid rgba(255, 107, 53, 0.15);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.sp-nav-back:hover {
+  background: rgba(255, 107, 53, 0.15);
+  transform: translateX(-2px);
+  color: var(--sp-primary);
+}
+
+.sp-nav-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sp-text-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.sp-nav-phone:hover {
+  color: var(--sp-primary);
+}
+
+.sp-nav-book-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 99px;
+  background: var(--sp-primary);
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  box-shadow: 0 4px 12px var(--sp-primary-glow);
+  transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.sp-nav-book-btn:hover {
+  background: var(--sp-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--sp-primary-glow);
+}
+
+/* ── Hero Section ── */
+.sp-hero {
+  background: var(--sp-hero-bg);
+  padding: 64px 24px 50px;
+  text-align: center;
+  border-bottom: 1px solid var(--sp-card-border);
+  position: relative;
+  overflow: hidden;
+}
+
+.sp-hero-container {
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.sp-breadcrumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--sp-text-sub);
+  margin-bottom: 24px;
+}
+
+.sp-breadcrumbs a {
+  color: var(--sp-text-sub);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.sp-breadcrumbs a:hover {
+  color: var(--sp-primary);
+}
+
+.sp-breadcrumbs span {
+  opacity: 0.6;
+}
+
+.sp-breadcrumbs .active {
+  color: var(--sp-primary);
+  font-weight: 600;
+}
+
+.sp-icon-box {
+  width: 104px;
+  height: 104px;
+  margin: 0 auto 24px;
+  border-radius: 26px;
+  background: var(--sp-card-bg);
+  border: 1.5px solid rgba(255, 107, 53, 0.25);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(255, 107, 53, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  position: relative;
+}
+
+.sp-icon-box:hover {
+  transform: scale(1.08) rotate(2deg);
+  box-shadow: 0 14px 34px rgba(255, 107, 53, 0.22);
+}
+
+.sp-icon-box img {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28)) contrast(1.12);
+}
+
+.sp-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: var(--sp-primary-light);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  color: var(--sp-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+.sp-hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--sp-text-main);
+  margin: 0 0 16px;
+  letter-spacing: -0.5px;
+}
+
+.sp-hero-title .gradient-text {
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8C5A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.sp-hero-subtitle {
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  color: var(--sp-text-muted);
+  max-width: 680px;
+  margin: 0 auto 32px;
+  line-height: 1.6;
+}
+
+/* Trust Pills in Hero */
+.sp-trust-pills {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.sp-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sp-text-main);
+  transition: all 0.2s ease;
+}
+
+.sp-trust-pill svg {
+  color: var(--sp-success);
+  flex-shrink: 0;
+}
+
+.sp-trust-pill:hover {
+  border-color: var(--sp-primary);
+  transform: translateY(-2px);
+}
+
+.sp-hero-cta-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  border-radius: 14px;
+  background: var(--sp-primary);
+  color: #ffffff !important;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px var(--sp-primary-glow);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: none;
+  cursor: pointer;
+}
+
+.sp-btn-primary:hover {
+  background: var(--sp-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px var(--sp-primary-glow);
+}
+
+.sp-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 28px;
+  border-radius: 14px;
+  background: var(--sp-card-bg);
+  border: 1.5px solid var(--sp-card-border);
+  color: var(--sp-text-main);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.sp-btn-outline:hover {
+  border-color: var(--sp-primary);
+  color: var(--sp-primary);
+  background: var(--sp-primary-light);
+}
+
+/* ── Trust Pillars Strip (4 Core Guarantees) ── */
+.sp-guarantees-strip {
+  background: var(--sp-strip-bg);
+  border-bottom: 1px solid var(--sp-card-border);
+  padding: 36px 24px;
+}
+
+.sp-guarantees-grid {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.sp-guarantee-col {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px;
+}
+
+.sp-guarantee-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--sp-success-light);
+  border: 1px solid var(--sp-success-border);
+  color: var(--sp-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.sp-guarantee-info h4 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sp-text-main);
+}
+
+.sp-guarantee-info p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--sp-text-muted);
+  line-height: 1.45;
+}
+
+/* ── Common Issues Section ── */
+.sp-section {
+  padding: 72px 24px;
+  max-width: 1140px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sp-section-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 48px;
+}
+
+.sp-section-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sp-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.sp-section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  color: var(--sp-text-main);
+  margin: 0 0 12px;
+  line-height: 1.25;
+}
+
+.sp-section-desc {
+  font-size: 1.05rem;
+  color: var(--sp-text-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.sp-issues-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.sp-issue-card {
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--sp-card-shadow);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.sp-issue-card:hover {
+  border-color: var(--sp-primary);
+  transform: translateY(-4px);
+  box-shadow: var(--sp-card-shadow-hover);
+}
+
+.sp-issue-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sp-issue-icon {
+  font-size: 1.6rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--sp-primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sp-issue-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--sp-text-main);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.sp-issue-arrow {
+  color: var(--sp-text-sub);
+  opacity: 0.5;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.sp-issue-card:hover .sp-issue-arrow {
+  color: var(--sp-primary);
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+/* ── Trust Pillars Section (Why Trust NeonServe) ── */
+.sp-trust-section {
+  background: var(--sp-surface-alt);
+  border-top: 1px solid var(--sp-card-border);
+  border-bottom: 1px solid var(--sp-card-border);
+  padding: 80px 24px;
+}
+
+.sp-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.sp-trust-card {
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  border-radius: 20px;
+  padding: 32px 28px;
+  box-shadow: var(--sp-card-shadow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-trust-card:hover {
+  border-color: var(--sp-primary);
+  transform: translateY(-5px);
+  box-shadow: var(--sp-card-shadow-hover);
+}
+
+.sp-trust-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 107, 53, 0.12), rgba(255, 140, 90, 0.06));
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  margin-bottom: 20px;
+}
+
+.sp-trust-card h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--sp-text-main);
+  margin: 0 0 10px;
+  line-height: 1.3;
+}
+
+.sp-trust-card p {
+  color: var(--sp-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0 0 16px;
+  flex-grow: 1;
+}
+
+.sp-trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--sp-success-light);
+  border: 1px solid var(--sp-success-border);
+  color: var(--sp-success);
+  font-size: 0.78rem;
+  font-weight: 700;
+  align-self: flex-start;
+}
+
+/* ── 4-Step Process Section ── */
+.sp-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 24px;
+  position: relative;
+}
+
+.sp-step-card {
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  border-radius: 18px;
+  padding: 30px 24px;
+  box-shadow: var(--sp-card-shadow);
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.sp-step-card:hover {
+  transform: translateY(-4px);
+}
+
+.sp-step-num {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--sp-text-sub);
+  opacity: 0.18;
+}
+
+.sp-step-icon {
+  font-size: 2rem;
+  margin-bottom: 16px;
+  display: inline-block;
+}
+
+.sp-step-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--sp-text-main);
+  margin: 0 0 8px;
+}
+
+.sp-step-card p {
+  font-size: 0.9rem;
+  color: var(--sp-text-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ── Real Customer Reviews ── */
+.sp-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.sp-review-card {
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: var(--sp-card-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-review-stars {
+  color: #f59e0b;
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  letter-spacing: 2px;
+}
+
+.sp-review-text {
+  font-size: 0.96rem;
+  color: var(--sp-text-muted);
+  line-height: 1.6;
+  margin: 0 0 20px;
+  flex-grow: 1;
+  font-style: italic;
+}
+
+.sp-review-author {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--sp-card-border);
+  padding-top: 16px;
+}
+
+.sp-author-info h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sp-text-main);
+}
+
+.sp-author-info span {
+  font-size: 0.8rem;
+  color: var(--sp-text-sub);
+}
+
+.sp-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sp-success);
+}
+
+/* ── FAQ Section ── */
+.sp-faq-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.sp-faq-item {
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: var(--sp-card-shadow);
+  transition: border-color 0.2s;
+}
+
+.sp-faq-item:hover {
+  border-color: rgba(255, 107, 53, 0.3);
+}
+
+.sp-faq-question {
+  width: 100%;
+  padding: 20px 24px;
+  background: none;
+  border: none;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--sp-text-main);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sp-faq-chevron {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+  color: var(--sp-text-sub);
+}
+
+.sp-faq-item.active .sp-faq-chevron {
+  transform: rotate(180deg);
+  color: var(--sp-primary);
+}
+
+.sp-faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.35s ease;
+  padding: 0 24px;
+  color: var(--sp-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.sp-faq-item.active .sp-faq-answer {
+  max-height: 250px;
+  padding: 0 24px 22px;
+}
+
+/* ── Bottom Booking CTA ── */
+.sp-bottom-cta {
+  background: linear-gradient(135deg, rgba(255, 107, 53, 0.08) 0%, rgba(255, 140, 90, 0.15) 100%);
+  border-top: 1px solid rgba(255, 107, 53, 0.2);
+  padding: 80px 24px;
+  text-align: center;
+  position: relative;
+}
+
+.sp-bottom-cta-box {
+  max-width: 800px;
+  margin: 0 auto;
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  border-radius: 28px;
+  padding: 56px 36px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+}
+
+.sp-bottom-cta-box h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 800;
+  color: var(--sp-text-main);
+  margin: 0 0 16px;
+}
+
+.sp-bottom-cta-box p {
+  font-size: 1.1rem;
+  color: var(--sp-text-muted);
+  max-width: 600px;
+  margin: 0 auto 36px;
+  line-height: 1.6;
+}
+
+/* ── Sticky Mobile Booking Bar ── */
+.sp-sticky-bar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  background: var(--sp-card-bg);
+  border-top: 1px solid var(--sp-card-border);
+  padding: 12px 20px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.sp-sticky-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.sp-sticky-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-sticky-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sp-text-main);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.sp-sticky-warranty {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sp-success);
+}
+
+.sp-sticky-btn {
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: var(--sp-primary);
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  box-shadow: 0 4px 12px var(--sp-primary-glow);
+  white-space: nowrap;
+}
+
+/* ── Responsive Rules ── */
+@media (max-width: 768px) {
+  .sp-nav-inner {
+    padding: 12px 16px;
+  }
+  .sp-nav-phone {
+    display: none;
+  }
+  .sp-hero {
+    padding: 44px 16px 36px;
+  }
+  .sp-section {
+    padding: 48px 16px;
+  }
+  .sp-trust-section {
+    padding: 52px 16px;
+  }
+  .sp-trust-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .sp-issues-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .sp-bottom-cta-box {
+    padding: 36px 20px;
+  }
+  .sp-sticky-bar {
+    display: block;
+  }
+  body {
+    padding-bottom: 72px; /* room for sticky bar */
+  }
+}
