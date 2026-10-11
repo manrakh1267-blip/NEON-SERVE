@@ -44,7 +44,10 @@
         <div class="step-item" data-step="6"><div class="step-circle">6</div><span class="step-label">Confirm</span></div>
       </div>
     </div>
-    <a href="index.html" class="bk-back-link">🏠 Back to Home</a>
+    <a href="index.html" class="bk-back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Home
+    </a>
   </header>
 
   <!-- Mobile step strip -->
@@ -66,55 +69,161 @@
 
     <!-- STEP 1: BOOKING TYPE -->
     <section class="bk-step active" id="step-1">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">How do you want to book?</h1>
-        <p class="bk-step-sub">Choose your booking type &mdash; standard, preferred professional, or instant.</p>
+
+      <!-- Premium Hero Header -->
+      <div class="btype-hero">
+        <div class="btype-hero-orb btype-hero-orb-1"></div>
+        <div class="btype-hero-orb btype-hero-orb-2"></div>
+        <div class="btype-hero-orb btype-hero-orb-3"></div>
+        <div class="btype-hero-content">
+          <div class="btype-hero-tag">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Step 1 of 6
+          </div>
+          <h1 class="btype-hero-title">How do you want to book?</h1>
+          <p class="btype-hero-sub">Select your preferred booking mode. Each option is tailored to a different need — choose the one that works best for you.</p>
+        </div>
       </div>
+
+      <!-- Cards Grid -->
       <div class="btype-grid" id="btype-grid">
 
-        <!-- Standard -->
+        <!-- Standard Service -->
         <div class="btype-card" id="btype-standard" data-type="standard">
-          <div class="btype-icon">✨</div>
-          <div class="btype-badge btype-badge-cyan">Most Popular</div>
+          <div class="btype-card-top">
+            <div class="btype-icon-wrap btype-icon-wrap-orange">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <div class="btype-badge btype-badge-orange">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              Most Popular
+            </div>
+          </div>
           <h3 class="btype-title">Standard Service</h3>
           <p class="btype-desc">Our smart engine auto-assigns the best-matched professional based on your service type, pincode, and time slot.</p>
           <ul class="btype-perks">
-            <li>✨ Auto-assigned best match</li>
-            <li>✅ Verified, rated professionals</li>
-            <li>💰 No extra charges</li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-orange">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              Auto-assigned best match
+            </li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-orange">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              Verified, rated professionals
+            </li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-orange">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              No extra charges
+            </li>
           </ul>
-          <div class="btype-price">No Extra Charge</div>
-          <div class="btype-check">✓</div>
+          <div class="btype-price-row">
+            <span class="btype-price-label">Service Fee</span>
+            <span class="btype-price-val btype-price-free">Free</span>
+          </div>
+          <div class="btype-card-select-btn btype-btn-orange">Select &amp; Continue</div>
+          <div class="btype-check">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
         </div>
 
         <!-- Preferred Serviceman -->
         <div class="btype-card" id="btype-preferred" data-type="preferred">
-          <div class="btype-icon">👤</div>
-          <div class="btype-badge btype-badge-amber">Personalized</div>
+          <div class="btype-card-top">
+            <div class="btype-icon-wrap btype-icon-wrap-amber">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="btype-badge btype-badge-amber">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4.5 3h15A1.5 1.5 0 0121 4.5V19a2 2 0 01-2 2H5a2 2 0 01-2-2V4.5A1.5 1.5 0 014.5 3z"/><path d="M8 10h8M8 14h5"/></svg>
+              Personalized
+            </div>
+          </div>
           <h3 class="btype-title">Preferred Serviceman</h3>
           <p class="btype-desc">Liked a professional from a past booking? Enter their Serviceman ID and we'll assign them directly to you.</p>
           <ul class="btype-perks">
-            <li>⭐ Book your trusted pro</li>
-            <li>🎯 Guaranteed assignment</li>
-            <li>💸 No extra charges</li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-amber">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              Book your trusted pro
+            </li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-amber">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              Guaranteed assignment
+            </li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-amber">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              No extra charges
+            </li>
           </ul>
-          <div class="btype-price">No Extra Charge</div>
-          <div class="btype-check">✓</div>
+          <div class="btype-price-row">
+            <span class="btype-price-label">Service Fee</span>
+            <span class="btype-price-val btype-price-free">Free</span>
+          </div>
+          <div class="btype-card-select-btn btype-btn-amber">Select &amp; Continue</div>
+          <div class="btype-check btype-check-amber">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
         </div>
 
         <!-- Instant Service -->
         <div class="btype-card" id="btype-instant" data-type="instant">
-          <div class="btype-icon">⚡</div>
-          <div class="btype-badge btype-badge-green">Fastest</div>
+          <div class="btype-card-top">
+            <div class="btype-icon-wrap btype-icon-wrap-green">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </div>
+            <div class="btype-badge btype-badge-green">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Fastest
+            </div>
+          </div>
           <h3 class="btype-title">Instant Service</h3>
           <p class="btype-desc">Need someone NOW? Pay just ₹10 and your request is broadcast to ALL matching professionals simultaneously.</p>
           <ul class="btype-perks">
-            <li>📡 Broadcast to all matching pros</li>
-            <li>🚀 Fastest assignment possible</li>
-            <li>🏆 First available wins</li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-green">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              Broadcast to all matching pros
+            </li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-green">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              Fastest assignment possible
+            </li>
+            <li>
+              <span class="btype-perk-icon btype-perk-icon-green">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              First available wins
+            </li>
           </ul>
-          <div class="btype-price btype-price-special">+ ₹10 Priority Fee</div>
-          <div class="btype-check">✓</div>
+          <div class="btype-price-row">
+            <span class="btype-price-label">Priority Fee</span>
+            <span class="btype-price-val btype-price-special">+ ₹10</span>
+          </div>
+          <div class="btype-card-select-btn btype-btn-green">Select &amp; Continue</div>
+          <div class="btype-check btype-check-green">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
         </div>
 
       </div>
@@ -125,11 +234,15 @@
       </div>
     </section>
 
-    <!-- --- STEP 1B: PREFERRED SERVICEMAN LOOKUP --- -->
+    <!-- STEP 1B: PREFERRED SERVICEMAN LOOKUP -->
     <section class="bk-step" id="step-1b">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">Enter Serviceman ID</h1>
-        <p class="bk-step-sub">We'll look up your preferred professional and show their availability.</p>
+      <div class="step-hero">
+        <div class="step-hero-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Step 1 of 6 &mdash; Preferred
+        </div>
+        <h1 class="step-hero-title">Enter Serviceman ID</h1>
+        <p class="step-hero-sub">We'll look up your preferred professional and show their availability.</p>
       </div>
       <div class="bk-form-card" style="max-width:560px;">
 
@@ -221,11 +334,15 @@
       </div>
     </section>
 
-    <!-- --- STEP 2: SERVICE SELECTION --- -->
+    <!-- STEP 2: SERVICE SELECTION -->
     <section class="bk-step" id="step-2">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">What service do you need?</h1>
-        <p class="bk-step-sub">Choose the type of professional service you'd like to book.</p>
+      <div class="step-hero">
+        <div class="step-hero-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Step 2 of 6
+        </div>
+        <h1 class="step-hero-title">What service do you need?</h1>
+        <p class="step-hero-sub">Browse our professional services and select the one that matches your requirement.</p>
       </div>
       <div class="service-cards-grid" id="service-grid">
         <!-- JS renders -->
@@ -236,11 +353,15 @@
       </div>
     </section>
 
-    <!-- --- STEP 2B: ISSUE SELECTION --- -->
+    <!-- STEP 2B: ISSUE SELECTION -->
     <section class="bk-step" id="step-2b">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title" id="issue-step-title">What's the issue?</h1>
-        <p class="bk-step-sub" id="issue-step-sub">Select the specific problem you need help with.</p>
+      <div class="step-hero">
+        <div class="step-hero-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          Step 2 of 6
+        </div>
+        <h1 class="step-hero-title" id="issue-step-title">What's the issue?</h1>
+        <p class="step-hero-sub" id="issue-step-sub">Select the specific problem you need help with.</p>
       </div>
       <div class="bk-form-card issue-selection-card" style="max-width:720px;">
         <div class="issue-selected-category" id="issue-selected-category"></div>
@@ -256,11 +377,15 @@
       </div>
     </section>
 
-    <!-- --- STEP 3: LOCATION --- -->
+    <!-- STEP 3: LOCATION -->
     <section class="bk-step" id="step-3">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">Where do you need the service?</h1>
-        <p class="bk-step-sub">We'll match a professional available in your area.</p>
+      <div class="step-hero">
+        <div class="step-hero-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Step 3 of 6
+        </div>
+        <h1 class="step-hero-title">Where do you need the service?</h1>
+        <p class="step-hero-sub">We'll match a professional available in your area.</p>
       </div>
       <div class="bk-form-card">
         <div class="form-group-bk">
@@ -336,11 +461,15 @@
       </div>
     </section>
 
-    <!-- --- STEP 4: DATE & TIME --- -->
+    <!-- STEP 4: DATE & TIME -->
     <section class="bk-step" id="step-4">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">When do you need it?</h1>
-        <p class="bk-step-sub">Select a preferred date and one of the available time slots.</p>
+      <div class="step-hero">
+        <div class="step-hero-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Step 4 of 6
+        </div>
+        <h1 class="step-hero-title">When do you need it?</h1>
+        <p class="step-hero-sub">Select a preferred date and one of the available time slots.</p>
       </div>
 
       <!-- No SM available — full replacement panel -->
@@ -356,7 +485,10 @@
       <div class="dt-grid" id="step4-dt-grid">
         <!-- Date picker -->
         <div class="bk-form-card">
-          <p class="dt-section-label">📅 Choose Date</p>
+          <p class="dt-section-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Choose Date
+          </p>
           <div class="mini-cal-header">
             <button class="cal-nav-btn" id="bk-cal-prev">←</button>
             <span id="bk-cal-month">April 2026</span>
@@ -367,7 +499,10 @@
         </div>
         <!-- Time slots -->
         <div class="bk-form-card">
-          <p class="dt-section-label">🕒 Available Time Slots</p>
+          <p class="dt-section-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Available Time Slots
+          </p>
           <div class="slot-availability" id="slot-avail-msg">
             <svg viewBox="0 0 20 20" fill="currentColor" width="15"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
             Pick a date to see available slots
@@ -385,11 +520,15 @@
       </div>
     </section>
 
-    <!-- --- STEP 5: YOUR DETAILS --- -->
+    <!-- STEP 5: YOUR DETAILS -->
     <section class="bk-step" id="step-5">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">Your details</h1>
-        <p class="bk-step-sub">We'll use this to contact you and confirm your booking.</p>
+      <div class="step-hero">
+        <div class="step-hero-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Step 5 of 6
+        </div>
+        <h1 class="step-hero-title">Your details</h1>
+        <p class="step-hero-sub">We'll use this to contact you and confirm your booking.</p>
       </div>
       <div class="bk-form-card wide">
         <div class="form-row-2">
@@ -438,12 +577,20 @@
         </div>
         
         <!-- Optional Instant Service -->
-        <div class="form-group-bk" id="instant-sm-group" style="margin-top: 10px; background: rgba(0,245,255,0.05); border: 1px solid rgba(0,245,255,0.2); padding: 12px; border-radius: 8px;">
-          <label style="display:flex; align-items:center; gap: 10px; margin: 0; cursor: pointer;">
-            <input type="checkbox" id="bk-instant-service" style="width:18px; height:18px; accent-color: var(--cyan);" />
-            <span style="font-size:0.95rem; font-weight:600; color:var(--cyan);">⚡ Instant Service (+₹10 Priority Fee)</span>
-          </label>
-          <p style="font-size:.75rem;color:var(--text-m);margin-top:6px; margin-left: 28px;">Need someone NOW? Your request is broadcast to ALL matching professionals simultaneously.</p>
+        <div class="form-group-bk" id="instant-sm-group" style="margin-top:10px;">
+          <div style="background:rgba(22,163,74,.06);border:1.5px solid rgba(22,163,74,.18);border-radius:14px;padding:16px 18px;">
+            <label style="display:flex;align-items:center;gap:12px;margin:0;cursor:pointer;">
+              <input type="checkbox" id="bk-instant-service" style="width:18px;height:18px;accent-color:#16a34a;flex-shrink:0;" />
+              <div>
+                <div style="font-size:.9rem;font-weight:700;color:#16a34a;display:flex;align-items:center;gap:6px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Instant Service
+                  <span style="font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.22);">+&#8377;10 Priority Fee</span>
+                </div>
+                <p style="font-size:.78rem;color:var(--text-s);margin:5px 0 0;">Need someone NOW? Your request is broadcast to ALL matching professionals simultaneously.</p>
+              </div>
+            </label>
+          </div>
         </div>
         <div class="form-group-bk">
           <label for="bk-note">Special Instructions (optional)</label>
@@ -466,11 +613,15 @@
       </div>
     </section>
 
-    <!-- --- STEP 6: CONFIRM --- -->
+    <!-- STEP 6: CONFIRM -->
     <section class="bk-step" id="step-6">
-      <div class="bk-step-header">
-        <h1 class="bk-step-title">Review your booking</h1>
-        <p class="bk-step-sub">Everything looks good? Confirm to find your serviceman.</p>
+      <div class="step-hero">
+        <div class="step-hero-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          Step 6 of 6 &mdash; Final
+        </div>
+        <h1 class="step-hero-title">Review your booking</h1>
+        <p class="step-hero-sub">Everything looks good? Confirm to find your serviceman.</p>
       </div>
 
       <div class="confirm-grid">
@@ -630,7 +781,7 @@
       console.error('[NeonServe] NS_RATE_CARD_ISSUES not loaded from ns-store.js');
     }
   </script>
-  <script src="booking.js?v=2.6"></script>
+  <script src="booking.js?v=2.7"></script>
 
   <!-- ── Marketing UTM Restore (if user lands directly on booking page) ── -->
   <script>

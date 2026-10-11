@@ -899,45 +899,6 @@
 
 
   <script src="lang.js"></script>
-
-  <!-- ── Marketing UTM Tracker ── -->
-  <script>
-  (function() {
-    try {
-      var params = new URLSearchParams(window.location.search);
-      var platform = params.get('utm_source') || params.get('platform') || 'Direct';
-
-      var platformMap = {
-        'instagram': 'Instagram', 'ig': 'Instagram',
-        'facebook': 'Facebook',   'fb': 'Facebook',
-        'youtube': 'YouTube',     'yt': 'YouTube',
-        'google': 'Google',       'goog': 'Google',
-        'twitter': 'X',           'x': 'X',
-        'whatsapp': 'WhatsApp',   'wa': 'WhatsApp',
-        'referral': 'Referral',   'direct': 'Direct',
-      };
-      var normalizedPlatform = platformMap[platform.toLowerCase()] || platform || 'Direct';
-
-      var utmData = {
-        platform:     normalizedPlatform,
-        utm_source:   params.get('utm_source')   || null,
-        utm_medium:   params.get('utm_medium')   || null,
-        utm_campaign: params.get('utm_campaign') || null,
-        utm_content:  params.get('utm_content')  || null,
-        utm_term:     params.get('utm_term')     || null,
-        campaign_id:  params.get('cid')          || null,
-        service:      params.get('service')      || null,
-      };
-
-      // Save UTM to sessionStorage if real source present
-      // track-lead API is NOT called here — it fires on booking_started action
-      // in booking.js when user explicitly clicks a booking type card
-      if (utmData.utm_source || utmData.utm_medium || utmData.utm_campaign || params.get('cid')) {
-        sessionStorage.setItem('ns_utm', JSON.stringify(utmData));
-      }
-    } catch(e) {}
-  })();
-  </script>  </script>
 </body>
 </html>
 

@@ -194,24 +194,73 @@
   border-radius: 12px !important;
 }
 
-/* Light mode: service card icon containers — warm tint box */
+/* ============================================================
+   SERVICE CARD ICONS — UNIFIED, PREMIUM & PROFESSIONAL
+   ============================================================ */
+.card-icon-wrap {
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 20px !important;
+  padding: 10px !important;
+  box-sizing: border-box !important;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.card-icon-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 58px !important;
+  max-height: 58px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18)) !important;
+  transition: transform 0.25s ease, filter 0.25s ease !important;
+}
+
+.service-card:hover .card-icon-wrap {
+  transform: translateY(-3px) !important;
+}
+
+.service-card:hover .card-icon-wrap img {
+  transform: scale(1.06) !important;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22)) !important;
+}
+
+/* Light mode: unified, clean white pedestal tile across all cards */
 [data-theme="light"] .card-icon-wrap,
-[data-theme="light"] .card-icon-wrap.icon-cyan,
-[data-theme="light"] .card-icon-wrap.icon-green,
 [data-theme="light"] .card-icon-wrap.icon-blue,
+[data-theme="light"] .card-icon-wrap.icon-cyan,
+[data-theme="light"] .card-icon-wrap.icon-amber,
 [data-theme="light"] .card-icon-wrap.icon-purple,
-[data-theme="light"] .card-icon-wrap.icon-amber {
-  background: #FFF5EF !important;
-  border: 1px solid #F0E4DA !important;
-  border-radius: 16px !important;
-  width: 72px !important;
-  height: 72px !important;
-  padding: 12px !important;
+[data-theme="light"] .card-icon-wrap.icon-green {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03) !important;
 }
 
 [data-theme="light"] .service-card:hover .card-icon-wrap {
-  background: rgba(255,107,53,0.10) !important;
-  border-color: rgba(255,107,53,0.30) !important;
+  border-color: rgba(255, 107, 53, 0.35) !important;
+  box-shadow: 0 8px 22px rgba(255, 107, 53, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Dark mode: sleek, unified obsidian tile */
+[data-theme="dark"] .card-icon-wrap,
+[data-theme="dark"] .card-icon-wrap.icon-blue,
+[data-theme="dark"] .card-icon-wrap.icon-cyan,
+[data-theme="dark"] .card-icon-wrap.icon-amber,
+[data-theme="dark"] .card-icon-wrap.icon-purple,
+[data-theme="dark"] .card-icon-wrap.icon-green {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .service-card:hover .card-icon-wrap {
+  border-color: rgba(255, 107, 53, 0.4) !important;
+  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.2) !important;
 }
 
 /* Light mode: tag/pill badges on service cards */
@@ -219,9 +268,6 @@
   background: #FFFBF8 !important;
   border: 1px solid #F0E4DA !important;
   color: #8A8378 !important;
-}
-  background: rgba(255, 107, 53, 0.04) !important;
-  border: 1px solid #FFD5C2 !important;
 }
 
 [data-theme="light"] .guarantee-item {
@@ -1903,28 +1949,15 @@ section { padding: 100px 0; }
 
 
 .card-icon-wrap {
-
-  width: 90px; height: 72px;
-
-  border-radius: 0;
-
-  background: transparent !important;
-
-  border: none !important;
-
-  display: flex; align-items: center; justify-content: center;
-
-  margin-bottom: 20px;
-
-  transition: transform var(--t-base);
-
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.service-card:hover .card-icon-wrap { transform: scale(1.1) rotate(-4deg); }
-
-.icon-cyan, .icon-green, .icon-blue, .icon-purple, .icon-amber {
-  background: transparent !important;
-  border: none !important;
+.card-icon {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
 }
 
 
