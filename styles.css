@@ -1713,10 +1713,10 @@ input, select, textarea { font-family: inherit; }
 
 .animate-in[data-delay="5"] { animation-delay: 0.75s; }
 
-/* Mobile: edge-to-edge marquee, faster speed */
+/* Mobile: edge-to-edge marquee, fast smooth speed */
 @media (max-width: 768px) {
   .photo-marquees-section {
-    padding: 40px 0 10px;
+    padding: 30px 0 10px;
     overflow: hidden;
   }
 
@@ -1731,16 +1731,16 @@ input, select, textarea { font-family: inherit; }
   }
 
   .marquee-track img {
-    width: 160px;
-    height: 100px;
+    width: 150px;
+    height: 94px;
   }
 
   .marquee-right .marquee-track {
-    animation-duration: 18s;
+    animation-duration: 5.5s;
   }
 
   .marquee-left .marquee-track {
-    animation-duration: 18s;
+    animation-duration: 5.5s;
   }
 }
 
@@ -2780,42 +2780,9 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
 
 
-  .services-grid {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: 16px;
-    padding-top: 12px;
-    padding-bottom: 12px;
-    padding-left: 20px;
-    padding-right: 20px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    /* Only intercept horizontal swipes — vertical goes to page */
-    touch-action: pan-x;
-    overscroll-behavior-x: contain;
-  }
+  /* services-grid managed cleanly by mobile.css */
   .services-grid::-webkit-scrollbar {
     display: none;
-  }
-  .services-grid .service-card {
-    flex: 0 0 78vw;
-    max-width: 320px;
-    min-width: 260px;
-    scroll-snap-align: start;
-  }
-  /* let the services section bleed to edges for full-width scroll */
-  .services .container {
-    overflow: visible;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  .services .section-header {
-    padding-left: 20px;
-    padding-right: 20px;
   }
 
   .steps { flex-direction: column; align-items: center; }
