@@ -943,13 +943,45 @@ body {
 
    ============================================================ */
 
+@media (max-width: 768px) {
+  .bk-topbar {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    height: 56px !important;
+    padding: 0 16px !important;
+  }
+  .bk-topbar-center {
+    display: none !important;
+  }
+  .bk-back-link {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+  }
+  .btype-grid {
+    grid-template-columns: 1fr !important;
+    max-width: 500px !important;
+    margin: 16px auto 0 !important;
+    gap: 16px !important;
+    padding: 0 4px !important;
+  }
+  .btype-card {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 22px 18px 20px !important;
+  }
+  .btype-badge {
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+  }
+}
+
 @media (max-width: 640px) {
 
   .booking-grid,
 
   .booking-form-wrap { grid-template-columns: 1fr !important; }
-
-
 
   .slot-grid { grid-template-columns: repeat(2,1fr) !important; }
 
