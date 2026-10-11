@@ -1431,6 +1431,30 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   container.innerHTML = html;
 
+  // Render cross-platform identical emojis using Twemoji
+  const renderIdenticalEmojis = () => {
+    if (window.twemoji) {
+      try {
+        window.twemoji.parse(container, {
+          folder: 'svg',
+          ext: '.svg'
+        });
+      } catch (e) {
+        console.warn('Twemoji parse notice:', e);
+      }
+    }
+  };
+
+  if (!window.twemoji) {
+    const twScript = document.createElement('script');
+    twScript.src = 'https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js';
+    twScript.crossOrigin = 'anonymous';
+    twScript.onload = renderIdenticalEmojis;
+    document.head.appendChild(twScript);
+  } else {
+    renderIdenticalEmojis();
+  }
+
   // Initialize FAQ Accordion listeners
   document.querySelectorAll('.sp-faq-question').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1450,3 +1474,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 });
+
