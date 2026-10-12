@@ -313,55 +313,86 @@ body {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: center !important;
+    justify-content: space-evenly !important;
     padding: 10px 14px !important;
     margin: 0 auto !important;
-    width: fit-content !important;
-    max-width: 95% !important;
+    width: min(94vw, 380px) !important;
+    max-width: 100% !important;
     background: rgba(255, 255, 255, 0.04) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 99px !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    gap: 4px !important;
+    border-radius: 18px !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    gap: 0 !important;
     box-sizing: border-box !important;
+    overflow: hidden !important;
   }
 
   [data-theme="light"] .hero-stats {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border: 1px solid rgba(240, 228, 218, 0.9) !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important;
-    border-radius: 99px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #F0E4DA !important;
+    box-shadow: 0 4px 18px rgba(180, 120, 80, 0.1) !important;
+    border-radius: 18px !important;
   }
 
   .stat-item {
-    padding: 0 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 2px 6px !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
     text-align: center !important;
+  }
+
+  .stat-value {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    justify-content: center !important;
     white-space: nowrap !important;
+    line-height: 1.1 !important;
   }
 
   .stat-num {
-    font-size: 1.12rem !important;
-    font-weight: 700 !important;
+    font-size: 1.22rem !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
   }
 
   .stat-suffix {
-    font-size: 1.02rem !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    margin-left: 1px !important;
   }
 
   .stat-label {
-    font-size: 0.68rem !important;
-    margin-top: 1px !important;
+    font-size: 0.63rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase !important;
+    margin-top: 3px !important;
     color: var(--text-muted) !important;
     white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: center !important;
+    width: 100% !important;
   }
 
   .stat-divider {
     width: 1px !important;
     min-width: 1px !important;
-    height: 28px !important;
-    background: rgba(200, 190, 175, 0.5) !important;
+    height: 30px !important;
+    background: rgba(200, 190, 175, 0.4) !important;
     flex-shrink: 0 !important;
+    margin: 0 1px !important;
+  }
+
+  /* Hide mouse scroll indicator on mobile so it doesn't overlap hero stats */
+  .scroll-indicator {
+    display: none !important;
   }
 
   /* Float icons — hide on small screens */
@@ -520,20 +551,32 @@ body {
 
   /* Testimonials */
   .testimonials {
-    padding: 48px 0 !important;
+    padding: 48px 0 60px !important;
   }
 
   .testimonials-carousel-container {
-    height: 230px !important;
+    height: auto !important;
+    min-height: auto !important;
     margin: 16px auto 0 !important;
     width: 100% !important;
   }
 
-  .testimonial-card {
-    width: calc(100vw - 48px) !important;
-    max-width: 340px !important;
-    padding: 20px 18px !important;
-    border-radius: 16px !important;
+  .testimonial-card,
+  .testimonial-card.scatter-card {
+    width: calc(100vw - 52px) !important;
+    max-width: 330px !important;
+    height: auto !important;
+    min-height: 280px !important;
+    padding: 22px 18px 20px !important;
+    border-radius: 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+    border: 1.5px solid rgba(225, 215, 205, 0.95) !important;
+    border-bottom: 3px solid rgba(255, 107, 53, 0.3) !important;
+    box-shadow: 0 10px 28px -4px rgba(45, 25, 15, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    margin-bottom: 6px !important;
   }
 
   .testimonials-grid { grid-template-columns: 1fr !important; gap: 16px; }

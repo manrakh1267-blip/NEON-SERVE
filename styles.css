@@ -1541,7 +1541,22 @@ input, select, textarea { font-family: inherit; }
 
 }
 
-.stat-item { text-align: center; padding: 0 28px; }
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 28px;
+}
+
+.stat-value {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1;
+}
 
 .stat-num {
 
@@ -1557,7 +1572,7 @@ input, select, textarea { font-family: inherit; }
 
 }
 
-.stat-suffix { font-size: 1.3rem; font-weight: 700; color: var(--cyan); }
+.stat-suffix { font-size: 1.3rem; font-weight: 700; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-left: 2px; }
 
 .stat-label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
@@ -2705,9 +2720,9 @@ section { padding: 100px 0; }
 }
 
 /* ── Mobile View: Smooth Horizontal Swipe ── */
-@media (max-width: 680px) {
+@media (max-width: 768px) {
   .testimonials {
-    padding: 60px 0 80px;
+    padding: 50px 0 70px;
   }
   .testimonials-trust-pill {
     padding: 8px 14px;
@@ -2716,12 +2731,13 @@ section { padding: 100px 0; }
   }
   .testimonials-scatter-wrapper {
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: visible;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    padding: 12px 16px 28px;
-    margin: 20px -16px 0;
+    padding: 10px 20px 32px;
+    margin: 16px -24px 0;
     scrollbar-width: none;
+    height: auto !important;
   }
   .testimonials-scatter-wrapper::-webkit-scrollbar {
     display: none;
@@ -2734,29 +2750,148 @@ section { padding: 100px 0; }
     padding: 0 4px;
   }
   .testimonial-card.scatter-card {
-    flex: 0 0 300px !important;
+    flex: 0 0 310px !important;
     max-width: 86vw !important;
+    height: auto !important;
+    min-height: 280px !important;
     scroll-snap-align: center;
     transform: none !important;
     animation: none !important;
-    padding: 24px 20px 20px !important;
+    padding: 24px 20px 22px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+    border-radius: 20px !important;
+    border: 1.5px solid rgba(225, 215, 205, 0.95) !important;
+    border-bottom: 3px solid rgba(255, 107, 53, 0.3) !important;
+    box-shadow: 0 10px 28px -4px rgba(45, 25, 15, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    margin-bottom: 4px;
   }
   .testimonial-card.scatter-card:hover {
     transform: none !important;
   }
-  .mobile-swipe-hint {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-top: 14px;
+  /* Make sure container in testimonials section shows scroll nav without clipping */
+  .testimonials .container {
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .testimonials .section-header {
+    padding: 0 4px;
   }
 }
-@media (min-width: 681px) {
-  .mobile-swipe-hint {
-    display: none;
+
+/* ──────────────────────────────────────────────────────────────
+   TESTIMONIALS SCROLL SIGN & CONTROLS (Left to Right)
+   ────────────────────────────────────────────────────────────── */
+.testimonials-scroll-nav {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+  user-select: none;
+}
+
+.test-scroll-indicator-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--cyan);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] .test-scroll-indicator-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #F0E4DA !important;
+  color: #FF6B35 !important;
+  box-shadow: 0 4px 16px rgba(255, 107, 53, 0.1) !important;
+}
+
+.test-nav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--cyan);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+  padding: 0;
+}
+
+[data-theme="light"] .test-nav-btn {
+  background: #FFFFFF !important;
+  border: 1px solid #F0E4DA !important;
+  color: #FF6B35 !important;
+  box-shadow: 0 4px 12px rgba(45, 25, 15, 0.08) !important;
+}
+
+.test-nav-btn:active {
+  transform: scale(0.92);
+}
+
+.test-dots-indicator {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.test-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+[data-theme="light"] .test-dot {
+  background: #E8DDD2 !important;
+}
+
+.test-dot.active {
+  width: 22px;
+  border-radius: 99px;
+  background: var(--cyan);
+}
+
+[data-theme="light"] .test-dot.active {
+  background: #FF6B35 !important;
+}
+
+@keyframes arrowNudgeLeft {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-3px); }
+}
+@keyframes arrowNudgeRight {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+.scroll-arrow-anim-left {
+  animation: arrowNudgeLeft 1.4s ease-in-out infinite;
+}
+.scroll-arrow-anim-right {
+  animation: arrowNudgeRight 1.4s ease-in-out infinite;
+}
+
+@media (max-width: 992px) {
+  .testimonials-scroll-nav,
+  .test-dots-indicator {
+    display: flex;
   }
 }
 
@@ -3111,9 +3246,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
 
 
 
-  .hero-stats { padding: 14px 16px; }
-
-  .stat-item { padding: 0 14px; }
+  /* hero-stats mobile handled in mobile.css */
 
 }
 
@@ -4564,8 +4697,16 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   padding: 0 20px;
+}
+.stat-value {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  line-height: 1;
+  white-space: nowrap;
 }
 .stat-num {
   font-family: 'Space Grotesk', sans-serif;
@@ -4585,6 +4726,8 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepi
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  line-height: 1;
+  margin-left: 2px;
 }
 .stat-label {
   font-size: 0.72rem;

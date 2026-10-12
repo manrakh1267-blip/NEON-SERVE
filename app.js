@@ -906,84 +906,57 @@ function initHowItWorksTimeline() {
 document.addEventListener('DOMContentLoaded', initHowItWorksTimeline);
 window.addEventListener('load', initHowItWorksTimeline);
 
-/* ── 12. TESTIMONIALS 3D ROTATION CAROUSEL ────────────────── */
+/* ── 12. TESTIMONIALS CLEAN GRID & SCROLL CONTROLS ────────────────── */
 function initTestimonialsCarousel() {
-  const container = document.querySelector('.testimonials-carousel-container');
+  const container = document.querySelector('.testimonials-scatter-wrapper') || document.querySelector('.testimonials-carousel-container');
   if (!container) return;
 
-  const track = container.querySelector('.testimonials-carousel-track');
   const cards = Array.from(container.querySelectorAll('.testimonial-card'));
   if (!cards.length) return;
 
-  let currentIndex = 0;
-  let autoRotateInterval;
-
-  function updateCarousel() {
-    const isMobile = window.innerWidth < 700;
-    const radius = isMobile ? 90 : 360;
-    const numCards = cards.length;
-
-    cards.forEach((card, index) => {
-      // Calculate angle offset relative to current active index
-      const angle = ((index - currentIndex) * (2 * Math.PI)) / numCards;
-
-      // X: horizontal shift along circle circumference
-      // Z: depth scale (negative pushes it back into screen)
-      const x = Math.sin(angle) * radius;
-      const z = (Math.cos(angle) - 1) * radius;
-
-      // Scale and opacity relative to Z-depth (front cards are larger/fully visible)
-      const cosVal = Math.cos(angle);
-      const scale = 0.75 + 0.25 * (cosVal + 1) / 2;
-      const opacity = 0.4 + 0.6 * (cosVal + 1) / 2;
-
-      // Transform translation and scaling
-      card.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0, ${z}px) scale(${scale})`;
-      card.style.opacity = opacity;
-      
-      // Keep pointer events enabled so hover highlights work on all cards
-      card.style.pointerEvents = 'auto';
-
-      if (index === currentIndex) {
-        card.classList.add('active-card');
-      } else {
-        card.classList.remove('active-card');
-      }
-    });
-  }
-
-  function nextCard() {
-    currentIndex = (currentIndex + 1) % cards.length;
-    updateCarousel();
-  }
-
-  // Auto-rotation every 4 seconds
-  function startAutoRotate() {
-    stopAutoRotate();
-    autoRotateInterval = setInterval(nextCard, 4000);
-  }
-
-  function stopAutoRotate() {
-    if (autoRotateInterval) clearInterval(autoRotateInterval);
-  }
-
-  // Click handler to bring clicked card to front
-  cards.forEach((card, index) => {
-    card.addEventListener('click', () => {
-      currentIndex = index;
-      updateCarousel();
-      startAutoRotate();
-    });
+  // Clear any inline styles so clean CSS takes control
+  cards.forEach(card => {
+    card.style.transform = '';
+    card.style.opacity = '';
+    card.style.pointerEvents = 'auto';
   });
 
-  // Event bindings
-  container.addEventListener('mouseenter', stopAutoRotate);
-  container.addEventListener('mouseleave', startAutoRotate);
-  window.addEventListener('resize', updateCarousel);
+  const prevBtn = document.getElementById('test-prev-btn');
+  const nextBtn = document.getElementById('test-next-btn');
+  const dots = document.querySelectorAll('.test-dot');
 
-  // Initialize
-  updateCarousel();
-  startAutoRotate();
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      const scrollAmount = (cards[0] ? cards[0].offsetWidth : 310) + 16;
+      container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      const scrollAmount = (cards[0] ? cards[0].offsetWidth : 310) + 16;
+      container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    });
+  }
+
+  if (dots.length) {
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        if (cards[idx]) {
+          cards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      });
+    });
+
+    container.addEventListener('scroll', () => {
+      const scrollLeft = container.scrollLeft;
+      const cardWidth = (cards[0] ? cards[0].offsetWidth : 310) + 16;
+      const activeIdx = Math.min(Math.max(0, Math.round(scrollLeft / cardWidth)), cards.length - 1);
+      dots.forEach((d, i) => {
+        d.classList.toggle('active', i === activeIdx);
+      });
+    }, { passive: true });
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initTestimonialsCarousel);
