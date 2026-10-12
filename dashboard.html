@@ -7,6 +7,7 @@
 
 
 <head>
+  <meta charset="UTF-8" />
   <script src="lock.js"></script>
   <script>
     /* Immediately apply saved theme to prevent flash */
@@ -19,18 +20,9 @@
     })();
   </script>
 
-
-
-
-  <meta charset="UTF-8" />
-
-
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-
-
-  <title>My Dashboard  NeonServe</title>
+  <title>My Dashboard — NeonServe</title>
 
 
 
@@ -1008,7 +1000,7 @@
 
 
 
-    <p class="splash-welcome">Welcome, <span class="splash-username" id="splash-name">there</span> ðŸ‘‹</p>
+    <p class="splash-welcome">Welcome, <span class="splash-username" id="splash-name">there</span> 👋</p>
 
 
 
@@ -1377,7 +1369,7 @@
 
 
 
-          <h1 class="panel-title">Welcome back, <span class="gradient-text" id="greeting-name">User</span> ðŸ‘‹</h1>
+          <h1 class="panel-title">Welcome back, <span class="gradient-text" id="greeting-name">User</span> 👋</h1>
 
 
 
@@ -1533,7 +1525,7 @@
 
 
 
-          <span class="stat-card-trend neutral">Next: Tomorrow</span>
+          <span class="stat-card-trend neutral" id="stat-upcoming-trend">Active</span>
 
 
 
@@ -1573,7 +1565,7 @@
 
 
 
-          <span class="stat-card-trend neutral" id="stat-cancelled-trend">â€”</span>
+          <span class="stat-card-trend neutral" id="stat-cancelled-trend">—</span>
 
 
 
@@ -1605,7 +1597,7 @@
 
 
 
-          <button class="link-btn" data-panel="bookings">View all â†’â†’</button>
+          <button class="link-btn" data-panel="bookings">View all &rarr;</button>
 
 
 
@@ -2333,7 +2325,7 @@
 
           <!-- Support Summon Hint Banner -->
           <div id="cust-chat-support-hint" style="background:rgba(255,51,102,0.1); border-bottom:1px solid rgba(255,51,102,0.25); padding:10px 16px; font-size:.8rem; color:#ff99bb; display:flex; align-items:center; gap:8px; flex-shrink:0;">
-            <span style="font-size:1.1rem;">ðŸ›¡ï¸</span>
+            <span style="font-size:1.1rem;">🛡️</span>
             <div>Need help? Type <strong style="color:#ff3366; background:rgba(255,51,102,0.15); padding:2px 6px; border-radius:4px; font-family:monospace;">@support</strong> in your message to summon the Support Team to this chat.</div>
           </div>
 
@@ -2866,11 +2858,7 @@
 
 
       </div>
-
-
-      Book
-
-
+      <span class="mob-nav-label">Book</span>
     </button>
 
 
@@ -3306,7 +3294,7 @@
       </div>
 
       <div style="text-align:left; margin-bottom:24px;">
-        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Enter your service fee offer (â‚¹)</label>
+        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Enter your service fee offer (₹)</label>
         <input type="number" id="bargain-input" style="width:100%; padding:12px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:1.1rem; font-weight:700; box-sizing:border-box; outline:none; text-align:center; font-family:'Space Grotesk',sans-serif;" placeholder="0" />
         <div id="bargain-limit-hint" style="font-size:0.72rem; color:var(--text-muted); margin-top:6px; text-align:left;"></div>
       </div>
@@ -3762,7 +3750,7 @@
 
   <!-- Premium Image Zoom Lightbox Modal -->
   <div id="image-zoom-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,8,16,0.9);backdrop-filter:blur(15px);align-items:center;justify-content:center;cursor:zoom-out;opacity:0;transition:opacity 0.3s ease;">
-    <button style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;">âœ•</button>
+    <button style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;">✕</button>
     <img id="image-zoom-img" src="" style="max-width:90%;max-height:90%;object-fit:contain;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,0.8);transform:scale(0.9);transition:transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);" />
   </div>
 

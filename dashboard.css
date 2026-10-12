@@ -2019,23 +2019,70 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
 /* ── Compact booking card (overview panel) ── */
 .booking-item-compact{
-  display:flex;align-items:center;gap:12px;
-  padding:9px 13px;
-  background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;
-  transition:border-color var(--t),box-shadow var(--t);
-  box-shadow:var(--shadow-card,none);
+  display:flex;flex-direction:column;gap:8px;
+  padding:12px 14px;
+  background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;
+  transition:border-color var(--t),box-shadow var(--t),transform var(--t);
+  box-shadow:var(--shadow-card,0 2px 8px rgba(0,0,0,0.04));
+  cursor:pointer;position:relative;width:100%;box-sizing:border-box;
 }
-.booking-item-compact:hover{border-color:var(--border-acc);}
+.booking-item-compact:hover{border-color:var(--border-acc);box-shadow:0 4px 16px rgba(0,0,0,0.08);}
+.booking-item-header-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;
+}
+.booking-item-lead{
+  display:flex;align-items:center;gap:10px;min-width:0;flex:1;
+}
 .booking-item-icon-sm{
-  width:34px;height:34px;border-radius:9px;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
   background:rgba(0,245,255,.08);
 }
-.booking-item-center{flex:1;min-width:0;}
-.booking-item-service{font-weight:600;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px;}
-.booking-item-id{font-size:.67rem;color:var(--text-muted);font-family:monospace;letter-spacing:.03em;}
-.booking-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;}
-.booking-amount-sm{font-size:.82rem;font-weight:700;color:var(--text-pri);}
+.booking-item-title-box{min-width:0;flex:1;}
+.booking-item-service{
+  font-weight:600;font-size:.88rem;color:var(--text-pri);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.booking-item-badge-wrap{flex-shrink:0;}
+.booking-item-meta-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  font-size:.74rem;color:var(--text-muted);
+}
+.booking-item-id-tag{font-family:'Space Grotesk',monospace;font-weight:500;letter-spacing:.02em;}
+.booking-item-date-tag{color:var(--text-muted);}
+.booking-item-amount{font-size:.84rem;font-weight:700;color:var(--text-pri);}
+.booking-item-status-strip{
+  display:flex;align-items:center;gap:6px;padding:7px 10px;
+  border-radius:8px;font-size:.74rem;font-weight:500;
+  background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.2);
+  color:var(--cyan);width:100%;box-sizing:border-box;
+}
+.booking-item-status-strip.strip-amber{
+  background:rgba(255,179,71,.08);border-color:rgba(255,179,71,.25);color:var(--amber,#d97706);
+}
+.booking-item-status-strip.strip-purple{
+  background:rgba(123,97,255,.08);border-color:rgba(123,97,255,.25);color:var(--purple,#9333ea);
+}
+.booking-item-status-strip.strip-green{
+  background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.25);color:#16a34a;
+}
+
+[data-theme="light"] .booking-item-icon-sm{
+  background:#FFF4EF !important;border:1px solid #F3E0D6 !important;
+}
+[data-theme="light"] .booking-item-status-strip{
+  background:#EFF9FA !important;border-color:rgba(0,180,216,0.3) !important;color:#007791 !important;
+}
+[data-theme="light"] .booking-item-status-strip.strip-amber{
+  background:#FFFBF0 !important;border-color:rgba(217,119,6,0.3) !important;color:#b45309 !important;
+}
+[data-theme="light"] .booking-item-status-strip.strip-purple{
+  background:#F8F5FF !important;border-color:rgba(147,51,234,0.25) !important;color:#7e22ce !important;
+}
+[data-theme="light"] .booking-item-status-strip.strip-green{
+  background:#F0FDF4 !important;border-color:rgba(22,163,74,0.25) !important;color:#15803d !important;
+}
 
 /* ── Messages / Chat layout ── */
 .chat-layout{

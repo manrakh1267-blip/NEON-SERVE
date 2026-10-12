@@ -836,22 +836,46 @@ body {
   .mobile-nav-tab:active { transform: scale(0.88); }
 
   /* ── Center Book button circle ── */
-  .mob-book-circle {
-    width: 54px; height: 54px; border-radius: 50%;
-    background: linear-gradient(135deg, #FF6B35, #FF8C5A);
-    display: flex; align-items: center; justify-content: center;
-    margin-top: -34px;
-    box-shadow: 0 4px 20px rgba(255, 107, 53, 0.55);
-    border: 3px solid rgba(13,17,23,0.97);
-    position: relative;
-    z-index: 2;
+  .mob-book-center {
+    position: relative !important;
+    z-index: 5 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    padding-bottom: 7px !important;
+    height: 100% !important;
   }
 
-  /* Center Book tab — lifted above notch */
-  .mob-book-center {
-    position: relative;
-    z-index: 5;
-    margin-bottom: 4px;
+  .mob-book-circle {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, #FF6B35, #FF8C5A) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 4px 16px rgba(255, 107, 53, 0.45) !important;
+    border: 3px solid rgba(13,17,23,0.97) !important;
+    position: absolute !important;
+    top: -18px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 2 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease !important;
+  }
+
+  .mob-book-center:active .mob-book-circle {
+    transform: translateX(-50%) scale(0.92) !important;
+  }
+
+  .mob-nav-label {
+    font-size: 0.62rem !important;
+    line-height: 1 !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
   }
 
   .mob-nav-badge {
@@ -910,14 +934,85 @@ body {
 
   .qb-icon { width: 38px; height: 38px; }
 
-
+  /* Upcoming compact card mobile adjustments */
+  .booking-item-compact {
+    padding: 12px 14px !important;
+    gap: 8px !important;
+    border-radius: 14px !important;
+  }
+  .booking-item-service {
+    font-size: 0.86rem !important;
+  }
 
   #panel-bookings.active {
     display: block !important;
   }
 
-  /* Bookings table → card view on mobile */
+  /* Filter tabs on mobile — smooth horizontal scrolling track */
+  .filter-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 8px !important;
+    padding: 4px 2px 10px 2px !important;
+    margin-bottom: 14px !important;
+  }
+  .filter-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+  .filter-tab {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    padding: 8px 14px !important;
+    font-size: 0.8rem !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+  }
+  .filter-tab .filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
 
+  [data-theme="light"] .filter-tab {
+    background: #ffffff !important;
+    border: 1px solid rgba(220, 210, 195, 0.75) !important;
+    color: #4a5568 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+  }
+  [data-theme="light"] .filter-tab:hover {
+    border-color: #FF6B35 !important;
+    color: #FF6B35 !important;
+  }
+  [data-theme="light"] .filter-tab.active {
+    background: #FFF4EF !important;
+    border-color: #FF6B35 !important;
+    color: #FF6B35 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.15) !important;
+  }
+  [data-theme="light"] .filter-tab .filter-count {
+    background: rgba(0, 0, 0, 0.06) !important;
+    color: #555555 !important;
+  }
+  [data-theme="light"] .filter-tab.active .filter-count {
+    background: rgba(255, 107, 53, 0.18) !important;
+    color: #FF6B35 !important;
+  }
+
+  /* Bookings table → card view on mobile */
   .table-wrap { border: none !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; overflow-x: hidden !important; width: 100% !important; }
 
   .bookings-table { min-width: 0 !important; width: 100% !important; }
@@ -927,71 +1022,103 @@ body {
   .bookings-table, .bookings-table tbody { display: block !important; }
 
   .bookings-table tr {
-
     display: flex !important; flex-direction: column !important;
-
     background: var(--bg-card, #111827);
-
-    border: 1px solid rgba(255,255,255,0.07);
-
-    border-radius: 14px; margin-bottom: 10px;
-
-    padding: 14px; gap: 8px;
-
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; margin-bottom: 12px;
+    padding: 14px 16px; gap: 7px;
     animation: none;
-
     overflow: hidden;
-
     max-width: 100%;
-
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
   }
 
   .bookings-table td {
-
     display: flex !important;
-
     border: none !important;
-
-    padding: 2px 0 !important;
-
+    padding: 3px 0 !important;
     font-size: 0.82rem !important;
-
-    align-items: center; gap: 8px;
-
+    align-items: center; gap: 10px;
     overflow: hidden;
-
     min-width: 0;
+  }
 
+  /* First cell (Service icon & title) formatted as card header */
+  .bookings-table td:first-child {
+    padding-bottom: 10px !important;
+    margin-bottom: 4px !important;
+    border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+  }
+
+  .service-cell {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+  }
+
+  .service-cell-icon {
+    width: 36px !important; height: 36px !important;
+    border-radius: 10px !important;
+    background: rgba(0,245,255,0.08) !important;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
   }
 
   .bookings-table td::before {
-
     content: attr(data-label);
-
-    font-size: 0.67rem; color: #4a5568;
-
+    font-size: 0.68rem; color: #8a99ad;
     font-weight: 600; text-transform: uppercase;
-
-    letter-spacing: 0.06em; min-width: 80px;
-
+    letter-spacing: 0.05em; min-width: 82px;
     flex-shrink: 0;
-
   }
 
-  /* Hide Amount & Payment by default — revealed when card is tapped */
+  /* Amount & Payment always clearly visible */
   .bookings-table td[data-label="Amount"],
   .bookings-table td[data-label="Payment"] {
-    display: none !important;
-    overflow: hidden;
-    max-height: 0;
-    transition: max-height 0.25s ease, padding 0.2s ease;
+    display: flex !important;
+    overflow: visible;
+    max-height: none;
+    padding: 3px 0 !important;
   }
 
-  .bookings-table tr.mob-expanded td[data-label="Amount"],
-  .bookings-table tr.mob-expanded td[data-label="Payment"] {
-    display: flex !important;
-    max-height: 60px;
-    padding: 2px 0 !important;
+  /* Action row */
+  .bookings-table td[data-label="Action"] {
+    margin-top: 4px;
+    padding-top: 8px !important;
+    border-top: 1px dashed rgba(255,255,255,0.07) !important;
+    justify-content: flex-end;
+  }
+  .bookings-table td[data-label="Action"]::before {
+    display: none !important;
+  }
+  .action-view-hint {
+    font-size: 0.78rem; font-weight: 600; color: var(--cyan);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+
+  /* Light mode mobile bookings card enhancements */
+  [data-theme="light"] .bookings-table tr {
+    background: #ffffff !important;
+    border: 1px solid rgba(225, 215, 200, 0.75) !important;
+    box-shadow: 0 2px 10px rgba(180, 160, 140, 0.08) !important;
+  }
+  [data-theme="light"] .bookings-table tr:hover {
+    border-color: #FF6B35 !important;
+    box-shadow: 0 4px 16px rgba(255, 107, 53, 0.12) !important;
+  }
+  [data-theme="light"] .bookings-table td:first-child {
+    border-bottom: 1px solid rgba(230, 220, 205, 0.7) !important;
+  }
+  [data-theme="light"] .service-cell-icon {
+    background: #FFF4EF !important;
+    border: 1px solid #F3E0D6 !important;
+  }
+  [data-theme="light"] .bookings-table td::before {
+    color: #7A7265 !important;
+  }
+  [data-theme="light"] .bookings-table td[data-label="Action"] {
+    border-top-color: rgba(230, 220, 205, 0.7) !important;
+  }
+  [data-theme="light"] .action-view-hint {
+    color: #FF6B35 !important;
   }
 
 
