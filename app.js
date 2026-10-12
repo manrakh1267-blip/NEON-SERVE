@@ -255,28 +255,29 @@ window.addEventListener('load', () => {
 /* ── 3. NAVBAR SCROLL BEHAVIOUR ──────────────────────────── */
 
 const navbar = document.getElementById('navbar');
-
 const SCROLL_THRESHOLD = 60;
 
-
-
 const updateNavbar = () => {
-
-  if (window.scrollY > SCROLL_THRESHOLD) {
-
-    navbar.classList.add('scrolled');
-
-  } else {
-
-    navbar.classList.remove('scrolled');
-
+  if (!navbar) return;
+  const isScrolled = window.scrollY > SCROLL_THRESHOLD;
+  if (navbar.classList.contains('scrolled') !== isScrolled) {
+    navbar.classList.toggle('scrolled', isScrolled);
   }
-
 };
 
-window.addEventListener('scroll', updateNavbar, { passive: true });
+let navTicking = false;
+window.addEventListener('scroll', () => {
+  if (!navTicking) {
+    requestAnimationFrame(() => {
+      updateNavbar();
+      navTicking = false;
+    });
+    navTicking = true;
+  }
+}, { passive: true });
 
 updateNavbar();
+
 
 
 
@@ -730,32 +731,33 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 /* ── 14. ACTIVE NAV LINK ON SCROLL ───────────────────────── */
 
 const sections = document.querySelectorAll('section[id]');
-
 const navAnchors = document.querySelectorAll('.nav-link');
-
-
+let navLinkTicking = false;
 
 const activateNavLink = () => {
+  // Mobile uses app-style navigation / drawers, skip expensive desktop link checks
+  if (window.innerWidth <= 900 || !sections.length || !navAnchors.length) return;
 
-  const scrollPos = window.scrollY + parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'), 10) + 40;
+  const scrollPos = window.scrollY + 100;
 
   sections.forEach(section => {
-
     if (scrollPos >= section.offsetTop && scrollPos < section.offsetTop + section.offsetHeight) {
-
       navAnchors.forEach(a => {
-
         a.classList.toggle('active', a.getAttribute('href') === `#${section.id}`);
-
       });
-
     }
-
   });
-
 };
 
-window.addEventListener('scroll', activateNavLink, { passive: true });
+window.addEventListener('scroll', () => {
+  if (!navLinkTicking) {
+    requestAnimationFrame(() => {
+      activateNavLink();
+      navLinkTicking = false;
+    });
+    navLinkTicking = true;
+  }
+}, { passive: true });
 
 
 
@@ -888,7 +890,17 @@ function initHowItWorksTimeline() {
   // Initial draw and events
   setTimeout(drawPath, 100);
   window.addEventListener('resize', drawPath);
-  window.addEventListener('scroll', updateScroll, { passive: true });
+
+  let timelineTicking = false;
+  window.addEventListener('scroll', () => {
+    if (!timelineTicking) {
+      requestAnimationFrame(() => {
+        updateScroll();
+        timelineTicking = false;
+      });
+      timelineTicking = true;
+    }
+  }, { passive: true });
 }
 
 document.addEventListener('DOMContentLoaded', initHowItWorksTimeline);
@@ -980,44 +992,4 @@ window.addEventListener('load', initTestimonialsCarousel);
 
 
 
-/* ── 18. SERVICES CAROUSEL — VERTICAL SCROLL PASS-THROUGH ── */
-(function initServicesScrollFix() {
-  const grid = document.getElementById('services-grid');
-  if (!grid) return;
 
-  let startX = 0;
-  let startY = 0;
-  let isDecided = false;
-  let isHorizontal = false;
-
-  grid.addEventListener('touchstart', function(e) {
-    const t = e.touches[0];
-    startX = t.clientX;
-    startY = t.clientY;
-    isDecided = false;
-    isHorizontal = false;
-  }, { passive: true });
-
-  grid.addEventListener('touchmove', function(e) {
-    if (!isDecided) {
-      const dx = Math.abs(e.touches[0].clientX - startX);
-      const dy = Math.abs(e.touches[0].clientY - startY);
-
-      // Need at least 5px movement to decide direction
-      if (dx < 5 && dy < 5) return;
-
-      isDecided = true;
-      isHorizontal = dx > dy;
-    }
-
-    if (!isHorizontal) {
-      // Vertical swipe — stop the carousel from consuming it
-      // Manually scroll the page instead
-      const dy = startY - e.touches[0].clientY;
-      window.scrollBy({ top: dy, behavior: 'instant' });
-      startY = e.touches[0].clientY;
-      startX = e.touches[0].clientX;
-    }
-  }, { passive: true });
-
-})();

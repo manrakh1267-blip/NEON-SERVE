@@ -451,7 +451,10 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; font-size: 16px; width: 100%; overflow-x: hidden; }
+html { font-size: 16px; width: 100%; overflow-x: hidden; }
+@media (min-width: 769px) {
+  html { scroll-behavior: smooth; }
+}
 
 body {
 
