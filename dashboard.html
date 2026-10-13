@@ -2,7 +2,7 @@
 
 
 
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 
 
 
@@ -12,11 +12,11 @@
   <script>
     /* Immediately apply saved theme to prevent flash */
     (function(){
-      var t = localStorage.getItem('ns-theme') || 'dark';
+      var t = localStorage.getItem('ns-theme') || 'light';
       document.documentElement.setAttribute('data-theme', t);
       /* Update theme-color meta so Android system nav bar matches */
       var tc = document.querySelector('meta[name="theme-color"]');
-      if (tc) tc.setAttribute('content', t === 'light' ? '#ffffff' : '#050810');
+      if (tc) tc.setAttribute('content', t === 'light' ? '#FFF8F3' : '#050810');
     })();
   </script>
 
@@ -33,7 +33,7 @@
 
 
 
-  <meta name="theme-color" content="#050810" />
+  <meta name="theme-color" content="#FFF8F3" />
 
 
   <meta name="mobile-web-app-capable" content="yes" />
@@ -74,189 +74,49 @@
 
 
     /* -- Welcome splash -- */
-
-
-
     #ns-splash {
-
-
-
       position: fixed; inset: 0; z-index: 99999;
-
-
-
-      background: #050810;
-
-
-
+      background: var(--bg-base, #FFF8F3);
       display: flex; flex-direction: column;
-
-
-
       align-items: center; justify-content: center;
-
-
-
       gap: 16px;
-
-
-
       transition: opacity 0.5s ease, visibility 0.5s ease;
-
-
-
     }
-
-
-
     #ns-splash.fade-out { opacity: 0; visibility: hidden; }
 
-
-
     .splash-logo {
-
-
-
       display: flex; align-items: center; gap: 12px;
-
-
-
       font-family: 'Space Grotesk', sans-serif;
-
-
-
       font-size: 1.6rem; font-weight: 700;
-
-
-
-      background: linear-gradient(135deg,#00f5ff,#00ff88);
-
-
-
-      -webkit-background-clip: text; background-clip: text;
-
-
-
-      -webkit-text-fill-color: transparent;
-
-
-
+      color: var(--text-pri, #1A1A1A);
       animation: splashPop .5s cubic-bezier(.34,1.4,.64,1) both;
-
-
-
     }
-
-
-
     .splash-welcome {
-
-
-
       font-family: 'Space Grotesk', sans-serif;
-
-
-
-      font-size: 1.1rem; color: #8b97a9;
-
-
-
+      font-size: 1.1rem; color: var(--text-sec, #6B6B6B);
       animation: splashPop .5s .12s cubic-bezier(.34,1.4,.64,1) both;
-
-
-
     }
-
-
-
     .splash-username {
-
-
-
-      background: linear-gradient(135deg,#00f5ff,#00ff88);
-
-
-
+      background: linear-gradient(135deg, #FF6B35, #FF8C5A);
       -webkit-background-clip: text; background-clip: text;
-
-
-
       -webkit-text-fill-color: transparent;
-
-
-
       font-weight: 700;
-
-
-
     }
-
-
-
     .splash-bar-wrap {
-
-
-
       width: 160px; height: 2px;
-
-
-
-      background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden;
-
-
-
+      background: rgba(0,0,0,.08); border-radius: 99px; overflow: hidden;
       animation: splashPop .5s .2s ease both;
-
-
-
     }
-
-
-
     .splash-bar {
-
-
-
       height: 100%; width: 0;
-
-
-
-      background: linear-gradient(90deg,#00f5ff,#00ff88);
-
-
-
+      background: linear-gradient(90deg, #FF6B35, #FF8C5A);
       border-radius: 99px;
-
-
-
       animation: barRun .9s .25s cubic-bezier(.4,0,.2,1) forwards;
-
-
-
-      box-shadow: 0 0 12px rgba(0,245,255,.5);
-
-
-
     }
-
-
-
     @keyframes splashPop {
-
-
-
       from { opacity:0; transform:translateY(14px); }
-
-
-
       to   { opacity:1; transform:translateY(0); }
-
-
-
     }
-
-
-
     @keyframes barRun { to { width:100%; } }
 
 
@@ -266,546 +126,111 @@
 
 
     /* -- Feedback Modal -- */
-
-
-
     #feedback-backdrop {
-
-
-
       backdrop-filter: blur(8px);
-
-
-
       animation: fbBackdropFade 0.4s ease forwards;
-
-
-
     }
-
-
-
     @keyframes fbBackdropFade {
-
-
-
-      from { opacity: 0; backdrop-filter: blur(0px); }
-
-
-
-      to { opacity: 1; backdrop-filter: blur(8px); }
-
-
-
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
-
-
-
     #feedback-backdrop .bd-modal {
-
-
-
-      background: linear-gradient(180deg, #0f1523 0%, #06090e 100%);
-
-
-
-      border: 1px solid rgba(0, 245, 255, 0.2);
-
-
-
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05) inset, 0 0 40px rgba(0, 245, 255, 0.1);
-
-
-
+      background: #ffffff;
+      border: 1px solid #F0E4DA;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.15), 0 4px 16px rgba(255,107,53,0.08);
       position: relative;
-
-
-
-      animation: modalPopUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-
-
-
+      animation: modalPopUp 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
       overflow: hidden;
-
-
-
     }
-
-
-
     @keyframes modalPopUp {
-
-
-
-      from { opacity: 0; transform: scale(0.8) translateY(30px); }
-
-
-
+      from { opacity: 0; transform: scale(0.92) translateY(20px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
-
-
-
     }
-
-
-
     #feedback-backdrop .bd-modal::before {
-
-
-
       content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-
-
-
-      background: linear-gradient(90deg, #ff007f, #00f5ff, #00ff88, #ff007f);
-
-
-
-      background-size: 300% 100%;
-
-
-
+      background: linear-gradient(90deg, #FF6B35, #FF8C5A, #FF6B35);
+      background-size: 200% 100%;
       animation: gradientShift 3s linear infinite;
-
-
-
-      opacity: 0.9;
-
-
-
     }
-
-
-
     @keyframes gradientShift {
-
-
-
       0% { background-position: 0% 50%; }
-
-
-
-      100% { background-position: 100% 50%; }
-
-
-
+      100% { background-position: 200% 50%; }
     }
-
-
-
     #fb-booking-info {
-
-
-
-      background: linear-gradient(135deg, rgba(0,245,255,0.08), rgba(0,255,136,0.03));
-
-
-
-      border: 1px solid rgba(0,245,255,0.2);
-
-
-
+      background: #FFF5EF;
+      border: 1px solid rgba(255,107,53,0.18);
       border-radius: 14px !important;
-
-
-
-      box-shadow: inset 0 0 20px rgba(0,245,255,0.05);
-
-
-
-      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-
-
-
-      position: relative;
-
-
-
-      overflow: hidden;
-
-
-
-    }
-
-
-
-    #fb-booking-info::after {
-
-
-
-      content: ''; position: absolute; inset: 0;
-
-
-
-      background: radial-gradient(circle at top right, rgba(0,245,255,0.15) 0%, transparent 60%);
-
-
-
-      pointer-events: none;
-
-
-
-    }
-
-
-
-    #fb-booking-info:hover {
-
-
-
-      border-color: rgba(0,245,255,0.5);
-
-
-
-      box-shadow: inset 0 0 30px rgba(0,245,255,0.1), 0 8px 24px rgba(0,245,255,0.08);
-
-
-
-      transform: translateY(-2px);
-
-
-
-    }
-
-
-
-    .fb-star {
-
-
-
-      background: none; border: none; font-size: 2rem; cursor: pointer;
-
-
-
-      color: rgba(128,128,128,0.3); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-
-
-      padding: 0; line-height: 1; 
-
-
-
-      position: relative;
-
-
-
-    }
-
-
-
-    .fb-star:hover { 
-
-
-
-      color: #FFD700; transform: scale(1.2) translateY(-3px); 
-
-
-
-       
-
-
-
-    }
-
-
-
-    .fb-star.active { 
-
-
-
-      color: #FFD700; transform: scale(1.2) translateY(-2px); 
-
-
-
-       
-
-
-
-      animation: starBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-
-
-    }
-
-
-
-    @keyframes starBounce {
-
-
-
-      0% { transform: scale(1) translateY(0); }
-
-
-
-      50% { transform: scale(1.3) translateY(-5px); }
-
-
-
-      100% { transform: scale(1.2) translateY(-2px); }
-
-
-
-    }
-
-
-
-    .fb-choice-btn {
-
-
-
-      background: var(--bg-surface, rgba(200,200,200,0.08)); border: 1.5px solid var(--border, rgba(0,0,0,0.12));
-
-
-
-      color: var(--text-pri, #f0f6ff); border-radius: 12px; padding: 10px 12px;
-      font-size: 0.85rem; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
-
-
-
-      font-family: inherit; font-weight: 500;
-
-
-
-      flex: 1; text-align: center;
-
-
-
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-
-
-
-    }
-
-
-
-    .fb-choice-btn::before {
-
-
-
-      content: ''; position: absolute; top: 50%; left: 50%; width: 120%; height: 120%;
-
-
-
-      background: radial-gradient(circle, rgba(0,245,255,0.15) 0%, transparent 60%);
-
-
-
-      transform: translate(-50%, -50%) scale(0); transition: transform 0.4s ease-out;
-
-
-
-      border-radius: 50%; pointer-events: none;
-
-
-
-    }
-
-
-
-    .fb-choice-btn:hover { 
-
-
-
-      background: rgba(0,245,255,0.05); border-color: rgba(0,245,255,0.4); 
-
-
-
-      transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,245,255,0.15);
-
-
-
-      color: #fff;
-
-
-
-    }
-
-
-
-    .fb-choice-btn:hover::before { transform: translate(-50%, -50%) scale(1); }
-
-
-
-    .fb-choice-btn.selected { 
-
-
-
-      background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(0,255,136,0.15));
-
-
-
-      border-color: #00c8ff; color: var(--text-pri, #f0f6ff); 
-
-
-
-      font-weight: 700; box-shadow: 0 0 25px rgba(0,245,255,0.3);
-
-
-
-      transform: translateY(-4px) scale(1.02);
-
-
-
-    }
-
-
-
-    .fb-choice-btn:active { transform: translateY(1px); }
-
-
-
-    #fb-submit-btn {
-
-
-
-      background: linear-gradient(135deg, #00f5ff, #00ff88);
-
-
-
-      color: #050810; font-weight: 800; border-radius: 14px;
-
-
-
-      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-
-
-      box-shadow: 0 8px 25px rgba(0,245,255,0.3);
-
-
-
-      position: relative; overflow: hidden; z-index: 1; letter-spacing: 0.05em;
-
-
-
-      text-transform: uppercase; font-size: 1.05rem; padding: 16px;
-
-
-
-      margin-top: 12px; border: none; cursor: pointer;
-
-
-
-    }
-
-
-
-    #fb-submit-btn::before {
-
-
-
-      content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
-
-
-
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
-
-
-
-      transform: skewX(-20deg); transition: all 0.6s ease; z-index: -1;
-
-
-
-    }
-
-
-
-    #fb-submit-btn:hover {
-
-
-
-      transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 35px rgba(0,245,255,0.5);
-
-
-
-      background: linear-gradient(135deg, #00ff88, #00f5ff);
-
-
-
-    }
-
-
-
-    #fb-submit-btn:hover::before { left: 150%; }
-
-
-
-    #fb-submit-btn:active { transform: translateY(0) scale(0.98); box-shadow: 0 4px 15px rgba(0,245,255,0.4); }
-
-
-
-    #feedback-form textarea {
-
-
-
       transition: all 0.3s ease;
-
-
-
+      position: relative;
     }
-
-
-
+    .fb-star {
+      background: none; border: none; font-size: 2rem; cursor: pointer;
+      color: #D1C5BB; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      padding: 0; line-height: 1;
+      position: relative;
+    }
+    .fb-star:hover { color: #FFD700; transform: scale(1.2) translateY(-3px); }
+    .fb-star.active { color: #FFD700; transform: scale(1.2) translateY(-2px); animation: starBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes starBounce {
+      0% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.3) translateY(-5px); }
+      100% { transform: scale(1.2) translateY(-2px); }
+    }
+    .fb-choice-btn {
+      background: #FFF5EF; border: 1.5px solid #F0E4DA;
+      color: #1A1A1A; border-radius: 10px; padding: 10px 12px;
+      font-size: 0.85rem; cursor: pointer; transition: all 0.25s ease;
+      font-family: inherit; font-weight: 500;
+      flex: 1; text-align: center;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .fb-choice-btn:hover {
+      background: rgba(255,107,53,0.08); border-color: rgba(255,107,53,0.35);
+      transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,107,53,0.1);
+      color: #FF6B35;
+    }
+    .fb-choice-btn.selected {
+      background: rgba(255,107,53,0.12);
+      border-color: #FF6B35; color: #E85520;
+      font-weight: 700; box-shadow: 0 2px 10px rgba(255,107,53,0.18);
+      transform: translateY(-2px);
+    }
+    .fb-choice-btn:active { transform: translateY(0); }
+    #fb-submit-btn {
+      background: #FF6B35; color: #ffffff; font-weight: 700; border-radius: 12px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+      font-size: 0.95rem; padding: 14px;
+      margin-top: 8px; border: none; cursor: pointer; width: 100%;
+    }
+    #fb-submit-btn:hover {
+      background: #E85520; transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255,107,53,0.4);
+    }
+    #fb-submit-btn:active { transform: translateY(0); }
+    #feedback-form textarea {
+      transition: all 0.25s ease;
+      background: #FFF8F3; border: 1.5px solid #F0E4DA;
+      color: #1A1A1A; border-radius: 10px; padding: 10px 14px;
+      font-size: .85rem; font-family: inherit; outline: none; resize: vertical;
+      box-sizing: border-box; width: 100%;
+    }
     #feedback-form textarea:focus {
-
-
-
-      border-color: #00f5ff !important; box-shadow: 0 0 0 4px rgba(0,245,255,0.2) !important;
-
-
-
-      background: rgba(0,245,255,0.05) !important; transform: translateY(-2px);
-
-
-
+      border-color: #FF6B35 !important;
+      box-shadow: 0 0 0 3px rgba(255,107,53,0.12) !important;
+      background: #fff !important;
     }
-
-
-
     .fb-blocked-msg {
-
-
-
       display: flex; align-items: center; gap: 10px;
-
-
-
       padding: 10px 14px; background: rgba(255,179,71,.08);
-
-
-
       border: 1px solid rgba(255,179,71,.25); border-radius: 10px;
-
-
-
       font-size: .8rem; color: var(--amber); cursor: pointer;
-
-
-
-      animation: slideInLeft 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-
-
-
+      animation: slideInLeft 0.5s ease;
     }
-
-
-
     .fb-blocked-msg:hover { background: rgba(255,179,71,.14); transform: translateX(4px); }
-
-
-
     @keyframes slideInLeft {
-
-
-
       from { opacity: 0; transform: translateX(-20px); }
-
-
-
       to { opacity: 1; transform: translateX(0); }
-
-
-
     }
 
 
@@ -885,7 +310,7 @@
         padding: 24px 20px !important;
         box-sizing: border-box !important;
         overflow-y: auto !important;
-        background: #050810 !important;
+        background: var(--bg-base, #FFF8F3) !important;
         border: none !important;
         display: flex !important;
         flex-direction: column !important;
@@ -939,10 +364,7 @@
 
 
   <!-- Prevent flash of wrong theme -->
-
-
-
-  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('ns-theme') || 'dark');</script>
+  <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('ns-theme') || 'light');</script>
 
 
 
@@ -965,49 +387,12 @@
 
 
   <div id="ns-splash">
-
-
-
     <div class="splash-logo">
-
-
-
-      <svg viewBox="0 0 44 44" fill="none" width="38" height="38">
-
-
-
-        <polygon points="22,2 42,13 42,31 22,42 2,31 2,13" fill="none" stroke="url(#splGrad)" stroke-width="1.8"/>
-
-
-
-        <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-size="13" font-weight="700" fill="url(#splGrad)" font-family="Space Grotesk">NS</text>
-
-
-
-        <defs><linearGradient id="splGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#00f5ff"/><stop offset="1" stop-color="#00ff88"/></linearGradient></defs>
-
-
-
-      </svg>
-
-
-
+      <img src="assets/ns-logo.png" alt="NeonServe" style="width:38px;height:38px;object-fit:contain;">
       NeonServe
-
-
-
     </div>
-
-
-
     <p class="splash-welcome">Welcome, <span class="splash-username" id="splash-name">there</span> 👋</p>
-
-
-
     <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
-
-
-
   </div>
 
 
@@ -2297,31 +1682,31 @@
 
       <!-- Contact / booking list only (chat opens as fullscreen overlay) -->
         <div class="chat-contacts-full glass-card" style="flex:1;display:flex;flex-direction:column;min-height:0;">
-          <div style="padding:12px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;">
+          <div style="padding:12px;border-bottom:1px solid var(--border);flex-shrink:0;">
             <input type="text" id="cust-chat-search" placeholder="Search by name or ID"
-              style="width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:8px 12px;font-size:.82rem;outline:none;box-sizing:border-box;"/>
+              style="width:100%;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-pri);border-radius:8px;padding:8px 12px;font-size:.82rem;outline:none;box-sizing:border-box;"/>
           </div>
           <div id="cust-contact-list" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
         </div>
 
         <!-- Full-screen chat overlay (hidden by default, slides in on mobile) -->
-        <div id="cust-chat-overlay" style="display:none;position:fixed;inset:0;z-index:600;background:var(--bg-base,#050810);flex-direction:column;">
+        <div id="cust-chat-overlay" style="display:none;position:fixed;inset:0;z-index:600;background:var(--bg-base,#FFF8F3);flex-direction:column;">
           <!-- Chat header with back button -->
-          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(13,17,23,0.98);backdrop-filter:blur(20px);">
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg-surface);backdrop-filter:blur(20px);">
             <button id="cust-chat-back" title="Back to messages"
-              style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:.82rem;flex-shrink:0;">
+              style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-sec);border-radius:10px;padding:8px 10px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:.82rem;flex-shrink:0;">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
               Back
             </button>
-            <div id="cust-chat-avatar" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#00f5ff,#00ff88);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0a0f;flex-shrink:0;">S</div>
+            <div id="cust-chat-avatar" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FF6B35,#FF8C5A);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0;">S</div>
             <div style="flex:1;min-width:0;">
               <div id="cust-chat-name" style="font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Select a booking</div>
-              <div id="cust-chat-status" style="font-size:.7rem;color:#8b97a9;"></div>
+              <div id="cust-chat-status" style="font-size:.7rem;color:var(--text-muted);"></div>
             </div>
           </div>
 
           <!-- Estimate banner -->
-          <div id="cust-chat-estimate" style="display:none;border-bottom:1px solid rgba(255,255,255,.07);padding:12px 16px;flex-shrink:0;"></div>
+          <div id="cust-chat-estimate" style="display:none;border-bottom:1px solid var(--border);padding:12px 16px;flex-shrink:0;background:var(--bg-surface);"></div>
 
           <!-- Support Summon Hint Banner -->
           <div id="cust-chat-support-hint" style="background:rgba(255,51,102,0.1); border-bottom:1px solid rgba(255,51,102,0.25); padding:10px 16px; font-size:.8rem; color:#ff99bb; display:flex; align-items:center; gap:8px; flex-shrink:0;">
@@ -2330,24 +1715,24 @@
           </div>
 
           <!-- Messages -->
-          <div id="cust-chat-messages" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;">
-            <div id="cust-chat-empty" style="margin:auto;text-align:center;color:#8b97a9;font-size:.82rem;">Select a booking to chat with your serviceman</div>
+          <div id="cust-chat-messages" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg-base);">
+            <div id="cust-chat-empty" style="margin:auto;text-align:center;color:var(--text-muted);font-size:.82rem;">Select a booking to chat with your serviceman</div>
           </div>
 
           <!-- Photo preview -->
           <div id="cust-photo-preview" style="display:flex;gap:6px;padding:0 12px;flex-wrap:wrap;"></div>
 
           <!-- Input row -->
-          <div id="cust-chat-input-row" style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));">
+          <div id="cust-chat-input-row" style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--border);flex-shrink:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));">
             <button id="cust-photo-btn" title="Attach photos (max 3, 5 MB each)"
-              style="background:rgba(0,245,255,.12);border:1px solid rgba(0,245,255,.2);color:#00f5ff;border-radius:10px;padding:8px 9px;cursor:pointer;flex-shrink:0;">
+              style="background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.2);color:#FF6B35;border-radius:10px;padding:8px 9px;cursor:pointer;flex-shrink:0;">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/></svg>
             </button>
             <input type="file" id="cust-file-input" accept="image/*" multiple style="display:none"/>
             <input type="text" id="cust-chat-input" placeholder="Select a chat first" disabled
-              style="flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:9px 12px;font-size:.85rem;outline:none;"/>
+              style="flex:1;min-width:0;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-pri);border-radius:10px;padding:9px 12px;font-size:.85rem;outline:none;"/>
             <button id="cust-send-btn" disabled
-              style="background:linear-gradient(135deg,#00f5ff,#00ff88);border:none;border-radius:10px;padding:9px 13px;cursor:pointer;color:#0a0a0f;font-weight:700;flex-shrink:0;">
+              style="background:linear-gradient(135deg,#FF6B35,#FF8C5A);border:none;border-radius:10px;padding:9px 13px;cursor:pointer;color:#fff;font-weight:700;flex-shrink:0;">
               <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
             </button>
           </div>
@@ -3194,7 +2579,7 @@
         <button class="btn btn-ghost" id="confirm-dialog-btn-cancel" style="flex:1; padding:10px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
           Nahi
         </button>
-        <button class="btn btn-primary" id="confirm-dialog-btn-ok" style="flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #00f5ff, #00ff88); color:#050810; border:none; box-shadow: 0 4px 15px rgba(0,245,255,0.2);">
+        <button class="btn btn-primary" id="confirm-dialog-btn-ok" style="flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer;">
           Haan, Sure
         </button>
       </div>
@@ -3251,19 +2636,19 @@
       
       <div style="text-align:left; margin-bottom:20px;">
         <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Maujuda Pincode (Locked)</label>
-        <div id="edit-address-pincode-locked" style="padding:10px 14px; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); font-size:0.9rem; color:var(--text-secondary); font-weight:600; font-family:'Space Grotesk',sans-serif;"></div>
+        <div id="edit-address-pincode-locked" style="padding:10px 14px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border); font-size:0.9rem; color:var(--text-sec); font-weight:600; font-family:'Space Grotesk',sans-serif;"></div>
       </div>
 
       <div style="text-align:left; margin-bottom:24px;">
         <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Naya Address Details</label>
-        <textarea id="edit-address-textarea" style="width:100%; min-height:80px; padding:12px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:0.9rem; resize:vertical; box-sizing:border-box; outline:none; font-family:inherit; transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--cyan)'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'"></textarea>
+        <textarea id="edit-address-textarea" style="width:100%; min-height:80px; padding:12px; border-radius:10px; background:var(--bg-surface); border:1.5px solid var(--border); color:var(--text-pri); font-size:0.9rem; resize:vertical; box-sizing:border-box; outline:none; font-family:inherit; transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--cyan)'" onblur="this.style.borderColor='var(--border)'"></textarea>
       </div>
 
       <div style="display:flex; gap:12px;">
         <button class="btn btn-ghost" id="edit-address-btn-cancel" style="flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
           Cancel
         </button>
-        <button class="btn btn-primary" id="edit-address-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #00f5ff, #00ff88); color:#050810; border:none; box-shadow: 0 4px 15px rgba(0,245,255,0.2);">
+        <button class="btn btn-primary" id="edit-address-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer;">
           Address Save Karein
         </button>
       </div>
@@ -3278,7 +2663,7 @@
         You are bargaining on the service fee only. Travel and material charges are fixed.
       </p>
       
-      <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:14px 16px; margin-bottom:20px; text-align:left;">
+      <div style="background:var(--bg-surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:20px; text-align:left;">
         <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:6px;">
           <span style="color:var(--text-muted)">🚗 Travel Charge (Fixed)</span>
           <span style="font-weight:600; color:var(--text-primary)" id="bargain-travel-val">₹0</span>
@@ -3287,7 +2672,7 @@
           <span style="color:var(--text-muted)">🛠️ Material Charge (Fixed)</span>
           <span style="font-weight:600; color:var(--text-primary)" id="bargain-material-val">₹0</span>
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:0.82rem; border-top:1px solid rgba(255,255,255,0.08); padding-top:6px; margin-top:6px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; border-top:1px solid var(--border); padding-top:6px; margin-top:6px;">
           <span style="color:var(--text-muted)" id="bargain-ref-label">Original Service Fee</span>
           <span style="font-weight:600; color:var(--amber)" id="bargain-ref-val">₹0</span>
         </div>
@@ -3295,7 +2680,7 @@
 
       <div style="text-align:left; margin-bottom:24px;">
         <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Enter your service fee offer (₹)</label>
-        <input type="number" id="bargain-input" style="width:100%; padding:12px; border-radius:10px; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:1.1rem; font-weight:700; box-sizing:border-box; outline:none; text-align:center; font-family:'Space Grotesk',sans-serif;" placeholder="0" />
+        <input type="number" id="bargain-input" style="width:100%; padding:12px; border-radius:10px; background:var(--bg-surface); border:1.5px solid var(--border); color:var(--text-pri); font-size:1.1rem; font-weight:700; box-sizing:border-box; outline:none; text-align:center; font-family:'Space Grotesk',sans-serif;" placeholder="0" />
         <div id="bargain-limit-hint" style="font-size:0.72rem; color:var(--text-muted); margin-top:6px; text-align:left;"></div>
       </div>
 
@@ -3303,7 +2688,7 @@
         <button class="btn btn-ghost" id="bargain-btn-cancel" style="flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
           Cancel
         </button>
-        <button class="btn btn-primary" id="bargain-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #ffb347, #ffcc33); color:#050810; border:none; box-shadow: 0 4px 15px rgba(255,179,71,0.2);">
+        <button class="btn" id="bargain-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; background:linear-gradient(135deg, #f59e0b, #fbbf24); color:#fff; border:none; box-shadow: 0 4px 15px rgba(245,158,11,0.25);">
           Submit Offer
         </button>
       </div>
@@ -3328,7 +2713,7 @@
 
 
 
-          <div class="bd-service-icon" style="background:linear-gradient(135deg,rgba(0,255,136,.15),rgba(0,245,255,.15));border-color:rgba(0,255,136,.3)">&#11088;</div>
+          <div class="bd-service-icon" style="background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.25)">&#11088;</div>
 
 
 
@@ -3364,7 +2749,7 @@
 
 
 
-      <div id="fb-booking-info" style="background:rgba(0,245,255,.06);border:1px solid rgba(0,245,255,.15);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;">
+      <div id="fb-booking-info" style="background:rgba(255,107,53,0.06);border:1px solid rgba(255,107,53,0.15);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;">
 
 
 
@@ -3749,9 +3134,9 @@
 
 
   <!-- Premium Image Zoom Lightbox Modal -->
-  <div id="image-zoom-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,8,16,0.9);backdrop-filter:blur(15px);align-items:center;justify-content:center;cursor:zoom-out;opacity:0;transition:opacity 0.3s ease;">
-    <button style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;">✕</button>
-    <img id="image-zoom-img" src="" style="max-width:90%;max-height:90%;object-fit:contain;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,0.8);transform:scale(0.9);transition:transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);" />
+  <div id="image-zoom-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.85);backdrop-filter:blur(15px);align-items:center;justify-content:center;cursor:zoom-out;opacity:0;transition:opacity 0.3s ease;">
+    <button style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;">✕</button>
+    <img id="image-zoom-img" src="" style="max-width:90%;max-height:90%;object-fit:contain;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,0.6);transform:scale(0.9);transition:transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);" />
   </div>
 
 

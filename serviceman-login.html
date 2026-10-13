@@ -31,11 +31,12 @@
       --text-secondary: #6B6B6B;
       --text-muted:     #9CA3AF;
       --grad-primary:   linear-gradient(135deg, #FF6B35, #FF8C5A);
+      --shadow-card:    0 1px 6px rgba(255,107,53,0.07);
       --glow-btn:       0 8px 28px rgba(255,107,53,0.45);
       --t-base:         260ms cubic-bezier(0.4,0,0.2,1);
     }
 
-    html { height: 100%; }
+    html { height: 100%; scroll-behavior: smooth; }
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background: var(--bg-main);
@@ -44,15 +45,14 @@
       display: flex; flex-direction: column;
       overflow-x: hidden;
     }
-    a { color: inherit; text-decoration: none; }
-
     body::before {
       content: '';
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
-        radial-gradient(ellipse at 80% 10%, rgba(255,107,53,0.07) 0%, transparent 55%),
-        radial-gradient(ellipse at 20% 85%, rgba(255,140,90,0.06) 0%, transparent 55%);
+        radial-gradient(ellipse at 15% 10%, rgba(255,107,53,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 85%, rgba(255,140,90,0.06) 0%, transparent 55%);
     }
+    a { color: inherit; text-decoration: none; }
 
     /* Navbar */
     .navbar {
@@ -90,12 +90,8 @@
       width: 100%; max-width: 880px;
       display: grid; grid-template-columns: 1fr 1fr;
       background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      box-shadow:
-        0 4px 6px rgba(0,0,0,0.04),
-        0 20px 60px rgba(255,107,53,0.1),
-        0 1px 0 rgba(255,107,53,0.08);
+      border: 1px solid var(--border); border-radius: 24px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 20px 60px rgba(255,107,53,0.1);
       overflow: hidden;
       animation: wrapperIn 0.55s cubic-bezier(0.34,1.1,0.64,1) forwards;
     }
@@ -113,27 +109,20 @@
       position: relative; overflow: hidden;
     }
     .brand-panel::after {
-      content: '';
-      position: absolute; width: 280px; height: 280px;
+      content: ''; position: absolute; width: 280px; height: 280px;
       border-radius: 50%; right: -100px; bottom: -80px;
-      background: radial-gradient(circle, rgba(255,107,53,0.1) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(255,107,53,0.12) 0%, transparent 70%);
       pointer-events: none;
     }
     .brand-top { position: relative; z-index: 1; }
-
     .brand-badge {
       display: inline-flex; align-items: center; gap: 7px;
       padding: 5px 14px; border-radius: 99px;
-      background: rgba(255,107,53,0.1);
-      border: 1px solid rgba(255,107,53,0.25);
+      background: rgba(255,107,53,0.1); border: 1px solid rgba(255,107,53,0.25);
       font-size: 0.7rem; font-weight: 700; color: var(--primary);
-      letter-spacing: 0.08em; text-transform: uppercase;
-      margin-bottom: 28px;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 28px;
     }
-    .brand-dot {
-      width: 6px; height: 6px; border-radius: 50%; background: var(--primary);
-      animation: dotPulse 2s ease-in-out infinite;
-    }
+    .brand-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: dotPulse 2s ease-in-out infinite; }
     @keyframes dotPulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(0.8);} }
 
     .brand-headline {
@@ -143,83 +132,47 @@
     }
     .brand-headline .grad {
       background: var(--grad-primary);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
-    .brand-desc {
-      font-size: 0.88rem; color: var(--text-secondary);
-      line-height: 1.72; margin-bottom: 36px;
-    }
+    .brand-desc { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.72; margin-bottom: 36px; }
 
-    .trust-list { display: flex; flex-direction: column; gap: 14px; }
-    .trust-item {
-      display: flex; align-items: center; gap: 12px;
-      font-size: 0.84rem; color: var(--text-secondary);
-    }
-    .trust-icon {
+    /* Perk items */
+    .perk-list { display: flex; flex-direction: column; gap: 14px; }
+    .perk-item { display: flex; align-items: center; gap: 12px; font-size: 0.84rem; color: var(--text-secondary); }
+    .perk-icon {
       width: 34px; height: 34px; border-radius: 10px;
       background: #fff; border: 1px solid var(--border);
       box-shadow: 0 1px 4px rgba(255,107,53,0.08);
       display: flex; align-items: center; justify-content: center;
-      color: var(--primary); flex-shrink: 0;
-      transition: box-shadow var(--t-base);
+      color: var(--primary); flex-shrink: 0; font-size: 1rem;
     }
-    .trust-item:hover .trust-icon { box-shadow: 0 4px 12px rgba(255,107,53,0.18); }
 
+    /* Stats */
     .brand-stats {
       display: flex; gap: 0;
-      border-top: 1px solid var(--border); padding-top: 28px;
-      margin-top: 36px; position: relative; z-index: 1;
+      border-top: 1px solid var(--border); padding-top: 28px; margin-top: 36px;
+      position: relative; z-index: 1;
     }
     .brand-stat { flex: 1; text-align: center; padding: 0 8px; }
     .brand-stat + .brand-stat { border-left: 1px solid var(--border); }
-    .brand-stat-val {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.45rem; font-weight: 700;
-      color: var(--primary); line-height: 1;
-    }
-    .brand-stat-lbl {
-      font-size: 0.68rem; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.06em; margin-top: 5px;
-    }
+    .brand-stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 1.45rem; font-weight: 700; color: var(--primary); line-height: 1; }
+    .brand-stat-lbl { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 5px; }
 
     /* Right form panel */
-    .login-card {
-      padding: 52px 44px;
-      display: flex; flex-direction: column;
-      background: #fff;
-    }
+    .login-card { padding: 52px 44px; display: flex; flex-direction: column; background: #fff; }
 
     .portal-badge {
       display: inline-flex; align-items: center; gap: 7px;
       padding: 4px 12px; border-radius: 99px;
-      background: rgba(255,107,53,0.08);
-      border: 1px solid rgba(255,107,53,0.2);
+      background: rgba(255,107,53,0.08); border: 1px solid rgba(255,107,53,0.2);
       font-size: 0.69rem; font-weight: 700; color: var(--primary);
       letter-spacing: 0.08em; text-transform: uppercase;
       margin-bottom: 20px; align-self: flex-start;
     }
     .portal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
 
-    .card-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.75rem; font-weight: 700;
-      color: var(--text-primary); line-height: 1.2; margin-bottom: 6px;
-    }
-    .card-sub {
-      font-size: 0.875rem; color: var(--text-secondary);
-      margin-bottom: 22px; line-height: 1.6;
-    }
-
-    /* Perks row */
-    .perk-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 26px; }
-    .perk {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 11px; border-radius: 99px;
-      background: var(--primary-bg);
-      border: 1px solid rgba(255,107,53,0.2);
-      font-size: 0.72rem; font-weight: 600; color: var(--primary);
-    }
+    .card-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.75rem; font-weight: 700; color: var(--text-primary); line-height: 1.2; margin-bottom: 6px; }
+    .card-sub { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 28px; line-height: 1.6; }
 
     /* Form */
     .login-form { display: flex; flex-direction: column; gap: 16px; }
@@ -227,53 +180,36 @@
     .form-label { font-size: 0.78rem; font-weight: 600; color: var(--text-primary); letter-spacing: 0.02em; }
 
     .input-wrap { position: relative; }
-    .input-icon {
-      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
-      color: var(--text-muted); pointer-events: none;
-      transition: color var(--t-base);
-    }
+    .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; transition: color var(--t-base); }
     .form-input {
       width: 100%; padding: 12px 16px 12px 40px;
-      border-radius: 10px;
-      background: var(--bg-main);
-      border: 1.5px solid var(--border);
-      color: var(--text-primary);
-      font-size: 0.93rem; font-family: 'Inter', sans-serif;
-      outline: none;
+      border-radius: 10px; background: var(--bg-main);
+      border: 1.5px solid var(--border); color: var(--text-primary);
+      font-size: 0.93rem; font-family: 'Inter', sans-serif; outline: none;
       transition: border-color var(--t-base), box-shadow var(--t-base), background var(--t-base);
     }
     .form-input::placeholder { color: var(--text-muted); }
-    .form-input:focus {
-      border-color: var(--primary);
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(255,107,53,0.12);
-    }
+    .form-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(255,107,53,0.12); }
     .input-wrap:focus-within .input-icon { color: var(--primary); }
-    .form-input.no-icon { padding-left: 16px; }
 
+    /* OTP info text */
     .otp-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
 
-    /* Button */
+    /* CTA Button */
     .btn-login {
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 13px 20px;
+      width: 100%; padding: 13px 20px; margin-top: 4px;
       border-radius: 10px; border: none; cursor: pointer;
-      background: var(--primary);
-      color: #fff; font-size: 0.95rem; font-weight: 700;
-      font-family: 'Inter', sans-serif; letter-spacing: 0.01em;
-      transition: all var(--t-base);
-      box-shadow: 0 2px 12px rgba(255,107,53,0.3);
-      margin-top: 4px;
+      background: var(--primary); color: #fff;
+      font-size: 0.95rem; font-weight: 700; font-family: 'Inter', sans-serif;
+      transition: all var(--t-base); box-shadow: 0 2px 12px rgba(255,107,53,0.3);
     }
     .btn-login:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--glow-btn); }
     .btn-login:active { transform: translateY(0); box-shadow: none; }
     .btn-login:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
 
     /* Divider */
-    .divider {
-      display: flex; align-items: center; gap: 12px;
-      color: var(--text-muted); font-size: 0.75rem;
-    }
+    .divider { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 0.75rem; }
     .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
     /* Register row */
@@ -282,17 +218,14 @@
     .register-row a:hover { opacity: 0.75; }
 
     /* Switch portal */
-    .switch-portal {
-      margin-top: 22px; padding-top: 20px;
-      border-top: 1px solid var(--border); text-align: center;
-    }
+    .switch-portal { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; }
     .switch-label { font-size: 0.77rem; color: var(--text-muted); margin-bottom: 10px; }
     .switch-btn {
       display: inline-flex; align-items: center; gap: 7px;
       padding: 8px 18px; border-radius: 8px;
-      border: 1.5px solid var(--border);
-      color: var(--text-secondary); font-size: 0.84rem; font-weight: 500;
-      background: #fff; transition: all var(--t-base); text-decoration: none;
+      border: 1.5px solid var(--border); color: var(--text-secondary);
+      font-size: 0.84rem; font-weight: 500; background: #fff;
+      transition: all var(--t-base); text-decoration: none;
     }
     .switch-btn:hover { border-color: var(--border-accent); color: var(--primary); background: var(--primary-bg); }
 
@@ -318,7 +251,6 @@
   <link rel="icon" type="image/jpeg" href="assets/ns-logo.jpeg">
   <link rel="apple-touch-icon" href="assets/ns-logo.jpeg">
 </head>
-
 <body><script src="preloader.js"></script>
 
   <!-- Navbar -->
@@ -333,88 +265,58 @@
     </a>
   </nav>
 
-  <!-- Main -->
   <main>
     <div class="login-wrapper">
 
       <!-- Left: Brand Panel -->
       <div class="brand-panel">
         <div class="brand-top">
-          <div class="brand-badge">
-            <span class="brand-dot"></span>
-            For Professionals
-          </div>
+          <div class="brand-badge"><span class="brand-dot"></span>Professional Portal</div>
           <h2 class="brand-headline">
-            Grow your career<br/>
-            with <span class="grad">NeonServe.</span>
+            Manage your jobs,<br/>
+            grow your <span class="grad">earnings.</span>
           </h2>
           <p class="brand-desc">
-            Join hundreds of skilled professionals earning on their own schedule — with live job alerts, digital tracking, and instant payouts.
+            Sign in to your NeonServe professional account and access live job alerts, schedule management, and real-time earnings tracking.
           </p>
 
-          <div class="trust-list">
-            <div class="trust-item">
-              <div class="trust-icon">
-                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
-              </div>
-              <span>Live job alerts the moment a booking is made</span>
+          <div class="perk-list">
+            <div class="perk-item">
+              <div class="perk-icon">🚨</div>
+              <span>Live job alerts with instant booking notifications</span>
             </div>
-            <div class="trust-item">
-              <div class="trust-icon">
-                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
-              </div>
-              <span>Flexible schedule — work when it suits you</span>
+            <div class="perk-item">
+              <div class="perk-icon">📅</div>
+              <span>Smart schedule manager to organise your work</span>
             </div>
-            <div class="trust-item">
-              <div class="trust-icon">
-                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg>
-              </div>
-              <span>Transparent earnings with digital payout tracking</span>
+            <div class="perk-item">
+              <div class="perk-icon">💰</div>
+              <span>Transparent earnings tracker and payout history</span>
             </div>
           </div>
         </div>
 
         <div class="brand-stats">
           <div class="brand-stat">
-            <div class="brand-stat-val">200+</div>
-            <div class="brand-stat-lbl">Pros Onboard</div>
-          </div>
-          <div class="brand-stat">
             <div class="brand-stat-val">11+</div>
-            <div class="brand-stat-lbl">Service Types</div>
+            <div class="brand-stat-lbl">Services</div>
           </div>
           <div class="brand-stat">
             <div class="brand-stat-val">24/7</div>
-            <div class="brand-stat-lbl">Job Alerts</div>
+            <div class="brand-stat-lbl">Support</div>
+          </div>
+          <div class="brand-stat">
+            <div class="brand-stat-val">Fast</div>
+            <div class="brand-stat-lbl">Payouts</div>
           </div>
         </div>
       </div>
 
       <!-- Right: Login Form -->
       <div class="login-card">
-
-        <div class="portal-badge">
-          <span class="portal-dot"></span>
-          Serviceman Portal
-        </div>
-
-        <h1 class="card-title">Ready to work</h1>
+        <div class="portal-badge"><span class="portal-dot"></span>Serviceman Portal</div>
+        <h1 class="card-title">Welcome back</h1>
         <p class="card-sub">Sign in to your professional account and manage your jobs.</p>
-
-        <div class="perk-row">
-          <span class="perk">
-            <svg viewBox="0 0 16 16" fill="currentColor" width="11" height="11"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm.75 4.25a.75.75 0 00-1.5 0V8c0 .199.079.39.22.53l2 2a.75.75 0 101.06-1.06L8.75 7.94V5.25z"/></svg>
-            Live Job Alerts
-          </span>
-          <span class="perk">
-            <svg viewBox="0 0 16 16" fill="currentColor" width="11" height="11"><path fill-rule="evenodd" d="M4 1a1 1 0 011-1h6a1 1 0 011 1v1h1a2 2 0 012 2v9a2 2 0 01-2 2H3a2 2 0 01-2-2V4a2 2 0 012-2h1V1zm1 2V1h6v2H5zm-2 2v7h10V5H3z" clip-rule="evenodd"/></svg>
-            Schedule Manager
-          </span>
-          <span class="perk">
-            <svg viewBox="0 0 16 16" fill="currentColor" width="11" height="11"><path d="M8.5 5.5a.5.5 0 00-1 0V7H6a.5.5 0 000 1h1.5v1.5a.5.5 0 001 0V8H10a.5.5 0 000-1H8.5V5.5z"/><path fill-rule="evenodd" d="M8 1a7 7 0 100 14A7 7 0 008 1zM2 8a6 6 0 1112 0A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-            Earnings Tracker
-          </span>
-        </div>
 
         <form class="login-form" id="serviceman-login-form" novalidate>
 
@@ -434,8 +336,8 @@
                 </span>
               </div>
             </div>
-            <button type="submit" class="btn-login" id="sm-send-otp-btn" style="margin-top:16px;">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+            <button type="submit" class="btn-login" id="sm-send-otp-btn">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
               Send OTP to Email
             </button>
           </div>
@@ -445,16 +347,16 @@
             <div class="form-group">
               <label class="form-label" for="sm-otp">Enter 6-digit OTP</label>
               <div class="input-wrap">
-                <input class="form-input" type="text" id="sm-otp" name="otp" placeholder="123456" autocomplete="one-time-code" maxlength="6" />
+                <input class="form-input" type="text" id="sm-otp" name="otp" placeholder="123456" autocomplete="one-time-code" maxlength="6" inputmode="numeric" />
                 <span class="input-icon">
                   <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
                 </span>
               </div>
               <p class="otp-hint">OTP sent to your registered email address.</p>
             </div>
-            <button type="button" class="btn-login" id="sm-verify-btn" style="margin-top:8px;">
-              <svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-              Verify &amp; Sign In
+            <button type="button" class="btn-login" id="sm-verify-btn">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              Verify & Sign In
             </button>
           </div>
 
@@ -466,15 +368,13 @@
 
         </form>
 
-        <!-- Switch portal -->
         <div class="switch-portal">
-          <p class="switch-label">Looking for the customer portal?</p>
+          <p class="switch-label">Are you a customer?</p>
           <a href="customer-login.html" class="switch-btn">
-            <svg viewBox="0 0 24 24" fill="none" width="15" height="15"><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Customer Login
+            <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Customer Portal
           </a>
         </div>
-
       </div>
     </div>
   </main>
@@ -501,33 +401,30 @@
     const errMsg   = document.getElementById('sm-error-msg');
     const errTxt   = document.getElementById('sm-error-text');
 
-    function showErr(msg) { errMsg.style.display = 'flex'; errTxt.textContent = msg; }
-    function hideErr()    { errMsg.style.display = 'none'; }
-
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      hideErr();
+      errMsg.style.display = 'none';
       const phone = document.getElementById('sm-phone').value.trim();
-      if (!phone) { showErr('Please enter your phone number.'); return; }
+      if (!phone) { errMsg.style.display='flex'; errTxt.textContent='Please enter your phone number.'; return; }
 
       sendBtn.innerHTML = 'Finding account…';
       sendBtn.disabled = true;
 
       try {
         if (typeof NSStore === 'undefined' || !NSStore.getServicemanByPhone) throw new Error('Store not initialized. Please refresh.');
-
         const sm = await NSStore.getServicemanByPhone(phone);
-        if (!sm)               { showErr('No account found with this phone number.'); sendBtn.innerHTML = 'Send OTP to Email'; sendBtn.disabled = false; return; }
-        if (sm.status === 'inactive') { showErr('Your account is inactive. Please contact admin.'); sendBtn.innerHTML = 'Send OTP to Email'; sendBtn.disabled = false; return; }
-        if (!sm.email)         { showErr('No email address linked to this account.'); sendBtn.innerHTML = 'Send OTP to Email'; sendBtn.disabled = false; return; }
+
+        if (!sm) { errMsg.style.display='flex'; errTxt.textContent='No serviceman found with this phone number.'; sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
+        if (sm.status === 'inactive') { errMsg.style.display='flex'; errTxt.textContent='Your account is inactive. Contact admin.'; sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
+        if (!sm.email) { errMsg.style.display='flex'; errTxt.textContent='No email registered for this account.'; sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
 
         currentServiceman = sm;
         generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-        sendBtn.innerHTML = 'Sending email…';
+        sendBtn.innerHTML = 'Sending…';
 
         await emailjs.send('service_neonserve', 'template_trv18ai', {
           sm_name: sm.name || sm.id,
-          email:   sm.email,
+          email: sm.email,
           otp_code: generatedOTP
         });
 
@@ -536,20 +433,17 @@
 
       } catch (err) {
         console.error('[NeonServe] Login error:', err);
-        showErr(err.message || 'Error sending OTP. Please try again.');
-        sendBtn.innerHTML = 'Send OTP to Email';
-        sendBtn.disabled = false;
+        errMsg.style.display='flex'; errTxt.textContent=err.message||'Error sending OTP. Try again.';
+        sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false;
       }
     });
 
     verifyBtn.addEventListener('click', () => {
-      hideErr();
+      errMsg.style.display = 'none';
       const entered = document.getElementById('sm-otp').value.trim();
-      if (!entered)           { showErr('Please enter the 6-digit OTP.'); return; }
-      if (entered !== generatedOTP) { showErr('Invalid OTP. Please try again.'); return; }
-
-      verifyBtn.innerHTML = 'Signing in…';
-      verifyBtn.disabled = true;
+      if (!entered) { errMsg.style.display='flex'; errTxt.textContent='Please enter the OTP.'; return; }
+      if (entered !== generatedOTP) { errMsg.style.display='flex'; errTxt.textContent='Invalid OTP. Please try again.'; return; }
+      verifyBtn.innerHTML='Signing In…'; verifyBtn.disabled=true;
       NSStore.setServicemanSession(currentServiceman);
       window.location.href = 'serviceman.html';
     });
