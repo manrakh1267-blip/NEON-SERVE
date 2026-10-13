@@ -237,6 +237,46 @@
       color: #dc2626; font-size: 0.84rem;
     }
 
+    /* Google Sign-In button */
+    .btn-google {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 12px 20px;
+      border-radius: 10px; cursor: pointer;
+      background: #fff;
+      border: 1.5px solid #E2E8F0;
+      color: #1A1A1A; font-size: 0.93rem; font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      transition: all var(--t-base);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .btn-google:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transform: translateY(-1px);
+    }
+    .btn-google:active { transform: translateY(0); box-shadow: none; }
+    .btn-google:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    /* Google loading state */
+    .btn-google.loading { pointer-events: none; opacity: 0.75; }
+
+    /* Google status message (success/error after redirect) */
+    .google-status {
+      display: none; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .google-status.success {
+      background: rgba(22,163,74,0.06);
+      border: 1px solid rgba(22,163,74,0.2);
+      color: #15803d;
+    }
+    .google-status.error {
+      background: #FFF5F5;
+      border: 1px solid rgba(220,38,38,0.2);
+      color: #dc2626;
+    }
+
     @media (max-width: 700px) {
       .login-wrapper { grid-template-columns: 1fr; max-width: 440px; }
       .brand-panel { display: none; }
@@ -325,6 +365,11 @@
             <span id="sm-error-text">Invalid credentials.</span>
           </div>
 
+          <div class="google-status" id="google-status" role="alert">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" id="google-status-icon"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            <span id="google-status-text"></span>
+          </div>
+
           <!-- Step 1: Phone -->
           <div id="step-1">
             <div class="form-group">
@@ -362,6 +407,19 @@
 
           <div class="divider">or</div>
 
+          <!-- Google Sign-In -->
+          <button type="button" class="btn-google" id="sm-google-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            Sign in with Google
+          </button>
+
+          <div class="divider">new here?</div>
+
           <div class="register-row">
             New professional? <a href="#" id="sm-register-link">Join NeonServe</a>
           </div>
@@ -390,33 +448,179 @@
   <script>
     emailjs.init("VWFOaAwz8y5OCz4gI");
 
+    /* ── Supabase client (reuse the one NSStore creates) ── */
+    const _supa = window.supabase
+      ? window.supabase.createClient(window.NS_SUPABASE_URL, window.NS_SUPABASE_ANON_KEY)
+      : null;
+
+    /* ── DOM refs ── */
+    const form      = document.getElementById('serviceman-login-form');
+    const sendBtn   = document.getElementById('sm-send-otp-btn');
+    const verifyBtn = document.getElementById('sm-verify-btn');
+    const step1     = document.getElementById('step-1');
+    const step2     = document.getElementById('step-2');
+    const errMsg    = document.getElementById('sm-error-msg');
+    const errTxt    = document.getElementById('sm-error-text');
+    const googleBtn = document.getElementById('sm-google-btn');
+    const gStatus   = document.getElementById('google-status');
+    const gStatusTxt= document.getElementById('google-status-text');
+    const gStatusIcon = document.getElementById('google-status-icon');
+
     let generatedOTP = null;
     let currentServiceman = null;
 
-    const form     = document.getElementById('serviceman-login-form');
-    const sendBtn  = document.getElementById('sm-send-otp-btn');
-    const verifyBtn= document.getElementById('sm-verify-btn');
-    const step1    = document.getElementById('step-1');
-    const step2    = document.getElementById('step-2');
-    const errMsg   = document.getElementById('sm-error-msg');
-    const errTxt   = document.getElementById('sm-error-text');
+    /* ── Helpers ── */
+    function showError(msg) {
+      errMsg.style.display = 'flex';
+      errTxt.textContent = msg;
+    }
+    function hideError() { errMsg.style.display = 'none'; }
 
+    function showGoogleStatus(type, msg) {
+      gStatus.className = 'google-status ' + type;
+      gStatus.style.display = 'flex';
+      gStatusTxt.textContent = msg;
+      if (type === 'success') {
+        gStatusIcon.innerHTML = '<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>';
+      } else {
+        gStatusIcon.innerHTML = '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>';
+      }
+    }
+
+    /* ── Look up serviceman by email in the servicemen table ── */
+    async function getServicemanByEmail(email) {
+      if (!_supa) return null;
+      const { data, error } = await _supa
+        .from('servicemen')
+        .select('*')
+        .ilike('email', email.trim())
+        .single();
+      if (error || !data) return null;
+      return data;
+    }
+
+    /* ════════════════════════════════════════════
+       GOOGLE OAUTH — handle redirect on page load
+       ════════════════════════════════════════════ */
+    async function handleGoogleRedirect() {
+      if (!_supa) return;
+
+      /* Supabase puts the session in the URL hash after OAuth redirect */
+      const hash = window.location.hash;
+      if (!hash.includes('access_token') && !hash.includes('error')) return;
+
+      if (hash.includes('error')) {
+        const params = new URLSearchParams(hash.replace('#', ''));
+        showGoogleStatus('error', params.get('error_description') || 'Google sign-in was cancelled.');
+        window.history.replaceState(null, '', window.location.pathname);
+        return;
+      }
+
+      /* Show "Verifying..." while we look up the user */
+      showGoogleStatus('success', 'Verifying your Google account…');
+      googleBtn.disabled = true;
+
+      try {
+        const { data: { session }, error: sessErr } = await _supa.auth.getSession();
+        if (sessErr || !session) throw new Error('Could not retrieve Google session.');
+
+        const googleEmail = session.user.email;
+        if (!googleEmail) throw new Error('No email returned from Google.');
+
+        /* Look up the serviceman record by email */
+        const sm = await getServicemanByEmail(googleEmail);
+
+        if (!sm) {
+          /* Sign out of Supabase Auth so they don't stay logged in */
+          await _supa.auth.signOut();
+          throw new Error(`No serviceman account found for ${googleEmail}. Ask your admin to add this email to your profile.`);
+        }
+
+        if (sm.status === 'inactive') {
+          await _supa.auth.signOut();
+          throw new Error('Your account is currently inactive. Please contact admin.');
+        }
+
+        /* ✅ Valid serviceman — create session and redirect */
+        showGoogleStatus('success', `Welcome back, ${sm.name || sm.id}! Signing you in…`);
+
+        setTimeout(() => {
+          NSStore.setServicemanSession(sm);
+          window.location.href = 'serviceman.html';
+        }, 900);
+
+      } catch (err) {
+        console.error('[NeonServe] Google login error:', err);
+        showGoogleStatus('error', err.message || 'Google sign-in failed. Please try again.');
+        googleBtn.disabled = false;
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    }
+
+    /* ════════════════════════
+       GOOGLE BUTTON CLICK
+       ════════════════════════ */
+    googleBtn.addEventListener('click', async () => {
+      if (!_supa) {
+        showGoogleStatus('error', 'Auth service not loaded. Please refresh.');
+        return;
+      }
+
+      googleBtn.disabled = true;
+      googleBtn.classList.add('loading');
+      googleBtn.innerHTML = `
+        <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" style="animation:spin .7s linear infinite">
+          <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1z" clip-rule="evenodd"/>
+        </svg>
+        Redirecting to Google…`;
+
+      const { error } = await _supa.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.href.split('#')[0],
+          queryParams: {
+            access_type: 'online',
+            prompt: 'select_account'   /* always show account picker */
+          }
+        }
+      });
+
+      if (error) {
+        console.error('[NeonServe] Google OAuth error:', error);
+        showGoogleStatus('error', 'Could not open Google sign-in. Please try again.');
+        googleBtn.disabled = false;
+        googleBtn.classList.remove('loading');
+        googleBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          Sign in with Google`;
+      }
+    });
+
+    /* ════════════════════════
+       OTP PHONE FLOW
+       ════════════════════════ */
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      errMsg.style.display = 'none';
+      hideError();
       const phone = document.getElementById('sm-phone').value.trim();
-      if (!phone) { errMsg.style.display='flex'; errTxt.textContent='Please enter your phone number.'; return; }
+      if (!phone) { showError('Please enter your phone number.'); return; }
 
       sendBtn.innerHTML = 'Finding account…';
       sendBtn.disabled = true;
 
       try {
-        if (typeof NSStore === 'undefined' || !NSStore.getServicemanByPhone) throw new Error('Store not initialized. Please refresh.');
-        const sm = await NSStore.getServicemanByPhone(phone);
+        if (typeof NSStore === 'undefined' || !NSStore.getServicemanByPhone)
+          throw new Error('Store not initialized. Please refresh.');
 
-        if (!sm) { errMsg.style.display='flex'; errTxt.textContent='No serviceman found with this phone number.'; sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
-        if (sm.status === 'inactive') { errMsg.style.display='flex'; errTxt.textContent='Your account is inactive. Contact admin.'; sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
-        if (!sm.email) { errMsg.style.display='flex'; errTxt.textContent='No email registered for this account.'; sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
+        const sm = await NSStore.getServicemanByPhone(phone);
+        if (!sm) { showError('No serviceman found with this phone number.'); sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
+        if (sm.status === 'inactive') { showError('Your account is inactive. Contact admin.'); sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
+        if (!sm.email) { showError('No email registered for this account. Ask admin to add one.'); sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false; return; }
 
         currentServiceman = sm;
         generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
@@ -432,21 +636,35 @@
         step2.style.display = 'block';
 
       } catch (err) {
-        console.error('[NeonServe] Login error:', err);
-        errMsg.style.display='flex'; errTxt.textContent=err.message||'Error sending OTP. Try again.';
-        sendBtn.innerHTML='Send OTP to Email'; sendBtn.disabled=false;
+        console.error('[NeonServe] OTP error:', err);
+        showError(err.message || 'Error sending OTP. Try again.');
+        sendBtn.innerHTML = 'Send OTP to Email';
+        sendBtn.disabled = false;
       }
     });
 
+    /* ════════════════════════
+       OTP VERIFY
+       ════════════════════════ */
     verifyBtn.addEventListener('click', () => {
-      errMsg.style.display = 'none';
+      hideError();
       const entered = document.getElementById('sm-otp').value.trim();
-      if (!entered) { errMsg.style.display='flex'; errTxt.textContent='Please enter the OTP.'; return; }
-      if (entered !== generatedOTP) { errMsg.style.display='flex'; errTxt.textContent='Invalid OTP. Please try again.'; return; }
-      verifyBtn.innerHTML='Signing In…'; verifyBtn.disabled=true;
+      if (!entered) { showError('Please enter the OTP.'); return; }
+      if (entered !== generatedOTP) { showError('Incorrect OTP. Please try again.'); return; }
+      verifyBtn.innerHTML = 'Signing In…';
+      verifyBtn.disabled = true;
       NSStore.setServicemanSession(currentServiceman);
       window.location.href = 'serviceman.html';
     });
+
+    /* Spin keyframe */
+    const styleEl = document.createElement('style');
+    styleEl.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+    document.head.appendChild(styleEl);
+
+    /* Run Google redirect handler as soon as NSStore is ready */
+    document.addEventListener('DOMContentLoaded', handleGoogleRedirect);
+    if (document.readyState !== 'loading') handleGoogleRedirect();
   </script>
 </body>
 </html>
