@@ -819,230 +819,222 @@ input, select, textarea { font-family: inherit; }
 /* ── Login Dropdown ── */
 
 .login-dropdown {
-
   position: relative;
-
 }
-
-
 
 .login-toggle {
-
   display: inline-flex; align-items: center; gap: 6px;
-
 }
-
-
 
 .login-chevron {
-
   transition: transform var(--t-base);
-
 }
-
 .login-dropdown.open .login-chevron {
-
   transform: rotate(180deg);
-
 }
-
-
 
 .login-menu {
-
   position: absolute; top: calc(100% + 12px); right: 0;
-
-  min-width: 240px;
-
+  min-width: 260px;
   background: rgba(13,17,23,0.92);
-
   border: 1px solid rgba(255,107,53,0.22);
-
   border-radius: var(--r-lg);
-
   backdrop-filter: blur(24px) saturate(180%);
-
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-
   box-shadow: 0 16px 48px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,107,53,0.08);
-
-  padding: 10px;
-
+  padding: 8px;
   opacity: 0; visibility: hidden;
-
   transform: translateY(-8px) scale(0.97);
-
   transform-origin: top right;
-
   transition:
-
     opacity 0.22s cubic-bezier(0.4,0,0.2,1),
-
     transform 0.22s cubic-bezier(0.4,0,0.2,1),
-
     visibility 0.22s;
-
   z-index: 1100;
-
-}
-
-[data-theme="light"] .login-menu {
-
-  background: rgba(255,255,255,0.95);
-
-  border-color: #FFE0D3;
-
-  box-shadow: 0 16px 48px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,107,53,0.1);
-
 }
 
 .login-dropdown.open .login-menu {
-
   opacity: 1; visibility: visible;
-
   transform: translateY(0) scale(1);
-
 }
-
-
 
 .login-menu-label {
-
-  font-size: 0.68rem; font-weight: 600;
-
+  font-size: 0.66rem; font-weight: 700;
   letter-spacing: 0.1em; text-transform: uppercase;
-
   color: var(--text-muted);
-
-  padding: 4px 10px 8px;
-
+  padding: 4px 10px 10px;
 }
 
-
+.login-menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
 
 .login-menu-item {
-
   display: flex; align-items: center; gap: 12px;
-
-  padding: 11px 12px; border-radius: var(--r-md);
-
+  padding: 10px 12px; border-radius: 10px;
   text-decoration: none; color: var(--text-primary);
-
   transition: background var(--t-fast), border-color var(--t-fast);
-
   border: 1px solid transparent;
-
   cursor: pointer; position: relative;
-
-  margin-bottom: 6px;
-
+  margin-bottom: 2px;
+  width: 100%; text-align: left;
+  font-family: inherit;
 }
-
 .login-menu-item:last-child { margin-bottom: 0; }
-
 .login-menu-item:hover {
-
-  background: rgba(255,255,255,0.05);
-
-  border-color: var(--border);
-
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.08);
 }
 
-[data-theme="light"] .login-menu-item:hover {
-
-  background: rgba(255,107,53,0.06);
-
-}
-
-
-
+/* ── Icon base ── */
 .login-item-icon {
-
   width: 36px; height: 36px; border-radius: 10px;
-
   display: flex; align-items: center; justify-content: center;
-
-  flex-shrink: 0; transition: transform var(--t-base);
-
+  flex-shrink: 0;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+  border: 1px solid transparent;
 }
+.login-menu-item:hover .login-item-icon { transform: scale(1.05); }
 
-.login-menu-item:hover .login-item-icon { transform: scale(1.1); }
-
-
-
+/* Dark mode icon colours */
 .login-icon-customer {
-
-  background: rgba(0,245,255,0.12);
-
-  color: var(--cyan);
-
-  border: 1px solid rgba(0,245,255,0.2);
-
+  background: rgba(255,107,53,0.12);
+  color: #FF8C5A;
+  border-color: rgba(255,107,53,0.2);
 }
-
 .login-menu-item:hover .login-icon-customer {
-
-  background: rgba(0,245,255,0.2);
-
-  box-shadow: 0 0 14px rgba(0,245,255,0.25);
-
+  background: rgba(255,107,53,0.2);
+  box-shadow: 0 2px 10px rgba(255,107,53,0.25);
 }
-
-
 
 .login-icon-serviceman {
-
-  background: rgba(0,255,136,0.12);
-
-  color: var(--green);
-
-  border: 1px solid rgba(0,255,136,0.2);
-
+  background: rgba(148,163,184,0.1);
+  color: #94A3B8;
+  border-color: rgba(148,163,184,0.18);
 }
-
 .login-menu-item:hover .login-icon-serviceman {
-
-  background: rgba(0,255,136,0.2);
-
-  box-shadow: 0 0 14px rgba(0,255,136,0.25);
-
+  background: rgba(148,163,184,0.18);
 }
 
-
+.login-icon-admin {
+  background: rgba(123,97,255,0.12);
+  color: #a78bfa;
+  border-color: rgba(123,97,255,0.2);
+}
+.login-menu-item:hover .login-icon-admin {
+  background: rgba(123,97,255,0.22);
+  box-shadow: 0 2px 10px rgba(123,97,255,0.2);
+}
 
 .login-item-text {
-
-  flex: 1; display: flex; flex-direction: column; gap: 2px;
-
+  flex: 1; display: flex; flex-direction: column; gap: 1px;
 }
-
-.login-item-text strong { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
-
-.login-item-text small { font-size: 0.73rem; color: var(--text-muted); }
-
-
+.login-item-text strong {
+  font-size: 0.875rem; font-weight: 600;
+  color: var(--text-primary); line-height: 1.3;
+}
+.login-item-text small {
+  font-size: 0.72rem; color: var(--text-muted); line-height: 1.4;
+}
 
 .login-arrow {
-
   color: var(--text-muted);
-
   opacity: 0;
-
   transform: translateX(-4px);
-
-  transition: opacity var(--t-fast), transform var(--t-fast);
-
+  flex-shrink: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
 }
-
 .login-menu-item:hover .login-arrow {
-
   opacity: 1;
-
   transform: translateX(0);
-
-  color: var(--cyan);
-
+  color: var(--primary);
 }
+
+/* ── Light mode overrides ── */
+[data-theme="light"] .login-menu {
+  background: #ffffff;
+  border: 1px solid #ECDDD5;
+  box-shadow:
+    0 4px 6px rgba(0,0,0,0.04),
+    0 12px 32px rgba(0,0,0,0.1),
+    0 0 0 1px rgba(255,107,53,0.05);
+}
+
+[data-theme="light"] .login-menu-label {
+  color: #9CA3AF;
+  font-size: 0.65rem;
+  padding-bottom: 8px;
+}
+
+[data-theme="light"] .login-menu-divider {
+  background: #F0E4DA;
+}
+
+[data-theme="light"] .login-menu-item {
+  color: #1A1A1A;
+}
+[data-theme="light"] .login-menu-item:hover {
+  background: #FFF4EF;
+  border-color: rgba(255,107,53,0.12);
+}
+
+[data-theme="light"] .login-item-text strong { color: #111827; }
+[data-theme="light"] .login-item-text small  { color: #6B7280; }
+
+/* Customer — orange */
+[data-theme="light"] .login-icon-customer {
+  background: rgba(255,107,53,0.09);
+  color: #FF6B35;
+  border-color: rgba(255,107,53,0.18);
+}
+[data-theme="light"] .login-menu-item:hover .login-icon-customer {
+  background: rgba(255,107,53,0.16);
+  box-shadow: 0 2px 8px rgba(255,107,53,0.18);
+}
+
+/* Serviceman — slate */
+[data-theme="light"] .login-icon-serviceman {
+  background: rgba(71,85,105,0.07);
+  color: #475569;
+  border-color: rgba(71,85,105,0.15);
+}
+[data-theme="light"] .login-menu-item:hover .login-icon-serviceman {
+  background: rgba(71,85,105,0.12);
+  box-shadow: none;
+}
+
+/* Hostel — amber (already inline, just ensure border) */
+[data-theme="light"] .login-menu-item:hover .login-item-icon[style*="ffb300"],
+[data-theme="light"] .login-menu-item:hover .login-item-icon[style*="FF8"] {
+  box-shadow: 0 2px 8px rgba(255,179,0,0.2);
+}
+
+/* Language — blue-green */
+[data-theme="light"] .login-item-icon[style*="10b981"] {
+  background: rgba(16,185,129,0.08) !important;
+  border: 1px solid rgba(16,185,129,0.18) !important;
+}
+
+/* Theme — indigo */
+[data-theme="light"] .login-item-icon[style*="6366f1"] {
+  background: rgba(99,102,241,0.08) !important;
+  border: 1px solid rgba(99,102,241,0.16) !important;
+}
+
+/* Admin — indigo */
+[data-theme="light"] .login-icon-admin {
+  background: rgba(99,102,241,0.07);
+  color: #6366f1;
+  border-color: rgba(99,102,241,0.15);
+}
+[data-theme="light"] .login-menu-item:hover .login-icon-admin {
+  background: rgba(99,102,241,0.12);
+  box-shadow: none;
+}
+
+[data-theme="light"] .login-menu-item:hover .login-arrow { color: #FF6B35; }
 
 
 
