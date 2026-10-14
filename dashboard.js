@@ -1997,7 +1997,7 @@ const panels    = document.querySelectorAll('.panel');
 const navItems  = document.querySelectorAll('.nav-item[data-panel], .mobile-nav-tab[data-panel]');
 const pageTitle = document.getElementById('topbar-page-title');
 
-const pageTitles = { overview:'Overview', bookings:'My Bookings', profile:'My Profile', notifications:'Notifications', settings:'Settings' };
+const pageTitles = { overview:'Overview', bookings:'My Bookings', profile:'My Profile', notifications:'Notifications', settings:'Settings', services:'Services' };
 
 function switchPanel(name) {
   panels.forEach(p => p.classList.remove('active'));
@@ -2144,6 +2144,14 @@ document.querySelectorAll('.ov-svc-pill').forEach(btn => {
     const qs = s && qbMap[s] ? '?service=' + qbMap[s] : '';
     window.location.href = 'booking.html' + qs;
   });
+});
+
+/* ── Overview "See all" → services panel on mobile, booking.html on desktop ── */
+document.getElementById('ov-services-see-all')?.addEventListener('click', (e) => {
+  if (window.innerWidth < 769) {
+    e.preventDefault();
+    switchPanel('services');
+  }
 });
 
 /* ── Overview "View all" / "See all" buttons ── */
