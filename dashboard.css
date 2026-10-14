@@ -3082,3 +3082,128 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 /* ── Prevent old quick-book-grid styles from affecting new layout ── */
 #panel-overview .quick-book-grid { display: none !important; }
 #panel-overview .section-block:has(.quick-book-grid) { display: none !important; }
+
+
+/* ============================================================
+   SERVICES PANEL — UBER-STYLE GRID
+   ============================================================ */
+
+#panel-services {
+  padding: 24px 20px 80px;
+}
+
+.svc-panel-header {
+  margin-bottom: 24px;
+}
+.svc-panel-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-pri);
+  margin-bottom: 4px;
+}
+.svc-panel-sub {
+  font-size: 0.88rem;
+  color: var(--text-sec);
+}
+
+[data-theme="light"] .svc-panel-title { color: #1A1A1A !important; }
+[data-theme="light"] .svc-panel-sub   { color: #6B6B6B !important; }
+
+/* ── Uber-style 2-column grid ── */
+.svc-uber-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .svc-uber-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  .svc-uber-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.svc-uber-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  overflow: hidden;
+  text-align: left;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.svc-uber-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255,107,53,0.18);
+  border-color: rgba(255,107,53,0.35);
+}
+.svc-uber-card:active {
+  transform: scale(0.97);
+}
+
+[data-theme="light"] .svc-uber-card {
+  background: #fff !important;
+  border-color: #F0E4DA !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04) !important;
+}
+[data-theme="light"] .svc-uber-card:hover {
+  border-color: rgba(255,107,53,0.4) !important;
+  box-shadow: 0 8px 24px rgba(255,107,53,0.14) !important;
+}
+
+/* Icon area — fills top portion like Uber */
+.svc-uber-icon {
+  width: 100%;
+  aspect-ratio: 1.2;
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+}
+[data-theme="light"] .svc-uber-icon {
+  background: #F5EDE6 !important;
+}
+
+.svc-uber-icon img {
+  width: 75%;
+  height: 75%;
+  object-fit: contain;
+  transform: scale(1.3);
+  transition: transform 250ms ease;
+  display: block;
+}
+.svc-uber-card:hover .svc-uber-icon img {
+  transform: scale(1.4);
+}
+
+/* Label below icon */
+.svc-uber-card span {
+  display: block;
+  padding: 10px 12px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-pri);
+  line-height: 1.3;
+}
+[data-theme="light"] .svc-uber-card span { color: #1A1A1A !important; }
+
+/* Hide services panel on desktop sidebar — only show on mobile */
+@media (min-width: 769px) {
+  #panel-services { display: none !important; }
+  #mob-nav-services { display: none !important; }
+}

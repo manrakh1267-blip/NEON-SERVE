@@ -1846,6 +1846,120 @@ renderMockCal();
 
 renderSlots();
 
+/* ── Blinkit-style date strip ── */
+(function initDateStrip() {
+  const strip = document.getElementById('bk-date-strip');
+  if (!strip) return;
+
+  const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MON_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now = new Date();
+
+  // Build 7 upcoming days
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const dayName = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY_NAMES[d.getDay()];
+    const isToday = i === 0;
+
+    const tab = document.createElement('button');
+    tab.className = 'bk-date-tab' + (isToday ? ' selected' : '');
+    tab.dataset.day = d.getDate();
+    tab.dataset.month = d.getMonth();
+    tab.dataset.year = d.getFullYear();
+    tab.innerHTML = `
+      <span class="bk-date-tab-day">${isToday ? '' : dayName}</span>
+      <span class="bk-date-tab-num">${d.getDate()}</span>
+      <span class="bk-date-tab-month">${MON_NAMES[d.getMonth()]}</span>
+      ${isToday ? '<span class="bk-date-tab-today">Today</span>' : ''}
+    `;
+    tab.addEventListener('click', () => {
+      strip.querySelectorAll('.bk-date-tab').forEach(t => t.classList.remove('selected'));
+      tab.classList.add('selected');
+      CS.date = parseInt(tab.dataset.day);
+      CS.timeSlot = null;
+      document.getElementById('s3-next').disabled = true;
+      renderMockCal();
+      renderSlots();
+      refreshGroupedSlots();
+    });
+    strip.appendChild(tab);
+  }
+})();
+
+/* ── Refresh grouped slot display ── */
+function refreshGroupedSlots() {
+  const src       = document.getElementById('slots-grid');
+  const morning   = document.getElementById('bk-slots-morning');
+  const afternoon = document.getElementById('bk-slots-afternoon');
+  const evening   = document.getElementById('bk-slots-evening');
+  const grpMorn   = document.getElementById('bk-group-morning');
+  const grpAftn   = document.getElementById('bk-group-afternoon');
+  const grpEvng   = document.getElementById('bk-group-evening');
+
+  if (!src || !morning || !afternoon || !evening) return;
+
+  morning.innerHTML = '';
+  afternoon.innerHTML = '';
+  evening.innerHTML = '';
+
+  const buttons = Array.from(src.querySelectorAll('.slot-btn'));
+
+  buttons.forEach(origBtn => {
+    const clone = origBtn.cloneNode(true);
+    const slotText = (origBtn.dataset.slot || origBtn.textContent).replace(/\s*[⚠️📡]\s*/g, '').trim();
+    const hourMatch = slotText.match(/(\d+):(\d+)\s(AM|PM)/i);
+    if (!hourMatch) return;
+
+    let hour = parseInt(hourMatch[1]);
+    const ampm = hourMatch[3].toUpperCase();
+    if (ampm === 'PM' && hour !== 12) hour += 12;
+    if (ampm === 'AM' && hour === 12) hour = 0;
+
+    // On click: mark all grouped clones unselected, mark this one, then call selectSlot
+    if (!clone.disabled && clone.classList.contains('available')) {
+      clone.addEventListener('click', () => {
+        // Remove selected from all grouped clones
+        document.querySelectorAll('#bk-slots-morning .slot-btn, #bk-slots-afternoon .slot-btn, #bk-slots-evening .slot-btn')
+          .forEach(b => b.classList.remove('selected'));
+        clone.classList.add('selected');
+        // Call original selectSlot with original button (updates CS.timeSlot, enables next)
+        selectSlot(origBtn);
+        // Keep clone visually selected even after selectSlot re-renders
+        setTimeout(() => clone.classList.add('selected'), 0);
+      });
+    }
+
+    if (hour >= 6  && hour < 12) morning.appendChild(clone);
+    else if (hour >= 12 && hour < 17) afternoon.appendChild(clone);
+    else evening.appendChild(clone);
+  });
+
+  // Hide empty groups
+  if (grpMorn) grpMorn.style.display = morning.children.length   ? '' : 'none';
+  if (grpAftn) grpAftn.style.display = afternoon.children.length ? '' : 'none';
+  if (grpEvng) grpEvng.style.display = evening.children.length   ? '' : 'none';
+
+  // Restore visual selection if a slot was already chosen
+  if (CS.timeSlot) {
+    document.querySelectorAll('#bk-slots-morning .slot-btn, #bk-slots-afternoon .slot-btn, #bk-slots-evening .slot-btn')
+      .forEach(b => {
+        const t = (b.dataset.slot || b.textContent).replace(/\s*[⚠️📡]\s*/g, '').trim();
+        if (t === CS.timeSlot) b.classList.add('selected');
+      });
+  }
+}
+
+// Patch renderSlots to also refresh grouped display
+const _origRenderSlots = renderSlots;
+window.renderSlots = function(liveRefresh = false) {
+  _origRenderSlots(liveRefresh);
+  // Small delay to let the hidden slots-grid populate first
+  setTimeout(refreshGroupedSlots, 0);
+};
+
+// Initial grouped render
+setTimeout(refreshGroupedSlots, 80);
+
 
 
 

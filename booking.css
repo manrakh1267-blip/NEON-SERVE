@@ -2455,3 +2455,158 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   to   { opacity: 1; transform: translateY(0); }
 }
 
+
+
+/* ============================================================
+   STEP 4 — BLINKIT-STYLE DATE STRIP + GROUPED SLOTS
+   ============================================================ */
+
+/* ── Date tab strip ── */
+.bk-date-strip-wrap {
+  margin-bottom: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bk-date-strip-wrap::-webkit-scrollbar { display: none; }
+
+.bk-date-strip {
+  display: flex;
+  gap: 10px;
+  padding: 2px 2px 8px;
+  min-width: max-content;
+}
+
+.bk-date-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--card-bg, rgba(255,255,255,0.04));
+  cursor: pointer;
+  transition: all 220ms ease;
+  min-width: 80px;
+  font-family: 'Inter', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.bk-date-tab:hover {
+  border-color: rgba(255,107,53,0.4);
+  background: rgba(255,107,53,0.06);
+}
+.bk-date-tab.selected {
+  border-color: var(--cyan, #FF6B35);
+  background: rgba(255,107,53,0.12);
+}
+.bk-date-tab-day {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.bk-date-tab-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-p);
+  line-height: 1;
+}
+.bk-date-tab-month {
+  font-size: 0.68rem;
+  color: var(--text-m);
+  font-weight: 500;
+}
+.bk-date-tab.selected .bk-date-tab-num { color: var(--cyan, #FF6B35); }
+.bk-date-tab.selected .bk-date-tab-day { color: var(--cyan, #FF6B35); }
+
+/* Today label badge */
+.bk-date-tab-today {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--cyan, #FF6B35);
+  padding: 1px 7px;
+  border-radius: 99px;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+[data-theme="light"] .bk-date-tab {
+  background: #fff;
+  border-color: #F0E4DA;
+}
+[data-theme="light"] .bk-date-tab:hover {
+  border-color: rgba(255,107,53,0.35);
+  background: #FFF4EF;
+}
+[data-theme="light"] .bk-date-tab.selected {
+  border-color: #FF6B35;
+  background: rgba(255,107,53,0.08);
+}
+[data-theme="light"] .bk-date-tab-num { color: #1A1A1A; }
+[data-theme="light"] .bk-date-tab-day { color: #9CA3AF; }
+[data-theme="light"] .bk-date-tab-month { color: #9CA3AF; }
+[data-theme="light"] .bk-date-tab.selected .bk-date-tab-num { color: #FF6B35; }
+[data-theme="light"] .bk-date-tab.selected .bk-date-tab-day { color: #FF6B35; }
+
+/* ── Slots wrap card ── */
+.bk-slots-wrap {
+  max-width: 600px;
+}
+
+/* ── Slot group (Morning / Afternoon / Evening) ── */
+.bk-slot-group {
+  margin-bottom: 20px;
+}
+.bk-slot-group:last-of-type { margin-bottom: 8px; }
+
+.bk-slot-group-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.bk-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Slots in the new grouped layout — reuse .slot-btn class from existing CSS */
+.bk-slot-row .slot-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  min-width: 90px;
+  text-align: center;
+  flex: 0 0 auto;
+}
+
+/* ── Notice bar ── */
+.bk-slot-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(59,130,246,0.07);
+  border: 1px solid rgba(59,130,246,0.18);
+  color: #3b82f6;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+[data-theme="light"] .bk-slot-notice {
+  background: rgba(59,130,246,0.06);
+  border-color: rgba(59,130,246,0.15);
+  color: #1d4ed8;
+}
