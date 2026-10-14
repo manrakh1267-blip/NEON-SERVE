@@ -241,12 +241,12 @@
 [data-theme="light"] .stat-card .stat-num {
   color: #0f172a !important;
 }
-/* All stat numbers: solid black in light mode */
+/* All stat numbers: solid black in light mode (stat cards) */
 [data-theme="light"] .stat-card-num,
-[data-theme="light"] #stat-total,
-[data-theme="light"] #stat-completed,
-[data-theme="light"] #stat-upcoming,
-[data-theme="light"] #stat-cancelled {
+[data-theme="light"] .stat-card #stat-total,
+[data-theme="light"] .stat-card #stat-completed,
+[data-theme="light"] .stat-card #stat-upcoming,
+[data-theme="light"] .stat-card #stat-cancelled {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
   background: none !important;
@@ -2629,3 +2629,453 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 [data-theme="light"] #image-zoom-modal {
   background: rgba(255,248,243,0.92) !important;
 }
+
+
+/* ============================================================
+   OVERVIEW PANEL — UBER-STYLE REDESIGN
+   ============================================================ */
+
+/* Panel base — remove default padding excess */
+#panel-overview {
+  padding: 24px 24px 48px;
+  background: transparent;
+}
+
+/* ── Greeting row ── */
+.ov-greeting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.ov-greeting-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  letter-spacing: 0.02em;
+}
+.ov-greeting-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-pri);
+  line-height: 1.2;
+}
+.ov-name {
+  color: var(--cyan);
+}
+.ov-new-btn {
+  flex-shrink: 0;
+  border-radius: 50px !important;
+  font-size: 0.84rem !important;
+  padding: 9px 18px !important;
+}
+
+/* ── Search bar ── */
+.ov-search-wrap {
+  margin-bottom: 20px;
+}
+.ov-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 18px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-family: 'Inter', sans-serif;
+  transition: all 260ms ease;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.ov-search-bar:hover {
+  border-color: var(--border-acc);
+  box-shadow: 0 2px 12px rgba(255,107,53,0.12);
+}
+.ov-search-bar span {
+  flex: 1;
+  color: var(--text-muted);
+}
+
+[data-theme="light"] .ov-search-bar {
+  background: #fff;
+  border-color: #F0E4DA;
+}
+[data-theme="light"] .ov-search-bar:hover {
+  border-color: rgba(255,107,53,0.35);
+  box-shadow: 0 2px 12px rgba(255,107,53,0.1);
+}
+
+/* ── Stats strip ── */
+.ov-stats-strip {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 8px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+[data-theme="light"] .ov-stats-strip {
+  background: #fff;
+  border-color: #F0E4DA;
+}
+.ov-stat-pill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.ov-stat-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--text-pri);
+  line-height: 1;
+}
+.ov-stat-num.ov-green { color: #16a34a; }
+.ov-stat-num.ov-orange { color: var(--cyan); }
+.ov-stat-num.ov-red { color: #dc2626; }
+.ov-stat-lbl {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ov-stat-divider {
+  width: 1px;
+  height: 36px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Section label row ── */
+.ov-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.ov-section-label span {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-pri);
+}
+.ov-see-all {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cyan);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 200ms ease;
+  text-decoration: none;
+}
+.ov-see-all:hover { opacity: 0.7; }
+
+/* ── Services scroll + grid (Uber pill style) ── */
+.ov-services-scroll {
+  overflow-x: auto;
+  margin-bottom: 24px;
+  /* hide scrollbar */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ov-services-scroll::-webkit-scrollbar { display: none; }
+
+.ov-services-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  min-width: 520px;
+}
+
+@media (max-width: 900px) {
+  .ov-services-grid {
+    grid-template-columns: repeat(6, 80px);
+    gap: 8px;
+  }
+}
+
+.ov-svc-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 14px;
+  transition: background 200ms ease, transform 200ms ease;
+  position: relative;
+}
+.ov-svc-pill:hover {
+  background: rgba(255,107,53,0.06);
+  transform: translateY(-2px);
+}
+[data-theme="light"] .ov-svc-pill:hover {
+  background: #FFF4EF;
+}
+
+.ov-svc-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+  overflow: hidden;
+}
+[data-theme="light"] .ov-svc-icon {
+  background: #fff;
+  border-color: #F0E4DA;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.ov-svc-pill:hover .ov-svc-icon {
+  border-color: rgba(255,107,53,0.4);
+  box-shadow: 0 4px 14px rgba(255,107,53,0.18);
+}
+.ov-svc-icon img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.ov-svc-pill span {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-sec);
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ov-svc-pill:hover span {
+  color: var(--cyan);
+}
+
+/* Promo badge overlay on icon */
+.ov-svc-pill .ov-badge {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  background: #FF6B35;
+  color: #fff;
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 99px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+/* ── Promo banner ── */
+.ov-promo-banner {
+  display: flex;
+  align-items: stretch;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #FF6B35 0%, #E85520 100%);
+  box-shadow: 0 8px 28px rgba(255,107,53,0.35);
+  min-height: 130px;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+  position: relative;
+}
+.ov-promo-banner:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 36px rgba(255,107,53,0.45);
+}
+.ov-promo-text {
+  flex: 1;
+  padding: 22px 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  z-index: 1;
+}
+.ov-promo-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ov-promo-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+  max-width: 220px;
+}
+.ov-promo-cta {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 50px;
+  padding: 5px 14px;
+  width: fit-content;
+  transition: background 200ms ease;
+}
+.ov-promo-banner:hover .ov-promo-cta {
+  background: rgba(255,255,255,0.3);
+}
+.ov-promo-img {
+  width: 160px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.ov-promo-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.75;
+  mix-blend-mode: luminosity;
+}
+
+/* Dark overlay on left side of banner */
+.ov-promo-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,0.05) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Upcoming bookings in overview ── */
+#panel-overview .bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Mobile tweaks */
+@media (max-width: 640px) {
+  #panel-overview { padding: 16px 16px 56px; }
+  .ov-greeting-title { font-size: 1.2rem; }
+  .ov-stats-strip { padding: 12px 4px; }
+  .ov-stat-num { font-size: 1.3rem; }
+  .ov-promo-img { width: 110px; }
+  .ov-promo-title { font-size: 0.95rem; }
+  .ov-services-grid { grid-template-columns: repeat(4, 1fr); min-width: 0; }
+  .ov-svc-icon { width: 52px; height: 52px; }
+  .ov-svc-icon img { width: 28px; height: 28px; }
+}
+
+
+/* ── Topbar notification bell — light mode ── */
+[data-theme="light"] .topbar-icon-btn {
+  background: #fff !important;
+  border: 1px solid #F0E4DA !important;
+  color: #5C5148 !important;
+}
+[data-theme="light"] .topbar-icon-btn:hover {
+  border-color: rgba(255,107,53,0.3) !important;
+  color: #FF6B35 !important;
+  background: #FFF4EF !important;
+}
+
+/* ── Overview panel light mode specific ── */
+[data-theme="light"] .ov-greeting-title { color: #1A1A1A !important; }
+[data-theme="light"] .ov-greeting-sub   { color: #9CA3AF !important; }
+[data-theme="light"] .ov-name           { color: #FF6B35 !important; }
+[data-theme="light"] .ov-stat-num       { color: #1A1A1A !important; }
+[data-theme="light"] .ov-stat-num.ov-green  { color: #16a34a !important; }
+[data-theme="light"] .ov-stat-num.ov-orange { color: #FF6B35 !important; }
+[data-theme="light"] .ov-stat-num.ov-red    { color: #dc2626 !important; }
+[data-theme="light"] .ov-stat-lbl       { color: #9CA3AF !important; }
+[data-theme="light"] .ov-stat-divider   { background: #F0E4DA !important; }
+[data-theme="light"] .ov-section-label span { color: #1A1A1A !important; }
+[data-theme="light"] .ov-svc-pill span  { color: #5C5148 !important; }
+[data-theme="light"] .ov-svc-pill:hover span { color: #FF6B35 !important; }
+
+
+/* ── Overview "view more bookings" button ── */
+.ov-view-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border-acc);
+  background: none;
+  color: var(--cyan);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: background 200ms ease, border-color 200ms ease;
+  margin-top: 4px;
+}
+.ov-view-more-btn:hover {
+  background: rgba(255,107,53,0.05);
+  border-color: var(--cyan);
+}
+[data-theme="light"] .ov-view-more-btn {
+  border-color: rgba(255,107,53,0.25);
+  color: #FF6B35;
+}
+[data-theme="light"] .ov-view-more-btn:hover {
+  background: #FFF4EF;
+  border-color: rgba(255,107,53,0.45);
+}
+
+
+/* ── Overview panel dark mode refinements ── */
+[data-theme="dark"] .ov-search-bar {
+  background: var(--bg-card);
+  border-color: rgba(255,255,255,0.08);
+}
+[data-theme="dark"] .ov-search-bar:hover {
+  border-color: rgba(255,107,53,0.35);
+}
+[data-theme="dark"] .ov-stats-strip {
+  background: var(--bg-card);
+  border-color: rgba(255,255,255,0.07);
+}
+[data-theme="dark"] .ov-stat-divider {
+  background: rgba(255,255,255,0.08);
+}
+[data-theme="dark"] .ov-svc-icon {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.08);
+}
+[data-theme="dark"] .ov-svc-pill:hover .ov-svc-icon {
+  background: rgba(255,107,53,0.12);
+  border-color: rgba(255,107,53,0.35);
+}
+[data-theme="dark"] .ov-view-more-btn {
+  border-color: rgba(255,107,53,0.25);
+  color: var(--cyan);
+}
+[data-theme="dark"] .ov-promo-banner {
+  box-shadow: 0 8px 28px rgba(255,107,53,0.25);
+}
+
+/* ── Prevent old quick-book-grid styles from affecting new layout ── */
+#panel-overview .quick-book-grid { display: none !important; }
+#panel-overview .section-block:has(.quick-book-grid) { display: none !important; }
