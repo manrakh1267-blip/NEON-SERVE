@@ -3110,22 +3110,18 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 [data-theme="light"] .svc-panel-title { color: #1A1A1A !important; }
 [data-theme="light"] .svc-panel-sub   { color: #6B6B6B !important; }
 
-/* ── Uber-style 2-column grid ── */
+/* ── Uber-style 3-column grid (smaller cards) ── */
 .svc-uber-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 
 @media (min-width: 600px) {
-  .svc-uber-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  .svc-uber-grid { grid-template-columns: repeat(4, 1fr); }
 }
 @media (min-width: 900px) {
-  .svc-uber-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
+  .svc-uber-grid { grid-template-columns: repeat(5, 1fr); }
 }
 
 .svc-uber-card {
@@ -3134,7 +3130,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
   align-items: flex-start;
   gap: 0;
   padding: 0;
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   cursor: pointer;
@@ -3147,12 +3143,10 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
 .svc-uber-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(255,107,53,0.18);
+  box-shadow: 0 6px 18px rgba(255,107,53,0.16);
   border-color: rgba(255,107,53,0.35);
 }
-.svc-uber-card:active {
-  transform: scale(0.97);
-}
+.svc-uber-card:active { transform: scale(0.97); }
 
 [data-theme="light"] .svc-uber-card {
   background: #fff !important;
@@ -3161,46 +3155,70 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 }
 [data-theme="light"] .svc-uber-card:hover {
   border-color: rgba(255,107,53,0.4) !important;
-  box-shadow: 0 8px 24px rgba(255,107,53,0.14) !important;
+  box-shadow: 0 6px 18px rgba(255,107,53,0.12) !important;
 }
 
-/* Icon area — fills top portion like Uber */
+/* Icon area — compact, square */
 .svc-uber-icon {
   width: 100%;
-  aspect-ratio: 1.2;
+  aspect-ratio: 1;
   background: var(--bg-surface);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 18px 18px 0 0;
+  border-radius: 14px 14px 0 0;
 }
 [data-theme="light"] .svc-uber-icon {
   background: #F5EDE6 !important;
 }
 
 .svc-uber-icon img {
-  width: 75%;
-  height: 75%;
+  width: 62%;
+  height: 62%;
   object-fit: contain;
-  transform: scale(1.3);
+  transform: scale(1.1);
   transition: transform 250ms ease;
   display: block;
 }
 .svc-uber-card:hover .svc-uber-icon img {
-  transform: scale(1.4);
+  transform: scale(1.18);
 }
 
 /* Label below icon */
 .svc-uber-card span {
   display: block;
-  padding: 10px 12px 12px;
-  font-size: 0.85rem;
+  padding: 8px 10px 10px;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-pri);
-  line-height: 1.3;
+  line-height: 1.25;
 }
 [data-theme="light"] .svc-uber-card span { color: #1A1A1A !important; }
+
+/* ── Category section ── */
+.svc-category-block {
+  margin-bottom: 28px;
+}
+
+.svc-category-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-sec);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+[data-theme="light"] .svc-category-label {
+  color: #8A8378 !important;
+  border-bottom-color: #F0E4DA !important;
+}
 
 /* Hide services panel on desktop sidebar — only show on mobile */
 @media (min-width: 769px) {
