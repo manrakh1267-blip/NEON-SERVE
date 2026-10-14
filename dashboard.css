@@ -2850,9 +2850,12 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
   box-shadow: 0 4px 14px rgba(255,107,53,0.18);
 }
 .ov-svc-icon img {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+  display: block;
+  max-width: none;
+  max-height: none;
 }
 
 .ov-svc-pill span {
@@ -2982,7 +2985,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
   .ov-promo-title { font-size: 0.95rem; }
   .ov-services-grid { grid-template-columns: repeat(4, 1fr); min-width: 0; }
   .ov-svc-icon { width: 52px; height: 52px; }
-  .ov-svc-icon img { width: 28px; height: 28px; }
+  .ov-svc-icon img { width: 52px; height: 52px; }
 }
 
 
