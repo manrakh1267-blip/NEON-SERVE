@@ -2000,6 +2000,11 @@ const pageTitle = document.getElementById('topbar-page-title');
 const pageTitles = { overview:'Overview', bookings:'My Bookings', profile:'My Profile', notifications:'Notifications', settings:'Settings', services:'Services' };
 
 function switchPanel(name) {
+  // Services panel is mobile-only — redirect to overview on desktop
+  if (name === 'services' && window.innerWidth >= 769) {
+    window.location.href = 'booking.html';
+    return;
+  }
   panels.forEach(p => p.classList.remove('active'));
   navItems.forEach(n => n.classList.remove('active'));
   const targetPanel = document.getElementById('panel-' + name);

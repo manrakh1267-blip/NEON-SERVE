@@ -3204,6 +3204,7 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
 
 /* Hide services panel on desktop sidebar — only show on mobile */
 @media (min-width: 769px) {
-  #panel-services { display: none !important; }
+  #panel-services,
+  #panel-services.active { display: none !important; }
   #mob-nav-services { display: none !important; }
 }
