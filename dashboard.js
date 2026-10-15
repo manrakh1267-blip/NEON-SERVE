@@ -2155,6 +2155,59 @@ document.querySelectorAll('.ov-svc-pill').forEach(btn => {
 document.getElementById('ov-services-see-all')?.addEventListener('click', (e) => {
   if (window.innerWidth < 769) {
     e.preventDefault();
+
+/* ── Banner carousel — dot sync + drag-to-scroll ── */
+(function initBannerCarousel() {
+  const carousel = document.querySelector('.ov-banner-carousel');
+  const dots     = document.querySelectorAll('.ov-carousel-dots .ov-dot');
+  if (!carousel || !dots.length) return;
+
+  // Sync dots on scroll
+  const syncDots = () => {
+    const idx = Math.round(carousel.scrollLeft / carousel.offsetWidth);
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  };
+  carousel.addEventListener('scroll', syncDots, { passive: true });
+
+  // Click dot to jump
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      carousel.scrollTo({ left: i * carousel.offsetWidth, behavior: 'smooth' });
+    });
+  });
+
+  // Mouse drag to scroll
+  let isDragging = false, startX = 0, scrollStart = 0;
+  carousel.addEventListener('mousedown', e => {
+    isDragging = true;
+    startX = e.pageX;
+    scrollStart = carousel.scrollLeft;
+    carousel.style.cursor = 'grabbing';
+  });
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    carousel.scrollLeft = scrollStart - (e.pageX - startX);
+  });
+  window.addEventListener('mouseup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    carousel.style.cursor = 'grab';
+    // Snap to nearest slide
+    const idx = Math.round(carousel.scrollLeft / carousel.offsetWidth);
+    carousel.scrollTo({ left: idx * carousel.offsetWidth, behavior: 'smooth' });
+  });
+
+  // Auto-advance every 4s
+  let autoTimer = setInterval(() => {
+    const current = Math.round(carousel.scrollLeft / carousel.offsetWidth);
+    const next = (current + 1) % dots.length;
+    carousel.scrollTo({ left: next * carousel.offsetWidth, behavior: 'smooth' });
+  }, 4000);
+
+  // Pause auto-advance on interaction
+  carousel.addEventListener('touchstart', () => clearInterval(autoTimer), { passive: true });
+  carousel.addEventListener('mousedown', () => clearInterval(autoTimer));
+})();
     switchPanel('services');
   }
 });

@@ -3323,3 +3323,180 @@ input:checked+.toggle-slider::before{transform:translateX(20px);}
   from { transform: scale(1) rotate(-3deg); }
   to   { transform: scale(1.08) rotate(3deg); }
 }
+
+
+/* ============================================================
+   BANNER CAROUSEL
+   ============================================================ */
+
+.ov-banner-carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin-bottom: 8px;
+  padding-bottom: 2px;
+  cursor: grab;
+}
+.ov-banner-carousel::-webkit-scrollbar { display: none; }
+.ov-banner-carousel:active { cursor: grabbing; }
+
+/* Each slide */
+.ov-banner-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: stretch;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 148px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ov-banner-slide:active { transform: scale(0.98); }
+
+/* Gradient overlays per banner */
+.ov-banner-diwali {
+  background: linear-gradient(125deg, #6B21A8 0%, #9333EA 35%, #F72F7B 75%, #FF6B35 100%);
+  box-shadow: 0 8px 28px rgba(147,51,234,0.35);
+}
+.ov-banner-orange {
+  background: linear-gradient(125deg, #FF6B35 0%, #E85520 50%, #C0392B 100%);
+  box-shadow: 0 8px 28px rgba(255,107,53,0.35);
+}
+.ov-banner-teal {
+  background: linear-gradient(125deg, #0EA5E9 0%, #0284C7 40%, #065F92 100%);
+  box-shadow: 0 8px 28px rgba(14,165,233,0.35);
+}
+
+/* Shimmer overlay */
+.ov-banner-slide::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 70% 30%, rgba(255,255,255,0.14) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Text side */
+.ov-banner-body {
+  flex: 1;
+  padding: 18px 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  z-index: 1;
+  min-width: 0;
+}
+
+.ov-banner-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.82);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.ov-banner-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.ov-banner-highlight {
+  color: #FFE566;
+}
+.ov-banner-teal .ov-banner-highlight {
+  color: #BAF7FF;
+}
+.ov-banner-orange .ov-banner-highlight {
+  color: #FFE566;
+}
+
+.ov-banner-sub {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.78);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.ov-banner-cta {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 50px;
+  padding: 5px 14px;
+  width: fit-content;
+  transition: background 180ms ease;
+}
+.ov-banner-slide:hover .ov-banner-cta {
+  background: rgba(255,255,255,0.3);
+}
+
+/* Photo side */
+.ov-banner-img {
+  width: 130px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+.ov-banner-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.78;
+  mix-blend-mode: luminosity;
+  display: block;
+}
+
+/* Gradient fade between text and image */
+.ov-banner-img::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 48px;
+  background: linear-gradient(90deg, var(--fade-color, rgba(107,33,168,1)) 0%, transparent 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+.ov-banner-diwali .ov-banner-img::before { --fade-color: #7B21B5; }
+.ov-banner-orange .ov-banner-img::before { --fade-color: #C84220; }
+.ov-banner-teal   .ov-banner-img::before { --fade-color: #0566A0; }
+
+/* ── Carousel dots ── */
+.ov-carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  margin-top: 8px;
+}
+.ov-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all 280ms ease;
+  cursor: pointer;
+}
+.ov-dot.active {
+  width: 18px;
+  border-radius: 99px;
+  background: var(--cyan);
+}
+[data-theme="light"] .ov-dot { background: #D4C8C0; }
+[data-theme="light"] .ov-dot.active { background: #FF6B35; }
