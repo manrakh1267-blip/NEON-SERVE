@@ -3246,3 +3246,139 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+
+/* ============================================================
+   REFER & EARN — HELPER FUNCTIONS
+   ============================================================ */
+
+(function initReferral() {
+  // Generate a deterministic referral code from user identity
+  const raw = user.firstName && user.lastName
+    ? (user.firstName.slice(0, 2) + user.lastName.slice(0, 2)).toUpperCase()
+    : 'NS';
+  const idPart = String(user.id || user.customerId || Math.floor(Math.random() * 9000) + 1000)
+    .slice(-4)
+    .padStart(4, '0');
+  const refCode = `NS-${raw}${idPart}`;
+
+  // Persist code
+  localStorage.setItem('ns_ref_code', refCode);
+
+  // Populate all code elements
+  const codeEls = document.querySelectorAll('#pf-ref-code, .ns-ref-code-display');
+  codeEls.forEach(el => { el.textContent = refCode; });
+
+  // Populate referred count (stored locally; real count would come from backend)
+  const refCount = parseInt(localStorage.getItem('ns_ref_count') || '0', 10);
+  const countEls = document.querySelectorAll('#pf-ref-count, .ns-ref-count-display');
+  countEls.forEach(el => { el.textContent = refCount; });
+})();
+
+/**
+ * Copy referral code to clipboard and show toast feedback.
+ */
+window.copyReferralCode = function copyReferralCode() {
+  const code = localStorage.getItem('ns_ref_code') || 'NS-XXXXXX';
+  navigator.clipboard.writeText(code).then(() => {
+    showReferralToast('Referral code copied! 🎉');
+    // Visual feedback on all copy buttons
+    document.querySelectorAll('#pf-ref-copy-btn, #ov-referral-copy-btn').forEach(btn => {
+      const orig = btn.innerHTML;
+      btn.innerHTML = '✓ Copied!';
+      btn.style.background = '#16a34a';
+      setTimeout(() => {
+        btn.innerHTML = orig;
+        btn.style.background = '';
+      }, 2000);
+    });
+  }).catch(() => {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showReferralToast('Referral code copied! 🎉');
+  });
+};
+
+/**
+ * Copy full referral link to clipboard.
+ */
+window.copyReferralLink = function copyReferralLink() {
+  const code = localStorage.getItem('ns_ref_code') || 'NS-XXXXXX';
+  const link = `${location.origin}/booking.html?ref=${code}`;
+  navigator.clipboard.writeText(link).then(() => {
+    showReferralToast('Referral link copied! Share it with your friends 🔗');
+  }).catch(() => {
+    showReferralToast('Copy failed. Try again.');
+  });
+};
+
+/**
+ * Native share (mobile) or copy link fallback.
+ */
+window.shareReferral = function shareReferral() {
+  const code = localStorage.getItem('ns_ref_code') || 'NS-XXXXXX';
+  const link = `${location.origin}/booking.html?ref=${code}`;
+  const text = `🏡 Get ₹100 off your first home service on NeonServe! Use my referral code: ${code}\n\nBook here: ${link}`;
+
+  if (navigator.share) {
+    navigator.share({ title: 'NeonServe — Get ₹100 Off!', text, url: link })
+      .catch(() => {}); // User cancelled — silent fail
+  } else {
+    // Fallback to copy
+    navigator.clipboard.writeText(text).then(() => {
+      showReferralToast('Referral message copied — paste it anywhere! 📋');
+    }).catch(() => {
+      window.copyReferralLink();
+    });
+  }
+};
+
+/**
+ * Small toast notification for referral actions.
+ */
+function showReferralToast(message) {
+  // Reuse existing toast system if available
+  if (typeof window.showToast === 'function') {
+    window.showToast(message, 'success');
+    return;
+  }
+
+  // Minimal self-contained toast
+  const existing = document.getElementById('ns-ref-toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.id = 'ns-ref-toast';
+  toast.textContent = message;
+  Object.assign(toast.style, {
+    position: 'fixed',
+    bottom: 'calc(env(safe-area-inset-bottom, 0px) + 80px)',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    background: '#1A1A1A',
+    color: '#fff',
+    padding: '10px 20px',
+    borderRadius: '50px',
+    fontSize: '0.82rem',
+    fontWeight: '600',
+    fontFamily: "'Inter', sans-serif",
+    zIndex: '99999',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+    whiteSpace: 'nowrap',
+    opacity: '0',
+    transition: 'opacity 220ms ease',
+    pointerEvents: 'none',
+  });
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => { toast.style.opacity = '1'; });
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 250);
+  }, 2800);
+}
