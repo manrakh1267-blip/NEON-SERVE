@@ -2155,6 +2155,9 @@ document.querySelectorAll('.ov-svc-pill').forEach(btn => {
 document.getElementById('ov-services-see-all')?.addEventListener('click', (e) => {
   if (window.innerWidth < 769) {
     e.preventDefault();
+    switchPanel('services');
+  }
+});
 
 /* ── Banner carousel — dot sync + drag-to-scroll ── */
 (function initBannerCarousel() {
@@ -2192,7 +2195,6 @@ document.getElementById('ov-services-see-all')?.addEventListener('click', (e) =>
     if (!isDragging) return;
     isDragging = false;
     carousel.style.cursor = 'grab';
-    // Snap to nearest slide
     const idx = Math.round(carousel.scrollLeft / carousel.offsetWidth);
     carousel.scrollTo({ left: idx * carousel.offsetWidth, behavior: 'smooth' });
   });
@@ -2204,13 +2206,10 @@ document.getElementById('ov-services-see-all')?.addEventListener('click', (e) =>
     carousel.scrollTo({ left: next * carousel.offsetWidth, behavior: 'smooth' });
   }, 4000);
 
-  // Pause auto-advance on interaction
+  // Pause auto-advance on touch/drag
   carousel.addEventListener('touchstart', () => clearInterval(autoTimer), { passive: true });
   carousel.addEventListener('mousedown', () => clearInterval(autoTimer));
 })();
-    switchPanel('services');
-  }
-});
 
 /* ── Overview "View all" / "See all" buttons ── */
 document.querySelectorAll('.ov-see-all[data-panel]').forEach(btn => {
