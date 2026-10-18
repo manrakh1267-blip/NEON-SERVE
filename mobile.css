@@ -801,40 +801,39 @@ body {
   .mobile-bottom-nav {
     position: fixed !important;
     bottom: 0 !important; left: 0 !important; right: 0 !important;
-    height: calc(var(--mob-nav-h) + env(safe-area-inset-bottom, 0px));
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: var(--mob-nav-h);
+    padding-bottom: 0;
     background: transparent;
     border-top: none;
     display: flex !important;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-around;
     z-index: 400;
     overflow: visible !important;
   }
 
-  /* Notched bar background via SVG — extends to cover safe area */
+  /* Main bar background — solid fill covering nav + safe area below it */
   .mobile-bottom-nav::before {
     content: '';
-    position: absolute;
+    position: fixed;
     bottom: 0; left: 0;
     width: 100%;
-    height: calc(100% + env(safe-area-inset-bottom, 0px));
-    background-color: rgba(13,17,23,0.97);
+    /* Extend from top of nav all the way to physical bottom */
+    height: calc(var(--mob-nav-h) + env(safe-area-inset-bottom, 0px) + 20px);
+    background-color: rgba(13,17,23,0.98);
     backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     box-shadow: 0 -2px 20px rgba(0,0,0,0.4);
-    /* SVG mask punches a smooth circular notch at center-top */
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='60' viewBox='0 0 390 60'%3E%3Cpath d='M0 0 L155 0 Q170 0 175 10 Q185 40 195 40 Q205 40 215 10 Q220 0 235 0 L390 0 L390 60 L0 60 Z' fill='white'/%3E%3C/svg%3E");
-    -webkit-mask-size: 100% 60px;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='60' viewBox='0 0 390 60'%3E%3Cpath d='M0 0 L155 0 Q170 0 175 10 Q185 40 195 40 Q205 40 215 10 Q220 0 235 0 L390 0 L390 200 L0 200 Z' fill='white'/%3E%3C/svg%3E");
+    -webkit-mask-size: 100% 100%;
     -webkit-mask-repeat: no-repeat;
-    -webkit-mask-position: top center;
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='60' viewBox='0 0 390 60'%3E%3Cpath d='M0 0 L155 0 Q170 0 175 10 Q185 40 195 40 Q205 40 215 10 Q220 0 235 0 L390 0 L390 60 L0 60 Z' fill='white'/%3E%3C/svg%3E");
-    mask-size: 100% 60px;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='60' viewBox='0 0 390 60'%3E%3Cpath d='M0 0 L155 0 Q170 0 175 10 Q185 40 195 40 Q205 40 215 10 Q220 0 235 0 L390 0 L390 200 L0 200 Z' fill='white'/%3E%3C/svg%3E");
+    mask-size: 100% 100%;
     mask-repeat: no-repeat;
-    mask-position: top center;
     z-index: -1;
   }
 
-  /* Visible top-edge border that follows the notch curve */
+  /* Border line along the notch top edge */
   .mobile-bottom-nav::after {
     content: '';
     position: absolute;
@@ -1641,7 +1640,8 @@ button, nav, .nav-item, .mobile-nav-tab,
   [data-theme="light"] .mobile-bottom-nav::before {
     background-color: #ffffff !important;
     box-shadow: 0 -1px 0 rgba(200, 190, 175, 0.35) !important;
-    /* Remove SVG mask — fill full rectangle edge to edge */
+    position: fixed !important;
+    height: calc(var(--mob-nav-h) + env(safe-area-inset-bottom, 0px) + 20px) !important;
     -webkit-mask-image: none !important;
     mask-image: none !important;
   }
