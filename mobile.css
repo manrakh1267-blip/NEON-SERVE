@@ -789,7 +789,7 @@ body {
 
     overflow-y: auto;
 
-    padding: 14px 12px 90px !important; /* clears bottom nav (~60px) with small gap */
+    padding: 14px 12px calc(var(--mob-nav-h) + 36px + env(safe-area-inset-bottom, 0px)) !important; /* clears bottom nav + safe area */
 
     -webkit-overflow-scrolling: touch;
 
@@ -989,6 +989,7 @@ body {
 
   #panel-bookings.active {
     display: block !important;
+    padding-bottom: calc(var(--mob-nav-h) + 40px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   /* Filter tabs on mobile — smooth horizontal scrolling track */
@@ -1288,7 +1289,7 @@ body {
 
   .quick-book-grid { grid-template-columns: repeat(2,1fr) !important; }
 
-  .panel { padding: 12px 10px 100px !important; }
+  .panel { padding: 12px 10px calc(var(--mob-nav-h) + 40px + env(safe-area-inset-bottom, 0px)) !important; }
 
   .nav-logo span { display: none; }
 

@@ -500,7 +500,7 @@ function bookingItemHTML(b) {
     const ests = Array.isArray(cb.estimates) ? cb.estimates.length : 0;
     const notifs = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs.length : 0;
     const pending = Math.max(0, notifs - ests);
-    statusStripHTML = `<div class="booking-item-status-strip"><span>📡 Broadcasting to nearby pros • ${ests} received, ${pending} pending</span></div>`;
+    statusStripHTML = `<div class="booking-item-status-strip"><span>🔍 Finding a pro nearby • ${ests} estimate(s) received</span></div>`;
   } else if (['pending', 'assigned', 'accepted_by_sm'].includes(b.status)) {
     priceText = 'TBD';
   } else {
@@ -562,7 +562,7 @@ function renderBookingsTable(filter) {
     } else if (b.status === 'pending') {
       techCell = `<span style="color:var(--text-muted);font-size:.82rem">🔍 Finding a pro…</span>`;
     } else if (b.status === 'city_broadcast') {
-      techCell = `<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting to City</span>`;
+      techCell = `<span style="color:var(--text-muted);font-size:.82rem">Awaiting Assignment</span>`;
     } else { // assigned
       if (b.type?.includes('Instant') || b.type?.includes('Preferred')) {
         techCell = `<span style="color:var(--amber);font-size:.82rem">⏳ Awaiting acceptance</span>`;
@@ -597,7 +597,7 @@ function renderBookingsTable(filter) {
         ${b.status === 'assigned' && b.type?.includes('Instant') ? '<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting… (₹10 Paid)</span>' : ''}
         ${b.status === 'assigned' && !b.type?.includes('Instant') ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'pending'  ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
-        ${b.status === 'city_broadcast' ? '<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting…</span>' : ''}
+        ${b.status === 'city_broadcast' ? '<span style="color:var(--text-muted);font-size:.82rem">TBD</span>' : ''}
         ${b.status === 'accepted_by_sm' ? '<span style="color:var(--text-muted)">Awaiting Estimate</span>' : ''}
         ${b.status === 'estimated' ? '<span style="color:var(--cyan)">Estimate: ₹' + (b.estimate?.total || 0) + '</span>' : ''}
         ${b.status === 'bargaining' ? '<span style="color:var(--amber)">Service offer ₹' + b.bargainAmount + ' (waiting for pro)</span>' : ''}
@@ -662,7 +662,7 @@ function openBookingDetail(id) {
       : b.status === 'pending'
         ? '🔍 Finding a professional…'
         : b.status === 'city_broadcast'
-          ? '📡 Broadcasting to City'
+          ? 'Awaiting Assignment'
           : '⏳ Awaiting acceptance';
 
   const _bdIconEl = document.getElementById('bd-icon');
@@ -710,7 +710,7 @@ function openBookingDetail(id) {
     const ests = Array.isArray(cb.estimates) ? cb.estimates.length : 0;
     const notifs = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs.length : 0;
     const pending = Math.max(0, notifs - ests);
-    amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">📡 Broadcasting — ${ests} estimate(s) received, ${pending} pending</span>`;
+    amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
   } else if (b.status === 'assigned') {
     if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
       amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
@@ -751,7 +751,7 @@ function openBookingDetail(id) {
   // ── Status bar ──
   const statusMap = {
     pending:           { label:'Pending',          msg:'Looking for a professional near you…',        color:'var(--amber)'  },
-    city_broadcast:    { label:'City Broadcast',    msg:'Broadcast to nearby professionals in your city.', color:'var(--cyan)' },
+    city_broadcast:    { label:'Finding Pro',       msg:'Looking for the best available professional in your city.', color:'var(--cyan)' },
     assigned:          { label:'Assigned',          msg:'Serviceman assigned — waiting for acceptance.',color:'var(--cyan)'   },
     accepted_by_sm:    { label:'Accepted',          msg:'Service professional accepted! Estimate incoming shortly.',     color:'var(--green)'  },
     estimated:         { label:'Estimate Ready',    msg:'Review the estimate and accept or bargain.',   color:'var(--cyan)'   },
@@ -799,9 +799,9 @@ function openBookingDetail(id) {
     noteDiv.style.cssText = `margin:12px 0;padding:14px 16px;border-radius:12px;font-size:.82rem;line-height:1.6;
       word-break:break-word;overflow-wrap:break-word;overflow:hidden;`;
     if (isCityBroadcast) {
-      // Cyan: broadcasting to city SMs
+      // Cyan: searching for pros across the city
       noteDiv.style.cssText += `background:rgba(0,245,255,.06);border:1.5px solid rgba(0,245,255,.3);color:var(--cyan);`;
-      noteDiv.innerHTML = `<strong>📢 Broadcast to City Professionals</strong><br>
+      noteDiv.innerHTML = `<strong>� Searching for a Professional</strong><br>
         <span style="color:var(--text-s);font-size:.8rem;display:block;margin-top:4px;">${prefTransferNote}</span>`;
     } else if (isAutoCancelled) {
       // Red: auto-cancelled after preferred rejection, no SM in city
@@ -998,7 +998,7 @@ function openBookingDetail(id) {
     estCard.style.display = 'block';
     estCard.innerHTML = `
       <div style="margin:16px 0;padding:18px;border-radius:14px;background:rgba(255,159,67,0.05);border:1.5px solid #ff9f43">
-        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px;color:#ff9f43">📡 City Broadcast Estimates</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px;color:#ff9f43">📋 Estimates from Professionals</div>
         ${estsHtml}
         ${pendingMsgHtml}
       </div>
@@ -2395,7 +2395,7 @@ function statusLabel(s, b) {
   }
   const map = {
     pending:            'Pending',
-    city_broadcast:     'City Broadcast',
+    city_broadcast:     'Finding Pro',
     assigned:           'Assigned',
     accepted_by_sm:     'Accepted by Serviceman',
     estimated:          'Estimate Ready',
