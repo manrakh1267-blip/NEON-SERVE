@@ -49,7 +49,7 @@ function smIconHTML(s, size) {
 
 /* ── 1. THEME ── */
 const html = document.documentElement;
-const saved = localStorage.getItem('sm-theme') || 'dark';
+const saved = localStorage.getItem('sm-theme') || 'light';
 html.setAttribute('data-theme', saved);
 
 document.getElementById('sm-theme-btn').addEventListener('click', () => {
