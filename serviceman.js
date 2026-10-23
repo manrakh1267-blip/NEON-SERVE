@@ -849,6 +849,51 @@ function switchPanel(name) {
 }
 navItems.forEach(btn => btn.addEventListener('click', () => switchPanel(btn.dataset.panel)));
 
+/* ── MOBILE BOTTOM NAV — wire up ── */
+(function() {
+  const mobNavItems = document.querySelectorAll('.mob-nav-item[data-panel]');
+
+  // Update bottom nav active state
+  function syncMobNav(name) {
+    mobNavItems.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.panel === name);
+    });
+  }
+
+  // Tap on bottom nav → switch panel
+  mobNavItems.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panel = btn.dataset.panel;
+      switchPanel(panel);
+      syncMobNav(panel);
+    });
+  });
+
+  // Patch switchPanel to also update mobile nav
+  const _orig = window.switchPanel || switchPanel;
+  window.switchPanel = function(name) {
+    _orig(name);
+    syncMobNav(name);
+  };
+
+  // Mirror sidebar badges into mobile nav badges
+  function mirrorBadge(sidebarId, mobId) {
+    const src = document.getElementById(sidebarId);
+    const mob = document.getElementById(mobId);
+    if (!src || !mob) return;
+    const obs = new MutationObserver(() => {
+      mob.textContent = src.textContent;
+      mob.style.display = src.style.display;
+    });
+    obs.observe(src, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+    // Initial sync
+    mob.textContent = src.textContent;
+    mob.style.display = src.style.display;
+  }
+  mirrorBadge('jobs-badge', 'mob-jobs-badge');
+  mirrorBadge('msg-badge',  'mob-msg-badge');
+})();
+
 /* link-btn shortcuts */
 document.querySelectorAll('.link-btn[data-panel], .btn[data-panel]').forEach(btn => {
   btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
