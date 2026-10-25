@@ -303,7 +303,7 @@ function switchPanel(name) {
   if (name === 'b2b-history') loadB2BHistory();
   if (name === 'cancellations') renderCancellationsPanel(allOrdersCache);
   if (name === 'revenue') renderRevenue();
-  if (name === 'fin-settings') loadSettings();
+  if (name === 'fin-settings' && typeof window.loadSettings === 'function') window.loadSettings();
   // Load Chat Safety when panel is opened
   if (name === 'chat-safety') loadChatViolations();
   // Load Support Team when panel is opened
@@ -3413,235 +3413,117 @@ window.adminMarkReviewedFromModal = async function() {
 
 // --- FINANCIAL SETTINGS PANEL ---
 (function initFinSettings() {
-  const CATEGORIES = ['Deep Cleaning', 'Plumbing', 'Electrical', 'Carpentry', 'AC Servicing', 'Refrigerator Repair', 'Geyser Repair', 'Water Purifier Repair', 'Washing Machine Repair', 'Painting', 'Relocation', 'Solar', 'Water Pump', 'Hostel Job', 'PG Job'];
+  const CATEGORIES = [
+    'Deep Cleaning', 'Plumbing', 'Electrical', 'Carpentry',
+    'AC Servicing', 'Refrigerator Repair', 'Geyser Repair',
+    'Water Purifier Repair', 'Washing Machine Repair', 'Painting',
+    'Relocation', 'Solar', 'Water Pump'
+  ];
   
   let currentCommissions = { default: 15.00 };
   let currentDiscounts = {};
   let currentIssueWarranties = {};
   let issueCommissionRules = [];
-  let pincodeRules = [];
-  let neonMitrs = [];
 
   async function loadSettings() {
-    // 1. Load discounts
-    if (typeof NSStore !== 'undefined' && NSStore.getAdminSettings) {
-    // Load Warranty Days
-    const warrantyInput = document.getElementById('fin-warranty-days');
-    if (warrantyInput) {
-      const warrantyDays = await NSStore.getWarrantyDays();
-      warrantyInput.value = warrantyDays;
-    }
-
-      const s = await NSStore.getAdminSettings();
-      currentDiscounts = s.discounts || {};
-      currentIssueWarranties = s.issue_warranties || {};
-      renderDiscounts();
-      initIssueWarrantiesUI();
-    }
-
-    // 2. Load commissions from Supabase
-    if (typeof NSStore !== 'undefined' && NSStore.supabase) {
-      try {
-        const { data: comms } = await NSStore.supabase
-          .from('category_commissions')
-          .select('*');
-        
-        if (comms && comms.length > 0) {
-          comms.forEach(c => {
-            currentCommissions[c.category_name] = c.base_rate;
-          });
+    try {
+      // 1. Load Global Warranty Days
+      const warrantyInput = document.getElementById('fin-warranty-days');
+      if (warrantyInput && typeof NSStore !== 'undefined' && NSStore.getWarrantyDays) {
+        const warrantyDays = await NSStore.getWarrantyDays();
+        if (warrantyDays !== undefined && warrantyDays !== null) {
+          warrantyInput.value = warrantyDays;
         }
-        renderCommissions();
-      } catch (e) {
-        console.error("Failed to load category commissions", e);
       }
 
-      // 3. Load Pincode territories from DB
-      try {
-        const { data: pins } = await NSStore.supabase
-          .from('pincode_territories')
-          .select('*')
-          .order('pincode', { ascending: true });
-        
-        pincodeRules = pins || [];
-        renderPincodeRules();
-      } catch (e) {
-        console.error("Failed to load pincode territories", e);
+      // 2. Load Discounts & Issue Warranties from Admin Settings
+      if (typeof NSStore !== 'undefined' && NSStore.getAdminSettings) {
+        const s = await NSStore.getAdminSettings();
+        currentDiscounts = s.discounts || {};
+        currentIssueWarranties = s.issue_warranties || {};
+        renderDiscounts();
+        initIssueWarrantiesUI();
       }
 
-      // 3.5. Load issue + pincode commission rules
-      try {
-        const { data: issueRules } = await NSStore.supabase
-          .from('issue_commission_rules')
-          .select('*')
-          .order('updated_at', { ascending: false });
-        issueCommissionRules = issueRules || [];
-        initIssueCommissionUI();
-        renderIssueCommissionRules();
-      } catch (e) {
-        console.error("Failed to load issue commission rules", e);
-        issueCommissionRules = [];
-        renderIssueCommissionRules();
-      }
+      // 3. Load Category Commissions from Supabase
+      if (typeof NSStore !== 'undefined' && NSStore.supabase) {
+        try {
+          const { data: comms } = await NSStore.supabase
+            .from('category_commissions')
+            .select('*');
+          
+          if (comms && comms.length > 0) {
+            comms.forEach(c => {
+              currentCommissions[c.category_name] = c.base_rate;
+            });
+          }
+          renderCommissions();
+        } catch (e) {
+          console.error("Failed to load category commissions", e);
+        }
 
-      // 4. Load Neon Mitr partners from DB
-      try {
-        const { data: mitrs } = await NSStore.supabase
-          .from('neon_mitrs')
-          .select('*')
-          .order('id', { ascending: true });
-        
-        neonMitrs = mitrs || [];
-        renderNeonMitrs();
-      } catch (e) {
-        console.error("Failed to load Neon Mitr partners", e);
+        // 4. Load Issue + Pincode Commission Rules
+        try {
+          const { data: issueRules } = await NSStore.supabase
+            .from('issue_commission_rules')
+            .select('*')
+            .order('updated_at', { ascending: false });
+          issueCommissionRules = issueRules || [];
+          initIssueCommissionUI();
+          renderIssueCommissionRules();
+        } catch (e) {
+          console.error("Failed to load issue commission rules", e);
+          issueCommissionRules = [];
+          renderIssueCommissionRules();
+        }
       }
-
-      // 5. Load Partner Territory Requests
-      try {
-        await loadMitrTerritoryRequests();
-      } catch (e) {
-        console.error("Failed to load Mitr territory requests", e);
-      }
+    } catch (err) {
+      console.error("Error loading financial settings:", err);
     }
   }
 
+  window.loadSettings = loadSettings;
+
+  // --- Category Commission Rates Rendering ---
   function renderCommissions() {
     const container = document.getElementById('fin-comm-rates-container');
     if (!container) return;
     
     let html = `
-      <div style="background:rgba(255,255,255,0.05);padding:12px;border-radius:8px;">
-        <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Default Rate (%)</label>
-        <input type="number" id="fin-comm-default" class="adm-input" value="${currentCommissions['default'] || 15.00}" style="width:100%;padding:8px;" min="0" max="100">
+      <div style="background:#FFFFFF; padding:18px; border-radius:14px; border:2px solid #FF6B35; box-shadow:0 4px 16px rgba(255,107,53,0.08); grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:20px;">⚡</span>
+            <label style="font-size:0.95rem; font-weight:800; color:#0F172A; text-transform:uppercase; letter-spacing:0.04em;">Standard Default Commission Rate</label>
+          </div>
+          <p style="font-size:0.8rem; color:#64748B; margin:4px 0 0 28px;">Applied automatically when a category doesn't have an explicit override configured.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="number" id="fin-comm-default" class="adm-input" value="${currentCommissions['default'] || 15.00}" style="width:110px; padding:10px 14px; font-size:1.1rem; font-weight:800; color:#FF6B35; border:1px solid #CBD5E1; border-radius:10px; background:#F8FAFC; text-align:right;" min="0" max="100" step="0.5">
+          <span style="font-size:1.1rem; font-weight:800; color:#0F172A;">%</span>
+        </div>
       </div>
     `;
     
     for (const cat of CATEGORIES) {
-      if (cat === 'Hostel Job' || cat === 'PG Job') continue; // Not needed
       const val = currentCommissions[cat] !== undefined ? currentCommissions[cat] : '';
       html += `
-        <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;">
-          <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">${cat} (%)</label>
-          <input type="number" class="adm-input fin-comm-input" data-cat="${cat}" value="${val}" placeholder="15" style="width:100%;padding:8px;" min="0" max="100">
+        <div style="background:#FFFFFF; padding:16px 18px; border-radius:12px; border:1px solid #E2E8F0; box-shadow:0 1px 4px rgba(0,0,0,0.03); display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="font-size:0.88rem; font-weight:700; color:#0F172A; margin-bottom:4px;">${cat}</div>
+            <span style="font-size:0.75rem; color:#64748B;">Category commission</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="number" class="adm-input fin-comm-input" data-cat="${cat}" value="${val}" placeholder="15" style="flex:1; padding:9px 12px; font-weight:700; font-size:0.95rem; border:1px solid #CBD5E1; border-radius:8px; background:#F8FAFC; color:#0F172A; text-align:right;" min="0" max="100" step="0.5">
+            <span style="font-weight:700; color:#64748B; font-size:0.9rem;">%</span>
+          </div>
         </div>
       `;
     }
     container.innerHTML = html;
   }
 
-  function renderPincodeRules() {
-    const tbody = document.getElementById('pin-rules-tbody');
-    if (!tbody) return;
-
-    if (!pincodeRules.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;">No pincode territory overrides defined.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = pincodeRules.map(r => {
-      const overrideVal = r.base_commission_override !== null ? r.base_commission_override + '%' : 'Default';
-      const mitrVal = r.zone_type === 'rural' 
-        ? (r.base_commission_override !== null ? (parseFloat(r.base_commission_override)/2) + '%' : 'Default / 2')
-        : 'N/A (Urban)';
-      const zoneLabel = r.zone_type === 'rural' ? '🌾 Rural (Mitr Split)' : '🌆 Urban (Direct)';
-      
-      return `
-      <tr>
-        <td style="font-weight:600;color:var(--cyan);font-family:monospace;">${r.pincode}</td>
-        <td style="font-weight:500;">${zoneLabel}</td>
-        <td>${overrideVal}</td>
-        <td style="color:var(--adm-text-green); font-weight:600;">${mitrVal}</td>
-        <td>
-          <button class="adm-btn adm-btn-ghost pin-del-rule" data-pin="${r.pincode}" style="color:#ff6b6b;padding:4px 8px;">Delete</button>
-        </td>
-      </tr>
-      `;
-    }).join('');
-  }
-
-  function initIssueCommissionUI() {
-    const catSel = document.getElementById('fin-issue-comm-category');
-    if (!catSel) return;
-    if (catSel.options.length > 1) return;
-    if (!window.NS_SERVICES) return;
-
-    window.NS_SERVICES.forEach(svc => {
-      const opt = document.createElement('option');
-      opt.value = svc.name;
-      opt.textContent = svc.name;
-      catSel.appendChild(opt);
-    });
-  }
-
-  function renderIssueOptions(category) {
-    const issueSel = document.getElementById('fin-issue-comm-issue');
-    if (!issueSel) return;
-    issueSel.innerHTML = '<option value="">-- Choose Issue --</option>';
-    if (!category) return;
-
-    const defaultIssues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[category] || []) : [];
-    const allIssueTitles = defaultIssues.map(i => i.title);
-    const deduped = [...new Set(allIssueTitles)];
-    deduped.forEach(title => {
-      const opt = document.createElement('option');
-      opt.value = title;
-      opt.textContent = title;
-      issueSel.appendChild(opt);
-    });
-  }
-
-  function renderIssueCommissionRules() {
-    const tbody = document.getElementById('fin-issue-comm-tbody');
-    if (!tbody) return;
-    if (!issueCommissionRules.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:16px;">No issue commission rules configured.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = issueCommissionRules.map(r => `
-      <tr>
-        <td style="font-weight:600;">${r.category_name || '—'}</td>
-        <td>${r.issue_name || '—'}</td>
-        <td style="font-family:monospace;color:var(--cyan);">${r.pincode || 'Standard'}</td>
-        <td style="font-weight:700;color:var(--adm-text-green);">${parseFloat(r.commission_percent || 0).toFixed(2)}%</td>
-        <td style="color:var(--adm-text-muted);">${r.updated_at ? new Date(r.updated_at).toLocaleString('en-IN') : '—'}</td>
-        <td><button class="adm-btn adm-btn-ghost fin-issue-comm-del" data-id="${r.id}" style="color:#ff6b6b;padding:4px 8px;">Delete</button></td>
-      </tr>
-    `).join('');
-  }
-
-  function renderDiscounts() {
-    const tbody = document.getElementById('fin-discount-tbody');
-    if (!tbody) return;
-    
-    const codes = Object.keys(currentDiscounts);
-    if (!codes.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;">No discount codes found.</td></tr>';
-      return;
-    }
-    
-    tbody.innerHTML = codes.map(code => {
-      let d = currentDiscounts[code];
-      if (typeof d === 'number') d = { value: d, type: 'percentage', category: 'All' };
-      
-      const valStr = d.type === 'percentage' ? d.value + '%' : '₹' + d.value;
-      const typeStr = d.type === 'percentage' ? 'Percentage' : 'Flat Amount';
-      
-      return `
-      <tr>
-        <td style="font-weight:600;color:var(--cyan);">${code}</td>
-        <td>${valStr}</td>
-        <td>${typeStr}</td>
-        <td>${d.category || 'All'}</td>
-        <td>
-          <button class="adm-btn adm-btn-ghost fin-del-code" data-code="${code}" style="color:#ff6b6b;padding:4px 8px;">Delete</button>
-        </td>
-      </tr>
-      `;
-    }).join('');
-  }
-
+  // --- Category Commissions Save Button ---
   document.getElementById('fin-save-comm-btn')?.addEventListener('click', async () => {
     const btn = document.getElementById('fin-save-comm-btn');
     btn.textContent = 'Saving...'; btn.disabled = true;
@@ -3677,58 +3559,174 @@ window.adminMarkReviewedFromModal = async function() {
         if (!ok) throw new Error("Failed to sync commission settings");
       }
 
-      showToast('Commission rates saved to database!', 'success');
+      showToast('Category commission rates saved successfully!', 'success');
       await loadSettings();
     } catch (e) {
       showToast('Failed to save rates: ' + e.message, 'error');
     } finally {
-      btn.textContent = 'Save Rates'; btn.disabled = false;
+      btn.textContent = 'Save Commission Rates'; btn.disabled = false;
     }
   });
 
-  // Add/Update Pincode Rule
-  document.getElementById('pin-add-rule-btn')?.addEventListener('click', async () => {
-    const pinInp = document.getElementById('pin-rule-code');
-    const zoneInp = document.getElementById('pin-rule-zone');
-    const commInp = document.getElementById('pin-rule-comm');
+  // --- Global Warranty Save Button ---
+  const saveWarrantyBtn = document.getElementById('fin-save-warranty-btn');
+  if (saveWarrantyBtn) {
+    saveWarrantyBtn.addEventListener('click', async () => {
+      const days = parseInt(document.getElementById('fin-warranty-days').value) || 0;
+      saveWarrantyBtn.textContent = 'Saving...';
+      const success = await NSStore.updateWarrantyDays(days);
+      if (success) {
+        showToast('Warranty policy saved to database!', 'success');
+      } else {
+        showToast('Failed to save warranty policy', 'error');
+      }
+      saveWarrantyBtn.textContent = 'Save Warranty Policy';
+    });
+  }
 
-    if (!pinInp) return;
+  // --- Dynamic Issue Warranties Logic ---
+  const iwCatSelect = document.getElementById('fin-iw-category');
+  const iwContainer = document.getElementById('fin-iw-list-container');
+  const iwSaveBtn = document.getElementById('fin-save-issue-warranty-btn');
 
-    const pincode = pinInp.value.trim();
-    const zone_type = zoneInp.value;
-    const commOverride = commInp.value.trim() !== '' ? parseFloat(commInp.value) : null;
+  function initIssueWarrantiesUI() {
+    if (!iwCatSelect) return;
+    
+    if (iwCatSelect.options.length <= 1 && window.NS_SERVICES) {
+      window.NS_SERVICES.forEach(svc => {
+        const opt = document.createElement('option');
+        opt.value = svc.name;
+        opt.textContent = svc.name;
+        iwCatSelect.appendChild(opt);
+      });
+    }
 
-    if (!/^\d{6}$/.test(pincode)) {
-      showToast('Pincode must be exactly 6 digits!', 'error');
+    if (iwCatSelect.value) {
+      renderIssueWarranties(iwCatSelect.value);
+    }
+  }
+
+  if (iwCatSelect) {
+    iwCatSelect.addEventListener('change', (e) => {
+      renderIssueWarranties(e.target.value);
+    });
+  }
+
+  function renderIssueWarranties(category) {
+    if (!category) {
+      iwContainer.innerHTML = '<div style="color:#64748B;font-size:0.88rem;text-align:center;padding:24px;">Please select a category above to customize its issue warranties.</div>';
       return;
     }
 
-    const btn = document.getElementById('pin-add-rule-btn');
-    btn.textContent = 'Updating...'; btn.disabled = true;
-
-    try {
-      const payload = {
-        pincode: pincode,
-        zone_type: zone_type,
-        base_commission_override: commOverride
-      };
-
-      const { error } = await NSStore.supabase
-        .from('pincode_territories')
-        .upsert([payload]);
-
-      if (error) throw error;
-
-      showToast(`Pincode ${pincode} rule saved!`, 'success');
-      pinInp.value = '';
-      commInp.value = '';
-      await loadSettings();
-    } catch (e) {
-      showToast('Failed to save pincode rule: ' + e.message, 'error');
-    } finally {
-      btn.textContent = 'Add/Update Rule'; btn.disabled = false;
+    const issues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[category] || []) : [];
+    
+    if (issues.length === 0) {
+      iwContainer.innerHTML = '<div style="color:#64748B;font-size:0.88rem;text-align:center;padding:24px;">No standard issues defined for this category.</div>';
+      return;
     }
-  });
+
+    let html = '';
+    issues.forEach(iss => {
+      let val = currentIssueWarranties[iss.id] !== undefined ? currentIssueWarranties[iss.id] : (iss.warranty || '');
+      html += `
+        <div style="background:#FFFFFF; padding:16px 20px; border-radius:12px; border:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:200px;">
+            <div style="font-size:0.9rem; font-weight:700; color:#0F172A; margin-bottom:4px;">${iss.title}</div>
+            <div style="font-size:0.75rem; color:#64748B;">ID: <code>${iss.id}</code></div>
+          </div>
+          <div style="flex:1.2; min-width:260px;">
+            <input type="text" class="adm-input fin-iw-input" data-iid="${iss.id}" value="${val.replace(/"/g, '&quot;')}" placeholder="e.g. 90 Days Free Service Warranty" style="width:100%; padding:9px 14px; font-size:0.85rem; font-weight:600; border:1px solid #CBD5E1; border-radius:8px; background:#F8FAFC; color:#0F172A;">
+          </div>
+        </div>
+      `;
+    });
+    
+    iwContainer.innerHTML = html;
+  }
+
+  if (iwSaveBtn) {
+    iwSaveBtn.addEventListener('click', async () => {
+      if (!iwCatSelect.value) {
+        showToast('Select a category first!', 'error');
+        return;
+      }
+
+      const inputs = iwContainer.querySelectorAll('.fin-iw-input');
+      inputs.forEach(inp => {
+        const id = inp.dataset.iid;
+        const val = inp.value.trim();
+        if (val === '') {
+          currentIssueWarranties[id] = '';
+        } else {
+          currentIssueWarranties[id] = val;
+        }
+      });
+
+      iwSaveBtn.textContent = 'Saving...';
+      const success = await NSStore.updateIssueWarranties(currentIssueWarranties);
+      
+      if (success) {
+        showToast('Issue warranties saved successfully!', 'success');
+      } else {
+        showToast('Failed to save issue warranties.', 'error');
+      }
+      iwSaveBtn.textContent = 'Save Issue Warranties';
+    });
+  }
+
+  // --- Issue + Pincode Commission Rules ---
+  function initIssueCommissionUI() {
+    const catSel = document.getElementById('fin-issue-comm-category');
+    if (!catSel) return;
+    if (catSel.options.length > 1) return;
+    if (!window.NS_SERVICES) return;
+
+    window.NS_SERVICES.forEach(svc => {
+      const opt = document.createElement('option');
+      opt.value = svc.name;
+      opt.textContent = svc.name;
+      catSel.appendChild(opt);
+    });
+  }
+
+  function renderIssueOptions(category) {
+    const issueSel = document.getElementById('fin-issue-comm-issue');
+    if (!issueSel) return;
+    issueSel.innerHTML = '<option value="">-- Choose Issue --</option>';
+    if (!category) return;
+
+    const defaultIssues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[category] || []) : [];
+    const allIssueTitles = defaultIssues.map(i => i.title);
+    const deduped = [...new Set(allIssueTitles)];
+    deduped.forEach(title => {
+      const opt = document.createElement('option');
+      opt.value = title;
+      opt.textContent = title;
+      issueSel.appendChild(opt);
+    });
+  }
+
+  function renderIssueCommissionRules() {
+    const tbody = document.getElementById('fin-issue-comm-tbody');
+    if (!tbody) return;
+    if (!issueCommissionRules.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:#64748B;">No issue commission rules configured yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = issueCommissionRules.map(r => `
+      <tr style="border-bottom:1px solid #F1F5F9;">
+        <td style="padding:14px 18px; font-weight:700; color:#0F172A;">${r.category_name || '—'}</td>
+        <td style="padding:14px 18px; color:#334155; font-weight:600;">${r.issue_name || '—'}</td>
+        <td style="padding:14px 18px; font-family:monospace; font-weight:700; color:#FF6B35;">${r.pincode ? '📍 ' + r.pincode : '<span style="color:#64748B; font-weight:500;">All Pincodes (Global)</span>'}</td>
+        <td style="padding:14px 18px; font-weight:800; color:#10B981; font-size:1rem; text-align:right;">${parseFloat(r.commission_percent || 0).toFixed(2)}%</td>
+        <td style="padding:14px 18px; color:#64748B; font-size:0.82rem; text-align:center;">${r.updated_at ? new Date(r.updated_at).toLocaleString('en-IN') : '—'}</td>
+        <td style="padding:14px 18px; text-align:center;">
+          <button class="adm-btn fin-issue-comm-del" data-id="${r.id}" style="color:#EF4444; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); padding:6px 14px; border-radius:8px; font-weight:700; font-size:0.75rem; cursor:pointer;">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
 
   document.getElementById('fin-issue-comm-category')?.addEventListener('change', (e) => {
     renderIssueOptions(e.target.value);
@@ -3752,7 +3750,7 @@ window.adminMarkReviewedFromModal = async function() {
       return;
     }
     if (pincode && !/^\d{6}$/.test(pincode)) {
-      showToast('Pincode must be 6 digits or blank.', 'error');
+      showToast('Pincode must be 6 digits or left blank.', 'error');
       return;
     }
     if (isNaN(rate) || rate < 0 || rate > 100) {
@@ -3794,14 +3792,14 @@ window.adminMarkReviewedFromModal = async function() {
         if (error) throw error;
       }
 
-      showToast('Issue commission rule saved!', 'success');
+      showToast('Issue commission rule saved successfully!', 'success');
       if (pinEl) pinEl.value = '';
       if (rateEl) rateEl.value = '';
       await loadSettings();
     } catch (e) {
       showToast('Failed to save issue rule: ' + e.message, 'error');
     } finally {
-      btn.textContent = 'Add/Update Rule';
+      btn.textContent = '+ Add/Update Rule';
       btn.disabled = false;
     }
   });
@@ -3810,7 +3808,7 @@ window.adminMarkReviewedFromModal = async function() {
     if (!e.target.classList.contains('fin-issue-comm-del')) return;
     const ruleId = e.target.dataset.id;
     if (!ruleId) return;
-    if (!confirm('Delete this issue commission rule?')) return;
+    if (!confirm('Are you sure you want to delete this issue commission rule?')) return;
     try {
       const { error } = await NSStore.supabase.from('issue_commission_rules').delete().eq('id', ruleId);
       if (error) throw error;
@@ -3821,141 +3819,42 @@ window.adminMarkReviewedFromModal = async function() {
     }
   });
 
-  // Delete Pincode Rule
-  document.getElementById('pin-rules-tbody')?.addEventListener('click', async (e) => {
-    if (e.target.classList.contains('pin-del-rule')) {
-      const pincode = e.target.dataset.pin;
-      if (!confirm('Delete pincode territory rule for ' + pincode + '?')) return;
-
-      try {
-        const { error } = await NSStore.supabase
-          .from('pincode_territories')
-          .delete()
-          .eq('pincode', pincode);
-
-        if (error) throw error;
-
-        showToast('Territory rule deleted!', 'info');
-        await loadSettings();
-      } catch (e) {
-        showToast('Failed to delete territory rule: ' + e.message, 'error');
-      }
-    }
-  });
-
-  function renderNeonMitrs() {
-    const tbody = document.getElementById('mitr-list-tbody');
+  // --- Customer Discount Codes ---
+  function renderDiscounts() {
+    const tbody = document.getElementById('fin-discount-tbody');
     if (!tbody) return;
-
-    if (!neonMitrs.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;">No Neon Mitr partners registered yet.</td></tr>';
+    
+    const codes = Object.keys(currentDiscounts);
+    if (!codes.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:#64748B;">No discount promo codes active.</td></tr>';
       return;
     }
-
-    tbody.innerHTML = neonMitrs.map(m => {
+    
+    tbody.innerHTML = codes.map(code => {
+      let d = currentDiscounts[code];
+      if (typeof d === 'number') d = { value: d, type: 'percentage', category: 'All' };
+      
+      const valStr = d.type === 'percentage' ? d.value + '%' : '₹' + d.value;
+      const typeStr = d.type === 'percentage' ? 'Percentage' : 'Flat Cash';
+      
       return `
-      <tr>
-        <td style="font-weight:600;color:var(--cyan);font-family:monospace;">${m.id}</td>
-        <td style="font-weight:500;">${m.name}</td>
-        <td>${m.phone}</td>
-        <td>${m.village}</td>
-        <td style="font-family:monospace;color:var(--adm-text-green);">${m.upi_id}</td>
-        <td style="font-weight:600;">${m.completed_bookings || 0} / ${m.current_cycle_bookings || 0}</td>
-        <td>
-          <button class="adm-btn adm-btn-ghost mitr-del-btn" data-id="${m.id}" style="color:#ff6b6b;padding:4px 8px;">Delete</button>
+      <tr style="border-bottom:1px solid #F1F5F9;">
+        <td style="padding:14px 18px;">
+          <span style="font-family:monospace; font-weight:800; color:#FF6B35; background:rgba(255,107,53,0.1); padding:4px 10px; border-radius:6px; font-size:0.88rem; letter-spacing:0.04em;">${code}</span>
+        </td>
+        <td style="padding:14px 18px; font-weight:800; color:#0F172A; text-align:right;">${valStr}</td>
+        <td style="padding:14px 18px; font-weight:600; color:#64748B; text-align:center;">${typeStr}</td>
+        <td style="padding:14px 18px; font-weight:600; color:#334155;">${d.category || 'All Categories'}</td>
+        <td style="padding:14px 18px; text-align:center;">
+          <span style="display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:6px; font-size:0.75rem; font-weight:700; background:rgba(16,185,129,0.1); color:#10B981;">Active</span>
+        </td>
+        <td style="padding:14px 18px; text-align:center;">
+          <button class="adm-btn fin-del-code" data-code="${code}" style="color:#EF4444; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); padding:6px 14px; border-radius:8px; font-weight:700; font-size:0.75rem; cursor:pointer;">Delete</button>
         </td>
       </tr>
       `;
     }).join('');
   }
-
-  // Add/Update Neon Mitr
-  document.getElementById('mitr-add-btn')?.addEventListener('click', async () => {
-    const idInp = document.getElementById('mitr-reg-id');
-    const nameInp = document.getElementById('mitr-reg-name');
-    const phoneInp = document.getElementById('mitr-reg-phone');
-    const villageInp = document.getElementById('mitr-reg-village');
-    const upiInp = document.getElementById('mitr-reg-upi');
-
-    if (!idInp || !nameInp || !phoneInp || !villageInp || !upiInp) return;
-
-    const id = idInp.value.trim().toUpperCase();
-    const name = nameInp.value.trim();
-    const phone = phoneInp.value.trim();
-    const village = villageInp.value.trim();
-    const upi = upiInp.value.trim();
-
-    if (!id || !name || !phone || !village || !upi) {
-      showToast('All fields are required to register a Neon Mitr!', 'error');
-      return;
-    }
-
-    if (!/^NSMITR\d+$/.test(id)) {
-      showToast('Mitr Partner ID must be in format "NSMITR<number>" (e.g. NSMITR108)!', 'error');
-      return;
-    }
-
-    if (!/^\d{10}$/.test(phone)) {
-      showToast('Mobile number must be exactly 10 digits!', 'error');
-      return;
-    }
-
-    const btn = document.getElementById('mitr-add-btn');
-    btn.textContent = 'Registering...'; btn.disabled = true;
-
-    try {
-      const payload = {
-        id: id,
-        name: name,
-        phone: phone,
-        village: village,
-        upi_id: upi
-      };
-
-      const { error } = await NSStore.supabase
-        .from('neon_mitrs')
-        .upsert([payload]);
-
-      if (error) throw error;
-
-      showToast(`Neon Mitr ${name} (${id}) registered successfully!`, 'success');
-      
-      // Clear inputs
-      idInp.value = '';
-      nameInp.value = '';
-      phoneInp.value = '';
-      villageInp.value = '';
-      upiInp.value = '';
-      
-      await loadSettings();
-    } catch (e) {
-      showToast('Failed to register Neon Mitr: ' + e.message, 'error');
-    } finally {
-      btn.textContent = 'Register/Update Partner'; btn.disabled = false;
-    }
-  });
-
-  // Delete Neon Mitr
-  document.getElementById('mitr-list-tbody')?.addEventListener('click', async (e) => {
-    if (e.target.classList.contains('mitr-del-btn')) {
-      const id = e.target.dataset.id;
-      if (!confirm('Are you sure you want to delete Neon Mitr Partner ' + id + '?')) return;
-
-      try {
-        const { error } = await NSStore.supabase
-          .from('neon_mitrs')
-          .delete()
-          .eq('id', id);
-
-        if (error) throw error;
-
-        showToast('Neon Mitr partner deleted!', 'info');
-        await loadSettings();
-      } catch (e) {
-        showToast('Failed to delete partner: ' + e.message, 'error');
-      }
-    }
-  });
 
   document.getElementById('fin-add-code-btn')?.addEventListener('click', async () => {
     const codeInp = document.getElementById('fin-dc-code');
@@ -3970,17 +3869,16 @@ window.adminMarkReviewedFromModal = async function() {
     const type = typeInp.value;
     const cat = catInp.value;
     
-    if (!code) { showToast('Enter a code name', 'error'); return; }
-    if (isNaN(val) || val <= 0) { showToast('Enter a valid value', 'error'); return; }
-    if (type === 'percentage' && val > 100) { showToast('Percentage cannot exceed 100', 'error'); return; }
+    if (!code) { showToast('Please enter a coupon code name', 'error'); return; }
+    if (isNaN(val) || val <= 0) { showToast('Please enter a valid discount value', 'error'); return; }
+    if (type === 'percentage' && val > 100) { showToast('Percentage discount cannot exceed 100%', 'error'); return; }
     
     currentDiscounts[code] = { value: val, type: type, category: cat };
     
     await NSStore.updateAdminSettings('discounts', currentDiscounts);
     renderDiscounts();
-    showToast('Code added!', 'success');
+    showToast(`Coupon code ${code} added successfully!`, 'success');
     
-    // Clear
     codeInp.value = '';
     valInp.value = '';
   });
@@ -3988,343 +3886,62 @@ window.adminMarkReviewedFromModal = async function() {
   document.getElementById('fin-discount-tbody')?.addEventListener('click', async (e) => {
     if (e.target.classList.contains('fin-del-code')) {
       const code = e.target.dataset.code;
-      if (!confirm('Delete code ' + code + '?')) return;
+      if (!confirm('Are you sure you want to delete coupon code ' + code + '?')) return;
       delete currentDiscounts[code];
       await NSStore.updateAdminSettings('discounts', currentDiscounts);
       renderDiscounts();
-      showToast('Code deleted!', 'info');
+      showToast('Coupon code deleted!', 'info');
     }
   });
 
-  // Populate Categories
+  // Populate Discount Categories Dropdown
   const catSelect = document.getElementById('fin-dc-cat');
   if (catSelect) {
     catSelect.innerHTML = '<option value="All">All Categories</option>';
     CATEGORIES.forEach(c => {
-      if (c === 'Hostel Job' || c === 'PG Job') return;
       const opt = document.createElement('option');
       opt.value = c; opt.textContent = c;
       catSelect.appendChild(opt);
     });
   }
 
-  async function loadMitrTerritoryRequests() {
-    const tbody = document.getElementById('mitr-requests-tbody');
-    if (!tbody) return;
-
-    if (typeof NSStore === 'undefined' || !NSStore.supabase) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:16px;">Supabase not loaded.</td></tr>';
-      return;
-    }
-
-    try {
-      const { data: reqs, error } = await NSStore.supabase
-        .from('mitr_pincode_requests')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      if (!reqs || !reqs.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No partner territory requests.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = reqs.map(r => {
-        const dateStr = new Date(r.created_at).toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-
-        let statusBadge = '';
-        let actionButtons = '';
-
-        if (r.status === 'pending') {
-          statusBadge = `<span style="background:rgba(255,179,71,0.1);color:#ffb347;padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:600;">Pending</span>`;
-          actionButtons = `
-            <div style="display:flex;gap:8px;">
-              <button class="adm-btn adm-btn-primary" onclick="approveMitrRequest('${r.id}', '${r.mitr_id}', '${r.pincode}', '${r.city}', '${r.state}')" style="padding:4px 8px;font-size:0.75rem;background:rgba(0,255,136,0.15);color:#00ff88;border-color:rgba(0,255,136,0.3);cursor:pointer;">Approve &amp; Assign</button>
-              <button class="adm-btn" onclick="rejectMitrRequest('${r.id}', '${r.pincode}')" style="padding:4px 8px;font-size:0.75rem;background:rgba(255,77,77,0.15);color:#ff6b6b;border-color:rgba(255,77,77,0.3);cursor:pointer;">Reject as Urban</button>
-            </div>
-          `;
-        } else if (r.status === 'approved') {
-          statusBadge = `<span style="background:rgba(0,255,136,0.1);color:#00ff88;padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:600;">Approved</span>`;
-          actionButtons = `<span style="font-size:0.75rem;color:var(--adm-text-muted);">Territory Assigned</span>`;
-        } else {
-          statusBadge = `<span style="background:rgba(255,77,77,0.1);color:#ff6b6b;padding:4px 8px;border-radius:6px;font-size:0.75rem;font-weight:600;">Rejected</span>`;
-          actionButtons = `<span style="font-size:0.75rem;color:var(--adm-text-muted);">Classified as Urban</span>`;
-        }
-
-        return `
-          <tr>
-            <td style="font-weight:600;color:var(--cyan);">${r.mitr_id}</td>
-            <td style="font-family:monospace;font-weight:700;">${r.pincode}</td>
-            <td>${r.city}, ${r.state}</td>
-            <td style="font-size:0.8rem;color:var(--adm-text-muted);">${dateStr}</td>
-            <td>${statusBadge}</td>
-            <td>${actionButtons}</td>
-          </tr>
-        `;
-      }).join('');
-    } catch (e) {
-      console.error(e);
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#ff6b6b;">Error loading requests: ${e.message}</td></tr>`;
-    }
-  }
-
-  window.loadMitrTerritoryRequests = loadMitrTerritoryRequests;
-
-  window.approveMitrRequest = async function(requestId, mitrId, pincode, city, state) {
-    if (!confirm(`Are you sure you want to approve territory access for Pincode ${pincode} to Mitr Partner ${mitrId}?`)) return;
-
-    try {
-      showToast("Processing approval...", "info");
-
-      // 1. Update status to approved
-      const { error: updateReqErr } = await NSStore.supabase
-        .from('mitr_pincode_requests')
-        .update({ status: 'approved' })
-        .eq('id', requestId);
-      if (updateReqErr) throw updateReqErr;
-
-      // 2. Upsert pincode as rural
-      const { error: upsertTerrErr } = await NSStore.supabase
-        .from('pincode_territories')
-        .upsert([{
-          pincode: String(pincode),
-          zone_type: 'rural',
-          base_commission_override: null
-        }]);
-      if (upsertTerrErr) throw upsertTerrErr;
-
-      // 3. Fetch Mitr to get current assigned pincodes
-      const { data: mitrProfile, error: fetchErr } = await NSStore.supabase
-        .from('neon_mitrs')
-        .select('assigned_pincodes')
-        .eq('id', mitrId)
-        .single();
-      if (fetchErr) throw fetchErr;
-
-      let assigned = mitrProfile?.assigned_pincodes || [];
-      if (!assigned.includes(String(pincode))) {
-        assigned.push(String(pincode));
-        const { error: updateMitrErr } = await NSStore.supabase
-          .from('neon_mitrs')
-          .update({ assigned_pincodes: assigned })
-          .eq('id', mitrId);
-        if (updateMitrErr) throw updateMitrErr;
-      }
-
-      showToast(`Approved & assigned Pincode ${pincode} to Mitr ${mitrId}!`, "success");
-      await loadSettings();
-    } catch (e) {
-      console.error(e);
-      showToast("Approval failed: " + e.message, "error");
-    }
-  };
-
-  window.rejectMitrRequest = async function(requestId, pincode) {
-    if (!confirm(`Are you sure you want to reject this territory request and log Pincode ${pincode} as Urban?`)) return;
-
-    try {
-      showToast("Processing rejection...", "info");
-
-      // 1. Update status to rejected
-      const { error: updateReqErr } = await NSStore.supabase
-        .from('mitr_pincode_requests')
-        .update({ status: 'rejected' })
-        .eq('id', requestId);
-      if (updateReqErr) throw updateReqErr;
-
-      // 2. Upsert pincode as urban
-      const { error: upsertTerrErr } = await NSStore.supabase
-        .from('pincode_territories')
-        .upsert([{
-          pincode: String(pincode),
-          zone_type: 'urban',
-          base_commission_override: null
-        }]);
-      if (upsertTerrErr) throw upsertTerrErr;
-
-      showToast(`Rejected request and classified Pincode ${pincode} as Urban.`, "success");
-      await loadSettings();
-    } catch (e) {
-      console.error(e);
-      showToast("Rejection failed: " + e.message, "error");
-    }
-  };
-
-  // Load when panel is opened
-  
-  const saveWarrantyBtn = document.getElementById('fin-save-warranty-btn');
-  if (saveWarrantyBtn) {
-    saveWarrantyBtn.addEventListener('click', async () => {
-      const days = parseInt(document.getElementById('fin-warranty-days').value) || 0;
-      saveWarrantyBtn.textContent = 'Saving...';
-      const success = await NSStore.updateWarrantyDays(days);
-      if (success) {
-        showToast('Warranty period saved to database!', 'success');
-      } else {
-        showToast('Failed to save warranty period', 'error');
-      }
-      saveWarrantyBtn.textContent = 'Save Warranty';
-    });
-  }
-
-  // --- Dynamic Issue Warranties Logic ---
-  const iwCatSelect = document.getElementById('fin-iw-category');
-  const iwContainer = document.getElementById('fin-iw-list-container');
-  const iwSaveBtn = document.getElementById('fin-save-issue-warranty-btn');
-
-  function initIssueWarrantiesUI() {
-    if (!iwCatSelect) return;
-    
-    // Populate select only once
-    if (iwCatSelect.options.length <= 1 && window.NS_SERVICES) {
-      window.NS_SERVICES.forEach(svc => {
-        const opt = document.createElement('option');
-        opt.value = svc.name;
-        opt.textContent = svc.name;
-        iwCatSelect.appendChild(opt);
-      });
-    }
-
-    // Call render if category already selected
-    if (iwCatSelect.value) {
-      renderIssueWarranties(iwCatSelect.value);
-    }
-  }
-
-  if (iwCatSelect) {
-    iwCatSelect.addEventListener('change', (e) => {
-      renderIssueWarranties(e.target.value);
-    });
-  }
-
-  function renderIssueWarranties(category) {
-    if (!category) {
-      iwContainer.innerHTML = '<div style="color:var(--adm-text-muted);font-size:0.85rem;text-align:center;padding:20px;">Please select a category above.</div>';
-      return;
-    }
-
-    const issues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[category] || []) : [];
-    
-    if (issues.length === 0) {
-      iwContainer.innerHTML = '<div style="color:var(--adm-text-muted);font-size:0.85rem;text-align:center;padding:20px;">No issues defined for this category.</div>';
-      return;
-    }
-
-    let html = '';
-    issues.forEach(iss => {
-      // Use DB value if exists, else fallback to hardcoded
-      let val = currentIssueWarranties[iss.id] !== undefined ? currentIssueWarranties[iss.id] : (iss.warranty || '');
-      html += `
-        <div style="background:rgba(255,255,255,0.03);padding:12px;border-radius:8px;">
-          <div style="font-size:0.85rem;font-weight:600;color:var(--text-primary);margin-bottom:8px;">${iss.title}</div>
-          <input type="text" class="adm-input fin-iw-input" data-iid="${iss.id}" value="${val.replace(/"/g, '&quot;')}" placeholder="e.g. 30-90 days workmanship warranty" style="width:100%;padding:8px;font-size:0.8rem;">
-        </div>
-      `;
-    });
-    
-    iwContainer.innerHTML = html;
-  }
-
-  if (iwSaveBtn) {
-    iwSaveBtn.addEventListener('click', async () => {
-      if (!iwCatSelect.value) {
-        showToast('Select a category first!', 'error');
-        return;
-      }
-
-      // Collect inputs from the UI
-      const inputs = iwContainer.querySelectorAll('.fin-iw-input');
-      inputs.forEach(inp => {
-        const id = inp.dataset.iid;
-        const val = inp.value.trim();
-        if (val === '') {
-          currentIssueWarranties[id] = ''; // Explicitly empty
-        } else {
-          currentIssueWarranties[id] = val;
-        }
-      });
-
-      iwSaveBtn.textContent = 'Saving...';
-      const success = await NSStore.updateIssueWarranties(currentIssueWarranties);
-      
-      if (success) {
-        showToast('Issue warranties saved successfully!', 'success');
-      } else {
-        showToast('Failed to save issue warranties.', 'error');
-      }
-      iwSaveBtn.textContent = 'Save Issue Warranties';
-    });
-  }
-
-  function initFinancialSectionTabs() {
+  // --- Financial Section Switcher (Homepage vibes) ---
+  window.switchFinSection = function(target) {
     const panel = document.getElementById('panel-fin-settings');
     if (!panel) return;
-
-    const cards = [...panel.querySelectorAll(':scope > .adm-card')];
-    if (!cards.length) return;
-
-    let tabsRow = document.getElementById('fin-section-tabs');
-    if (!tabsRow) {
-      tabsRow = document.createElement('div');
-      tabsRow.id = 'fin-section-tabs';
-      tabsRow.style.cssText = [
-        'display:flex',
-        'gap:8px',
-        'flex-wrap:wrap',
-        'margin-bottom:14px',
-        'padding:10px',
-        'border:1px solid rgba(255,255,255,0.08)',
-        'border-radius:12px',
-        'background:rgba(255,255,255,0.02)'
-      ].join(';');
-      panel.insertBefore(tabsRow, cards[0]);
-    }
-
-    if (tabsRow.dataset.ready === '1') return;
-
-    cards.forEach((card, idx) => {
-      const title = card.querySelector('.adm-card-title')?.textContent?.trim() || `Section ${idx + 1}`;
-      card.dataset.finSection = String(idx);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'adm-btn';
-      btn.textContent = title;
-      btn.dataset.finSectionTarget = String(idx);
-      btn.style.cssText = 'padding:6px 12px;font-size:.78rem;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:var(--adm-text-muted);';
-      tabsRow.appendChild(btn);
+    
+    const cards = panel.querySelectorAll('.fin-card');
+    cards.forEach(card => {
+      if (card.dataset.finCard === String(target)) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
     });
 
-    const setActiveSection = (target) => {
-      cards.forEach(card => {
-        card.style.display = card.dataset.finSection === target ? '' : 'none';
-      });
-      [...tabsRow.querySelectorAll('[data-fin-section-target]')].forEach(btn => {
-        const active = btn.dataset.finSectionTarget === target;
-        btn.style.background = active ? 'linear-gradient(135deg,#00f5ff,#00ff88)' : 'rgba(255,255,255,0.04)';
-        btn.style.color = active ? '#050810' : 'var(--adm-text-muted)';
-        btn.style.borderColor = active ? 'transparent' : 'rgba(255,255,255,0.14)';
-        btn.style.fontWeight = active ? '700' : '500';
-      });
-    };
-
-    tabsRow.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-fin-section-target]');
-      if (!btn) return;
-      setActiveSection(btn.dataset.finSectionTarget);
+    const tabButtons = panel.querySelectorAll('.fin-tab-btn');
+    tabButtons.forEach(btn => {
+      const isActive = btn.dataset.finTab === String(target);
+      if (isActive) {
+        btn.classList.add('active');
+        btn.style.background = 'linear-gradient(135deg, #FF6B35, #FF8A50)';
+        btn.style.color = '#FFFFFF';
+        btn.style.border = 'none';
+        btn.style.boxShadow = '0 4px 12px rgba(255,107,53,0.3)';
+        btn.style.fontWeight = '800';
+      } else {
+        btn.classList.remove('active');
+        btn.style.background = '#FFFFFF';
+        btn.style.color = '#475569';
+        btn.style.border = '1px solid #E2E8F0';
+        btn.style.boxShadow = 'none';
+        btn.style.fontWeight = '700';
+      }
     });
+  };
 
-    setActiveSection('0');
-    tabsRow.dataset.ready = '1';
-  }
-
-  initFinancialSectionTabs();
+  // Initial load
+  loadSettings();
   document.getElementById('anav-fin-settings')?.addEventListener('click', loadSettings);
 })();
 
