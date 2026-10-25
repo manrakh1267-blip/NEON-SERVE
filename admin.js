@@ -1295,19 +1295,19 @@ function updatePreview() {
 }
 /* ── MODALS SETUP ────────────────────────────────────────── */
 function setupModals() {
-  document.getElementById('cust-modal-close').addEventListener('click',  () => document.getElementById('cust-modal').classList.add('hidden'));
-  document.getElementById('sm-modal-close').addEventListener('click',    () => document.getElementById('sm-modal').classList.add('hidden'));
-  document.getElementById('order-modal-close').addEventListener('click', () => document.getElementById('order-modal').classList.add('hidden'));
-  document.getElementById('hostel-modal-close').addEventListener('click',() => document.getElementById('hostel-modal').classList.add('hidden'));
+  document.getElementById('cust-modal-close')?.addEventListener('click',  () => document.getElementById('cust-modal')?.classList.add('hidden'));
+  document.getElementById('sm-modal-close')?.addEventListener('click',    () => document.getElementById('sm-modal')?.classList.add('hidden'));
+  document.getElementById('order-modal-close')?.addEventListener('click', () => document.getElementById('order-modal')?.classList.add('hidden'));
+  document.getElementById('hostel-modal-close')?.addEventListener('click',() => document.getElementById('hostel-modal')?.classList.add('hidden'));
   // Click outside to close
   ['cust-modal','sm-modal','order-modal','hostel-modal'].forEach(id => {
-    document.getElementById(id).addEventListener('click', e => {
+    document.getElementById(id)?.addEventListener('click', e => {
       if (e.target.id === id) e.target.classList.add('hidden');
     });
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      ['cust-modal','sm-modal','order-modal','hostel-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['cust-modal','sm-modal','order-modal','hostel-modal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
     }
   });
 }
