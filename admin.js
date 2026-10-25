@@ -269,6 +269,7 @@ const PAGE_TITLES = {
   support:       ['Support Team', 'Manage support team employee accounts'],
   'manage-issues': ['Manage Services', 'Add and manage custom service issues'],
   'manage-materials': ['Manage Materials & Brands', 'Add and edit material items and brand choices per service issue'],
+  'guarantee-qr':     ['Guarantee QR Codes', 'Generate, assign and track service warranty sticker QR codes'],
   marketing:         ['Marketing Intelligence', 'Platform performance, campaign analytics and lead attribution'],
 };
 function setupNavigation() {
@@ -4561,369 +4562,493 @@ window.openEmployeeDetail = function(empId) {
 })();
 
 /* ============================================================
-   GUARANTEE QR PANEL LOGIC
-   ============================================================ */
-async function loadGuaranteeQRPanel() {
-  const tbody = document.getElementById('gqr-tbody');
-  const smSelect = document.getElementById('gqr-assign-sm');
-  
-  if (!tbody || !smSelect) return;
-  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading QR codes...</td></tr>';
-  
-  // Populate SM dropdown
-  const sms = await NSStore.getActiveServicemen();
-  let smHtml = '<option value="">-- Choose Serviceman --</option>';
-  sms.forEach(sm => {
-    smHtml += `<option value="${sm.id}">${sm.name} (${sm.id})</option>`;
-  });
-  smSelect.innerHTML = smHtml;
-
-  await renderGuaranteeQRList();
-}
-
-async function renderGuaranteeQRList() {
-  const tbody = document.getElementById('gqr-tbody');
-  const status = document.getElementById('gqr-filter-status')?.value || '';
-  const batchId = document.getElementById('gqr-filter-batch')?.value || '';
-  
-  const codes = await NSStore.getGuaranteeQRCodes({ status, batchId });
-  const sms = await NSStore.getServicemen();
-  const smMap = {};
-  sms.forEach(sm => smMap[sm.id] = sm.name);
-
-  if (!codes || codes.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--adm-text-muted);">No QR codes found.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = codes.map(c => {
-    const isAct = c.status === 'ACTIVATED';
-    const isUn = c.status === 'UNASSIGNED';
-    const isVoid = c.status === 'VOID';
-    
-    let badgeColor = isAct ? 'rgba(76,175,80,0.2)' : isUn ? 'rgba(255,255,255,0.1)' : isVoid ? 'rgba(255,77,77,0.2)' : 'rgba(33,150,243,0.2)';
-    let badgeText = isAct ? '#4CAF50' : isUn ? '#aaa' : isVoid ? '#ff4d4d' : '#2196F3';
-    
-    return `
-      <tr>
-        <td><input type="checkbox" class="gqr-check" value="${c.id}" ${isUn ? '' : 'disabled'}></td>
-        <td style="font-family:monospace;font-weight:600;">${c.qr_code_value}</td>
-        <td><span style="background:${badgeColor};color:${badgeText};padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:600;">${c.status}</span></td>
-        <td><span style="color:var(--adm-text-muted);font-size:0.8rem;">${c.assigned_batch_id || '-'}</span></td>
-        <td>${c.assigned_sm_id ? (smMap[c.assigned_sm_id] || c.assigned_sm_id) : '-'}</td>
-        <td>${c.booking_id ? `<a href="#" onclick="openOrderModal('${c.booking_id}');return false;" style="color:var(--adm-primary)">${c.booking_id.split('-')[0]}</a>` : '-'}</td>
-        <td>
-          ${(isUn || c.status === 'ASSIGNED_TO_SM') ? `<button class="adm-btn adm-btn-outline" onclick="voidGQR('${c.id}')" style="padding:4px 8px;font-size:0.75rem;color:#ff4d4d;border-color:rgba(255,77,77,0.3)">Void</button>` : '-'}
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
-
-window.voidGQR = async function(id) {
-  if (!confirm('Are you sure you want to void this QR code? It cannot be used again.')) return;
-  const success = await NSStore.voidGuaranteeQRCode(id);
-  if (success) {
-    showToast('QR code voided.', 'success');
-    renderGuaranteeQRList();
-  } else {
-    showToast('Failed to void QR code.', 'error');
-  }
-};
-
-// Event Listeners for Guarantee QR
-setTimeout(() => {
-  document.getElementById('gqr-btn-generate')?.addEventListener('click', async () => {
-    const q = parseInt(document.getElementById('gqr-gen-quantity').value) || 0;
-    if (q < 1 || q > 500) return showToast('Enter quantity between 1 and 500', 'error');
-    
-    const btn = document.getElementById('gqr-btn-generate');
-    btn.textContent = 'Generating...';
-    btn.disabled = true;
-    
-    const res = await NSStore.generateGuaranteeQRBatch(q);
-    btn.textContent = 'Generate';
-    btn.disabled = false;
-    
-    if (res) {
-      showToast(`Generated ${q} codes in batch ${res.batchId}`, 'success');
-      document.getElementById('gqr-filter-status').value = '';
-      document.getElementById('gqr-filter-batch').value = res.batchId;
-      renderGuaranteeQRList();
-    } else {
-      showToast('Failed to generate codes', 'error');
-    }
-  });
-
-  document.getElementById('gqr-btn-filter')?.addEventListener('click', renderGuaranteeQRList);
-
-  document.getElementById('gqr-check-all')?.addEventListener('change', (e) => {
-    const checked = e.target.checked;
-    document.querySelectorAll('.gqr-check:not([disabled])').forEach(cb => cb.checked = checked);
-  });
-
-  document.getElementById('gqr-btn-assign')?.addEventListener('click', async () => {
-    const smId = document.getElementById('gqr-assign-sm').value;
-    if (!smId) return showToast('Select a serviceman first', 'error');
-    
-    const checked = Array.from(document.querySelectorAll('.gqr-check:checked')).map(cb => cb.value);
-    if (checked.length === 0) return showToast('Select at least one Unassigned code', 'error');
-    
-    const btn = document.getElementById('gqr-btn-assign');
-    btn.textContent = 'Assigning...';
-    btn.disabled = true;
-    
-    const success = await NSStore.assignGuaranteeQRToSM(checked, smId);
-    
-    btn.textContent = 'Assign Codes';
-    btn.disabled = false;
-    
-    if (success) {
-      showToast(`Assigned ${checked.length} codes successfully.`, 'success');
-      document.getElementById('gqr-check-all').checked = false;
-      renderGuaranteeQRList();
-    } else {
-      showToast('Failed to assign codes.', 'error');
-    }
-  });
-
-  document.getElementById('gqr-btn-print-batch')?.addEventListener('click', () => {
-    const batchId = document.getElementById('gqr-filter-batch').value.trim();
-    if (!batchId) return showToast('Please enter a Batch ID in the filter box to print', 'error');
-    window.open('guarantee-print.html?batch=' + encodeURIComponent(batchId), '_blank');
-  });
-
-}, 500);
-
-/* ============================================================
-   MISSING UI FUNCTIONS FOR GUARANTEE QR PANEL
+   GUARANTEE QR SYSTEM — Complete Rewrite (Homepage Theme)
    ============================================================ */
 
-window.openGenerateQRModal = function() {
-  document.getElementById('qr-generate-qty').value = 50;
-  document.getElementById('qr-generate-modal').classList.remove('hidden');
-};
+(function() {
+  'use strict';
 
-window.closeGenerateQRModal = function() {
-  document.getElementById('qr-generate-modal').classList.add('hidden');
-};
+  // ── Module State ─────────────────────────────────────────
+  let _allSMs      = [];       // cached serviceman list
+  let _allCodes    = [];       // cached QR codes (filtered view)
+  let _smMap       = {};       // id → name
+  let _loading     = false;
 
-window.generateQRBatch = async function() {
-  const qtyInput = document.getElementById('qr-generate-qty');
-  const qty = parseInt(qtyInput.value, 10);
-  
-  if (isNaN(qty) || qty <= 0 || qty > 1000) {
-    showToast('Please enter a valid quantity (1-1000)', 'error');
-    return;
-  }
-  
-  showToast('Generating batch...', 'info');
-  closeGenerateQRModal();
-  
-  const res = await NSStore.generateGuaranteeQRBatch(qty);
-  if (res) {
-    showToast(`Successfully generated ${qty} QR codes in batch ${res.batchId}`, 'success');
-    
-    // Switch to that batch in filter
-    const batchFilter = document.getElementById('filter-qr-batch');
-    if (batchFilter) {
-      let optionExists = Array.from(batchFilter.options).some(opt => opt.value === res.batchId);
-      if (!optionExists) {
-        const opt = document.createElement('option');
-        opt.value = res.batchId;
-        opt.text = res.batchId;
-        batchFilter.appendChild(opt);
-      }
-      batchFilter.value = res.batchId;
-    }
-    document.getElementById('filter-qr-status').value = 'all';
-    
-    renderQRInventory();
-  } else {
-    showToast('Failed to generate QR batch — check console (F12) for Supabase error', 'error');
-  }
-};
+  // ── Helpers ───────────────────────────────────────────────
+  function getEl(id)  { return document.getElementById(id); }
+  function setText(id, val) { const el = getEl(id); if (el) el.textContent = val; }
 
-window.renderQRInventory = async function() {
-  const tbody = document.querySelector('#panel-guarantee-qr .adm-table tbody');
-  if (!tbody) return;
-  
-  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading QR codes...</td></tr>';
-  
-  let status = document.getElementById('filter-qr-status')?.value;
-  if (status === 'all') status = '';
-  
-  let batchId = document.getElementById('filter-qr-batch')?.value;
-  if (batchId === 'all') batchId = '';
-  
-  let smId = document.getElementById('filter-qr-sm')?.value;
-  if (smId === 'all') smId = '';
-  
-  const codes = await NSStore.getGuaranteeQRCodes({ status, batchId, smId });
-  
-  if (!codes || codes.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-s);">No QR codes found.</td></tr>';
-    
-    // Hide print button
-    const printBtn = document.getElementById('btn-print-batch');
-    if (printBtn) printBtn.style.display = 'none';
-    return;
-  }
-  
-  // Show print button if filtered by a specific batch
-  const printBtn = document.getElementById('btn-print-batch');
-  if (printBtn) {
-    printBtn.style.display = batchId ? 'inline-block' : 'none';
-  }
-  
-  // Fetch active servicemen to map IDs to names
-  const sms = await NSStore.getActiveServicemen();
-  const smMap = {};
-  sms.forEach(sm => smMap[sm.id] = sm.name);
-
-  // Update SM filters if empty (initial load)
-  const smFilter = document.getElementById('filter-qr-sm');
-  if (smFilter && smFilter.options.length <= 1) {
-    sms.forEach(sm => {
-      const opt = document.createElement('option');
-      opt.value = sm.id;
-      opt.text = sm.name;
-      smFilter.appendChild(opt);
-    });
-  }
-  
-  // Update assign SM modal dropdown if empty
-  const assignSmDropdown = document.getElementById('qr-assign-sm-select');
-  if (assignSmDropdown && assignSmDropdown.options.length <= 1) {
-    sms.forEach(sm => {
-      const opt = document.createElement('option');
-      opt.value = sm.id;
-      opt.text = sm.name;
-      assignSmDropdown.appendChild(opt);
-    });
+  function statusBadgeHTML(status) {
+    const map = {
+      'UNASSIGNED':    ['gqr-badge-unassigned', '📦 Unassigned'],
+      'ASSIGNED_TO_SM':['gqr-badge-assigned',   '👷 In Field'],
+      'ACTIVATED':     ['gqr-badge-activated',  '🛡️ Activated'],
+      'VOID':          ['gqr-badge-void',        '🚫 Void'],
+    };
+    const [cls, label] = map[status] || ['gqr-badge-unassigned', status];
+    return `<span class="gqr-badge ${cls}">${label}</span>`;
   }
 
-  tbody.innerHTML = codes.map(c => {
-    let badgeClass = c.status === 'ACTIVATED' ? 'badge-success' : 
-                     c.status === 'UNASSIGNED' ? 'badge-gray' : 
-                     c.status === 'VOID' ? 'badge-danger' : 'badge-primary';
-                     
-    let statusBadge = `<span class="adm-badge ${badgeClass}" style="font-size:0.75rem;">${c.status}</span>`;
-    
-    let canSelect = c.status === 'UNASSIGNED';
-    let smName = c.assigned_sm_id ? (smMap[c.assigned_sm_id] || c.assigned_sm_id) : '-';
-    let bookingLink = c.booking_id ? `<a href="#" onclick="openOrderModal('${c.booking_id}'); return false;" style="color:var(--primary);text-decoration:none;">${c.booking_id.split('-')[0]}</a>` : '-';
-    
-    let actionBtn = (c.status === 'UNASSIGNED' || c.status === 'ASSIGNED_TO_SM') ? 
-      `<button class="adm-btn adm-btn-outline" style="color:var(--error);border-color:var(--error);padding:2px 8px;font-size:0.75rem;" onclick="voidQRCode('${c.id}')">Void</button>` : '-';
-    
-    return `
-      <tr>
-        <td><input type="checkbox" class="qr-select-cb" value="${c.id}" ${canSelect ? '' : 'disabled'}></td>
-        <td style="font-family:monospace;font-weight:600;letter-spacing:1px;">${c.qr_code_value}</td>
-        <td>${statusBadge}</td>
-        <td style="font-size:0.85rem;color:var(--text-s);">${c.assigned_batch_id || '-'}</td>
-        <td style="font-size:0.9rem;">${smName}</td>
-        <td>${bookingLink}</td>
-        <td>${actionBtn}</td>
-      </tr>
-    `;
-  }).join('');
-};
-
-window.toggleAllQRSelection = function(checkbox) {
-  const cbs = document.querySelectorAll('.qr-select-cb:not([disabled])');
-  cbs.forEach(cb => cb.checked = checkbox.checked);
-};
-
-window.openAssignQRModal = function() {
-  const selected = document.querySelectorAll('.qr-select-cb:checked');
-  if (selected.length === 0) {
-    showToast('Please select at least one unassigned QR code to assign.', 'error');
-    return;
+  function copyToClipboard(text) {
+    navigator.clipboard?.writeText(text).then(() => {
+      showToast(`Copied: ${text}`, 'success');
+    }).catch(() => showToast('Copy failed', 'error'));
   }
-  
-  const cntEl = document.getElementById('qr-assign-count');
-  if (cntEl) cntEl.textContent = selected.length;
-  
-  document.getElementById('qr-assign-modal').classList.remove('hidden');
-};
+  window.copyToClipboard = copyToClipboard;
 
-window.closeAssignQRModal = function() {
-  document.getElementById('qr-assign-modal').classList.add('hidden');
-};
+  // ── KPI Stats ─────────────────────────────────────────────
+  async function loadQRStats() {
+    try {
+      const all = await NSStore.getGuaranteeQRCodes({ limit: 5000 });
+      const total      = all.length;
+      const unassigned = all.filter(c => c.status === 'UNASSIGNED').length;
+      const assigned   = all.filter(c => c.status === 'ASSIGNED_TO_SM').length;
+      const activated  = all.filter(c => c.status === 'ACTIVATED').length;
+      const voided     = all.filter(c => c.status === 'VOID').length;
 
-window.assignSelectedQRCodes = async function() {
-  const smId = document.getElementById('qr-assign-sm-select').value;
-  if (!smId) {
-    showToast('Please select a serviceman.', 'error');
-    return;
-  }
-  
-  const selected = Array.from(document.querySelectorAll('.qr-select-cb:checked')).map(cb => cb.value);
-  if (selected.length === 0) {
-    showToast('No QR codes selected.', 'error');
-    return;
-  }
-  
-  showToast('Assigning QR codes...', 'info');
-  closeAssignQRModal();
-  
-  const success = await NSStore.assignGuaranteeQRToSM(selected, smId);
-  if (success) {
-    showToast(`Successfully assigned ${selected.length} QR codes.`, 'success');
-    document.getElementById('qr-select-all').checked = false;
-    renderQRInventory();
-  } else {
-    showToast('Failed to assign QR codes.', 'error');
-  }
-};
+      setText('gqr-stat-total',     total);
+      setText('gqr-stat-unassigned', unassigned);
+      setText('gqr-stat-assigned',   assigned);
+      setText('gqr-stat-activated',  activated);
+      setText('gqr-stat-void',       voided);
 
-window.voidQRCode = async function(id) {
-  if (!confirm('Are you sure you want to void this QR code? It cannot be used again.')) return;
-  
-  const success = await NSStore.voidGuaranteeQRCode(id);
-  if (success) {
-    showToast('QR code voided successfully.', 'success');
-    renderQRInventory();
-  } else {
-    showToast('Failed to void QR code.', 'error');
-  }
-};
-
-window.printSelectedBatch = function() {
-  const batchId = document.getElementById('filter-qr-batch')?.value;
-  if (!batchId || batchId === 'all') {
-    showToast('Please select a specific batch to print.', 'error');
-    return;
-  }
-  window.open('guarantee-print.html?batch=' + encodeURIComponent(batchId), '_blank');
-};
-
-// Hook into panel switching to load the inventory
-const originalSwitchPanel = window.switchPanel;
-window.switchPanel = function(name) {
-  if (originalSwitchPanel) originalSwitchPanel(name);
-  if (name === 'guarantee-qr') {
-    renderQRInventory();
-    
-    // Load batches into filter if empty
-    setTimeout(async () => {
-      const batchFilter = document.getElementById('filter-qr-batch');
+      // Populate batch filter if empty
+      const batchFilter = getEl('filter-qr-batch');
       if (batchFilter && batchFilter.options.length <= 1) {
-        // Query distinct batches via getting all codes
-        const codes = await NSStore.getGuaranteeQRCodes({limit: 5000});
-        const batches = [...new Set(codes.map(c => c.assigned_batch_id).filter(Boolean))];
+        const batches = [...new Set(all.map(c => c.assigned_batch_id).filter(Boolean))].sort().reverse();
         batches.forEach(b => {
           const opt = document.createElement('option');
-          opt.value = b;
-          opt.text = b;
+          opt.value = b; opt.text = `📦 ${b}`;
           batchFilter.appendChild(opt);
         });
       }
-    }, 500);
+    } catch(e) {
+      console.warn('loadQRStats error:', e);
+    }
   }
-};
+
+  // ── Load Servicemen ────────────────────────────────────────
+  async function ensureSMs() {
+    if (_allSMs.length) return;
+    _allSMs = await NSStore.getActiveServicemen() || [];
+    _smMap  = {};
+    _allSMs.forEach(sm => _smMap[sm.id] = sm);
+
+    // Populate SM filter
+    const smFilter = getEl('filter-qr-sm');
+    if (smFilter && smFilter.options.length <= 1) {
+      _allSMs.forEach(sm => {
+        const opt = document.createElement('option');
+        opt.value = sm.id;
+        opt.text  = `👷 ${sm.name}`;
+        smFilter.appendChild(opt);
+      });
+    }
+
+    // Populate assign SM dropdown
+    const smSel = getEl('qr-assign-sm-select');
+    if (smSel && smSel.options.length <= 1) {
+      smSel.innerHTML = '<option value="">— Choose Serviceman —</option>';
+      _allSMs.forEach(sm => {
+        const opt = document.createElement('option');
+        opt.value = sm.id;
+        opt.text  = `${sm.name}  (${sm.id})`;
+        smSel.appendChild(opt);
+      });
+    }
+  }
+
+  // ── Render Inventory Table ─────────────────────────────────
+  window.renderQRInventory = async function(forceRefresh) {
+    if (_loading) return;
+    _loading = true;
+
+    const tbody = getEl('qr-inventory-tbody');
+    if (!tbody) { _loading = false; return; }
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center;padding:40px;color:var(--muted);">
+          <div style="font-size:1.5rem;margin-bottom:8px;">⏳</div>
+          Loading QR codes...
+        </td>
+      </tr>`;
+
+    await ensureSMs();
+
+    // Read filters
+    let status  = getEl('filter-qr-status')?.value || 'all';
+    let batchId = getEl('filter-qr-batch')?.value  || 'all';
+    let smId    = getEl('filter-qr-sm')?.value     || 'all';
+    let search  = (getEl('filter-qr-search')?.value || '').trim().toLowerCase();
+
+    if (status  === 'all') status  = '';
+    if (batchId === 'all') batchId = '';
+    if (smId    === 'all') smId    = '';
+
+    const codes = await NSStore.getGuaranteeQRCodes({ status, batchId, smId, limit: 500 });
+
+    // Client-side text search
+    const filtered = search
+      ? codes.filter(c =>
+          c.qr_code_value?.toLowerCase().includes(search) ||
+          c.booking_id?.toLowerCase().includes(search) ||
+          c.assigned_batch_id?.toLowerCase().includes(search) ||
+          (_smMap[c.assigned_sm_id]?.name || '').toLowerCase().includes(search)
+        )
+      : codes;
+
+    _allCodes = filtered;
+
+    // Update count text
+    const countEl = getEl('gqr-inventory-count-text');
+    if (countEl) countEl.textContent = `Showing ${filtered.length} code${filtered.length !== 1 ? 's' : ''}`;
+
+    if (!filtered.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center;padding:48px;color:var(--muted);">
+            <div style="font-size:2rem;margin-bottom:10px;">🔍</div>
+            <div style="font-weight:600;color:var(--ink);margin-bottom:4px;">No QR codes found</div>
+            <div style="font-size:0.82rem;">Try adjusting your filters or generate a new batch.</div>
+          </td>
+        </tr>`;
+      _loading = false;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(c => {
+      const canSelect = c.status === 'UNASSIGNED';
+      const sm        = _smMap[c.assigned_sm_id];
+      const smText    = sm ? `<div style="font-weight:600;font-size:0.85rem;">${sm.name}</div><div style="font-size:0.73rem;color:var(--muted);font-family:monospace;">${sm.id}</div>` : '<span style="color:var(--muted);">—</span>';
+      const bookingTd = c.booking_id
+        ? `<a href="#" onclick="openOrderModal('${c.booking_id}');return false;" style="color:var(--brand-orange);font-family:monospace;font-size:0.82rem;font-weight:700;text-decoration:none;">${c.booking_id.slice(0,8)}…</a>`
+        : '<span style="color:var(--muted);">—</span>';
+
+      const canVoid = c.status === 'UNASSIGNED' || c.status === 'ASSIGNED_TO_SM';
+      const actionBtns = canVoid
+        ? `<div style="display:flex;gap:6px;justify-content:flex-end;">
+             <button class="gqr-action-btn gqr-action-verify" onclick="previewQRCode('${c.qr_code_value}')" title="Preview QR">
+               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h.01M14 19h.01M19 14h.01M19 19h.01"></path></svg>
+               QR
+             </button>
+             <button class="gqr-action-btn gqr-action-void" onclick="voidQRCode('${c.id}')" title="Void this code">
+               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+               Void
+             </button>
+           </div>`
+        : c.status === 'ACTIVATED'
+          ? `<button class="gqr-action-btn gqr-action-verify" onclick="previewQRCode('${c.qr_code_value}')" title="Preview QR">
+               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h.01M14 19h.01M19 14h.01M19 19h.01"></path></svg>
+               QR
+             </button>`
+          : '<span style="color:var(--muted);font-size:0.8rem;">—</span>';
+
+      return `
+        <tr>
+          <td><input type="checkbox" class="qr-select-cb" value="${c.id}" data-code="${c.qr_code_value}" ${canSelect ? '' : 'disabled'} onchange="updateQRSelectionBar()"></td>
+          <td>
+            <div class="gqr-code-cell">
+              ${c.qr_code_value}
+              <button class="gqr-copy-btn" onclick="copyToClipboard('${c.qr_code_value}')" title="Copy code">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
+            </div>
+          </td>
+          <td>${statusBadgeHTML(c.status)}</td>
+          <td>
+            ${c.assigned_batch_id
+              ? `<span class="gqr-batch-pill" onclick="filterByBatch('${c.assigned_batch_id}')" title="Filter by this batch">${c.assigned_batch_id}</span>`
+              : '<span style="color:var(--muted);">—</span>'}
+          </td>
+          <td>${smText}</td>
+          <td>${bookingTd}</td>
+          <td style="text-align:right;">${actionBtns}</td>
+        </tr>`;
+    }).join('');
+
+    _loading = false;
+  };
+
+  // ── Filter Helpers ────────────────────────────────────────
+  window.onQRFilterChange = function() {
+    clearTimeout(window._qrFilterTimer);
+    window._qrFilterTimer = setTimeout(renderQRInventory, 180);
+  };
+
+  window.resetQRFilters = function() {
+    const ids = ['filter-qr-search','filter-qr-batch','filter-qr-status','filter-qr-sm'];
+    ids.forEach(id => {
+      const el = getEl(id);
+      if (!el) return;
+      if (el.tagName === 'SELECT') el.value = 'all';
+      else el.value = '';
+    });
+    renderQRInventory();
+  };
+
+  window.filterByBatch = function(batchId) {
+    const el = getEl('filter-qr-batch');
+    if (el) el.value = batchId;
+    renderQRInventory();
+  };
+
+  // ── Selection Bar ─────────────────────────────────────────
+  window.updateQRSelectionBar = function() {
+    const checked = document.querySelectorAll('.qr-select-cb:checked');
+    const bar     = getEl('gqr-selection-bar');
+    const badge   = getEl('gqr-selection-count');
+    if (bar)   bar.classList.toggle('active', checked.length > 0);
+    if (badge) badge.textContent = checked.length;
+
+    const masterCb = getEl('qr-select-all');
+    const all       = document.querySelectorAll('.qr-select-cb:not([disabled])');
+    if (masterCb && all.length) {
+      masterCb.indeterminate = checked.length > 0 && checked.length < all.length;
+      masterCb.checked = checked.length === all.length;
+    }
+  };
+
+  window.toggleAllQRSelection = function(cb) {
+    document.querySelectorAll('.qr-select-cb:not([disabled])').forEach(c => c.checked = cb.checked);
+    updateQRSelectionBar();
+  };
+
+  window.clearQRSelection = function() {
+    document.querySelectorAll('.qr-select-cb').forEach(c => c.checked = false);
+    const masterCb = getEl('qr-select-all');
+    if (masterCb) { masterCb.checked = false; masterCb.indeterminate = false; }
+    updateQRSelectionBar();
+  };
+
+  // ── Generate Batch Modal ───────────────────────────────────
+  window.openGenerateQRModal = function() {
+    const qty = getEl('qr-generate-qty');
+    if (qty) qty.value = 50;
+    clearQRPresetActive();
+    document.querySelectorAll('#gqr-preset-grid .gqr-preset-btn').forEach((btn, i) => {
+      if (i === 1) btn.classList.add('active');
+    });
+    getEl('qr-generate-modal').classList.remove('hidden');
+  };
+
+  window.closeGenerateQRModal = function() {
+    getEl('qr-generate-modal').classList.add('hidden');
+  };
+
+  window.setQRQty = function(qty, btnEl) {
+    const input = getEl('qr-generate-qty');
+    if (input) input.value = qty;
+    clearQRPresetActive();
+    if (btnEl) btnEl.classList.add('active');
+  };
+
+  window.clearQRPresetActive = function() {
+    document.querySelectorAll('#gqr-preset-grid .gqr-preset-btn').forEach(b => b.classList.remove('active'));
+  };
+
+  window.generateQRBatch = async function() {
+    const qty = parseInt(getEl('qr-generate-qty')?.value || 0, 10);
+    if (isNaN(qty) || qty < 1 || qty > 1000) {
+      return showToast('Enter a quantity between 1 and 1000', 'error');
+    }
+
+    const btn = getEl('gqr-btn-generate-modal');
+    if (btn) { btn.textContent = '⏳ Generating…'; btn.disabled = true; }
+
+    closeGenerateQRModal();
+    showToast(`Generating ${qty} QR codes…`, 'info');
+
+    const res = await NSStore.generateGuaranteeQRBatch(qty);
+
+    if (btn) { btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> Generate Batch`; btn.disabled = false; }
+
+    if (res) {
+      showToast(`✅ ${qty} codes generated in ${res.batchId}`, 'success');
+
+      // Update batch filter with new batch
+      const batchFilter = getEl('filter-qr-batch');
+      if (batchFilter) {
+        const exists = Array.from(batchFilter.options).some(o => o.value === res.batchId);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = res.batchId; opt.text = `📦 ${res.batchId}`;
+          batchFilter.insertBefore(opt, batchFilter.options[1]);
+        }
+        batchFilter.value = res.batchId;
+      }
+      if (getEl('filter-qr-status')) getEl('filter-qr-status').value = 'all';
+
+      await loadQRStats();
+      renderQRInventory();
+    } else {
+      showToast('❌ Failed to generate batch — check console (F12)', 'error');
+    }
+  };
+
+  // ── Assign Modal ──────────────────────────────────────────
+  window.openAssignQRModal = async function() {
+    const selected = document.querySelectorAll('.qr-select-cb:checked');
+    if (!selected.length) {
+      return showToast('Select at least one unassigned QR code first', 'error');
+    }
+
+    const cntEl = getEl('qr-assign-count');
+    if (cntEl) cntEl.textContent = selected.length;
+
+    await ensureSMs();
+
+    // Reset preview
+    const preview = getEl('qr-assign-sm-preview');
+    if (preview) preview.style.display = 'none';
+
+    // Attach SM preview listener
+    const smSel = getEl('qr-assign-sm-select');
+    if (smSel) {
+      smSel.value = '';
+      smSel.onchange = function() {
+        const sm = _smMap[this.value];
+        if (sm && preview) {
+          preview.style.display = 'block';
+          preview.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.9rem;">${sm.name[0]?.toUpperCase()}</div>
+              <div>
+                <div style="font-weight:700;color:var(--ink);">${sm.name}</div>
+                <div style="font-size:0.75rem;color:var(--muted);font-family:monospace;">${sm.id} · 📞 ${sm.phone || '—'}</div>
+              </div>
+            </div>`;
+        } else if (preview) {
+          preview.style.display = 'none';
+        }
+      };
+    }
+
+    getEl('qr-assign-modal').classList.remove('hidden');
+  };
+
+  window.closeAssignQRModal = function() {
+    getEl('qr-assign-modal').classList.add('hidden');
+  };
+
+  window.assignSelectedQRCodes = async function() {
+    const smId = getEl('qr-assign-sm-select')?.value;
+    if (!smId) return showToast('Please select a serviceman', 'error');
+
+    const selected = Array.from(document.querySelectorAll('.qr-select-cb:checked')).map(cb => cb.value);
+    if (!selected.length) return showToast('No QR codes selected', 'error');
+
+    const btn = getEl('gqr-btn-assign-modal');
+    if (btn) { btn.textContent = '⏳ Assigning…'; btn.disabled = true; }
+
+    closeAssignQRModal();
+    showToast(`Assigning ${selected.length} codes to ${_smMap[smId]?.name || smId}…`, 'info');
+
+    const ok = await NSStore.assignGuaranteeQRToSM(selected, smId);
+
+    if (btn) {
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Assign to Serviceman`;
+      btn.disabled = false;
+    }
+
+    if (ok) {
+      showToast(`✅ ${selected.length} code(s) assigned to ${_smMap[smId]?.name || smId}`, 'success');
+      clearQRSelection();
+      await loadQRStats();
+      renderQRInventory();
+    } else {
+      showToast('❌ Failed to assign codes — check console', 'error');
+    }
+  };
+
+  // ── Void QR Code ──────────────────────────────────────────
+  window.voidQRCode = async function(id) {
+    if (!confirm('Void this QR code? It cannot be used again.')) return;
+    const ok = await NSStore.voidGuaranteeQRCode(id);
+    if (ok) {
+      showToast('QR code voided', 'success');
+      await loadQRStats();
+      renderQRInventory();
+    } else {
+      showToast('Failed to void QR code', 'error');
+    }
+  };
+
+  // ── QR Code Preview Modal ─────────────────────────────────
+  window.previewQRCode = function(codeValue) {
+    // Build a small popup for QR visual
+    const existing = getEl('gqr-preview-modal');
+    if (existing) existing.remove();
+
+    const scanUrl = `https://neon-serve.vercel.app/guarantee-scan.html?code=${encodeURIComponent(codeValue)}`;
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'gqr-preview-modal';
+    backdrop.className = 'adm-modal-backdrop';
+    backdrop.style.cssText = 'z-index:1100;';
+    backdrop.innerHTML = `
+      <div class="adm-modal" style="max-width:360px;border-radius:var(--r-xl);text-align:center;">
+        <div class="adm-modal-header" style="justify-content:space-between;">
+          <h3 class="adm-modal-title">🏷️ QR Code Preview</h3>
+          <button class="adm-modal-close" onclick="document.getElementById('gqr-preview-modal').remove()">×</button>
+        </div>
+        <div class="adm-modal-body">
+          <div style="background:#ffffff;border-radius:var(--r-lg);padding:20px;margin-bottom:16px;border:2px dashed rgba(255,107,53,0.3);">
+            <div id="gqr-preview-canvas" style="width:160px;height:160px;margin:0 auto 12px;"></div>
+            <div style="font-family:'Space Grotesk',monospace;font-weight:800;font-size:0.9rem;color:#C04416;letter-spacing:0.05em;">${codeValue}</div>
+            <div style="font-size:0.75rem;color:#888;margin-top:4px;">NeonServe Service Guarantee</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a href="${scanUrl}" target="_blank" class="gqr-btn-secondary" style="flex:1;text-decoration:none;justify-content:center;text-align:center;padding:8px 12px;border-radius:var(--r-md);">
+              🔗 Open Link
+            </a>
+            <button class="gqr-btn-primary" onclick="copyToClipboard('${scanUrl}')" style="flex:1;justify-content:center;border-radius:var(--r-md);padding:8px 12px;">
+              📋 Copy URL
+            </button>
+          </div>
+        </div>
+      </div>`;
+
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.remove(); });
+    document.body.appendChild(backdrop);
+
+    // Generate QR inside the popup
+    setTimeout(() => {
+      const canvas = document.getElementById('gqr-preview-canvas');
+      if (canvas && window.QRCode) {
+        new QRCode(canvas, {
+          text: scanUrl,
+          width: 160, height: 160,
+          colorDark: '#000000', colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }, 80);
+  };
+
+  // ── Print Batch ───────────────────────────────────────────
+  window.printSelectedBatch = function() {
+    const batchId = getEl('filter-qr-batch')?.value;
+    if (!batchId || batchId === 'all') {
+      return showToast('Select a specific batch in the filter first', 'error');
+    }
+    window.open('guarantee-print.html?batch=' + encodeURIComponent(batchId), '_blank');
+  };
+
+  // ── Hook into panel switching ──────────────────────────────
+  const _prevSwitch = window.switchPanel;
+  window.switchPanel = function(name) {
+    if (_prevSwitch) _prevSwitch(name);
+    if (name === 'guarantee-qr') {
+      loadQRStats();
+      renderQRInventory();
+    }
+  };
+
+})();
+
+
+
 
 
 /* ============================================================
