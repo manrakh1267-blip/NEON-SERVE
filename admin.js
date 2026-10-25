@@ -259,6 +259,7 @@ const PAGE_TITLES = {
   cancellations: ['Cancellations', 'Cancelled bookings, reasons & cancellation fees'],
   'create-sm':   ['Create Serviceman', 'Add a new serviceman account with credentials'],
   revenue:       ['Commission Revenue', 'NeonServe platform fee earnings from servicemen'],
+  'fin-settings': ['Financial & Pricing Settings', 'Configure platform commission rates, warranty terms, and promotional discounts'],
   'assignment-tracking': ['Assignment Audit Trail', 'Track serviceman assignment logic and requests'],
   hostels:       ['Hostel Management', 'Create hostel accounts and manage service requests'],
   'b2b-history': ['B2B Service History', 'All PG and Hostel job requests and completions'],
@@ -302,6 +303,7 @@ function switchPanel(name) {
   if (name === 'b2b-history') loadB2BHistory();
   if (name === 'cancellations') renderCancellationsPanel(allOrdersCache);
   if (name === 'revenue') renderRevenue();
+  if (name === 'fin-settings') loadSettings();
   // Load Chat Safety when panel is opened
   if (name === 'chat-safety') loadChatViolations();
   // Load Support Team when panel is opened

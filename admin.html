@@ -2370,255 +2370,232 @@
 
         <!-- FINANCIAL SETTINGS PANEL -->
         <section class="adm-panel" id="panel-fin-settings">
-
-          <div class="adm-card" style="margin-bottom:20px;">
-            <div class="adm-card-header">
-              <h3 class="adm-card-title">Warranty Settings</h3>
-              <button class="adm-btn adm-btn-primary" id="fin-save-warranty-btn" style="padding:6px 12px;font-size:0.8rem;">Save Warranty</button>
+          <div class="adm-panel-toolbar" style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#FF6B35,#FF8A50); color:#fff; font-size:18px; box-shadow:0 4px 12px rgba(255,107,53,0.35);">💳</span>
+                <h2 class="adm-card-title" style="margin:0; font-size:1.5rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Financial &amp; Pricing Settings</h2>
+              </div>
+              <p style="font-size:0.88rem; color:#64748B; margin:6px 0 0 44px;">Platform commission percentages, repair warranty policies, custom issue overrides &amp; customer promo codes.</p>
             </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Set the global repair warranty period (in days). This applies to all trust pages.</p>
-              <div style="max-width:300px;">
-                <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Warranty Period (Days)</label>
-                <input type="number" id="fin-warranty-days" class="adm-input" placeholder="90" style="width:100%;padding:8px;" min="0">
+            <div>
+              <button class="adm-btn adm-btn-secondary" onclick="loadSettings()" style="display:flex; align-items:center; gap:6px; font-weight:700; padding:8px 16px; border-radius:10px; background:#FFFFFF; border:1px solid #E2E8F0; color:#0F172A; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <span>🔄</span> Refresh Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- Section Switcher Tabs -->
+          <div id="fin-section-tabs" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; padding:8px; border:1px solid #E2E8F0; border-radius:14px; background:#FFFFFF; box-shadow:0 2px 8px rgba(45,25,15,0.03);">
+            <button type="button" class="fin-tab-btn active" data-fin-tab="0" onclick="switchFinSection('0')" style="padding:8px 16px; font-size:0.82rem; font-weight:800; border-radius:99px; border:none; background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#FFFFFF; cursor:pointer; box-shadow:0 4px 12px rgba(255,107,53,0.3); display:inline-flex; align-items:center; gap:6px;">
+              <span>🛡️</span> Global Warranty
+            </button>
+            <button type="button" class="fin-tab-btn" data-fin-tab="1" onclick="switchFinSection('1')" style="padding:8px 16px; font-size:0.82rem; font-weight:700; border-radius:99px; border:1px solid #E2E8F0; background:#FFFFFF; color:#475569; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+              <span>🔧</span> Issue Warranties
+            </button>
+            <button type="button" class="fin-tab-btn" data-fin-tab="2" onclick="switchFinSection('2')" style="padding:8px 16px; font-size:0.82rem; font-weight:700; border-radius:99px; border:1px solid #E2E8F0; background:#FFFFFF; color:#475569; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+              <span>💼</span> Category Rates
+            </button>
+            <button type="button" class="fin-tab-btn" data-fin-tab="3" onclick="switchFinSection('3')" style="padding:8px 16px; font-size:0.82rem; font-weight:700; border-radius:99px; border:1px solid #E2E8F0; background:#FFFFFF; color:#475569; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+              <span>📋</span> Issue Commission Rules
+            </button>
+            <button type="button" class="fin-tab-btn" data-fin-tab="4" onclick="switchFinSection('4')" style="padding:8px 16px; font-size:0.82rem; font-weight:700; border-radius:99px; border:1px solid #E2E8F0; background:#FFFFFF; color:#475569; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+              <span>🏷️</span> Discount Coupons
+            </button>
+          </div>
+
+          <!-- 1. GLOBAL WARRANTY SETTINGS -->
+          <div class="adm-card fin-card" data-fin-card="0" style="margin-bottom:24px; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px -2px rgba(45,25,15,0.05); background:#FFFFFF;">
+            <div class="adm-card-header" style="background:#FFFFFF; border-bottom:1px solid #F1F5F9; padding:18px 24px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:20px;">🛡️</span>
+                  <h3 class="adm-card-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Global Repair Warranty Policy</h3>
+                </div>
+                <p style="font-size:0.82rem; color:#64748B; margin:4px 0 0 28px;">Sets the default service guarantee period across all trust badges, customer receipts, and QR guarantee tags.</p>
+              </div>
+              <button class="adm-btn adm-btn-primary" id="fin-save-warranty-btn" style="background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#fff; border:none; font-weight:800; padding:9px 20px; border-radius:10px; cursor:pointer; box-shadow:0 4px 14px rgba(255,107,53,0.35);">
+                Save Warranty Policy
+              </button>
+            </div>
+            <div class="adm-card-body" style="padding:24px;">
+              <div style="max-width:420px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:20px;">
+                <label style="display:block; font-size:0.75rem; font-weight:800; color:#0F172A; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.04em;">Standard Warranty Period (Days)</label>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <input type="number" id="fin-warranty-days" class="adm-input" placeholder="90" style="flex:1; padding:12px 16px; font-size:1.1rem; font-weight:800; border:1px solid #CBD5E1; border-radius:10px; background:#FFFFFF; color:#0F172A;" min="0">
+                  <span style="font-weight:800; color:#64748B; font-size:0.95rem;">Days Guaranteed</span>
+                </div>
+                <div style="font-size:0.75rem; color:#64748B; margin-top:10px; line-height:1.4;">
+                  💡 Example: <strong>90 days</strong> guarantees free revisit within 3 months for any recurring repair fault.
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- DYNAMIC ISSUE WARRANTIES -->
-          <div class="adm-card" style="margin-bottom:20px;">
-            <div class="adm-card-header">
-              <h3 class="adm-card-title">Issue-Specific Warranties</h3>
-              <button class="adm-btn adm-btn-primary" id="fin-save-issue-warranty-btn" style="padding:6px 12px;font-size:0.8rem;">Save Issue Warranties</button>
+          <!-- 2. DYNAMIC ISSUE WARRANTIES -->
+          <div class="adm-card fin-card" data-fin-card="1" style="display:none; margin-bottom:24px; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px -2px rgba(45,25,15,0.05); background:#FFFFFF;">
+            <div class="adm-card-header" style="background:#FFFFFF; border-bottom:1px solid #F1F5F9; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:20px;">🔧</span>
+                  <h3 class="adm-card-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Issue-Specific Custom Warranties</h3>
+                </div>
+                <p style="font-size:0.82rem; color:#64748B; margin:4px 0 0 28px;">Configure custom warranty text or durations for individual service tasks. Leave blank to default to standard policy.</p>
+              </div>
+              <button class="adm-btn adm-btn-primary" id="fin-save-issue-warranty-btn" style="background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#fff; border:none; font-weight:800; padding:9px 20px; border-radius:10px; cursor:pointer; box-shadow:0 4px 14px rgba(255,107,53,0.35);">
+                Save Issue Warranties
+              </button>
             </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Set custom warranty periods for individual issues. Leave blank to show no warranty.</p>
-              
-              <div style="margin-bottom:16px;max-width:300px;">
-                <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Select Category</label>
-                <select id="fin-iw-category" class="adm-input" style="width:100%;padding:8px;">
+            <div class="adm-card-body" style="padding:24px;">
+              <div style="margin-bottom:20px; max-width:340px;">
+                <label style="display:block; font-size:0.8rem; font-weight:800; color:#334155; margin-bottom:8px; text-transform:uppercase;">Select Service Category</label>
+                <select id="fin-iw-category" class="adm-input" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid #CBD5E1; font-weight:700; color:#0F172A; background:#FFFFFF;">
                   <option value="">-- Choose Category --</option>
-                  <!-- Populated dynamically from window.NS_SERVICES -->
                 </select>
               </div>
 
-              <div id="fin-iw-list-container" style="display:grid;grid-template-columns:1fr;gap:12px;background:rgba(255,255,255,0.02);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);">
-                <div style="color:var(--adm-text-muted);font-size:0.85rem;text-align:center;padding:20px;">Please select a category above.</div>
+              <div id="fin-iw-list-container" style="display:grid; grid-template-columns:1fr; gap:12px; background:#F8FAFC; padding:20px; border-radius:14px; border:1px solid #E2E8F0;">
+                <div style="color:#64748B; font-size:0.88rem; text-align:center; padding:24px;">Please select a category above to view and customize its issue warranties.</div>
               </div>
             </div>
           </div>
 
-          <div class="adm-card" style="margin-bottom:20px;">
-            <div class="adm-card-header">
-              <h3 class="adm-card-title">Category Commission Rates</h3>
-              <button class="adm-btn adm-btn-primary" id="fin-save-comm-btn" style="padding:6px 12px;font-size:0.8rem;">Save Rates</button>
+          <!-- 3. CATEGORY COMMISSION RATES -->
+          <div class="adm-card fin-card" data-fin-card="2" style="display:none; margin-bottom:24px; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px -2px rgba(45,25,15,0.05); background:#FFFFFF;">
+            <div class="adm-card-header" style="background:#FFFFFF; border-bottom:1px solid #F1F5F9; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:20px;">💼</span>
+                  <h3 class="adm-card-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Category Platform Commission Rates</h3>
+                </div>
+                <p style="font-size:0.82rem; color:#64748B; margin:4px 0 0 28px;">Platform fee percentages deducted from servicemen upon completion of each 5-service batch.</p>
+              </div>
+              <button class="adm-btn adm-btn-primary" id="fin-save-comm-btn" style="background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#fff; border:none; font-weight:800; padding:9px 20px; border-radius:10px; cursor:pointer; box-shadow:0 4px 14px rgba(255,107,53,0.35);">
+                Save Commission Rates
+              </button>
             </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Set the percentage NeonServe takes from each job completion.</p>
-              <div id="fin-comm-rates-container" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:16px;">
-                <!-- Dynamically populated -->
+            <div class="adm-card-body" style="padding:24px; background:#F8FAFC;">
+              <div id="fin-comm-rates-container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:16px;">
+                <!-- Dynamically populated via JS with homepage styling -->
               </div>
             </div>
           </div>
 
-          <div class="adm-card" style="margin-bottom:20px;">
-            <div class="adm-card-header">
-              <h3 class="adm-card-title">Issue + Pincode Commission Rules</h3>
+          <!-- 4. ISSUE + PINCODE COMMISSION RULES -->
+          <div class="adm-card fin-card" data-fin-card="3" style="display:none; margin-bottom:24px; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px -2px rgba(45,25,15,0.05); background:#FFFFFF;">
+            <div class="adm-card-header" style="background:#FFFFFF; border-bottom:1px solid #F1F5F9; padding:18px 24px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:20px;">📋</span>
+                <h3 class="adm-card-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Issue &amp; Pincode Commission Rules</h3>
+              </div>
+              <p style="font-size:0.82rem; color:#64748B; margin:4px 0 0 28px;">Configure commission rates by specific service task and optional territory pincode (leave pincode blank for all territories).</p>
             </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Set commission by service issue and optional pincode. If pincode is blank, it applies as a standard issue rate.</p>
-
-              <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);padding:16px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
-                <div style="flex:1.2;min-width:180px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Category</label>
-                  <select id="fin-issue-comm-category" class="adm-input" style="width:100%;padding:8px;">
+            <div class="adm-card-body" style="padding:24px;">
+              <!-- Add Rule Toolbar -->
+              <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:20px; border-radius:14px; margin-bottom:24px; display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap;">
+                <div style="flex:1.2; min-width:180px;">
+                  <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; text-transform:uppercase;">Category</label>
+                  <select id="fin-issue-comm-category" class="adm-input" style="width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; font-weight:700; color:#0F172A; background:#FFFFFF;">
                     <option value="">-- Choose Category --</option>
                   </select>
                 </div>
-                <div style="flex:1.5;min-width:200px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Issue</label>
-                  <select id="fin-issue-comm-issue" class="adm-input" style="width:100%;padding:8px;">
+                <div style="flex:1.5; min-width:200px;">
+                  <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; text-transform:uppercase;">Service Issue</label>
+                  <select id="fin-issue-comm-issue" class="adm-input" style="width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; font-weight:700; color:#0F172A; background:#FFFFFF;">
                     <option value="">-- Choose Issue --</option>
                   </select>
                 </div>
-                <div style="flex:1;min-width:150px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Pincode (Optional)</label>
-                  <input type="text" id="fin-issue-comm-pincode" class="adm-input" placeholder="e.g. 388001" style="width:100%;padding:8px;" maxlength="6">
+                <div style="flex:1; min-width:140px;">
+                  <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; text-transform:uppercase;">Pincode (Optional)</label>
+                  <input type="text" id="fin-issue-comm-pincode" class="adm-input" placeholder="e.g. 388001" style="width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; font-weight:700; color:#0F172A; background:#FFFFFF;" maxlength="6">
                 </div>
-                <div style="flex:1;min-width:150px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Commission %</label>
-                  <input type="number" id="fin-issue-comm-rate" class="adm-input" placeholder="e.g. 12" style="width:100%;padding:8px;" min="0" max="100" step="0.01">
-                </div>
-                <div>
-                  <button type="button" class="adm-btn adm-btn-primary" id="fin-issue-comm-save-btn" style="padding:8px 16px;">Add/Update Rule</button>
-                </div>
-              </div>
-
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
-                  <thead><tr><th>CATEGORY</th><th>ISSUE</th><th>PINCODE</th><th>COMMISSION %</th><th>UPDATED</th><th>ACTIONS</th></tr></thead>
-                  <tbody id="fin-issue-comm-tbody">
-                    <tr><td colspan="6" style="text-align:center;padding:16px;">No issue commission rules configured.</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- PINCODE TERRITORY MANAGER -->
-          <div class="adm-card" style="margin-bottom:20px;">
-            <div class="adm-card-header">
-              <h3 class="adm-card-title">📍 Pincode Territory Manager</h3>
-            </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Classify pincodes as Urban or Rural, and set custom commission overrides.</p>
-              
-              <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);padding:16px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
-                <div style="flex:1;min-width:150px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Pincode (6 digits)</label>
-                  <input type="text" id="pin-rule-code" class="adm-input" placeholder="e.g. 388001" style="width:100%;padding:8px;" maxlength="6">
-                </div>
-                <div style="flex:1;min-width:120px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Territory Zone</label>
-                  <select id="pin-rule-zone" class="adm-input" style="width:100%;padding:8px;">
-                    <option value="rural">Rural (Mitr Split Enabled)</option>
-                    <option value="urban">Urban (Direct Booking Only)</option>
-                  </select>
-                </div>
-                <div style="flex:1;min-width:150px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Commission Override % (Optional)</label>
-                  <input type="number" id="pin-rule-comm" class="adm-input" placeholder="e.g. 10" style="width:100%;padding:8px;" min="0" max="100">
+                <div style="flex:1; min-width:140px;">
+                  <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; text-transform:uppercase;">Commission %</label>
+                  <input type="number" id="fin-issue-comm-rate" class="adm-input" placeholder="e.g. 5" style="width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; font-weight:700; color:#0F172A; background:#FFFFFF;" min="0" max="100" step="0.01">
                 </div>
                 <div>
-                  <button type="button" class="adm-btn adm-btn-primary" id="pin-add-rule-btn" style="padding:8px 16px;">Add/Update Rule</button>
+                  <button type="button" class="adm-btn adm-btn-primary" id="fin-issue-comm-save-btn" style="background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#fff; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(255,107,53,0.35);">
+                    + Add/Update Rule
+                  </button>
                 </div>
               </div>
 
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
-                  <thead><tr><th>PINCODE</th><th>ZONE TYPE</th><th>BASE COMMISSION OVERRIDE</th><th>MITR SHARE (50% SPLIT)</th><th>ACTIONS</th></tr></thead>
-                  <tbody id="pin-rules-tbody">
-                    <!-- Dynamically populated -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- PARTNER TERRITORY REQUESTS -->
-          <div class="adm-card" style="margin-bottom:20px;">
-            <div class="adm-card-header" style="display:flex;align-items:center;justify-content:space-between;">
-              <h3 class="adm-card-title">🤝 Partner Territory Access Requests</h3>
-              <button class="adm-btn adm-btn-primary" onclick="loadMitrTerritoryRequests()" style="padding:6px 12px;font-size:0.8rem;">🔄 Refresh</button>
-            </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Approve or reject requests from rural partners to unlock active service territories.</p>
-              
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
-                  <thead>
+              <!-- Rules Table -->
+              <div class="adm-table-wrap" style="overflow-x:auto; border:1px solid #E2E8F0; border-radius:12px; background:#FFFFFF;">
+                <table class="adm-table" style="width:100%; border-collapse:collapse;">
+                  <thead style="background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
                     <tr>
-                      <th>PARTNER ID</th>
-                      <th>PINCODE</th>
-                      <th>CITY / STATE</th>
-                      <th>REQUESTED AT</th>
-                      <th>STATUS</th>
-                      <th>ACTIONS</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">CATEGORY</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">ISSUE</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">PINCODE / TERRITORY</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:right;">COMMISSION RATE</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">LAST UPDATED</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">ACTIONS</th>
                     </tr>
                   </thead>
-                  <tbody id="mitr-requests-tbody">
-                    <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading requests...</td></tr>
+                  <tbody id="fin-issue-comm-tbody">
+                    <tr><td colspan="6" style="text-align:center; padding:32px; color:#64748B;">No custom issue commission rules configured.</td></tr>
                   </tbody>
                 </table>
               </div>
             </div>
           </div>
 
-          <!-- NEON MITR PARTNER MANAGER -->
-          <div class="adm-card" style="margin-bottom:20px;">
-            <div class="adm-card-header">
-              <h3 class="adm-card-title">🤝 Neon Mitr Partner Manager</h3>
-            </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Register community partners, assign village hubs, and set UPI details for batch auto-transfers.</p>
-              
-              <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);padding:16px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
-                <div style="flex:1;min-width:120px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Mitr Partner ID</label>
-                  <input type="text" id="mitr-reg-id" class="adm-input" placeholder="e.g. NSMITR108" style="width:100%;padding:8px;">
-                </div>
-                <div style="flex:1.5;min-width:150px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Partner Full Name</label>
-                  <input type="text" id="mitr-reg-name" class="adm-input" placeholder="e.g. Rajeshbhai Patel" style="width:100%;padding:8px;">
-                </div>
-                <div style="flex:1.2;min-width:130px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Mobile Number</label>
-                  <input type="tel" id="mitr-reg-phone" class="adm-input" placeholder="10-digit number" style="width:100%;padding:8px;" maxlength="10">
-                </div>
-                <div style="flex:1.2;min-width:120px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Village Hub / Area</label>
-                  <input type="text" id="mitr-reg-village" class="adm-input" placeholder="e.g. Dharampur" style="width:100%;padding:8px;">
-                </div>
-                <div style="flex:1.5;min-width:150px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Settlement UPI ID</label>
-                  <input type="text" id="mitr-reg-upi" class="adm-input" placeholder="e.g. name@okaxis" style="width:100%;padding:8px;">
-                </div>
-                <div>
-                  <button class="adm-btn adm-btn-primary" id="mitr-add-btn" style="padding:8px 16px;">Register/Update Partner</button>
-                </div>
+          <!-- 5. CUSTOMER DISCOUNT CODES -->
+          <div class="adm-card fin-card" data-fin-card="4" style="display:none; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px -2px rgba(45,25,15,0.05); background:#FFFFFF;">
+            <div class="adm-card-header" style="background:#FFFFFF; border-bottom:1px solid #F1F5F9; padding:18px 24px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:20px;">🏷️</span>
+                <h3 class="adm-card-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Customer Promotional Discount Coupons</h3>
               </div>
-
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
-                  <thead><tr><th>PARTNER ID</th><th>FULL NAME</th><th>MOBILE</th><th>VILLAGE HUB</th><th>SETTLEMENT UPI ID</th><th>BOOKINGS (COMPLETED/CYCLE)</th><th>ACTIONS</th></tr></thead>
-                  <tbody id="mitr-list-tbody">
-                    <!-- Dynamically populated -->
-                  </tbody>
-                </table>
-              </div>
+              <p style="font-size:0.82rem; color:#64748B; margin:4px 0 0 28px;">Create and manage coupon codes customers can apply for instant savings during online checkout.</p>
             </div>
-          </div>
-
-          <div class="adm-card">
-            <div class="adm-card-header">
-              <h3 class="adm-card-title">Customer Discount Codes</h3>
-            </div>
-            <div class="adm-card-body">
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-bottom:16px;">Create discount codes that customers can use during online payment.</p>
-              
-              <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);padding:16px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
-                <div style="flex:1;min-width:150px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Code Name</label>
-                  <input type="text" id="fin-dc-code" class="adm-input" placeholder="e.g. SAVE20" style="width:100%;padding:8px;text-transform:uppercase;">
+            <div class="adm-card-body" style="padding:24px;">
+              <!-- Add Coupon Toolbar -->
+              <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:20px; border-radius:14px; margin-bottom:24px; display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap;">
+                <div style="flex:1.2; min-width:160px;">
+                  <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; text-transform:uppercase;">Coupon Code</label>
+                  <input type="text" id="fin-dc-code" class="adm-input" placeholder="e.g. NEON20" style="width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; font-weight:800; color:#FF6B35; background:#FFFFFF; text-transform:uppercase; letter-spacing:0.05em;">
                 </div>
-                <div style="flex:1;min-width:100px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Value</label>
-                  <input type="number" id="fin-dc-val" class="adm-input" placeholder="20" style="width:100%;padding:8px;" min="1">
+                <div style="flex:1; min-width:120px;">
+                  <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; text-transform:uppercase;">Discount Value</label>
+                  <input type="number" id="fin-dc-val" class="adm-input" placeholder="20" style="width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; font-weight:700; color:#0F172A; background:#FFFFFF;" min="1">
                 </div>
-                <div style="flex:1;min-width:120px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Type</label>
-                  <select id="fin-dc-type" class="adm-input" style="width:100%;padding:8px;">
+                <div style="flex:1; min-width:140px;">
+                  <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; text-transform:uppercase;">Discount Type</label>
+                  <select id="fin-dc-type" class="adm-input" style="width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; font-weight:700; color:#0F172A; background:#FFFFFF;">
                     <option value="percentage">Percentage (%)</option>
                     <option value="flat">Flat Amount (₹)</option>
                   </select>
                 </div>
-                <div style="flex:2;min-width:150px;">
-                  <label style="display:block;font-size:12px;color:var(--adm-text-muted);margin-bottom:6px;">Applicable Category</label>
-                  <select id="fin-dc-cat" class="adm-input" style="width:100%;padding:8px;">
+                <div style="flex:1.5; min-width:160px;">
+                  <label style="display:block; font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:6px; text-transform:uppercase;">Applicable Category</label>
+                  <select id="fin-dc-cat" class="adm-input" style="width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; font-weight:700; color:#0F172A; background:#FFFFFF;">
                     <option value="All">All Categories</option>
-                    <!-- Populated by JS -->
                   </select>
                 </div>
                 <div>
-                  <button class="adm-btn adm-btn-primary" id="fin-add-code-btn" style="padding:8px 16px;">Add Code</button>
+                  <button class="adm-btn adm-btn-primary" id="fin-add-code-btn" style="background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#fff; border:none; padding:10px 22px; border-radius:10px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(255,107,53,0.35);">
+                    + Add Coupon
+                  </button>
                 </div>
               </div>
 
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
-                  <thead><tr><th>CODE</th><th>VALUE</th><th>TYPE</th><th>CATEGORY</th><th>ACTIONS</th></tr></thead>
+              <!-- Coupons Table -->
+              <div class="adm-table-wrap" style="overflow-x:auto; border:1px solid #E2E8F0; border-radius:12px; background:#FFFFFF;">
+                <table class="adm-table" style="width:100%; border-collapse:collapse;">
+                  <thead style="background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+                    <tr>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">COUPON CODE</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:right;">DISCOUNT VALUE</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">TYPE</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">APPLICABLE CATEGORY</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">STATUS</th>
+                      <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">ACTIONS</th>
+                    </tr>
+                  </thead>
                   <tbody id="fin-discount-tbody">
-                    <!-- Dynamically populated -->
+                    <!-- Dynamically populated via JS -->
                   </tbody>
                 </table>
               </div>
