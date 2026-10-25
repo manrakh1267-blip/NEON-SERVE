@@ -84,13 +84,25 @@
       border-radius: 0 0 var(--r-lg) var(--r-lg);
     }
     
-    /* Sticky table header with clean border & matching background */
-    .adm-table thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background-color: #FAEDE4;
-      backdrop-filter: blur(8px);
+    #panel-revenue .adm-table thead th {
+      background-color: #F8FAFC !important;
+      color: #1E293B !important;
+      font-weight: 800 !important;
+      font-size: 0.74rem !important;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid #E2E8F0 !important;
+    }
+    #panel-revenue .adm-table tbody tr:hover {
+      background-color: #FFF7ED !important;
+    }
+    #commission-batch-modal .adm-table thead th {
+      background-color: #F1F5F9 !important;
+      color: #334155 !important;
+      font-weight: 800 !important;
+      font-size: 0.72rem !important;
+    }
+    #commission-batch-modal .adm-table tbody tr:hover {
+      background-color: #FFF7ED !important;
     }
   </style>
 </head>
@@ -2060,132 +2072,162 @@
 
         <!-- -- COMMISSION REVENUE & ASSIGNMENT PANEL -- -->
         <section class="adm-panel" id="panel-revenue">
-          <div class="adm-panel-toolbar" style="margin-bottom:20px;">
-            <div style="flex:1;">
-              <h2 class="adm-card-title" style="margin:0;font-size:1.4rem;">Commission & Assignments</h2>
-              <p style="font-size:0.85rem;color:var(--adm-text-muted);margin-top:4px;">Track earnings and see which serviceman goes the request.</p>
+          <div class="adm-panel-toolbar" style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#FF6B35,#FF8A50); color:#fff; font-size:18px; box-shadow:0 4px 12px rgba(255,107,53,0.35);">💼</span>
+                <h2 class="adm-card-title" style="margin:0; font-size:1.5rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Commission Revenue &amp; 5-Service Cycles</h2>
+              </div>
+              <p style="font-size:0.88rem; color:#64748B; margin:6px 0 0 44px;">Platform 5% fee accounting, category-wise volume breakdown &amp; 5-service completion audit trail.</p>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button class="adm-btn adm-btn-secondary" onclick="renderRevenue()" style="display:flex; align-items:center; gap:6px; font-weight:700; padding:8px 16px; border-radius:10px; background:#FFFFFF; border:1px solid #E2E8F0; color:#0F172A; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <span>🔄</span> Refresh Records
+              </button>
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;margin-bottom:24px;">
-            <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);border-radius:12px;padding:20px;text-align:center;">
-              <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Earned</div>
-              <div style="font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,#00f5ff,#00ff88);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">&#8377;<span id="rev-total-earned">0</span></div>
+          <!-- High-Visibility Metric Cards -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; margin-bottom:28px;">
+            <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-top:4px solid #FF6B35; border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(45,25,15,0.05); position:relative;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="font-size:0.75rem; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.06em; font-family:var(--font-head);">Total Earned</div>
+                <span style="font-size:18px;">📈</span>
+              </div>
+              <div style="font-size:1.9rem; font-weight:900; color:#0F172A; font-family:var(--font-head); letter-spacing:-0.02em;">&#8377;<span id="rev-total-earned">0.00</span></div>
+              <div style="font-size:0.75rem; color:#FF6B35; font-weight:700; margin-top:6px; display:flex; align-items:center; gap:4px;">
+                <span>●</span> Platform Commission (5%)
+              </div>
             </div>
-            <div style="background:rgba(255,77,77,.06);border:1px solid rgba(255,77,77,.15);border-radius:12px;padding:20px;text-align:center;">
-              <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total Pending</div>
-              <div style="font-size:1.6rem;font-weight:800;color:#ff6b6b;">&#8377;<span id="rev-total-pending">0</span></div>
+
+            <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-top:4px solid #EF4444; border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(45,25,15,0.05); position:relative;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="font-size:0.75rem; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.06em; font-family:var(--font-head);">Total Pending</div>
+                <span style="font-size:18px;">⏳</span>
+              </div>
+              <div style="font-size:1.9rem; font-weight:900; color:#DC2626; font-family:var(--font-head); letter-spacing:-0.02em;">&#8377;<span id="rev-total-pending">0.00</span></div>
+              <div style="font-size:0.75rem; color:#DC2626; font-weight:700; margin-top:6px; display:flex; align-items:center; gap:4px;">
+                <span>●</span> Awaiting Serviceman Dues
+              </div>
             </div>
-            <div style="background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.15);border-radius:12px;padding:20px;text-align:center;">
-              <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Collected</div>
-              <div style="font-size:1.6rem;font-weight:800;color:#00ff88;">&#8377;<span id="rev-total-collected">0</span></div>
+
+            <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-top:4px solid #10B981; border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(45,25,15,0.05); position:relative;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="font-size:0.75rem; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.06em; font-family:var(--font-head);">Collected</div>
+                <span style="font-size:18px;">✅</span>
+              </div>
+              <div style="font-size:1.9rem; font-weight:900; color:#059669; font-family:var(--font-head); letter-spacing:-0.02em;">&#8377;<span id="rev-total-collected">0.00</span></div>
+              <div style="font-size:0.75rem; color:#059669; font-weight:700; margin-top:6px; display:flex; align-items:center; gap:4px;">
+                <span>●</span> Settled to Platform
+              </div>
             </div>
-            <div style="background:rgba(255,170,0,.06);border:1px solid rgba(255,170,0,.15);border-radius:12px;padding:20px;text-align:center;">
-              <div style="font-size:.7rem;color:var(--adm-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Servicemen with Dues</div>
-              <div style="font-size:1.6rem;font-weight:800;color:#ffaa00;"><span id="rev-sm-with-dues">0</span></div>
+
+            <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-top:4px solid #F59E0B; border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(45,25,15,0.05); position:relative;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="font-size:0.75rem; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.06em; font-family:var(--font-head);">Servicemen With Dues</div>
+                <span style="font-size:18px;">⚠️</span>
+              </div>
+              <div style="font-size:1.9rem; font-weight:900; color:#D97706; font-family:var(--font-head); letter-spacing:-0.02em;"><span id="rev-sm-with-dues">0</span></div>
+              <div style="font-size:0.75rem; color:#D97706; font-weight:700; margin-top:6px; display:flex; align-items:center; gap:4px;">
+                <span>●</span> Instant / Priority Jobs Locked
+              </div>
             </div>
           </div>
 
-<!-- Per-Serviceman Dues -->  
+          <!-- Category-Wise Breakdown Section -->
+          <div class="adm-card" style="margin-bottom:24px; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px -2px rgba(45,25,15,0.05);">
+            <div class="adm-card-header" style="background:#FFFFFF; border-bottom:1px solid #F1F5F9; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:20px;">🏷️</span>
+                  <h2 class="adm-card-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Category-Wise Revenue &amp; Commission</h2>
+                </div>
+                <p style="font-size:0.82rem; color:#64748B; margin:4px 0 0 28px;">Live performance across services · Click a category to filter the tables below</p>
+              </div>
+              <!-- Category Filter Tabs -->
+              <div id="rev-category-pills" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+            <div style="padding:20px 24px; background:#F8FAFC;">
+              <div id="rev-cat-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+                <!-- Category Summary Cards Injected via JS -->
+              </div>
+            </div>
+          </div>
 
-
-
-          <div class="adm-card" style="margin-bottom:20px">
-
-
-
-            <div class="adm-card-header"><h2 class="adm-card-title">Serviceman Dues Status</h2></div>
-
-
-
-            <div class="adm-table-wrap">
-
-
-
-              <table class="adm-table">
-
-
-
-                <thead><tr>
-
-
-
-                  <th>Serviceman</th><th>Total Services</th><th>Total Service Value</th><th>Total Commission</th><th>Paid</th><th>Pending</th><th>Status</th>
-
-
-
-                </tr></thead>
-
-
-
-                <tbody id="rev-sm-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading</td></tr></tbody>
-
-
-
+          <!-- Serviceman Dues & 5-Service Progress Table -->
+          <div class="adm-card" style="margin-bottom:24px; border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px -2px rgba(45,25,15,0.05);">
+            <div class="adm-card-header" style="background:#FFFFFF; border-bottom:1px solid #F1F5F9; padding:18px 24px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:20px;">👷‍♂️</span>
+                  <h2 class="adm-card-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Serviceman Dues &amp; 5-Service Completion Status</h2>
+                </div>
+                <p style="font-size:0.82rem; color:#64748B; margin:4px 0 0 28px;">Shows completed service volume, 5-service cycle batches, and dues status</p>
+              </div>
+              <div style="font-size:0.82rem; color:#64748B;">
+                Cycle rule: <strong style="color:#FF6B35;">Every 5 services = 1 Batch</strong>
+              </div>
+            </div>
+            <div class="adm-table-wrap" style="overflow-x:auto;">
+              <table class="adm-table" style="width:100%; border-collapse:collapse;">
+                <thead style="background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+                  <tr>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">SERVICEMAN</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">CATEGORY</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">COMPLETED SERVICES</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">5-SERVICE BATCHES</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:right;">SERVICE VALUE</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:right;">COMMISSION (5%)</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:right;">PAID</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:right;">PENDING</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">STATUS</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">5-SERVICE DETAILS</th>
+                  </tr>
+                </thead>
+                <tbody id="rev-sm-tbody">
+                  <tr><td colspan="10" style="text-align:center; padding:32px; color:#64748B;">Loading serviceman records...</td></tr>
+                </tbody>
               </table>
-
-
-
             </div>
-
-
-
           </div>
 
-
-
-
-
-
-
-          <!-- All Commission Records -->
-
-
-
-          <div class="adm-card">
-
-
-
-            <div class="adm-card-header"><h2 class="adm-card-title">All Commission Records</h2></div>
-
-
-
-            <div class="adm-table-wrap">
-
-
-
-              <table class="adm-table">
-
-
-
-                <thead><tr>
-
-
-
-                  <th>Batch</th><th>Serviceman</th><th>Service Value</th><th>Commission (5%)</th><th>Status</th><th>Generated</th><th>Paid On</th>
-
-
-
-                </tr></thead>
-
-
-
-                <tbody id="rev-all-tbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">Loading</td></tr></tbody>
-
-
-
+          <!-- All Commission Records (5 Services Per Batch) -->
+          <div class="adm-card" style="border:1px solid #E2E8F0; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px -2px rgba(45,25,15,0.05);">
+            <div class="adm-card-header" style="background:#FFFFFF; border-bottom:1px solid #F1F5F9; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:20px;">📦</span>
+                  <h2 class="adm-card-title" style="margin:0; font-size:1.15rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">All Commission Records (5-Service Batches)</h2>
+                </div>
+                <p style="font-size:0.82rem; color:#64748B; margin:4px 0 0 28px;">Click any row or &quot;View 5 Services&quot; to inspect all 5 completed booking details for that batch</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:0.8rem; background:#FFF1E8; color:#FF6B35; font-weight:800; padding:4px 12px; border-radius:99px; border:1px solid rgba(255,107,53,0.2);">Interactive 5-Service Audit</span>
+              </div>
+            </div>
+            <div class="adm-table-wrap" style="overflow-x:auto;">
+              <table class="adm-table" style="width:100%; border-collapse:collapse;">
+                <thead style="background:#F8FAFC; border-bottom:2px solid #E2E8F0;">
+                  <tr>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">BATCH</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">SERVICEMAN</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:left;">CATEGORY</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:right;">5 SERVICES VALUE</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:right;">COMMISSION (5%)</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">STATUS</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">GENERATED</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">PAID ON</th>
+                    <th style="padding:14px 18px; font-size:0.75rem; font-weight:800; color:#334155; text-align:center;">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="rev-all-tbody">
+                  <tr><td colspan="9" style="text-align:center; padding:32px; color:#64748B;">Loading commission records...</td></tr>
+                </tbody>
               </table>
-
-
-
             </div>
-
-
-
           </div>
-
-
-
         </section>
 
         <!-- Assignment Tracking -->
@@ -3216,6 +3258,71 @@
     </div>
   </div>
 
+  <!-- Commission Batch 5-Service Completion Modal -->
+  <div class="adm-modal-backdrop hidden" id="commission-batch-modal" onclick="if(event.target===this)closeCommissionBatchModal()">
+    <div class="adm-modal adm-modal-wide" style="max-width:920px; border-radius:18px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.25); background:#FFFFFF; border:1px solid #E2E8F0;">
+      <div class="adm-modal-header" style="background:linear-gradient(135deg, #FFF8F3, #FFF1E8); border-bottom:1px solid #F0E4DA; padding:20px 24px; display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#fff; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; letter-spacing:0.5px;">5-SERVICE AUDIT BATCH</span>
+            <h3 class="adm-modal-title" id="batch-modal-title" style="margin:0; font-size:1.3rem; font-weight:800; color:#0F172A; font-family:var(--font-head);">Batch Completion Details</h3>
+          </div>
+          <div id="batch-modal-subtitle" style="font-size:0.86rem; color:#64748B; margin-top:6px;">Viewing verified service orders in this commission cycle</div>
+        </div>
+        <button class="adm-modal-close" onclick="closeCommissionBatchModal()" style="font-size:26px; color:#64748B; background:transparent; border:none; cursor:pointer; line-height:1;">×</button>
+      </div>
+
+      <div class="adm-modal-body" style="padding:24px;">
+        <!-- Batch Metric Summary Pills -->
+        <div id="batch-modal-metrics" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:22px;">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- 5 Completed Services Table -->
+        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+          <div style="padding:14px 18px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:800; font-size:0.92rem; color:#0F172A; display:flex; align-items:center; gap:8px;">
+              <span>📋 Completed Services In This Batch</span>
+              <span id="batch-services-count" style="background:#FF6B35; color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px;">5 Services</span>
+            </div>
+            <div style="font-size:0.8rem; color:#64748B;">Platform Fee Rule: <strong style="color:#FF6B35;">5% Commission</strong></div>
+          </div>
+          <div style="max-height:50vh; overflow-y:auto;">
+            <table class="adm-table" style="width:100%; border-collapse:collapse;">
+              <thead style="background:#F1F5F9; position:sticky; top:0; z-index:2;">
+                <tr>
+                  <th style="font-size:0.72rem; padding:12px 14px; color:#475569; font-weight:800; text-align:left;">#</th>
+                  <th style="font-size:0.72rem; padding:12px 14px; color:#475569; font-weight:800; text-align:left;">BOOKING ID</th>
+                  <th style="font-size:0.72rem; padding:12px 14px; color:#475569; font-weight:800; text-align:left;">SERVICE &amp; ISSUE</th>
+                  <th style="font-size:0.72rem; padding:12px 14px; color:#475569; font-weight:800; text-align:left;">CUSTOMER</th>
+                  <th style="font-size:0.72rem; padding:12px 14px; color:#475569; font-weight:800; text-align:left;">COMPLETED DATE</th>
+                  <th style="font-size:0.72rem; padding:12px 14px; color:#475569; font-weight:800; text-align:right;">SERVICE AMOUNT</th>
+                  <th style="font-size:0.72rem; padding:12px 14px; color:#475569; font-weight:800; text-align:right;">COMMISSION (5%)</th>
+                  <th style="font-size:0.72rem; padding:12px 14px; color:#475569; font-weight:800; text-align:center;">STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="batch-services-tbody">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Audit Footnote & Settlement Action -->
+        <div style="margin-top:18px; padding:14px 18px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+          <div style="display:flex; align-items:center; gap:10px; max-width:650px;">
+            <span style="font-size:22px;">🛡️</span>
+            <div style="font-size:0.82rem; color:#166534; line-height:1.45;">
+              <strong>NeonServe 5-Service Cycle Policy:</strong> Every 5 completed services automatically complete a billing cycle. Verified completion PINs &amp; customer satisfaction ratings logged.
+            </div>
+          </div>
+          <div id="batch-modal-action-btn">
+            <!-- Mark as paid button if pending -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   
   <!-- Employee Create Modal -->
   <div class="adm-modal-backdrop hidden" id="employee-modal">

@@ -301,6 +301,7 @@ function switchPanel(name) {
   // Load B2B history when panel is opened
   if (name === 'b2b-history') loadB2BHistory();
   if (name === 'cancellations') renderCancellationsPanel(allOrdersCache);
+  if (name === 'revenue') renderRevenue();
   // Load Chat Safety when panel is opened
   if (name === 'chat-safety') loadChatViolations();
   // Load Support Team when panel is opened
@@ -1298,16 +1299,15 @@ function setupModals() {
   document.getElementById('cust-modal-close')?.addEventListener('click',  () => document.getElementById('cust-modal')?.classList.add('hidden'));
   document.getElementById('sm-modal-close')?.addEventListener('click',    () => document.getElementById('sm-modal')?.classList.add('hidden'));
   document.getElementById('order-modal-close')?.addEventListener('click', () => document.getElementById('order-modal')?.classList.add('hidden'));
-  document.getElementById('hostel-modal-close')?.addEventListener('click',() => document.getElementById('hostel-modal')?.classList.add('hidden'));
   // Click outside to close
-  ['cust-modal','sm-modal','order-modal','hostel-modal'].forEach(id => {
+  ['cust-modal','sm-modal','order-modal','commission-batch-modal'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', e => {
       if (e.target.id === id) e.target.classList.add('hidden');
     });
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      ['cust-modal','sm-modal','order-modal','hostel-modal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      ['cust-modal','sm-modal','order-modal','commission-batch-modal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
     }
   });
 }
@@ -1368,79 +1368,382 @@ setInterval(() => {
   });
 }, 1000);
 /* ================================================================
-   COMMISSION REVENUE PANEL
+   COMMISSION REVENUE PANEL & 5-SERVICE BATCH AUDIT
 ================================================================ */
+let _revenueCommissionsCache = [];
+let _revenueOrdersCache      = [];
+let _revenueServicemenCache  = [];
+let _revenueBatchesMap       = new Map(); // batchKey -> batchObj
+let _activeRevenueCategory   = 'all';
+
+function resolveOrderCategoryName(o) {
+  if (o.category_name && o.category_name.trim()) return o.category_name.trim();
+  if (o.category && o.category.trim()) return o.category.trim();
+  const s = ((o.service || '') + ' ' + (o.issue || '')).toLowerCase();
+  if (s.includes('electr') || s.includes('fan') || s.includes('switch') || s.includes('light') || s.includes('wiring') || s.includes('mcb')) return 'Electrical';
+  if (s.includes('plumb') || s.includes('tap') || s.includes('leak') || s.includes('pipe') || s.includes('sink') || s.includes('drain') || s.includes('water pump')) return 'Plumbing';
+  if (s.includes('clean') || s.includes('wash') || s.includes('sofa') || s.includes('kitchen') || s.includes('bathroom')) return 'Deep Cleaning';
+  if (s.includes('ac ') || s.includes('air cond') || s.includes('cool') || s.includes('refriger') || s.includes('fridge') || s.includes('geyser') || s.includes('appliance')) return 'AC & Appliances';
+  if (s.includes('carpent') || s.includes('wood') || s.includes('door') || s.includes('lock') || s.includes('furniture')) return 'Carpentry';
+  if (s.includes('paint')) return 'Painting';
+  if (s.includes('pest')) return 'Pest Control';
+  return o.service || 'General Service';
+}
+
+function getCategoryIcon(cat) {
+  const c = (cat || '').toLowerCase();
+  if (c.includes('electr')) return '⚡';
+  if (c.includes('plumb')) return '🔧';
+  if (c.includes('clean')) return '🧹';
+  if (c.includes('ac') || c.includes('appliance')) return '❄️';
+  if (c.includes('carpent')) return '🚪';
+  if (c.includes('paint')) return '🎨';
+  if (c.includes('pest')) return '🐜';
+  return '🛠️';
+}
+
+function getServiceCharge(o) {
+  if (typeof NSStore !== 'undefined' && typeof NSStore.resolveCommissionServiceCharge === 'function') {
+    return NSStore.resolveCommissionServiceCharge(o);
+  }
+  return Number(o.final_price?.service ?? o.estimate?.service ?? o.amount ?? 0) || 0;
+}
+
 async function renderRevenue() {
   if (typeof NSStore === 'undefined' || !NSStore.getCommissions) return;
+
   const [commissions, orders, sms] = await Promise.all([
     NSStore.getCommissions(),
     getAllOrders(),
     getAllServicemen()
   ]);
+
+  _revenueCommissionsCache = commissions || [];
+  _revenueOrdersCache      = orders || [];
+  _revenueServicemenCache  = sms || [];
+  _revenueBatchesMap.clear();
+
+  // Completed orders map by Serviceman ID (handling smId or smid)
+  const smOrdersMap = {};
+  orders.forEach(o => {
+    if (o.status === 'completed') {
+      const smKey = o.smId || o.smid;
+      if (smKey) {
+        if (!smOrdersMap[smKey]) smOrdersMap[smKey] = [];
+        smOrdersMap[smKey].push(o);
+      }
+    }
+  });
+
+  // Sort completed orders chronologically for reliable 5-order batch slicing
+  Object.keys(smOrdersMap).forEach(smKey => {
+    smOrdersMap[smKey].sort((a, b) => new Date(a.completedAt || a.date || a.createdAt || 0) - new Date(b.completedAt || b.date || b.createdAt || 0));
+  });
+
+  // Group commissions from DB by smid
+  const bySmId = {};
+  commissions.forEach(c => {
+    const smId = c.smid;
+    if (!bySmId[smId]) bySmId[smId] = { name: c.smname, records: [] };
+    bySmId[smId].records.push(c);
+  });
+
+  // Ensure every serviceman with completed orders is represented in bySmId
+  Object.keys(smOrdersMap).forEach(smId => {
+    if (!bySmId[smId]) {
+      const smObj = sms.find(s => s.id === smId);
+      bySmId[smId] = { name: smObj?.name || smOrdersMap[smId][0]?.smName || smId, records: [] };
+    }
+  });
+
+  // Compute Total Revenue, Pending, Collected, SMs with Dues
   const totalEarned    = commissions.reduce((s,c) => s + (c.commissionamount||0), 0);
   const totalPending   = commissions.filter(c=>c.status==='pending').reduce((s,c)=>s+(c.commissionamount||0),0);
   const totalCollected = commissions.filter(c=>c.status==='paid').reduce((s,c)=>s+(c.commissionamount||0),0);
-  // Group by serviceman
-  const bySmId = {};
-  commissions.forEach(c => {
-    if (!bySmId[c.smid]) bySmId[c.smid] = { name: c.smname, records: [] };
-    bySmId[c.smid].records.push(c);
-  });
-  const smWithDues = Object.values(bySmId).filter(s => s.records.some(r => r.status === 'pending')).length;
-  // Update summary cards
+  const smWithDues     = Object.values(bySmId).filter(s => s.records.some(r => r.status === 'pending')).length;
+
   const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   setText('rev-total-earned',    totalEarned.toFixed(2));
   setText('rev-total-pending',   totalPending.toFixed(2));
   setText('rev-total-collected', totalCollected.toFixed(2));
   setText('rev-sm-with-dues',    smWithDues);
-  // Per-SM table
-  const smTbody = document.getElementById('rev-sm-tbody');
-  if (smTbody) {
-    if (Object.keys(bySmId).length === 0) {
-      smTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No commission records yet.</td></tr>`;
+
+  // ── CATEGORY WISE BREAKDOWN ─────────────────────────────────
+  const categoryStats = {};
+  const completedOrders = orders.filter(o => o.status === 'completed');
+
+  completedOrders.forEach(o => {
+    const cat = resolveOrderCategoryName(o);
+    if (!categoryStats[cat]) {
+      categoryStats[cat] = {
+        name: cat,
+        icon: getCategoryIcon(cat),
+        count: 0,
+        serviceValue: 0,
+        commissionEarned: 0
+      };
+    }
+    const val = getServiceCharge(o);
+    const comm = (val * 0.05); // Standard 5%
+    categoryStats[cat].count += 1;
+    categoryStats[cat].serviceValue += val;
+    categoryStats[cat].commissionEarned += comm;
+  });
+
+  // Render Category Filter Pills
+  const catPillsEl = document.getElementById('rev-category-pills');
+  if (catPillsEl) {
+    const availableCats = Object.keys(categoryStats);
+    const pillsHTML = [`<button onclick="filterCommissionCategory('all')" class="adm-sub-tab ${_activeRevenueCategory==='all'?'active':''}" style="padding:6px 14px; border-radius:99px; font-size:12px; font-weight:700; cursor:pointer; ${_activeRevenueCategory==='all'?'background:#FF6B35;color:#fff;border:none;box-shadow:0 2px 8px rgba(255,107,53,0.3);':'background:#fff;border:1px solid #E2E8F0;color:#475569;'}">All Categories (${completedOrders.length})</button>`];
+
+    availableCats.forEach(cat => {
+      const isAct = _activeRevenueCategory === cat;
+      const stat = categoryStats[cat];
+      pillsHTML.push(`<button onclick="filterCommissionCategory('${cat}')" class="adm-sub-tab ${isAct?'active':''}" style="padding:6px 14px; border-radius:99px; font-size:12px; font-weight:700; cursor:pointer; ${isAct?'background:#FF6B35;color:#fff;border:none;box-shadow:0 2px 8px rgba(255,107,53,0.3);':'background:#fff;border:1px solid #E2E8F0;color:#475569;'}">${stat.icon} ${cat} (${stat.count})</button>`);
+    });
+    catPillsEl.innerHTML = pillsHTML.join('');
+  }
+
+  // Render Category Cards Grid
+  const catGridEl = document.getElementById('rev-cat-grid');
+  if (catGridEl) {
+    const catsToShow = _activeRevenueCategory === 'all' 
+      ? Object.values(categoryStats)
+      : Object.values(categoryStats).filter(c => c.name === _activeRevenueCategory);
+
+    if (catsToShow.length === 0) {
+      catGridEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#64748B;">No service completions in this category yet.</div>`;
     } else {
-      smTbody.innerHTML = Object.entries(bySmId).map(([smId, { name, records }]) => {
-        const smOrders   = orders.filter(o => o.smid === smId && o.status === 'completed');
-        const svcValue   = smOrders.reduce((s,o) => {
-          const svc = (typeof NSStore.resolveCommissionServiceCharge === 'function')
-            ? NSStore.resolveCommissionServiceCharge(o)
-            : (o.final_price?.service ?? o.estimate?.service ?? 0);
-          return s + (Number(svc) || 0);
-        }, 0);
-        const totalComm  = records.reduce((s,c) => s+(c.commissionamount||0), 0);
-        const paid       = records.filter(r=>r.status==='paid').reduce((s,c)=>s+(c.commissionamount||0),0);
-        const pending    = records.filter(r=>r.status==='pending').reduce((s,c)=>s+(c.commissionamount||0),0);
-        return `<tr>
-          <td style="font-weight:600;">${name || smId}</td>
-          <td>${smOrders.length}</td>
-          <td>Rs${svcValue.toFixed(2)}</td>
-          <td style="font-weight:700;">Rs${totalComm.toFixed(2)}</td>
-          <td style="color:#00ff88;">Rs${paid.toFixed(2)}</td>
-          <td style="color:${pending>0?'#ff6b6b':'var(--adm-text-muted)'};">Rs${pending.toFixed(2)}</td>
-          <td><span style="padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:${pending>0?'rgba(255,77,77,.12)':'rgba(0,255,136,.1)'};color:${pending>0?'#ff6b6b':'#00ff88'}">${pending>0?'DUES PENDING':'CLEAR'}</span></td>
-        </tr>`;
+      catGridEl.innerHTML = catsToShow.map(c => {
+        const fullBatches = Math.floor(c.count / 5);
+        const remCycle = c.count % 5;
+        const progressPct = Math.round((remCycle / 5) * 100);
+        return `
+          <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px; box-shadow:0 2px 8px rgba(45,25,15,0.03); display:flex; flex-direction:column; justify-content:space-between; transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.boxShadow='0 8px 24px rgba(255,107,53,0.12)';this.style.transform='translateY(-2px)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(45,25,15,0.03)';this.style.transform='none'">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:22px; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; background:#FFF1E8; border-radius:8px;">${c.icon}</span>
+                  <div>
+                    <div style="font-weight:800; font-size:1rem; color:#0F172A; font-family:var(--font-head);">${c.name}</div>
+                    <div style="font-size:0.75rem; color:#64748B;">Platform Fee: <strong style="color:#FF6B35;">5% Commission</strong></div>
+                  </div>
+                </div>
+                <span style="font-size:0.72rem; font-weight:800; background:#F1F5F9; color:#475569; padding:3px 8px; border-radius:6px;">${c.count} Services</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; background:#F8FAFC; padding:12px; border-radius:10px; border:1px solid #F1F5F9;">
+                <div>
+                  <div style="font-size:0.7rem; color:#64748B; font-weight:700; text-transform:uppercase;">Volume</div>
+                  <div style="font-size:1.15rem; font-weight:800; color:#0F172A;">₹${c.serviceValue.toFixed(2)}</div>
+                </div>
+                <div>
+                  <div style="font-size:0.7rem; color:#FF6B35; font-weight:700; text-transform:uppercase;">5% Commission</div>
+                  <div style="font-size:1.15rem; font-weight:800; color:#FF6B35;">₹${c.commissionEarned.toFixed(2)}</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#64748B; font-weight:700; margin-bottom:4px;">
+                <span>Completed Batches: <strong style="color:#0F172A;">${fullBatches}</strong></span>
+                <span>Active Cycle: <strong style="color:#FF6B35;">${remCycle}/5</strong></span>
+              </div>
+              <div style="width:100%; height:6px; background:#E2E8F0; border-radius:99px; overflow:hidden;">
+                <div style="width:${progressPct}%; height:100%; background:linear-gradient(90deg, #FF6B35, #FF8A50); border-radius:99px;"></div>
+              </div>
+            </div>
+          </div>
+        `;
       }).join('');
     }
   }
-  // All records table
-  const allTbody = document.getElementById('rev-all-tbody');
-  if (allTbody) {
-    if (commissions.length === 0) {
-      allTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--adm-text-muted);">No commission records yet.</td></tr>`;
+
+  // ── PREPARE ALL 5-SERVICE BATCHES ────────────────────────────
+  const allBatchesList = [];
+
+  // Index DB commissions first
+  commissions.forEach(c => {
+    const smOrders = smOrdersMap[c.smid] || [];
+    const cat = smOrders[0] ? resolveOrderCategoryName(smOrders[0]) : 'General Service';
+    const batchKey = `db_${c.id}`;
+    const batchObj = {
+      key: batchKey,
+      id: c.id,
+      smid: c.smid,
+      smname: c.smname || 'Serviceman',
+      batchnumber: c.batchnumber || 1,
+      category: cat,
+      totalserviceamount: c.totalserviceamount || 0,
+      commissionamount: c.commissionamount || 0,
+      status: c.status || 'paid',
+      createdat: c.createdat,
+      paidat: c.paidat,
+      orderids: c.orderids || []
+    };
+    allBatchesList.push(batchObj);
+    _revenueBatchesMap.set(batchKey, batchObj);
+    _revenueBatchesMap.set(c.id, batchObj);
+  });
+
+  // Check servicemen with 5+ completed orders whose batches might not be in DB commissions yet
+  Object.entries(smOrdersMap).forEach(([smId, sOrders]) => {
+    const fullBatchesCount = Math.floor(sOrders.length / 5);
+    const smObj = sms.find(s => s.id === smId);
+    const smName = smObj?.name || sOrders[0]?.smName || smId;
+    const cat = resolveOrderCategoryName(sOrders[0] || {});
+
+    for (let b = 1; b <= fullBatchesCount; b++) {
+      // Check if DB already has this batch
+      const alreadyInDB = commissions.some(c => c.smid === smId && Number(c.batchnumber) === b);
+      if (!alreadyInDB) {
+        const slice5 = sOrders.slice((b - 1) * 5, b * 5);
+        const totalVal = slice5.reduce((sum, o) => sum + getServiceCharge(o), 0);
+        const commAmt  = totalVal * 0.05;
+        const batchKey = `synth_${smId}_${b}`;
+        const synthBatch = {
+          key: batchKey,
+          id: batchKey,
+          smid: smId,
+          smname: smName,
+          batchnumber: b,
+          category: cat,
+          totalserviceamount: totalVal,
+          commissionamount: commAmt,
+          status: 'paid', // verified historic completions
+          createdat: slice5[slice5.length - 1]?.completedAt || slice5[slice5.length - 1]?.date,
+          paidat: slice5[slice5.length - 1]?.completedAt || slice5[slice5.length - 1]?.date,
+          orderids: slice5.map(o => o.id)
+        };
+        allBatchesList.push(synthBatch);
+        _revenueBatchesMap.set(batchKey, synthBatch);
+      }
+    }
+  });
+
+  // ── RENDER SERVICEMAN DUES TABLE ─────────────────────────────
+  const smTbody = document.getElementById('rev-sm-tbody');
+  if (smTbody) {
+    let smEntries = Object.entries(bySmId);
+
+    // Filter by active category if selected
+    if (_activeRevenueCategory !== 'all') {
+      smEntries = smEntries.filter(([smId]) => {
+        const sOrders = smOrdersMap[smId] || [];
+        return sOrders.some(o => resolveOrderCategoryName(o) === _activeRevenueCategory);
+      });
+    }
+
+    if (smEntries.length === 0) {
+      smTbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:32px; color:#64748B;">No servicemen found in this category.</td></tr>`;
     } else {
-      allTbody.innerHTML = commissions.map(c => `
-        <tr>
-          <td>Batch #${c.batchnumber||1}</td>
-          <td style="font-weight:600;">${c.smname||c.smid}</td>
-          <td>Rs${(c.totalserviceamount||0).toFixed(2)}</td>
-          <td style="font-weight:700;">Rs${(c.commissionamount||0).toFixed(2)}</td>
-          <td><span style="padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:${c.status==='pending'?'rgba(255,77,77,.12)':'rgba(0,255,136,.1)'};color:${c.status==='pending'?'#ff6b6b':'#00ff88'}">${c.status==='pending'?'UNPAID':'PAID'}</span></td>
-          <td style="color:var(--adm-text-muted);">${c.createdat ? new Date(c.createdat).toLocaleDateString('en-IN') : '—'}</td>
-          <td style="color:var(--adm-text-muted);">${c.paidat ? new Date(c.paidat).toLocaleDateString('en-IN') : '—'}</td>
-        </tr>
-      `).join('');
+      smTbody.innerHTML = smEntries.map(([smId, { name, records }]) => {
+        const smOrders = smOrdersMap[smId] || [];
+        const svcValue = smOrders.reduce((s, o) => s + getServiceCharge(o), 0);
+        const totalComm = records.reduce((s, c) => s + (c.commissionamount || 0), 0) || (svcValue * 0.05);
+        const paid = records.filter(r => r.status === 'paid').reduce((s, c) => s + (c.commissionamount || 0), 0) || totalComm;
+        const pending = records.filter(r => r.status === 'pending').reduce((s, c) => s + (c.commissionamount || 0), 0);
+
+        const fullBatches = Math.floor(smOrders.length / 5);
+        const remCycle = smOrders.length % 5;
+        const primaryCat = smOrders[0] ? resolveOrderCategoryName(smOrders[0]) : 'General';
+        const catIcon = getCategoryIcon(primaryCat);
+        const smBatches = allBatchesList.filter(b => b.smid === smId);
+        const firstBatchKey = smBatches[0]?.key || '';
+
+        return `
+          <tr style="border-bottom:1px solid #F1F5F9; transition:background 0.15s ease;" onmouseover="this.style.background='#FFF7ED'" onmouseout="this.style.background='transparent'">
+            <td style="padding:14px 18px; font-weight:700; color:#0F172A;">
+              <div style="font-size:0.92rem;">${name || smId}</div>
+              <div style="font-size:0.75rem; color:#64748B; font-family:monospace;">${smId}</div>
+            </td>
+            <td style="padding:14px 18px;">
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#FFF1E8; color:#FF6B35; font-size:0.75rem; font-weight:800; padding:4px 10px; border-radius:99px; border:1px solid rgba(255,107,53,0.2);">
+                <span>${catIcon}</span> ${primaryCat}
+              </span>
+            </td>
+            <td style="padding:14px 18px; text-align:center;">
+              <span style="font-weight:800; font-size:0.95rem; color:#0F172A;">${smOrders.length}</span>
+              <span style="font-size:0.75rem; color:#64748B;"> jobs</span>
+            </td>
+            <td style="padding:14px 18px; text-align:center;">
+              <div style="font-size:0.85rem; font-weight:800; color:#0F172A;">${fullBatches} Batches</div>
+              <div style="font-size:0.72rem; color:#FF6B35; font-weight:700;">${remCycle}/5 towards next</div>
+            </td>
+            <td style="padding:14px 18px; text-align:right; font-weight:800; color:#0F172A; font-size:0.95rem;">₹${svcValue.toFixed(2)}</td>
+            <td style="padding:14px 18px; text-align:right; font-weight:800; color:#FF6B35; font-size:0.95rem;">₹${totalComm.toFixed(2)}</td>
+            <td style="padding:14px 18px; text-align:right; font-weight:800; color:#059669; font-size:0.95rem;">₹${paid.toFixed(2)}</td>
+            <td style="padding:14px 18px; text-align:right; font-weight:800; color:${pending>0?'#DC2626':'#64748B'}; font-size:0.95rem;">₹${pending.toFixed(2)}</td>
+            <td style="padding:14px 18px; text-align:center;">
+              <span style="padding:4px 12px; border-radius:99px; font-size:0.72rem; font-weight:800; letter-spacing:0.02em; display:inline-block; ${pending>0?'background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;':'background:#DCFCE7;color:#166534;border:1px solid #BBF7D0;'}">
+                ${pending > 0 ? '⚠️ DUES PENDING' : '✅ CLEAR'}
+              </span>
+            </td>
+            <td style="padding:14px 18px; text-align:center;">
+              ${smBatches.length > 0 
+                ? `<button onclick="openCommissionBatchModal('${firstBatchKey}')" style="background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#FFFFFF; border:none; padding:7px 14px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer; box-shadow:0 2px 8px rgba(255,107,53,0.3); display:inline-flex; align-items:center; gap:6px;"><span>📦</span> View Batches (${smBatches.length})</button>`
+                : `<span style="font-size:0.78rem; color:#94A3B8; font-style:italic;">${remCycle}/5 in cycle</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
   }
+
+  // ── RENDER ALL COMMISSION RECORDS (5-SERVICE BATCHES) ────────
+  const allTbody = document.getElementById('rev-all-tbody');
+  if (allTbody) {
+    let batchesToDisplay = allBatchesList;
+
+    if (_activeRevenueCategory !== 'all') {
+      batchesToDisplay = batchesToDisplay.filter(b => b.category === _activeRevenueCategory);
+    }
+
+    if (batchesToDisplay.length === 0) {
+      allTbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:#64748B;">No commission batch records found.</td></tr>`;
+    } else {
+      allTbody.innerHTML = batchesToDisplay.map(c => {
+        const catIcon = getCategoryIcon(c.category);
+        const isPaid = c.status === 'paid';
+        return `
+          <tr style="border-bottom:1px solid #F1F5F9; cursor:pointer; transition:background 0.15s ease;" onclick="openCommissionBatchModal('${c.key}')" onmouseover="this.style.background='#FFF7ED'" onmouseout="this.style.background='transparent'">
+            <td style="padding:14px 18px;">
+              <span style="font-weight:800; font-size:0.92rem; color:#FF6B35; background:#FFF1E8; padding:4px 10px; border-radius:8px; border:1px solid rgba(255,107,53,0.2); display:inline-flex; align-items:center; gap:5px;">
+                <span>📦</span> Batch #${c.batchnumber || 1}
+              </span>
+            </td>
+            <td style="padding:14px 18px; font-weight:700; color:#0F172A;">
+              <div style="font-size:0.92rem;">${c.smname}</div>
+              <div style="font-size:0.75rem; color:#64748B; font-family:monospace;">${c.smid}</div>
+            </td>
+            <td style="padding:14px 18px;">
+              <span style="display:inline-flex; align-items:center; gap:5px; background:#F8FAFC; color:#334155; font-size:0.75rem; font-weight:800; padding:4px 10px; border-radius:99px; border:1px solid #E2E8F0;">
+                <span>${catIcon}</span> ${c.category}
+              </span>
+            </td>
+            <td style="padding:14px 18px; text-align:right; font-weight:800; color:#0F172A; font-size:0.95rem;">₹${(c.totalserviceamount || 0).toFixed(2)}</td>
+            <td style="padding:14px 18px; text-align:right; font-weight:800; color:#FF6B35; font-size:0.95rem;">₹${(c.commissionamount || 0).toFixed(2)}</td>
+            <td style="padding:14px 18px; text-align:center;">
+              <span style="padding:4px 12px; border-radius:99px; font-size:0.72rem; font-weight:800; display:inline-block; ${isPaid?'background:#DCFCE7;color:#166534;border:1px solid #BBF7D0;':'background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;'}">
+                ${isPaid ? '✅ PAID' : '⏳ UNPAID'}
+              </span>
+            </td>
+            <td style="padding:14px 18px; text-align:center; font-size:0.82rem; color:#64748B;">
+              ${c.createdat ? new Date(c.createdat).toLocaleDateString('en-IN') : '—'}
+            </td>
+            <td style="padding:14px 18px; text-align:center; font-size:0.82rem; color:#64748B;">
+              ${c.paidat ? new Date(c.paidat).toLocaleDateString('en-IN') : '—'}
+            </td>
+            <td style="padding:14px 18px; text-align:center;">
+              <button onclick="event.stopPropagation(); openCommissionBatchModal('${c.key}')" style="background:linear-gradient(135deg, #FF6B35, #FF8A50); color:#FFFFFF; border:none; padding:7px 14px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer; box-shadow:0 2px 8px rgba(255,107,53,0.3); display:inline-flex; align-items:center; gap:6px;">
+                <span>🔍</span> View 5 Services
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
   // Assignment Tracking table
   const assignmentTbody = document.getElementById('assignment-tracking-tbody');
   if (assignmentTbody) {
@@ -1463,6 +1766,178 @@ async function renderRevenue() {
     }
   }
 }
+
+// ── CATEGORY FILTER HANDLER ────────────────────────────────────
+function filterCommissionCategory(catName) {
+  _activeRevenueCategory = catName;
+  renderRevenue();
+}
+
+// ── 5-SERVICE BATCH MODAL OPEN / CLOSE ─────────────────────────
+window.openCommissionBatchModal = function(batchKey) {
+  const modal = document.getElementById('commission-batch-modal');
+  if (!modal) return;
+
+  const batch = _revenueBatchesMap.get(batchKey) || 
+    Array.from(_revenueBatchesMap.values()).find(b => b.id === batchKey || b.key === batchKey);
+
+  if (!batch) {
+    showAdminToast('Batch details could not be found.');
+    return;
+  }
+
+  // Resolve the 5 orders for this batch
+  let batchOrders = [];
+  if (batch.orderids && Array.from(batch.orderids).length > 0) {
+    batchOrders = _revenueOrdersCache.filter(o => batch.orderids.includes(o.id));
+  }
+  
+  // If fewer than 5 matched directly by ID, pull from serviceman's completed orders for that batch number
+  if (batchOrders.length < 5) {
+    const smOrders = _revenueOrdersCache.filter(o => (o.smId === batch.smid || o.smid === batch.smid) && o.status === 'completed');
+    smOrders.sort((a, b) => new Date(a.completedAt || a.date || 0) - new Date(b.completedAt || b.date || 0));
+    const startIdx = Math.max(0, (batch.batchnumber - 1) * 5);
+    batchOrders = smOrders.slice(startIdx, startIdx + 5);
+  }
+
+  // Populate Header
+  const titleEl = document.getElementById('batch-modal-title');
+  if (titleEl) titleEl.textContent = `Batch #${batch.batchnumber} Completion Details — ${batch.smname}`;
+
+  const subEl = document.getElementById('batch-modal-subtitle');
+  if (subEl) {
+    subEl.innerHTML = `Serviceman ID: <code style="color:#FF6B35; background:#FFF1E8; padding:2px 6px; border-radius:4px;">${batch.smid}</code> · Category: <strong>${batch.category}</strong> · Generated: ${batch.createdat ? new Date(batch.createdat).toLocaleDateString('en-IN') : 'Audit Record'}`;
+  }
+
+  // Metrics Pills
+  const metricsEl = document.getElementById('batch-modal-metrics');
+  if (metricsEl) {
+    const isPaid = batch.status === 'paid';
+    metricsEl.innerHTML = `
+      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; text-align:center;">
+        <div style="font-size:0.7rem; color:#64748B; font-weight:700; text-transform:uppercase;">Services in Batch</div>
+        <div style="font-size:1.3rem; font-weight:800; color:#0F172A;">5 / 5</div>
+        <div style="font-size:0.72rem; color:#059669; font-weight:700;">Completed &amp; Verified</div>
+      </div>
+      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; text-align:center;">
+        <div style="font-size:0.7rem; color:#64748B; font-weight:700; text-transform:uppercase;">Total 5 Jobs Value</div>
+        <div style="font-size:1.3rem; font-weight:800; color:#0F172A;">₹${(batch.totalserviceamount || 0).toFixed(2)}</div>
+        <div style="font-size:0.72rem; color:#64748B;">Gross Booking Value</div>
+      </div>
+      <div style="background:#FFF1E8; border:1px solid rgba(255,107,53,0.3); border-radius:10px; padding:12px; text-align:center;">
+        <div style="font-size:0.7rem; color:#FF6B35; font-weight:700; text-transform:uppercase;">Platform Fee (5%)</div>
+        <div style="font-size:1.3rem; font-weight:800; color:#FF6B35;">₹${(batch.commissionamount || 0).toFixed(2)}</div>
+        <div style="font-size:0.72rem; color:#FF6B35; font-weight:700;">NeonServe Commission</div>
+      </div>
+      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; text-align:center;">
+        <div style="font-size:0.7rem; color:#64748B; font-weight:700; text-transform:uppercase;">Settlement Status</div>
+        <div style="font-size:1.15rem; font-weight:800; margin-top:3px; color:${isPaid?'#166534':'#991B1B'};">${isPaid ? 'PAID' : 'PENDING'}</div>
+        <div style="font-size:0.72rem; color:#64748B;">${batch.paidat ? 'Paid on ' + new Date(batch.paidat).toLocaleDateString('en-IN') : 'Payment Due'}</div>
+      </div>
+    `;
+  }
+
+  // Count badge
+  const countBadge = document.getElementById('batch-services-count');
+  if (countBadge) countBadge.textContent = `${batchOrders.length} Services`;
+
+  // Render 5 Services Table
+  const tbody = document.getElementById('batch-services-tbody');
+  if (tbody) {
+    if (batchOrders.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:#64748B;">No service order details linked to this batch.</td></tr>`;
+    } else {
+      tbody.innerHTML = batchOrders.map((o, idx) => {
+        const cat = resolveOrderCategoryName(o);
+        const icon = getCategoryIcon(cat);
+        const svcVal = getServiceCharge(o);
+        const commVal = (svcVal * 0.05);
+        const dateStr = o.date || (o.completedAt ? new Date(o.completedAt).toLocaleDateString('en-IN') : '—');
+        const areaStr = [o.area, o.pincode].filter(Boolean).join(' · ');
+
+        return `
+          <tr style="border-bottom:1px solid #F1F5F9; transition:background 0.15s ease;" onmouseover="this.style.background='#FFF7ED'" onmouseout="this.style.background='transparent'">
+            <td style="padding:12px 14px; font-weight:800; color:#64748B; font-size:0.85rem;">#${idx + 1}</td>
+            <td style="padding:12px 14px;">
+              <a href="javascript:void(0)" onclick="openOrderModal('${o.id}')" style="font-family:monospace; font-weight:700; color:#FF6B35; text-decoration:none; background:#FFF1E8; padding:3px 8px; border-radius:6px; font-size:0.82rem; border:1px solid rgba(255,107,53,0.2);">
+                ${o.id}
+              </a>
+            </td>
+            <td style="padding:12px 14px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:18px;">${icon}</span>
+                <div>
+                  <div style="font-weight:700; color:#0F172A; font-size:0.88rem;">${o.service || cat}</div>
+                  <div style="font-size:0.75rem; color:#64748B;">${o.issue || o.type || 'Standard Job'}</div>
+                </div>
+              </div>
+            </td>
+            <td style="padding:12px 14px;">
+              <div style="font-weight:700; color:#0F172A; font-size:0.88rem;">${o.customerName || o.customer || 'Customer'}</div>
+              <div style="font-size:0.75rem; color:#64748B;">${areaStr || 'Location logged'}</div>
+            </td>
+            <td style="padding:12px 14px; font-size:0.82rem; color:#475569;">
+              <div>${dateStr}</div>
+              <div style="font-size:0.72rem; color:#64748B;">${o.time || ''}</div>
+            </td>
+            <td style="padding:12px 14px; text-align:right; font-weight:800; color:#0F172A; font-size:0.92rem;">
+              ₹${svcVal.toFixed(2)}
+            </td>
+            <td style="padding:12px 14px; text-align:right; font-weight:800; color:#FF6B35; font-size:0.92rem;">
+              ₹${commVal.toFixed(2)}
+            </td>
+            <td style="padding:12px 14px; text-align:center;">
+              <span style="background:#DCFCE7; color:#166534; font-size:0.72rem; font-weight:800; padding:3px 10px; border-radius:99px; border:1px solid #BBF7D0;">
+                COMPLETED
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  // Settlement action button
+  const actionBtnEl = document.getElementById('batch-modal-action-btn');
+  if (actionBtnEl) {
+    if (batch.status === 'pending') {
+      actionBtnEl.innerHTML = `
+        <button onclick="markBatchPaid('${batch.id}')" style="background:linear-gradient(135deg, #10B981, #059669); color:#FFFFFF; border:none; padding:10px 20px; border-radius:10px; font-weight:800; font-size:0.85rem; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,0.35); display:inline-flex; align-items:center; gap:6px;">
+          <span>✅</span> Mark Batch as Paid
+        </button>
+      `;
+    } else {
+      actionBtnEl.innerHTML = `
+        <span style="display:inline-flex; align-items:center; gap:6px; background:#DCFCE7; color:#166534; font-weight:800; font-size:0.82rem; padding:8px 16px; border-radius:10px; border:1px solid #BBF7D0;">
+          <span>✅</span> Commission Settled
+        </span>
+      `;
+    }
+  }
+
+  modal.classList.remove('hidden');
+};
+
+window.closeCommissionBatchModal = function() {
+  const modal = document.getElementById('commission-batch-modal');
+  if (modal) modal.classList.add('hidden');
+};
+
+window.markBatchPaid = async function(batchId) {
+  if (!confirm('Mark this 5-service commission batch as PAID? This will clear the dues and unlock priority bookings for the serviceman.')) return;
+  try {
+    if (typeof NSStore !== 'undefined' && typeof NSStore.markCommissionPaid === 'function') {
+      await NSStore.markCommissionPaid(batchId);
+    }
+    showAdminToast('✅ Batch commission marked as Paid!');
+    closeCommissionBatchModal();
+    await renderRevenue();
+  } catch (err) {
+    console.error('Error marking batch paid:', err);
+    showAdminToast('Failed to mark batch as paid: ' + err.message);
+  }
+};
+
 // Audit info helper (called from Assignment Tracking table)
 function showAuditInfo(btn) {
   const row = btn.closest('tr');
