@@ -1,6 +1,6 @@
 /**
  * NEON SERVE — SITE LOCK
- * Password: 6354268828
+ * Password: 9376456828
  * Contacts : 6356352818 | 8780655498
  *
  * Drop this script (and lock.css) into every HTML page.
@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  const PASSWORD    = '6354268828';
+  const PASSWORD    = '9376456828';
   const SESSION_KEY = 'ns_unlocked';
 
   /* ---- already unlocked this session? ---- */
