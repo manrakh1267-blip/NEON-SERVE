@@ -215,6 +215,7 @@ async function initApp() {
   setupModals();
   setupLogout();
   renderAdvancedAnalytics();
+  loadAndRenderCustomerReviews();
   // update live badges
   document.getElementById('badge-customers').textContent  = filteredCustomers.length;
   document.getElementById('badge-servicemen').textContent = filteredSM.length;
@@ -4009,104 +4010,639 @@ function openAnalyticsDetailModal(type, targetId) {
 
 
 
-/* ── SUPPORT TEAM / EMPLOYEES ────────────────────────────── */
-let employeesCache = [];
+/* ── CUSTOMER REVIEWS & SERVICEMAN PERFORMANCE ────────────── */
+let allCustomerReviewsCache = [];
+let smPerformanceList = [];
+let currentReviewsTab = 'all';
+let currentReviewsSMFilter = 'all';
+let currentReviewsSearch = '';
+let activeModalReview = null;
 
-async function renderSupportTeam() {
-  employeesCache = await NSStore.getEmployees();
-  const tbody = document.getElementById('tbody-employees');
-  
-  if (employeesCache.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No employees found</td></tr>';
-  } else {
-    tbody.innerHTML = employeesCache.map(emp => {
-      const date = emp.created_at ? new Date(emp.created_at).toLocaleString() : 'N/A';
-      return `<tr style="cursor:pointer;" onclick="openEmployeeDetail('${emp.id}')">
-        <td style="font-family:monospace;font-weight:700;color:var(--cyan);">${emp.employee_code || '—'}</td>
-        <td style="font-weight:600;color:#fff;">${emp.username}</td>
-        <td><span class="adm-badge">${emp.role === 'customer_support' ? 'Customer Support' : 'Serviceman Support'}</span></td>
-        <td style="color:var(--adm-text-muted);font-size:0.85rem;">${date}</td>
-      </tr>`;
-    }).join('');
+function scoreFromFiveStar(value) {
+  const stars = Number(value || 0);
+  if (!stars) return 0;
+  return Math.round(((stars / 5) * 2) * 100) / 100;
+}
+
+function scoreTimeliness(value) {
+  const v = String(value || '').toLowerCase();
+  if (v === 'yes' || v === 'yes, on time' || v === 'early') return 2;
+  return 0;
+}
+
+function scoreQuality(value) {
+  const v = String(value || '').toLowerCase();
+  if (v === 'excellent') return 2;
+  if (v === 'good') return 1.5;
+  if (v === 'average') return 0.5;
+  return 0;
+}
+
+async function loadAndRenderCustomerReviews() {
+  const tbody = document.getElementById('tbody-customer-reviews');
+  if (tbody && !allCustomerReviewsCache.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-s);">Loading customer reviews...</td></tr>';
   }
 
-  // Populate support feedback approvals
-  const orders = await getAllOrders();
-  const pendingApprovals = orders.filter(o => o.feedback && o.feedback.support_feedback_status === 'pending_approval');
-  const approvalsTbody = document.getElementById('tbody-support-approvals');
-  
-  if (pendingApprovals.length === 0) {
-    approvalsTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 18px; color: var(--text-s);">No feedback calls pending approval</td></tr>';
-  } else {
-    approvalsTbody.innerHTML = pendingApprovals.map(o => {
-      const dateStr = o.feedback.support_feedback_at ? new Date(o.feedback.support_feedback_at).toLocaleString() : '—';
-      return `<tr class="adm-order-row" style="cursor:pointer" onclick="openOrderModal('${o.id}')">
-        <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${o.id}</td>
-        <td style="font-weight:600;color:#fff;">${o.feedback.support_feedback_by || 'Unknown'}</td>
-        <td>${o.customerName || 'Unknown'}</td>
-        <td style="font-size:0.85rem;color:var(--text-s);">${dateStr}</td>
-        <td>
-          <button class="adm-btn adm-btn-primary" style="padding:6px 12px;font-size:0.75rem;" onclick="event.stopPropagation(); approveSupportFeedback('${o.id}')">Approve</button>
-        </td>
-      </tr>`;
-    }).join('');
-  }
-
-  const reviewTbodies = [
-    document.getElementById('tbody-customer-reviews'),
-    document.getElementById('tbody-customer-reviews-top')
-  ].filter(Boolean);
-  if (reviewTbodies.length) {
-    let reviews = [];
-    if (typeof NSStore.getCustomerReviews === 'function') {
-      reviews = await NSStore.getCustomerReviews();
-    } else {
-      // Fallback for older ns-store cache: derive from orders.feedback
-      reviews = orders
-        .filter(o => o.feedback && (o.feedback.safetyScore !== undefined || (o.feedback.q1 && o.feedback.q2 && o.feedback.q3 && o.feedback.q4)))
-        .map(o => ({
-          order_id: o.id,
-          sm_name: o.smName || o.sm || '',
-          customer_name: o.customerName || '',
-          safety_score: Number(o.feedback?.safetyScore || 0),
-          submitted_at: o.feedback?.submittedAt || null
-        }));
+  let dbReviews = [];
+  try {
+    if (typeof NSStore !== 'undefined' && typeof NSStore.getCustomerReviews === 'function') {
+      dbReviews = await NSStore.getCustomerReviews();
     }
-    if (!reviews.length) {
-      const empty = '<tr><td colspan="6" style="text-align:center; padding: 18px; color: var(--text-s);">No customer reviews submitted yet</td></tr>';
-      reviewTbodies.forEach(tb => { tb.innerHTML = empty; });
+  } catch (err) {
+    console.warn('Error fetching customer reviews from NSStore:', err);
+  }
+
+  // Also extract reviews from orders.feedback for full historical coverage
+  let allOrders = [];
+  try {
+    allOrders = (typeof getAllOrders === 'function') ? await getAllOrders() : (window.allOrdersCache || []);
+  } catch (err) {
+    allOrders = window.allOrdersCache || [];
+  }
+
+  const reviewsMap = new Map();
+
+  // 1. Ingest order feedbacks first
+  (allOrders || []).forEach(o => {
+    if (o && o.feedback && (o.feedback.safetyScore !== undefined || o.feedback.q1 || o.feedback.q1_stars)) {
+      const fb = o.feedback;
+      const orderId = o.id || fb.order_id || fb.bookingId;
+      if (!orderId) return;
+
+      let score = Number(fb.safetyScore !== undefined ? fb.safetyScore : (fb.totalPoints || fb.safety_score || 0));
+      if (!score && (fb.q1 || fb.q2 || fb.q3 || fb.q4)) {
+        const q1Pts = scoreFromFiveStar(fb.q1 || fb.q1_stars);
+        const q2Pts = scoreTimeliness(fb.q2 || fb.q2_timeliness);
+        const q3Pts = scoreFromFiveStar(fb.q3 || fb.q3_stars);
+        const q4Pts = scoreQuality(fb.q4 || fb.q4_quality);
+        score = Math.round((q1Pts + q2Pts + q3Pts + q4Pts) * 100) / 100;
+      }
+
+      reviewsMap.set(orderId, {
+        id: orderId,
+        order_id: orderId,
+        customer_name: o.customerName || fb.customerName || fb.customer_name || 'Customer',
+        customer_id: o.customerId || fb.customerId || fb.customer_id || '',
+        sm_name: o.smName || o.sm || fb.serviceman || fb.sm_name || fb.tech || 'Serviceman',
+        sm_id: o.smId || fb.smId || fb.sm_id || '',
+        service_name: o.service || fb.service || fb.service_name || 'Service',
+        issue_name: o.issue || o.note || fb.issue || fb.issue_name || '',
+        q1_stars: Number(fb.q1_stars || fb.q1 || 0),
+        q2_timeliness: fb.q2_timeliness || fb.q2 || '',
+        q3_stars: Number(fb.q3_stars || fb.q3 || 0),
+        q4_quality: fb.q4_quality || fb.q4 || '',
+        q5_experience: fb.q5_experience || fb.q5 || '',
+        comment: fb.comment || '',
+        safety_score: score,
+        total_points: score,
+        is_safe: score >= 5.0,
+        submitted_at: fb.submittedAt || fb.submitted_at || o.completed_at || o.date || null
+      });
+    }
+  });
+
+  // 2. Ingest structured reviews table
+  (dbReviews || []).forEach(r => {
+    const orderId = r.order_id || r.id;
+    if (!orderId) return;
+    const existing = reviewsMap.get(orderId) || {};
+
+    let score = Number(r.safety_score !== undefined ? r.safety_score : (r.total_points !== undefined ? r.total_points : (existing.safety_score || 0)));
+    if (!score && (r.q1_stars || r.q2_timeliness || r.q3_stars || r.q4_quality)) {
+      const q1Pts = scoreFromFiveStar(r.q1_stars);
+      const q2Pts = scoreTimeliness(r.q2_timeliness);
+      const q3Pts = scoreFromFiveStar(r.q3_stars);
+      const q4Pts = scoreQuality(r.q4_quality);
+      score = Math.round((q1Pts + q2Pts + q3Pts + q4Pts) * 100) / 100;
+    }
+
+    reviewsMap.set(orderId, {
+      id: r.id || existing.id || orderId,
+      order_id: orderId,
+      customer_name: r.customer_name || existing.customer_name || 'Customer',
+      customer_id: r.customer_id || existing.customer_id || '',
+      sm_name: r.sm_name || existing.sm_name || 'Serviceman',
+      sm_id: r.sm_id || existing.sm_id || '',
+      service_name: r.service_name || existing.service_name || 'Service',
+      issue_name: r.issue_name || existing.issue_name || '',
+      q1_stars: Number(r.q1_stars !== undefined ? r.q1_stars : (existing.q1_stars || 0)),
+      q2_timeliness: r.q2_timeliness || existing.q2_timeliness || '',
+      q3_stars: Number(r.q3_stars !== undefined ? r.q3_stars : (existing.q3_stars || 0)),
+      q4_quality: r.q4_quality || existing.q4_quality || '',
+      q5_experience: r.q5_experience || existing.q5_experience || '',
+      comment: r.comment || existing.comment || '',
+      safety_score: score,
+      total_points: score,
+      is_safe: r.is_safe !== undefined ? Boolean(r.is_safe) : (score >= 5.0),
+      submitted_at: r.submitted_at || existing.submitted_at || null
+    });
+  });
+
+  allCustomerReviewsCache = Array.from(reviewsMap.values());
+  allCustomerReviewsCache.sort((a, b) => new Date(b.submitted_at || 0) - new Date(a.submitted_at || 0));
+
+  // Compute serviceman aggregated performance
+  computeServicemanPerformance();
+
+  // Render all UI parts
+  renderReviewsStats();
+  renderUnderperformingSpotlight();
+  populateServicemanDropdown();
+  renderCustomerReviewsTable();
+}
+
+function computeServicemanPerformance() {
+  const map = new Map();
+
+  allCustomerReviewsCache.forEach(r => {
+    const smName = (r.sm_name || 'Unknown Serviceman').trim();
+    if (!map.has(smName)) {
+      map.set(smName, {
+        name: smName,
+        sm_id: r.sm_id || '',
+        service: r.service_name || 'Home Service',
+        reviews: [],
+        totalScore: 0,
+        belowSafeCount: 0,
+        q2LateCount: 0,
+        q4PoorCount: 0,
+        lowRatingCount: 0,
+        latestComment: ''
+      });
+    }
+    const sm = map.get(smName);
+    sm.reviews.push(r);
+    const score = Number(r.safety_score || 0);
+    sm.totalScore += score;
+    if (score < 5.0) {
+      sm.belowSafeCount++;
+    }
+
+    const q2 = String(r.q2_timeliness || '').toLowerCase();
+    if (q2 === 'no' || q2.includes('late')) sm.q2LateCount++;
+
+    const q4 = String(r.q4_quality || '').toLowerCase();
+    if (q4 === 'poor' || q4 === 'average') sm.q4PoorCount++;
+
+    if (r.q1_stars && r.q1_stars < 3) sm.lowRatingCount++;
+
+    if (r.comment && !sm.latestComment) sm.latestComment = r.comment;
+  });
+
+  smPerformanceList = Array.from(map.values()).map(sm => {
+    const count = sm.reviews.length;
+    const avg = count ? (sm.totalScore / count) : 0;
+    const riskRate = count ? ((sm.belowSafeCount / count) * 100) : 0;
+    // Underperforming criteria:
+    // 1) Average score is below 5.0 / 8.0 standard, OR
+    // 2) Has at least one Below Safe review and average is under 6.5 / 8.0, OR
+    // 3) Risk failure rate is 30% or higher
+    const isUnderperforming = (avg < 5.0) || (sm.belowSafeCount > 0 && (avg < 6.5 || riskRate >= 30));
+
+    return {
+      ...sm,
+      reviewCount: count,
+      avgScore: avg,
+      riskRate: riskRate,
+      isUnderperforming: isUnderperforming
+    };
+  });
+
+  // Sort underperforming first, then lowest average score
+  smPerformanceList.sort((a, b) => {
+    if (a.isUnderperforming && !b.isUnderperforming) return -1;
+    if (!a.isUnderperforming && b.isUnderperforming) return 1;
+    return a.avgScore - b.avgScore;
+  });
+
+  // Update sidebar badge
+  const underperformingCount = smPerformanceList.filter(s => s.isUnderperforming).length;
+  const navBadge = document.getElementById('badge-reviews-alert');
+  if (navBadge) {
+    if (underperformingCount > 0) {
+      navBadge.textContent = underperformingCount;
+      navBadge.style.display = 'inline-block';
     } else {
-      const html = reviews.slice(0, 200).map(r => {
-        const score = Number(r.safety_score || 0);
-        const low = score < 5;
-        const submitted = r.submitted_at ? new Date(r.submitted_at).toLocaleString() : '—';
-        const scoreStyle = low
-          ? 'color:#ff6b6b;font-weight:800;'
-          : 'color:var(--green);font-weight:800;';
-        const statusHtml = low
-          ? '<span class="adm-badge" style="background:rgba(255,77,77,0.18);color:#ff6b6b;border:1px solid rgba(255,77,77,0.35);">Below Safe</span>'
-          : '<span class="adm-badge adm-badge-green">Safe</span>';
-        return `<tr style="${low ? 'background:rgba(255,77,77,0.06);' : ''}">
-          <td style="color:var(--cyan);font-family:monospace;font-weight:600;">${r.order_id || '—'}</td>
-          <td>${r.sm_name || r.sm_id || '—'}</td>
-          <td>${r.customer_name || r.customer_id || '—'}</td>
-          <td style="${scoreStyle}">${score.toFixed(2)}</td>
-          <td>${statusHtml}</td>
-          <td style="font-size:0.85rem;color:var(--text-s);">${submitted}</td>
-        </tr>`;
-      }).join('');
-      reviewTbodies.forEach(tb => { tb.innerHTML = html; });
+      navBadge.style.display = 'none';
     }
   }
 }
 
-window.approveSupportFeedback = async function(orderId) {
-  const success = await NSStore.approveOrderFeedback(orderId);
-  if (success) {
-    showToast('Support feedback call approved!', 'success');
-    renderSupportTeam();
+function renderReviewsStats() {
+  const total = allCustomerReviewsCache.length;
+  const belowSafe = allCustomerReviewsCache.filter(r => Number(r.safety_score || 0) < 5.0).length;
+  const safe = total - belowSafe;
+
+  let totalScoreSum = 0;
+  allCustomerReviewsCache.forEach(r => { totalScoreSum += Number(r.safety_score || 0); });
+  const platformAvg = total ? (totalScoreSum / total) : 0;
+
+  const underperformingCount = smPerformanceList.filter(s => s.isUnderperforming).length;
+
+  const totalEl = document.getElementById('stat-rev-total');
+  if (totalEl) totalEl.textContent = total;
+
+  const avgEl = document.getElementById('stat-rev-avg');
+  if (avgEl) avgEl.textContent = platformAvg.toFixed(2);
+
+  const starsEl = document.getElementById('stat-rev-stars');
+  if (starsEl) {
+    const starCount = Math.min(5, Math.max(1, Math.round((platformAvg / 8) * 5)));
+    starsEl.textContent = '★'.repeat(starCount) + '☆'.repeat(5 - starCount) + ' (' + platformAvg.toFixed(2) + '/8.00)';
+  }
+
+  const underEl = document.getElementById('stat-rev-underperforming');
+  if (underEl) underEl.textContent = underperformingCount;
+
+  const belowEl = document.getElementById('stat-rev-below-safe');
+  if (belowEl) belowEl.textContent = belowSafe;
+
+  const summaryPill = document.getElementById('badge-underperforming-summary');
+  if (summaryPill) {
+    if (underperformingCount > 0) {
+      summaryPill.textContent = '🚨 ' + underperformingCount + ' Serviceman Requiring Attention';
+      summaryPill.style.background = '#fee2e2';
+      summaryPill.style.color = '#dc2626';
+      summaryPill.style.borderColor = '#fca5a5';
+    } else {
+      summaryPill.textContent = '✅ All Servicemen Meeting Safe Threshold';
+      summaryPill.style.background = '#eaf5ee';
+      summaryPill.style.color = '#16a34a';
+      summaryPill.style.borderColor = '#bbf7d0';
+    }
+  }
+
+  const countAll = document.getElementById('count-tab-all');
+  if (countAll) countAll.textContent = total;
+  const countBelow = document.getElementById('count-tab-below');
+  if (countBelow) countBelow.textContent = belowSafe;
+  const countSafe = document.getElementById('count-tab-safe');
+  if (countSafe) countSafe.textContent = safe;
+}
+
+function renderUnderperformingSpotlight() {
+  const container = document.getElementById('underperforming-grid');
+  if (!container) return;
+
+  const underperforming = smPerformanceList.filter(s => s.isUnderperforming);
+
+  if (!underperforming.length) {
+    container.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 32px 20px; background: #FFF8F3; border: 1.5px dashed #F0E4DA; border-radius: 14px;">
+        <div style="font-size: 2.2rem; margin-bottom: 8px;">🌟</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#111;">High Platform Service Quality</div>
+        <p style="color:var(--text-s,#6B6B6B);font-size:0.88rem;max-width:540px;margin:6px auto 0;">
+          All active servicemen currently maintain an average customer review score above the <strong>5.0 / 8.0 safety threshold</strong>.
+        </p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = underperforming.map(sm => {
+    const initials = sm.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'SM';
+    const failureRate = sm.riskRate.toFixed(0);
+
+    const issueTags = [];
+    if (sm.q2LateCount > 0) issueTags.push('<span class="adm-pill-warn">⏰ ' + sm.q2LateCount + ' Late Arrival' + (sm.q2LateCount > 1 ? 's' : '') + '</span>');
+    if (sm.q4PoorCount > 0) issueTags.push('<span class="adm-pill-warn">🔧 ' + sm.q4PoorCount + ' Quality Issue' + (sm.q4PoorCount > 1 ? 's' : '') + '</span>');
+    if (sm.lowRatingCount > 0) issueTags.push('<span class="adm-pill-warn">⭐ Low Star Ratings</span>');
+
+    return `
+      <div class="underperforming-sm-card">
+        <div>
+          <!-- Header: Avatar + Info + Score Badge -->
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#fee2e2,#fecaca);color:#dc2626;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;font-family:'Space Grotesk',sans-serif;box-shadow:0 2px 8px rgba(220,38,38,0.15);border:1px solid #fca5a5;">
+                ${initials}
+              </div>
+              <div>
+                <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.05rem;color:#111;">${sm.name}</div>
+                <div style="font-size:0.75rem;color:var(--text-s,#6B6B6B);font-family:monospace;">${sm.sm_id ? 'ID: ' + sm.sm_id : sm.service}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.55rem;font-weight:800;font-family:'Space Grotesk',sans-serif;color:#ef4444;line-height:1;">
+                ${sm.avgScore.toFixed(2)}
+                <span style="font-size:0.75rem;font-weight:600;color:var(--text-s,#6B6B6B);">/ 8.0</span>
+              </div>
+              <span class="adm-badge" style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;font-size:0.68rem;padding:2px 7px;margin-top:3px;display:inline-block;">Underperforming</span>
+            </div>
+          </div>
+
+          <!-- Risk Stats -->
+          <div style="background:#FFF9F5;border:1px solid #F0E4DA;border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;">
+            <div>
+              <span style="color:var(--text-s,#6B6B6B);">Below Safe Reviews:</span>
+              <strong style="color:#dc2626;margin-left:4px;">${sm.belowSafeCount} / ${sm.reviewCount}</strong>
+            </div>
+            <div>
+              <span style="color:var(--text-s,#6B6B6B);">Risk Rate:</span>
+              <strong style="color:#dc2626;margin-left:4px;">${failureRate}%</strong>
+            </div>
+          </div>
+
+          <!-- Customer Complaint Tags -->
+          ${issueTags.length ? `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+              ${issueTags.join('')}
+            </div>` : ''}
+
+          <!-- Latest Comment Snippet if any -->
+          ${sm.latestComment ? `
+            <div style="font-size:0.78rem;font-style:italic;color:#6B6B6B;background:#fff;padding:8px 10px;border-radius:8px;border-left:3px solid #ef4444;margin-bottom:14px;line-height:1.4;">
+              "${sm.latestComment.slice(0, 100)}${sm.latestComment.length > 100 ? '...' : ''}"
+            </div>` : ''}
+        </div>
+
+        <!-- Action Button -->
+        <div style="display:flex;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #F0E4DA;">
+          <button onclick="filterReviewsByServiceman('${sm.name.replace(/'/g, "\\'")}')" style="flex:1;padding:8px 14px;border-radius:8px;background:linear-gradient(135deg,#FF6B35,#FF8C5A);color:#fff;border:none;font-weight:700;font-size:0.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 10px rgba(255,107,53,0.25);transition:transform 0.15s ease;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+            <span>🔍</span> View Reviews (${sm.reviewCount})
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function populateServicemanDropdown() {
+  const select = document.getElementById('review-sm-select');
+  if (!select) return;
+
+  const current = currentReviewsSMFilter;
+  let html = '<option value="all">👥 All Servicemen (' + smPerformanceList.length + ')</option>';
+
+  smPerformanceList.forEach(sm => {
+    const isUnder = sm.isUnderperforming ? ' ⚠️' : '';
+    html += `<option value="${sm.name}" ${current === sm.name ? 'selected' : ''}>${sm.name} (${sm.avgScore.toFixed(1)}/8.0)${isUnder}</option>`;
+  });
+
+  select.innerHTML = html;
+}
+
+function filterReviewsTab(tab) {
+  currentReviewsTab = tab;
+  document.querySelectorAll('#review-filter-tabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.filter === tab);
+  });
+  renderCustomerReviewsTable();
+}
+
+function filterReviewsByServiceman(smName) {
+  currentReviewsSMFilter = smName;
+  const select = document.getElementById('review-sm-select');
+  if (select) select.value = smName;
+  renderCustomerReviewsTable();
+
+  // Scroll to table smoothly if filtered from spotlight card
+  const tableCard = document.getElementById('table-customer-reviews');
+  if (tableCard && smName !== 'all') {
+    tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function handleReviewSearch(query) {
+  currentReviewsSearch = (query || '').toLowerCase().trim();
+  renderCustomerReviewsTable();
+}
+
+function renderCustomerReviewsTable() {
+  const tbody = document.getElementById('tbody-customer-reviews');
+  if (!tbody) return;
+
+  let filtered = allCustomerReviewsCache.slice();
+
+  // 1. Filter by Tab
+  if (currentReviewsTab === 'below_safe') {
+    filtered = filtered.filter(r => Number(r.safety_score || 0) < 5.0);
+  } else if (currentReviewsTab === 'safe') {
+    filtered = filtered.filter(r => Number(r.safety_score || 0) >= 5.0);
+  }
+
+  // 2. Filter by Serviceman
+  if (currentReviewsSMFilter !== 'all') {
+    filtered = filtered.filter(r => (r.sm_name || '').trim().toLowerCase() === currentReviewsSMFilter.toLowerCase());
+  }
+
+  // 3. Search query
+  if (currentReviewsSearch) {
+    filtered = filtered.filter(r => {
+      const oid = (r.order_id || '').toLowerCase();
+      const sm = (r.sm_name || '').toLowerCase();
+      const cust = (r.customer_name || '').toLowerCase();
+      const comm = (r.comment || '').toLowerCase();
+      const svc = (r.service_name || '').toLowerCase();
+      return oid.includes(currentReviewsSearch) ||
+             sm.includes(currentReviewsSearch) ||
+             cust.includes(currentReviewsSearch) ||
+             comm.includes(currentReviewsSearch) ||
+             svc.includes(currentReviewsSearch);
+    });
+  }
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-s);">No customer reviews matching this criteria.</td></tr>';
+    return;
+  }
+
+  // Lookup for underperforming status of serviceman
+  const underperformingSet = new Set(smPerformanceList.filter(s => s.isUnderperforming).map(s => s.name.toLowerCase()));
+
+  tbody.innerHTML = filtered.slice(0, 300).map(r => {
+    const score = Number(r.safety_score || 0);
+    const low = score < 5.0;
+    const smIsUnderperforming = underperformingSet.has((r.sm_name || '').trim().toLowerCase());
+
+    const submitted = r.submitted_at ? new Date(r.submitted_at).toLocaleString() : '—';
+    const scoreStyle = low ? 'color:#ef4444;font-weight:800;' : 'color:#16a34a;font-weight:800;';
+
+    const statusHtml = low
+      ? '<span class="adm-badge" style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;">⚠️ Below Safe</span>'
+      : '<span class="adm-badge adm-badge-green">Safe</span>';
+
+    // Choices preview
+    const stars = r.q1_stars ? (r.q1_stars + '★') : '—';
+    const punct = r.q2_timeliness ? (String(r.q2_timeliness).toLowerCase().includes('yes') ? '⏰ On-time' : '⏰ Late') : '—';
+    const qual = r.q4_quality || '—';
+
+    return `
+      <tr class="adm-review-row" onclick="openReviewDetailModal('${(r.order_id || '').replace(/'/g, "\\'")}')" style="${low ? 'background:rgba(254,242,242,0.5);' : ''}">
+        <td style="color:#FF6B35;font-family:monospace;font-weight:700;">${r.order_id || '—'}</td>
+        <td>
+          <div style="font-weight:600;color:var(--text-p,#111);">${r.sm_name || '—'}</div>
+          ${smIsUnderperforming ? '<span class="adm-pill-warn" style="font-size:0.65rem;margin-top:2px;">⚠️ Underperforming</span>' : ''}
+        </td>
+        <td style="color:var(--text-p,#111);">${r.customer_name || 'Customer'}</td>
+        <td style="${scoreStyle}font-family:'Space Grotesk',sans-serif;font-size:1.05rem;">
+          ${score.toFixed(2)} <span style="font-size:0.75rem;font-weight:500;color:var(--text-s);">/ 8.0</span>
+        </td>
+        <td>${statusHtml}</td>
+        <td>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+            <span class="adm-badge" style="background:#FFF1E8;color:#FF6B35;border:1px solid rgba(255,107,53,0.3);font-size:0.72rem;">${stars}</span>
+            <span class="adm-badge" style="background:${punct.includes('Late') ? '#fee2e2' : '#f0fdf4'};color:${punct.includes('Late') ? '#dc2626' : '#16a34a'};font-size:0.72rem;">${punct}</span>
+            <span class="adm-badge" style="background:#f5f5f4;color:#444;font-size:0.72rem;">${qual}</span>
+          </div>
+        </td>
+        <td style="font-size:0.82rem;color:var(--text-s);white-space:nowrap;">${submitted}</td>
+        <td style="text-align:right;">
+          <button class="adm-btn" style="padding:5px 12px;font-size:0.75rem;background:#FFF1E8;color:#FF6B35;border:1px solid rgba(255,107,53,0.3);border-radius:6px;font-weight:700;cursor:pointer;" onclick="event.stopPropagation(); openReviewDetailModal('${(r.order_id || '').replace(/'/g, "\\'")}')">
+            View Details ➔
+          </button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function openReviewDetailModal(orderId) {
+  const rev = allCustomerReviewsCache.find(r => (r.order_id || r.id) === orderId);
+  if (!rev) {
+    showToast('Review details not found for order ' + orderId, 'error');
+    return;
+  }
+
+  activeModalReview = rev;
+
+  document.getElementById('mrd-order-id').textContent = rev.order_id || '—';
+  document.getElementById('mrd-date').textContent = rev.submitted_at ? new Date(rev.submitted_at).toLocaleString() : 'Recently';
+  document.getElementById('mrd-service-name').textContent = (rev.service_name || 'Service') + (rev.issue_name ? ' • ' + rev.issue_name : '');
+  document.getElementById('mrd-sm-name').textContent = rev.sm_name || 'Serviceman';
+  document.getElementById('mrd-customer-name').textContent = rev.customer_name || 'Customer';
+
+  const score = Number(rev.safety_score || 0);
+  const isLow = score < 5.0;
+
+  const scoreDisplay = document.getElementById('mrd-score-display');
+  scoreDisplay.textContent = score.toFixed(2);
+  scoreDisplay.style.color = isLow ? '#ef4444' : '#16a34a';
+
+  const statusBadge = document.getElementById('mrd-status-badge');
+  statusBadge.innerHTML = isLow
+    ? '<span class="adm-badge" style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;font-weight:700;">⚠️ BELOW SAFE THRESHOLD</span>'
+    : '<span class="adm-badge adm-badge-green" style="font-weight:700;">✅ SAFE & APPROVED</span>';
+
+  // Serviceman underperformance badge in modal
+  const smPerf = smPerformanceList.find(s => s.name.toLowerCase() === (rev.sm_name || '').toLowerCase().trim());
+  const smBadge = document.getElementById('mrd-sm-badge');
+  if (smPerf && smPerf.isUnderperforming) {
+    smBadge.style.display = 'inline-block';
+    smBadge.textContent = '⚠️ Underperforming (Avg: ' + smPerf.avgScore.toFixed(2) + '/8.0)';
   } else {
-    showToast('Failed to approve support feedback', 'error');
+    smBadge.style.display = 'none';
+  }
+
+  // 1. Q1 Overall Satisfaction
+  const q1Stars = Number(rev.q1_stars || 0);
+  const q1Pts = scoreFromFiveStar(q1Stars);
+  document.getElementById('mrd-q1-pts').textContent = q1Pts.toFixed(2) + ' / 2.00 pts';
+  document.getElementById('mrd-q1-stars').textContent = q1Stars ? ('★'.repeat(q1Stars) + '☆'.repeat(5 - q1Stars)) : '☆☆☆☆☆';
+  document.getElementById('mrd-q1-text').textContent = q1Stars ? (q1Stars + ' of 5 Stars Selected') : 'Not recorded';
+
+  // 2. Q2 Punctuality
+  const q2Val = String(rev.q2_timeliness || '');
+  const q2Pts = scoreTimeliness(q2Val);
+  document.getElementById('mrd-q2-pts').textContent = q2Pts.toFixed(2) + ' / 2.00 pts';
+  const q2ChoiceEl = document.getElementById('mrd-q2-choice');
+  if (q2Val.toLowerCase().includes('yes')) {
+    q2ChoiceEl.innerHTML = '<span style="color:#16a34a;">✅ Yes, on time</span> <span style="font-size:0.75rem;color:#78716C;font-weight:400;">(Customer confirmed on-time arrival)</span>';
+  } else if (q2Val) {
+    q2ChoiceEl.innerHTML = '<span style="color:#dc2626;">❌ Late / Delayed Arrival</span> <span style="font-size:0.75rem;color:#dc2626;font-weight:400;">(0 points awarded)</span>';
+  } else {
+    q2ChoiceEl.innerHTML = '<span style="color:#78716C;">Not specified</span>';
+  }
+
+  // 3. Q3 Professionalism
+  const q3Stars = Number(rev.q3_stars || 0);
+  const q3Pts = scoreFromFiveStar(q3Stars);
+  document.getElementById('mrd-q3-pts').textContent = q3Pts.toFixed(2) + ' / 2.00 pts';
+  document.getElementById('mrd-q3-stars').textContent = q3Stars ? ('★'.repeat(q3Stars) + '☆'.repeat(5 - q3Stars)) : '☆☆☆☆☆';
+  document.getElementById('mrd-q3-text').textContent = q3Stars ? (q3Stars + ' of 5 Stars for Professionalism') : 'Not recorded';
+
+  // 4. Q4 Quality of Work
+  const q4Val = String(rev.q4_quality || '');
+  const q4Pts = scoreQuality(q4Val);
+  document.getElementById('mrd-q4-pts').textContent = q4Pts.toFixed(2) + ' / 2.00 pts';
+  const q4ChoiceEl = document.getElementById('mrd-q4-choice');
+  if (q4Val.toLowerCase() === 'excellent') {
+    q4ChoiceEl.innerHTML = '<span style="color:#16a34a;">🌟 Excellent</span> <span style="font-size:0.75rem;color:#78716C;font-weight:400;">(Full 2.00 points)</span>';
+  } else if (q4Val.toLowerCase() === 'good') {
+    q4ChoiceEl.innerHTML = '<span style="color:#16a34a;">👍 Good</span> <span style="font-size:0.75rem;color:#78716C;font-weight:400;">(1.50 points)</span>';
+  } else if (q4Val.toLowerCase() === 'average') {
+    q4ChoiceEl.innerHTML = '<span style="color:#d97706;">⚠️ Average</span> <span style="font-size:0.75rem;color:#d97706;font-weight:400;">(0.50 points)</span>';
+  } else if (q4Val.toLowerCase() === 'poor') {
+    q4ChoiceEl.innerHTML = '<span style="color:#dc2626;">❌ Poor Quality</span> <span style="font-size:0.75rem;color:#dc2626;font-weight:400;">(0.00 points awarded)</span>';
+  } else {
+    q4ChoiceEl.innerHTML = '<span style="color:#78716C;">' + (q4Val || 'Not specified') + '</span>';
+  }
+
+  // 5. Q5 Would Recommend
+  const q5Val = String(rev.q5_experience || '');
+  const q5ChoiceEl = document.getElementById('mrd-q5-choice');
+  if (q5Val.toLowerCase().includes('yes') || q5Val.toLowerCase().includes('definitely')) {
+    q5ChoiceEl.innerHTML = '<span style="color:#16a34a;">👍 Definitely</span>';
+  } else if (q5Val.toLowerCase().includes('maybe')) {
+    q5ChoiceEl.innerHTML = '<span style="color:#d97706;">😐 Maybe</span>';
+  } else if (q5Val.toLowerCase().includes('no')) {
+    q5ChoiceEl.innerHTML = '<span style="color:#dc2626;">👎 No</span>';
+  } else {
+    q5ChoiceEl.innerHTML = '<span style="color:#78716C;">' + (q5Val || 'Not answered') + '</span>';
+  }
+
+  // Customer Written Comment
+  const commentEl = document.getElementById('mrd-comment');
+  if (rev.comment && rev.comment.trim()) {
+    commentEl.textContent = '"' + rev.comment.trim() + '"';
+    commentEl.style.fontStyle = 'normal';
+    commentEl.style.color = '#111';
+  } else {
+    commentEl.textContent = '"No written comment provided by the customer."';
+    commentEl.style.fontStyle = 'italic';
+    commentEl.style.color = '#8A8378';
+  }
+
+  // Serviceman lifetime summary context
+  const standingText = document.getElementById('mrd-sm-standing-text');
+  if (smPerf) {
+    standingText.innerHTML = '<strong>' + smPerf.name + '</strong> has received <strong>' + smPerf.reviewCount + ' customer reviews</strong> with an overall average safety score of <strong>' + smPerf.avgScore.toFixed(2) + ' / 8.00</strong> (' + smPerf.belowSafeCount + ' Below Safe).';
+  } else {
+    standingText.textContent = 'Serviceman records loaded for ' + rev.sm_name + '.';
+  }
+
+  document.getElementById('mrd-filter-sm-btn').textContent = 'Filter All Reviews for ' + rev.sm_name + ' ➔';
+
+  const modal = document.getElementById('modal-review-detail');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeReviewDetailModal() {
+  const modal = document.getElementById('modal-review-detail');
+  if (modal) modal.classList.add('hidden');
+  activeModalReview = null;
+}
+
+function filterByServicemanFromModal() {
+  if (activeModalReview && activeModalReview.sm_name) {
+    const smName = activeModalReview.sm_name;
+    closeReviewDetailModal();
+    filterReviewsByServiceman(smName);
+  }
+}
+
+// Ensure backward compatibility for any callers of renderSupportTeam
+async function renderSupportTeam() {
+  await loadAndRenderCustomerReviews();
+}
+
+window.approveSupportFeedback = async function(orderId) {
+  if (typeof NSStore !== 'undefined' && typeof NSStore.approveOrderFeedback === 'function') {
+    const success = await NSStore.approveOrderFeedback(orderId);
+    if (success) {
+      showToast('Support feedback call approved!', 'success');
+      loadAndRenderCustomerReviews();
+    } else {
+      showToast('Failed to approve support feedback', 'error');
+    }
   }
 };
 
