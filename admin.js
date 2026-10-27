@@ -266,7 +266,8 @@ const PAGE_TITLES = {
   'chat-safety': ['Chat Safety Monitor', 'Logs of flagged phone numbers and forbidden keywords in chats'],
   analytics:     ['Advanced Analytics & Reports', 'Detailed Pincode, Serviceman, and Customer Statistics (Exportable)'],
   ai:            ['AI Insights', 'Bookings trends, rejection analysis, chat risk and off-deal signals'],
-  support:       ['Support Team', 'Manage support team employee accounts'],
+  support:       ['Customer Reviews & Serviceman Performance', 'Track customer feedback scores & monitor underperforming servicemen'],
+  reviews:       ['Customer Reviews & Serviceman Performance', 'Track customer feedback scores & monitor underperforming servicemen'],
   'manage-issues': ['Manage Services', 'Add and manage custom service issues'],
   'manage-materials': ['Manage Materials & Brands', 'Add and edit material items and brand choices per service issue'],
   'guarantee-qr':     ['Guarantee QR Codes', 'Generate, assign and track service warranty sticker QR codes'],
@@ -289,13 +290,14 @@ function setupNavigation() {
   });
 }
 function switchPanel(name) {
+  if (name === 'support') name = 'reviews';
   document.querySelectorAll('.adm-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.adm-nav-item').forEach(n => n.classList.remove('active'));
-  const panel = document.getElementById('panel-' + name);
-  const nav   = document.getElementById('anav-' + name);
+  const panel = document.getElementById('panel-' + name) || (name === 'reviews' ? document.getElementById('panel-support') : null);
+  const nav   = document.getElementById('anav-' + name) || (name === 'reviews' ? document.getElementById('anav-support') : null);
   if (panel) panel.classList.add('active');
   if (nav)   nav.classList.add('active');
-  const [title, sub] = PAGE_TITLES[name] || [name, ''];
+  const [title, sub] = PAGE_TITLES[name] || PAGE_TITLES['reviews'] || [name, ''];
   document.getElementById('adm-page-title').textContent = title;
   document.getElementById('adm-page-sub').textContent   = sub;
   // Close mobile sidebar
@@ -307,8 +309,8 @@ function switchPanel(name) {
   if (name === 'fin-settings' && typeof window.loadSettings === 'function') window.loadSettings();
   // Load Chat Safety when panel is opened
   if (name === 'chat-safety') loadChatViolations();
-  // Load Support Team when panel is opened
-  if (name === 'support') renderSupportTeam();
+  // Load Customer Reviews & Underperformance when panel is opened
+  if (name === 'reviews' || name === 'support') loadAndRenderCustomerReviews();
   if (name === 'marketing') loadMarketingStats();
 }
 /* ── ADVANCED ANALYTICS & REPORTS ───────────────────────── */

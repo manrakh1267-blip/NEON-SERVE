@@ -2149,3 +2149,122 @@ select.adm-input option { background: var(--bg-card); }
   display: block;
 }
 
+/* ============================================================
+   CUSTOMER REVIEWS & SERVICEMAN PERFORMANCE STYLES
+   NeonServe homepage theme & warm light vibe match
+   ============================================================ */
+
+.adm-stat-card {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+}
+.adm-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px -4px rgba(255, 107, 53, 0.12), 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.underperforming-sm-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(239, 68, 68, 0.32);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 18px rgba(239, 68, 68, 0.06);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.underperforming-sm-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ef4444, #f87171, #ef4444);
+}
+.underperforming-sm-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 12px 32px rgba(239, 68, 68, 0.12);
+}
+
+.adm-review-row {
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+.adm-review-row:hover {
+  background: #FFF5EF !important;
+}
+
+.adm-pill-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.adm-pill-safe {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+
+.mrd-qcard {
+  transition: all 0.18s ease;
+}
+.mrd-qcard:hover {
+  border-color: rgba(255, 107, 53, 0.3) !important;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.05);
+}
+
+/* Dark mode compatibility */
+[data-theme="dark"] .adm-stat-card {
+  background: #0d1117 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .underperforming-sm-card {
+  background: #111827 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+[data-theme="dark"] .adm-review-row:hover {
+  background: rgba(255, 107, 53, 0.08) !important;
+}
+[data-theme="dark"] #modal-review-detail .adm-modal {
+  background: #0d1117 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f0f6ff !important;
+}
+[data-theme="dark"] #modal-review-detail .adm-modal-header {
+  background: #111827 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .mrd-qcard {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] #mrd-hero-banner {
+  background: rgba(255, 107, 53, 0.08) !important;
+  border-color: rgba(255, 107, 53, 0.25) !important;
+}
+[data-theme="dark"] #mrd-sm-summary-box {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+[data-theme="dark"] #review-filter-tabs button {
+  background: #111827 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f0f6ff !important;
+}
+

@@ -538,9 +538,12 @@
           </button>
 
           
-          <button class="adm-nav-item" data-panel="support" id="anav-support" style="position:relative;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            <span>Support Team</span>
+          <button class="adm-nav-item" data-panel="reviews" id="anav-reviews" style="position:relative;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Customer Reviews</span>
+            <span class="adm-badge" id="badge-reviews-alert" style="background:#ef4444;color:#fff;display:none;margin-left:auto;font-size:0.7rem;padding:2px 7px;border-radius:999px;font-weight:700;">0</span>
           </button>
           <button class="adm-nav-item" data-panel="analytics" id="anav-analytics">
             <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
@@ -2764,44 +2767,121 @@
 
         <!-- ANALYTICS & REPORTS PANEL -->
         
-        <!-- SUPPORT TEAM PANEL -->
-        <section class="adm-panel" id="panel-support">
+        <!-- CUSTOMER REVIEWS & SERVICEMAN PERFORMANCE PANEL -->
+        <section class="adm-panel" id="panel-reviews">
+          <!-- TOP HERO STATS ROW (NeonServe vibes) -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px;">
+            <div class="adm-stat-card" style="background:#ffffff;border:1px solid #F0E4DA;border-radius:14px;padding:18px 20px;box-shadow:0 4px 20px -2px rgba(45,25,15,0.05);position:relative;overflow:hidden;">
+              <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#FF6B35,#FF8C5A);"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--text-s,#6B6B6B);text-transform:uppercase;letter-spacing:0.04em;">Total Reviews</span>
+                <span style="font-size:1.1rem;padding:6px;background:rgba(255,107,53,0.1);border-radius:8px;">📝</span>
+              </div>
+              <div style="font-size:1.75rem;font-weight:800;color:var(--text-p,#111);font-family:'Space Grotesk',sans-serif;" id="stat-rev-total">0</div>
+              <div style="font-size:0.78rem;color:var(--text-s,#6B6B6B);margin-top:4px;">Per-booking feedback entries</div>
+            </div>
+
+            <div class="adm-stat-card" style="background:#ffffff;border:1px solid #F0E4DA;border-radius:14px;padding:18px 20px;box-shadow:0 4px 20px -2px rgba(45,25,15,0.05);position:relative;overflow:hidden;">
+              <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#16a34a,#22c55e);"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--text-s,#6B6B6B);text-transform:uppercase;letter-spacing:0.04em;">Average Score</span>
+                <span style="font-size:1.1rem;padding:6px;background:rgba(22,163,74,0.1);border-radius:8px;">⭐</span>
+              </div>
+              <div style="display:flex;align-items:baseline;gap:6px;">
+                <span style="font-size:1.75rem;font-weight:800;color:#16a34a;font-family:'Space Grotesk',sans-serif;" id="stat-rev-avg">0.00</span>
+                <span style="font-size:0.9rem;font-weight:600;color:var(--text-s,#6B6B6B);">/ 8.0</span>
+              </div>
+              <div style="font-size:0.78rem;color:var(--text-s,#6B6B6B);margin-top:4px;" id="stat-rev-stars">★★★★★</div>
+            </div>
+
+            <div class="adm-stat-card" style="background:#ffffff;border:1px solid #F0E4DA;border-radius:14px;padding:18px 20px;box-shadow:0 4px 20px -2px rgba(45,25,15,0.05);position:relative;overflow:hidden;">
+              <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ef4444,#f87171);"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--text-s,#6B6B6B);text-transform:uppercase;letter-spacing:0.04em;">Underperforming</span>
+                <span style="font-size:1.1rem;padding:6px;background:rgba(239,68,68,0.1);border-radius:8px;">⚠️</span>
+              </div>
+              <div style="display:flex;align-items:baseline;gap:8px;">
+                <span style="font-size:1.75rem;font-weight:800;color:#ef4444;font-family:'Space Grotesk',sans-serif;" id="stat-rev-underperforming">0</span>
+                <span style="font-size:0.75rem;font-weight:600;color:#ef4444;" id="stat-rev-underperforming-label">Servicemen</span>
+              </div>
+              <div style="font-size:0.78rem;color:var(--text-s,#6B6B6B);margin-top:4px;">Average score &lt; 5.0 / 8.0 risk</div>
+            </div>
+
+            <div class="adm-stat-card" style="background:#ffffff;border:1px solid #F0E4DA;border-radius:14px;padding:18px 20px;box-shadow:0 4px 20px -2px rgba(45,25,15,0.05);position:relative;overflow:hidden;">
+              <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--text-s,#6B6B6B);text-transform:uppercase;letter-spacing:0.04em;">Below Safe Reviews</span>
+                <span style="font-size:1.1rem;padding:6px;background:rgba(245,158,11,0.1);border-radius:8px;">🚨</span>
+              </div>
+              <div style="font-size:1.75rem;font-weight:800;color:#d97706;font-family:'Space Grotesk',sans-serif;" id="stat-rev-below-safe">0</div>
+              <div style="font-size:0.78rem;color:var(--text-s,#6B6B6B);margin-top:4px;">Reviews with score &lt; 5.0</div>
+            </div>
+          </div>
+
+          <!-- UNDERPERFORMING SERVICEMEN SPOTLIGHT -->
+          <div class="adm-card" style="margin-bottom:24px;border:1.5px solid rgba(239,68,68,0.3);box-shadow:0 6px 24px rgba(239,68,68,0.06);background:#ffffff;">
+            <div class="adm-card-header" style="background:linear-gradient(135deg,rgba(254,242,242,0.8),rgba(255,248,243,0.9));border-bottom:1px solid #fecaca;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:36px;height:36px;border-radius:10px;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">⚠️</div>
+                <div>
+                  <h2 class="adm-card-title" style="margin:0;font-size:1.05rem;color:#b91c1c;font-family:'Space Grotesk',sans-serif;">Underperforming Servicemen Spotlight</h2>
+                  <p style="margin:2px 0 0;font-size:0.8rem;color:#7f1d1d;">Highlighted automatically on basis of customer feedback reviews &amp; scores below the 5.0 threshold</p>
+                </div>
+              </div>
+              <span class="adm-badge" id="badge-underperforming-summary" style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;font-weight:700;padding:5px 12px;border-radius:999px;">Scanning reviews...</span>
+            </div>
+            <div class="adm-card-body" style="padding:22px;">
+              <div id="underperforming-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+                <!-- Populated dynamically by JS -->
+                <div style="text-align:center;padding:30px;color:var(--text-s);">Analyzing serviceman review scores...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CUSTOMER REVIEWS EXPLORER & FEED -->
           <div class="adm-card">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">👥 Employee Management</h2>
-              <button class="adm-btn adm-btn-primary" onclick="openEmployeeModal()">+ Create Employee</button>
-            </div>
-            <div class="adm-card-body">
-              <div class="adm-table-wrapper">
-                <table class="adm-table" id="table-employees">
-                  <thead>
-                    <tr>
-                      <th>EMPLOYEE ID</th>
-                      <th>USERNAME</th>
-                      <th>ROLE</th>
-                      <th>CREATED AT</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbody-employees">
-                    <!-- JS populated -->
-                  </tbody>
-                </table>
+            <div class="adm-card-header" style="padding:18px 22px;border-bottom:1px solid var(--border,#F0E4DA);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h2 class="adm-card-title" style="font-size:1.1rem;font-family:'Space Grotesk',sans-serif;color:var(--text-p,#111);margin:0;">📝 Customer Feedback Reviews</h2>
+                <p style="color:var(--text-s,#6B6B6B);font-size:0.85rem;margin:3px 0 0;">Click on any review row to view detailed customer questionnaire responses, choices &amp; comments.</p>
               </div>
-              
-              <div style="margin-top:20px; padding:15px; background:rgba(0,255,136,0.1); border:1px solid rgba(0,255,136,0.3); border-radius:8px; color:var(--text-p);">
-                <strong>💡 Supporter Portal Link:</strong> Employees should log in at <a href="/support.html" target="_blank" style="color:var(--green);text-decoration:underline;">/support.html</a>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <button class="adm-btn" onclick="loadAndRenderCustomerReviews()" style="display:flex;align-items:center;gap:6px;font-size:0.82rem;padding:7px 14px;background:#FFF1E8;color:#FF6B35;border:1px solid rgba(255,107,53,0.3);border-radius:8px;cursor:pointer;font-weight:600;">
+                  <span>🔄</span> Refresh
+                </button>
               </div>
             </div>
-          </div>
 
-          <div class="adm-card" style="margin-top:24px;">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">📝 Customer Review Scores</h2>
+            <!-- Filters Bar -->
+            <div style="padding:14px 22px;background:#FFF8F3;border-bottom:1px solid #F0E4DA;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <!-- Tabs -->
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" id="review-filter-tabs">
+                <button class="adm-tab active" data-filter="all" onclick="filterReviewsTab('all')" style="padding:6px 14px;border-radius:999px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1px solid #F0E4DA;background:#fff;">
+                  All Reviews (<span id="count-tab-all">0</span>)
+                </button>
+                <button class="adm-tab" data-filter="below_safe" onclick="filterReviewsTab('below_safe')" style="padding:6px 14px;border-radius:999px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1px solid #fecaca;background:#fff;color:#dc2626;">
+                  ⚠️ Below Safe (<span id="count-tab-below">0</span>)
+                </button>
+                <button class="adm-tab" data-filter="safe" onclick="filterReviewsTab('safe')" style="padding:6px 14px;border-radius:999px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1px solid #bbf7d0;background:#fff;color:#16a34a;">
+                  ✅ Safe / High (<span id="count-tab-safe">0</span>)
+                </button>
+              </div>
+
+              <!-- Search & Serviceman Dropdown -->
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <select id="review-sm-select" onchange="filterReviewsByServiceman(this.value)" style="padding:7px 12px;border-radius:8px;border:1px solid #F0E4DA;background:#fff;color:var(--text-p,#111);font-size:0.82rem;outline:none;cursor:pointer;">
+                  <option value="all">👥 All Servicemen</option>
+                </select>
+                <div style="position:relative;">
+                  <input type="text" id="review-search-input" oninput="handleReviewSearch(this.value)" placeholder="Search order, customer, SM..." style="padding:7px 12px 7px 30px;border-radius:8px;border:1px solid #F0E4DA;background:#fff;color:var(--text-p,#111);font-size:0.82rem;width:210px;outline:none;" />
+                  <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:0.8rem;color:#8A8378;">🔍</span>
+                </div>
+              </div>
             </div>
-            <div class="adm-card-body">
-              <p style="color:var(--text-s); font-size:0.9rem; margin-bottom:15px;">Per-booking review score out of 8. Scores below 5 are highlighted as risk.</p>
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
+
+            <div class="adm-card-body" style="padding:0;">
+              <div class="adm-table-wrapper" style="margin:0;">
+                <table class="adm-table" id="table-customer-reviews">
                   <thead>
                     <tr>
                       <th>ORDER ID</th>
@@ -2809,63 +2889,13 @@
                       <th>CUSTOMER</th>
                       <th>SCORE / 8</th>
                       <th>STATUS</th>
+                      <th>CUSTOMER CHOICES PREVIEW</th>
                       <th>SUBMITTED</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbody-customer-reviews-top">
-                    <tr><td colspan="6" style="text-align:center;padding:16px;">Loading reviews...</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- Support Feedback Approvals -->
-          <div class="adm-card" style="margin-top:24px;">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">📞 Support Feedback Approvals</h2>
-            </div>
-            <div class="adm-card-body">
-              <p style="color:var(--text-s); font-size:0.9rem; margin-bottom:15px;">Approve the post-booking feedback calls completed by your customer support team.</p>
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
-                  <thead>
-                    <tr>
-                      <th>ORDER ID</th>
-                      <th>SUPPORTER</th>
-                      <th>CUSTOMER</th>
-                      <th>DATE COMPLETED</th>
-                      <th>ACTION</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbody-support-approvals">
-                    <!-- populated by JS -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="adm-card" style="margin-top:24px;">
-            <div class="adm-card-header">
-              <h2 class="adm-card-title">📝 Customer Review Scores</h2>
-            </div>
-            <div class="adm-card-body">
-              <p style="color:var(--text-s); font-size:0.9rem; margin-bottom:15px;">Per-booking review score out of 8. Scores below 5 are highlighted as risk.</p>
-              <div class="adm-table-wrapper">
-                <table class="adm-table">
-                  <thead>
-                    <tr>
-                      <th>ORDER ID</th>
-                      <th>SERVICEMAN</th>
-                      <th>CUSTOMER</th>
-                      <th>SCORE / 8</th>
-                      <th>STATUS</th>
-                      <th>SUBMITTED</th>
+                      <th style="text-align:right;">ACTION</th>
                     </tr>
                   </thead>
                   <tbody id="tbody-customer-reviews">
-                    <tr><td colspan="6" style="text-align:center;padding:16px;">Loading reviews...</td></tr>
+                    <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-s);">Loading customer reviews...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -3564,11 +3594,130 @@
     </div>
   </div>
 
+  <!-- CUSTOMER REVIEW DETAIL MODAL (What customer have chosen) -->
+  <div class="adm-modal-backdrop hidden" id="modal-review-detail" onclick="if(event.target===this)closeReviewDetailModal()">
+    <div class="adm-modal adm-modal-wide" style="max-width:680px;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.18),0 4px 16px rgba(255,107,53,0.12);background:#fff;border:1px solid #F0E4DA;position:relative;">
+      <!-- NeonServe top brand gradient bar -->
+      <div style="height:4px;background:linear-gradient(90deg,#FF6B35,#FF8C5A,#FF6B35);"></div>
 
+      <div class="adm-modal-header" style="padding:18px 24px;border-bottom:1px solid #F0E4DA;display:flex;align-items:center;justify-content:space-between;background:#FFF8F3;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:1.2rem;">📝</span>
+            <h3 class="adm-modal-title" style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:700;color:#111;margin:0;">Customer Review &amp; Feedback Breakdown</h3>
+          </div>
+          <div style="font-size:0.8rem;color:#6B6B6B;margin-top:3px;">
+            Order <span id="mrd-order-id" style="font-family:monospace;font-weight:700;color:#FF6B35;">—</span> • Submitted <span id="mrd-date">—</span>
+          </div>
+        </div>
+        <button class="adm-modal-close" onclick="closeReviewDetailModal()" style="border:none;background:#FFF1E8;color:#111;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;">✕</button>
+      </div>
 
+      <div class="adm-modal-body" style="padding:24px;max-height:80vh;overflow-y:auto;">
+        <!-- Top Score & Serviceman Card -->
+        <div id="mrd-hero-banner" style="background:#FFF1E8;border:1px solid rgba(255,107,53,0.25);border-radius:14px;padding:18px;margin-bottom:20px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;">
+          <div>
+            <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.04em;color:#8A8378;font-weight:700;margin-bottom:4px;">Service &amp; Technician</div>
+            <div id="mrd-service-name" style="font-weight:700;font-size:1.05rem;color:#111;">—</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+              <span style="font-size:0.85rem;color:#444;">Serviceman: <strong id="mrd-sm-name" style="color:#111;">—</strong></span>
+              <span id="mrd-sm-badge" class="adm-badge" style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;display:none;">⚠️ Underperforming</span>
+            </div>
+            <div style="font-size:0.8rem;color:#6B6B6B;margin-top:4px;">
+              Customer: <span id="mrd-customer-name" style="font-weight:600;color:#111;">—</span>
+            </div>
+          </div>
+          <div style="text-align:right;background:#fff;padding:12px 18px;border-radius:12px;border:1px solid #F0E4DA;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+            <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:#8A8378;font-weight:700;">Safety Score</div>
+            <div style="font-size:1.85rem;font-weight:800;font-family:'Space Grotesk',sans-serif;" id="mrd-score-display">0.00</div>
+            <div id="mrd-status-badge"><span class="adm-badge adm-badge-green">Safe</span></div>
+          </div>
+        </div>
 
+        <!-- Section: Exact Customer Questionnaire Choices -->
+        <div style="margin-bottom:12px;">
+          <h4 style="font-family:'Space Grotesk',sans-serif;font-size:0.92rem;font-weight:700;color:#111;margin:0 0 12px;display:flex;align-items:center;gap:6px;">
+            <span>📋</span> What The Customer Selected in the Review Form:
+          </h4>
 
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <!-- Q1: Overall satisfaction -->
+            <div class="mrd-qcard" style="background:#FAFAF9;border:1px solid #E7E5E4;border-radius:12px;padding:14px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.82rem;font-weight:700;color:#44403C;">1. Overall Service Satisfaction</span>
+                <span id="mrd-q1-pts" style="font-size:0.75rem;font-weight:700;color:#FF6B35;background:#FFF1E8;padding:2px 8px;border-radius:999px;">0.00 / 2.00 pts</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span id="mrd-q1-stars" style="font-size:1.2rem;color:#f59e0b;letter-spacing:2px;">—</span>
+                <span id="mrd-q1-text" style="font-size:0.85rem;font-weight:600;color:#111;">—</span>
+              </div>
+            </div>
 
+            <!-- Q2: Punctuality -->
+            <div class="mrd-qcard" style="background:#FAFAF9;border:1px solid #E7E5E4;border-radius:12px;padding:14px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.82rem;font-weight:700;color:#44403C;">2. Serviceman Punctuality &amp; Timeliness</span>
+                <span id="mrd-q2-pts" style="font-size:0.75rem;font-weight:700;color:#FF6B35;background:#FFF1E8;padding:2px 8px;border-radius:999px;">0.00 / 2.00 pts</span>
+              </div>
+              <div id="mrd-q2-choice" style="display:flex;align-items:center;gap:8px;font-size:0.9rem;font-weight:600;">—</div>
+            </div>
+
+            <!-- Q3: Professionalism -->
+            <div class="mrd-qcard" style="background:#FAFAF9;border:1px solid #E7E5E4;border-radius:12px;padding:14px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.82rem;font-weight:700;color:#44403C;">3. Serviceman Professionalism</span>
+                <span id="mrd-q3-pts" style="font-size:0.75rem;font-weight:700;color:#FF6B35;background:#FFF1E8;padding:2px 8px;border-radius:999px;">0.00 / 2.00 pts</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span id="mrd-q3-stars" style="font-size:1.2rem;color:#f59e0b;letter-spacing:2px;">—</span>
+                <span id="mrd-q3-text" style="font-size:0.85rem;font-weight:600;color:#111;">—</span>
+              </div>
+            </div>
+
+            <!-- Q4: Work Quality -->
+            <div class="mrd-qcard" style="background:#FAFAF9;border:1px solid #E7E5E4;border-radius:12px;padding:14px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.82rem;font-weight:700;color:#44403C;">4. Quality of Work</span>
+                <span id="mrd-q4-pts" style="font-size:0.75rem;font-weight:700;color:#FF6B35;background:#FFF1E8;padding:2px 8px;border-radius:999px;">0.00 / 2.00 pts</span>
+              </div>
+              <div id="mrd-q4-choice" style="display:flex;align-items:center;gap:8px;font-size:0.9rem;font-weight:600;">—</div>
+            </div>
+
+            <!-- Q5: Recommendation -->
+            <div class="mrd-qcard" style="background:#FAFAF9;border:1px solid #E7E5E4;border-radius:12px;padding:14px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.82rem;font-weight:700;color:#44403C;">5. Would Recommend NeonServe to a Friend?</span>
+              </div>
+              <div id="mrd-q5-choice" style="display:flex;align-items:center;gap:8px;font-size:0.9rem;font-weight:600;">—</div>
+            </div>
+
+            <!-- Comments / Free text -->
+            <div class="mrd-qcard" style="background:#FFF9F5;border:1px solid #F0E4DA;border-radius:12px;padding:14px 16px;">
+              <div style="font-size:0.82rem;font-weight:700;color:#44403C;margin-bottom:6px;">💬 Customer Written Comment / Feedback:</div>
+              <div id="mrd-comment" style="font-size:0.88rem;color:#111;font-style:italic;line-height:1.5;background:#fff;padding:10px 14px;border-radius:8px;border:1px dashed #F0E4DA;">
+                "No written comment provided."
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Serviceman Lifetime Standing Context -->
+        <div id="mrd-sm-summary-box" style="background:#F5F5F4;border-radius:12px;padding:14px 16px;margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-size:0.75rem;color:#78716C;text-transform:uppercase;font-weight:700;">Serviceman Overall Standing</div>
+            <div id="mrd-sm-standing-text" style="font-size:0.85rem;color:#111;font-weight:600;margin-top:2px;">—</div>
+          </div>
+          <button id="mrd-filter-sm-btn" onclick="filterByServicemanFromModal()" style="padding:6px 14px;border-radius:8px;border:1px solid #FF6B35;background:#FFF1E8;color:#FF6B35;font-weight:700;font-size:0.78rem;cursor:pointer;">
+            Filter All Reviews for This Serviceman ➔
+          </button>
+        </div>
+      </div>
+
+      <div style="padding:14px 24px;border-top:1px solid #F0E4DA;display:flex;justify-content:flex-end;gap:10px;background:#FFF8F3;">
+        <button class="adm-btn" onclick="closeReviewDetailModal()" style="padding:8px 20px;border-radius:8px;border:1px solid #F0E4DA;background:#fff;color:#111;font-weight:600;cursor:pointer;">Close</button>
+      </div>
+    </div>
+  </div>
 
   <style>
     @media print {
