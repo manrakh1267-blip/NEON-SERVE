@@ -264,7 +264,6 @@ const PAGE_TITLES = {
   'assignment-tracking': ['Assignment Audit Trail', 'Track serviceman assignment logic and requests'],
   hostels:       ['Hostel Management', 'Create hostel accounts and manage service requests'],
   'b2b-history': ['B2B Service History', 'All PG and Hostel job requests and completions'],
-  'chat-safety': ['Chat Safety Monitor', 'Logs of flagged phone numbers and forbidden keywords in chats'],
   analytics:     ['Advanced Analytics & Reports', 'Detailed Pincode, Serviceman, and Customer Statistics (Exportable)'],
   ai:            ['AI Insights', 'Bookings trends, rejection analysis, chat risk and off-deal signals'],
   support:       ['Customer Reviews & Serviceman Performance', 'Track customer feedback scores & monitor underperforming servicemen'],
@@ -308,8 +307,6 @@ function switchPanel(name) {
   if (name === 'cancellations') renderCancellationsPanel(allOrdersCache);
   if (name === 'revenue') renderRevenue();
   if (name === 'fin-settings' && typeof window.loadSettings === 'function') window.loadSettings();
-  // Load Chat Safety when panel is opened
-  if (name === 'chat-safety') loadChatViolations();
   // Load Customer Reviews & Underperformance when panel is opened
   if (name === 'reviews' || name === 'support') loadAndRenderCustomerReviews();
   if (name === 'marketing') loadMarketingStats();

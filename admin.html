@@ -531,13 +531,6 @@
             <span>Serviceman Tracking</span>
           </button>
 
-          <button class="adm-nav-item" data-panel="chat-safety" id="anav-chat-safety" style="position:relative;">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="18"><path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"/></svg>
-            <span>Chat Safety Monitor</span>
-            <span class="adm-badge" id="badge-chat-safety" style="background:rgba(255,77,77,0.8);display:none;">0</span>
-          </button>
-
-          
           <button class="adm-nav-item" data-panel="reviews" id="anav-reviews" style="position:relative;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
@@ -2312,65 +2305,6 @@
           </div>
         </div>
       </section>
-
-        <!-- CHAT SAFETY MONITOR PANEL -->
-        <section class="adm-panel" id="panel-chat-safety">
-          <div class="adm-card" style="margin-bottom:20px;">
-            <div class="adm-card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <h2 class="adm-card-title">🛡️ Chat Safety Monitor</h2>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                <select id="chat-safety-filter" onchange="loadChatViolations()" style="background:var(--adm-bg-card);border:1px solid var(--adm-border);color:var(--adm-text-primary);padding:6px 12px;border-radius:8px;font-size:.8rem;outline:none;">
-                  <option value="all">All Violations</option>
-                  <option value="phone_number">📞 Phone Numbers</option>
-                  <option value="forbidden_keyword">🚫 Forbidden Keywords</option>
-                  <option value="serviceman">👷 Serviceman</option>
-                  <option value="customer">👤 Customer</option>
-                  <option value="unreviewed">⏳ Unreviewed Only</option>
-                </select>
-                <button onclick="loadChatViolations()" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(0,245,255,0.3);background:rgba(0,245,255,0.08);color:#00f5ff;cursor:pointer;font-size:.8rem;font-weight:600;">🔄 Refresh</button>
-              </div>
-            </div>
-
-            <!-- Stats bar -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:16px 24px 0;">
-              <div style="background:rgba(255,77,77,0.06);border:1px solid rgba(255,77,77,0.2);border-radius:10px;padding:12px 16px;text-align:center;">
-                <div style="font-size:1.5rem;font-weight:800;color:#ff6b6b;font-family:'Space Grotesk',sans-serif;" id="csv-total">0</div>
-                <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Total Flags</div>
-              </div>
-              <div style="background:rgba(255,179,71,0.06);border:1px solid rgba(255,179,71,0.2);border-radius:10px;padding:12px 16px;text-align:center;">
-                <div style="font-size:1.5rem;font-weight:800;color:#ffb347;font-family:'Space Grotesk',sans-serif;" id="csv-phones">0</div>
-                <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Phone Numbers</div>
-              </div>
-              <div style="background:rgba(123,97,255,0.06);border:1px solid rgba(123,97,255,0.2);border-radius:10px;padding:12px 16px;text-align:center;">
-                <div style="font-size:1.5rem;font-weight:800;color:#a78bfa;font-family:'Space Grotesk',sans-serif;" id="csv-keywords">0</div>
-                <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Keyword Flags</div>
-              </div>
-              <div style="background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.15);border-radius:10px;padding:12px 16px;text-align:center;">
-                <div style="font-size:1.5rem;font-weight:800;color:#00ff88;font-family:'Space Grotesk',sans-serif;" id="csv-reviewed">0</div>
-                <div style="font-size:.72rem;color:var(--adm-text-muted);margin-top:2px;">Reviewed</div>
-              </div>
-            </div>
-
-            <div class="adm-table-wrap" style="margin-top:20px;">
-              <table class="adm-table">
-                <thead><tr>
-                  <th>Time</th>
-                  <th>Sender</th>
-                  <th>Role</th>
-                  <th>Type</th>
-                  <th>Blocked Message</th>
-                  <th>Order ID</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr></thead>
-                <tbody id="chat-safety-tbody">
-                  <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--adm-text-muted);">Click Refresh to load violations</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
         <!-- FINANCIAL SETTINGS PANEL -->
         <section class="adm-panel" id="panel-fin-settings">
           <div class="adm-panel-toolbar" style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
