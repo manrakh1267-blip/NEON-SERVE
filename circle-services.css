@@ -1,0 +1,670 @@
+/* ==========================================================================
+   NEON-SERVE: CIRCULAR SERVICES SHOWCASE
+   - Only shows icons placed near each other in a circle
+   - Clicking an icon hides all other icons
+   - Shows minor details & "View Details" button on the same homepage
+   - Shows "Add Other Services" button downside to deselect
+   ========================================================================== */
+
+/* Outer Section Layout */
+.circle-services-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  margin: 30px auto 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 460px;
+  user-select: none;
+}
+
+/* Circular Arena */
+.circle-arena {
+  position: relative;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.35s ease;
+}
+
+/* Ambient Orbit Guide Lines */
+.circle-arena::before {
+  content: '';
+  position: absolute;
+  width: calc(var(--circle-radius, 170px) * 2);
+  height: calc(var(--circle-radius, 170px) * 2);
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 107, 53, 0.28);
+  pointer-events: none;
+  animation: orbitRingSpin 70s linear infinite;
+  transition: opacity 0.35s ease, transform 0.4s ease;
+}
+
+.circle-arena::after {
+  content: '';
+  position: absolute;
+  width: calc(var(--circle-radius, 170px) * 2 + 36px);
+  height: calc(var(--circle-radius, 170px) * 2 + 36px);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 107, 53, 0.08);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+@keyframes orbitRingSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.circle-arena.has-selection::before,
+.circle-arena.has-selection::after {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+/* Center Prompt Hub */
+.circle-center-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 235, 0.95) 0%, rgba(254, 232, 216, 0.8) 100%);
+  border: 1.5px solid rgba(255, 107, 53, 0.3);
+  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.12), inset 0 2px 6px rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] .circle-center-hub {
+  background: radial-gradient(circle, rgba(30, 38, 54, 0.95) 0%, rgba(18, 24, 36, 0.95) 100%);
+  border-color: rgba(255, 107, 53, 0.35);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), inset 0 1px 3px rgba(255, 107, 53, 0.2);
+}
+
+.circle-center-hub .hub-pulse-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 107, 53, 0.35);
+  animation: hubPulse 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+@keyframes hubPulse {
+  0% { transform: scale(0.92); opacity: 0.8; }
+  60% { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+.circle-center-hub .hub-icon {
+  width: 26px;
+  height: 26px;
+  color: #FF6B35;
+  margin-bottom: 4px;
+}
+
+.circle-center-hub .hub-text {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #2D231E;
+  line-height: 1.2;
+}
+
+[data-theme="dark"] .circle-center-hub .hub-text {
+  color: #F3F4F6;
+}
+
+.circle-center-hub .hub-hint {
+  font-size: 0.68rem;
+  color: #FF6B35;
+  font-weight: 600;
+  margin-top: 2px;
+  opacity: 0.9;
+}
+
+.circle-arena.has-selection .circle-center-hub {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  pointer-events: none;
+}
+
+/* Circular Service Button */
+.circle-service-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #FFF7F1;
+  border: 1.8px solid #E2CEBE;
+  box-shadow: 0 4px 14px rgba(255, 107, 53, 0.12), 0 2px 5px rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px)));
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1),
+              opacity 0.32s ease,
+              box-shadow 0.25s ease,
+              border-color 0.25s ease,
+              background 0.25s ease;
+  z-index: 5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="dark"] .circle-service-btn {
+  background: rgba(26, 33, 48, 0.95);
+  border-color: rgba(255, 107, 53, 0.32);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.circle-service-btn img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 0.25s ease;
+}
+
+/* Hover & Focus State */
+.circle-service-btn:hover,
+.circle-service-btn:focus-visible {
+  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(1.18);
+  border-color: #FF6B35;
+  background: #FFF2E8;
+  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.35);
+  z-index: 10;
+  outline: none;
+}
+
+[data-theme="dark"] .circle-service-btn:hover,
+[data-theme="dark"] .circle-service-btn:focus-visible {
+  background: rgba(38, 48, 68, 1);
+  border-color: #FF8C5A;
+  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.4);
+}
+
+.circle-service-btn:hover img {
+  transform: scale(1.08);
+}
+
+.circle-service-btn:active {
+  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(0.96);
+}
+
+/* Tooltip on Desktop hover */
+.circle-service-btn .btn-tooltip {
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(20, 20, 24, 0.92);
+  color: #FFFFFF;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 15;
+}
+
+.circle-service-btn:hover .btn-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* When one icon is clicked -> REST DISAPPEAR! */
+.circle-arena.has-selection .circle-service-btn.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.1);
+  pointer-events: none;
+  transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+}
+
+.circle-arena.has-selection .circle-service-btn.is-selected {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.1);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   SELECTED SERVICE DETAIL PANEL (On the same homepage)
+   ========================================================================== */
+.service-detail-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  width: 92%;
+  max-width: 400px;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.34, 1.25, 0.64, 1), opacity 0.32s ease;
+  z-index: 20;
+}
+
+.service-detail-panel.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+
+.service-detail-card {
+  position: relative;
+  background: #FFF8F3;
+  border: 1.6px solid #E2CEBE;
+  border-top: 3px solid #FF6B35;
+  border-radius: 24px;
+  box-shadow: 0 14px 40px rgba(255, 107, 53, 0.16), 0 4px 16px rgba(0, 0, 0, 0.05);
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(8px);
+}
+
+[data-theme="dark"] .service-detail-card {
+  background: rgba(22, 28, 42, 0.98);
+  border-color: rgba(255, 107, 53, 0.35);
+  border-top: 3px solid #FF6B35;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 107, 53, 0.15);
+}
+
+/* Top Close Button */
+.detail-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 107, 53, 0.08);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  color: #FF6B35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.detail-close-btn:hover {
+  background: #FF6B35;
+  color: #FFFFFF;
+  transform: rotate(90deg);
+}
+
+/* Card Header with Icon Bubble */
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding-right: 32px;
+}
+
+.detail-icon-bubble {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1.5px solid #EAD8C8;
+  box-shadow: 0 4px 14px rgba(255, 107, 53, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+[data-theme="dark"] .detail-icon-bubble {
+  background: #1A2234;
+  border-color: rgba(255, 107, 53, 0.3);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.detail-icon-bubble img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.detail-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #FF6B35;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1A1A1A;
+  margin: 0;
+  line-height: 1.25;
+}
+
+[data-theme="dark"] .detail-title {
+  color: #FFFFFF;
+}
+
+/* Minor Details */
+.detail-desc {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #554D46;
+  margin: 0 0 14px 0;
+}
+
+[data-theme="dark"] .detail-desc {
+  color: #CBD5E1;
+}
+
+/* Tags */
+.detail-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.detail-tag-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #FFEFE5;
+  color: #E85520;
+  border: 1px solid rgba(255, 107, 53, 0.22);
+}
+
+[data-theme="dark"] .detail-tag-pill {
+  background: rgba(255, 107, 53, 0.12);
+  color: #FF8C5A;
+  border-color: rgba(255, 107, 53, 0.28);
+}
+
+/* Features / Perks */
+.detail-perks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  background: rgba(255, 107, 53, 0.04);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 107, 53, 0.1);
+}
+
+[data-theme="dark"] .detail-perks-list {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 107, 53, 0.15);
+}
+
+.detail-perk-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #38312B;
+}
+
+[data-theme="dark"] .detail-perk-item {
+  color: #E2E8F0;
+}
+
+.detail-perk-item svg {
+  color: #10B981;
+  flex-shrink: 0;
+}
+
+/* Buttons Area */
+.detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* View Details Button */
+.detail-view-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 20px;
+  background: linear-gradient(135deg, #FF6B35 0%, #FF854D 100%);
+  color: #FFFFFF !important;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 14px;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.32);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.detail-view-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.42);
+  filter: brightness(1.04);
+  color: #FFFFFF !important;
+}
+
+.detail-view-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.detail-view-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.detail-view-btn:hover svg {
+  transform: translateX(4px);
+}
+
+/* Add Other Services Button (Downside so user can deselect it) */
+.detail-deselect-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 18px;
+  background: transparent;
+  border: 1.5px dashed #FF6B35;
+  color: #E85520;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .detail-deselect-btn {
+  color: #FF8C5A;
+  border-color: rgba(255, 107, 53, 0.45);
+}
+
+.detail-deselect-btn:hover {
+  background: #FFF2EB;
+  border-color: #E85520;
+  border-style: solid;
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] .detail-deselect-btn:hover {
+  background: rgba(255, 107, 53, 0.15);
+  border-color: #FF6B35;
+}
+
+.detail-deselect-btn:active {
+  transform: scale(0.98);
+}
+
+.detail-deselect-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.detail-deselect-btn:hover svg {
+  transform: rotate(90deg);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Mobile & Tablet)
+   ========================================================================== */
+@media (max-width: 520px) {
+  .circle-services-wrapper {
+    min-height: 380px;
+    margin: 15px auto 25px;
+    max-width: 100%;
+  }
+
+  .circle-arena {
+    width: 320px;
+    height: 320px;
+  }
+
+  .circle-center-hub {
+    width: 100px;
+    height: 100px;
+    padding: 8px;
+  }
+
+  .circle-center-hub .hub-icon {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 2px;
+  }
+
+  .circle-center-hub .hub-text {
+    font-size: 0.72rem;
+  }
+
+  .circle-center-hub .hub-hint {
+    font-size: 0.6rem;
+  }
+
+  .circle-service-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .circle-service-btn img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .service-detail-panel {
+    max-width: 330px;
+  }
+
+  .service-detail-card {
+    padding: 20px 16px 16px;
+    border-radius: 20px;
+  }
+
+  .detail-icon-bubble {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+  }
+
+  .detail-icon-bubble img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .detail-title {
+    font-size: 1.1rem;
+  }
+
+  .detail-desc {
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+  }
+
+  .detail-tags-row {
+    margin-bottom: 10px;
+  }
+
+  .detail-tag-pill {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+  }
+
+  .detail-perks-list {
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+
+  .detail-perk-item {
+    font-size: 0.75rem;
+  }
+
+  .detail-view-btn {
+    padding: 11px 16px;
+    font-size: 0.88rem;
+    border-radius: 12px;
+  }
+
+  .detail-deselect-btn {
+    padding: 9px 14px;
+    font-size: 0.82rem;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 350px) {
+  .circle-arena {
+    width: 290px;
+    height: 290px;
+  }
+
+  .circle-service-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .circle-service-btn img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .service-detail-panel {
+    max-width: 290px;
+  }
+}
