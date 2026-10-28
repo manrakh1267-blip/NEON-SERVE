@@ -137,9 +137,11 @@
 
   function getCircleRadius() {
     const width = window.innerWidth;
-    if (width <= 350) return 108;
-    if (width <= 520) return 122;
-    return 172;
+    if (width <= 340) return 110;
+    if (width <= 480) return 125;
+    if (width <= 768) return 165;
+    if (width <= 1200) return 215;
+    return 275;
   }
 
   function layoutCircle() {
