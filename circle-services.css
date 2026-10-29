@@ -33,38 +33,11 @@
   transition: opacity 0.35s ease;
 }
 
-/* Ambient Orbit Guide Lines */
-.circle-arena::before {
-  content: '';
-  position: absolute;
-  width: calc(var(--circle-radius, 275px) * 2);
-  height: calc(var(--circle-radius, 275px) * 2);
-  border-radius: 50%;
-  border: 1.8px dashed rgba(255, 107, 53, 0.32);
-  pointer-events: none;
-  animation: slowOrbitSpin 55s linear infinite;
-  transition: opacity 0.35s ease, transform 0.4s ease;
-}
-
+/* Orbit Guide Lines — removed (no boundary ring) */
+.circle-arena::before,
 .circle-arena::after {
-  content: '';
-  position: absolute;
-  width: calc(var(--circle-radius, 275px) * 2 + 50px);
-  height: calc(var(--circle-radius, 275px) * 2 + 50px);
-  border-radius: 50%;
-  border: 1px solid rgba(255, 107, 53, 0.1);
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-
-.circle-arena:hover::before {
-  animation-play-state: paused;
-}
-
-.circle-arena.has-selection::before,
-.circle-arena.has-selection::after {
-  opacity: 0;
-  transform: scale(0.6);
+  content: none;
+  display: none;
 }
 
 /* Rotating Ring Container for Icons */
@@ -255,29 +228,9 @@
   transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(0.96);
 }
 
-/* Tooltip on Desktop hover */
+/* Tooltip — hidden (icons are self-explanatory in circle layout) */
 .circle-service-btn .btn-tooltip {
-  position: absolute;
-  bottom: -32px;
-  left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  background: rgba(18, 18, 22, 0.94);
-  color: #FFFFFF;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 20;
-}
-
-.circle-service-btn:hover .btn-tooltip {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  display: none;
 }
 
 /* When one icon is clicked -> REST DISAPPEAR! */
