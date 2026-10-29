@@ -341,3 +341,44 @@
     initCircleServices();
   }
 })();
+
+
+/* ==========================================================================
+   HOW IT WORKS v2 — Scroll-Reveal & Progress Bar
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  function initHIW2() {
+    const cards = document.querySelectorAll('.hiw2-card');
+    const progressFill = document.getElementById('hiw2-progress-fill');
+    if (!cards.length) return;
+
+    const total = cards.length;
+    let revealed = 0;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !entry.target.classList.contains('hiw2-visible')) {
+            entry.target.classList.add('hiw2-visible');
+            revealed++;
+            if (progressFill) {
+              const pct = Math.round((revealed / total) * 100);
+              progressFill.style.width = pct + '%';
+            }
+          }
+        });
+      },
+      { threshold: 0.18 }
+    );
+
+    cards.forEach((card) => io.observe(card));
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHIW2);
+  } else {
+    initHIW2();
+  }
+})();
