@@ -460,142 +460,154 @@
   </section>
 
   <!-- ========== HOW IT WORKS ========== -->
-  <section class="how-it-works hiw-v2" id="how-it-works" aria-labelledby="hiw-title">
-    <div class="hiw2-bg-glow" aria-hidden="true"></div>
-    <div class="container hiw2-container">
-
-      <!-- Header -->
-      <div class="section-header hiw2-header">
+  <section class="how-it-works" id="how-it-works" aria-labelledby="hiw-title">
+    <div class="container">
+      <div class="section-header">
         <p class="section-eyebrow">Simple Process</p>
         <h2 class="section-title" id="hiw-title">How It <span class="gradient-text">Works</span></h2>
         <p class="section-desc">Seven seamless steps from booking to completion — transparent, fast &amp; reliable.</p>
       </div>
 
-      <!-- Step Cards Grid -->
-      <div class="hiw2-grid">
+      <!-- Zigzag Timeline -->
+      <div class="hiw-timeline" id="hiw-timeline">
 
-        <!-- Step 1 -->
-        <div class="hiw2-card" data-step="1">
-          <div class="hiw2-card-inner">
-            <div class="hiw2-icon-wrap hiw2-icon--orange">
-              <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
-                <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/>
-                <path d="M8 2v4M16 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                <path d="M8 14h3M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
+        <!-- SVG Road Path (zigzag connecting dots) -->
+        <svg class="hiw-road-svg" id="hiw-road-svg" aria-hidden="true" preserveAspectRatio="none">
+          <path class="hiw-road-bg" id="hiw-road-bg" fill="none" stroke-width="4" stroke-linecap="round"/>
+          <path class="hiw-road-fill" id="hiw-road-fill" fill="none" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Step 1: Booking Created (Start — no photo, no description) -->
+        <div class="hiw-step hiw-step--start hiw-step--left" id="hiw-step-1" data-step="1">
+          <div class="hiw-dot-wrap">
+            <div class="hiw-dot hiw-dot--start">
+              <span>1</span>
             </div>
-            <div class="hiw2-step-num">01</div>
-            <h3 class="hiw2-step-title">Booking Created</h3>
-            <p class="hiw2-step-desc">Submit your service request — logged into our system instantly.</p>
           </div>
-          <div class="hiw2-connector" aria-hidden="true"><span></span></div>
+          <div class="hiw-card hiw-card--start">
+            <h3 class="hiw-step-title">Booking Created</h3>
+            <p class="hiw-step-desc">Your service request is submitted and logged into our system instantly.</p>
+          </div>
         </div>
 
-        <!-- Step 2 -->
-        <div class="hiw2-card" data-step="2">
-          <div class="hiw2-card-inner">
-            <div class="hiw2-icon-wrap hiw2-icon--blue">
-              <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
-                <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
-                <path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                <path d="M17 3l1.5 1.5L21 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+        <!-- Step 2: Serviceman Assigned (photo placeholder) -->
+        <div class="hiw-step hiw-step--right" id="hiw-step-2" data-step="2">
+          <div class="hiw-dot-wrap">
+            <div class="hiw-dot">
+              <span>2</span>
             </div>
-            <div class="hiw2-step-num">02</div>
-            <h3 class="hiw2-step-title">Expert Assigned</h3>
-            <p class="hiw2-step-desc">A verified professional nearest to you is matched within minutes.</p>
           </div>
-          <div class="hiw2-connector" aria-hidden="true"><span></span></div>
+          <div class="hiw-card">
+            <div class="hiw-photo-wrap">
+              <img src="assets/hiw-step-2.jpg" alt="Serviceman Assigned" class="hiw-photo" onerror="this.parentElement.classList.add('hiw-photo--placeholder')" />
+              <div class="hiw-photo-overlay">
+                <svg viewBox="0 0 24 24" fill="none" width="32" height="32"><circle cx="12" cy="7" r="4" stroke="white" stroke-width="2"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>Photo Coming Soon</span>
+              </div>
+            </div>
+            <h3 class="hiw-step-title">Serviceman Assigned</h3>
+            <p class="hiw-step-desc">A verified professional closest to you is matched and assigned to your booking within minutes.</p>
+          </div>
         </div>
 
-        <!-- Step 3 -->
-        <div class="hiw2-card" data-step="3">
-          <div class="hiw2-card-inner">
-            <div class="hiw2-icon-wrap hiw2-icon--green">
-              <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
-                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
-                <path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+        <!-- Step 3: Professional Accepted (photo placeholder) -->
+        <div class="hiw-step hiw-step--left" id="hiw-step-3" data-step="3">
+          <div class="hiw-dot-wrap">
+            <div class="hiw-dot">
+              <span>3</span>
             </div>
-            <div class="hiw2-step-num">03</div>
-            <h3 class="hiw2-step-title">Pro Accepted</h3>
-            <p class="hiw2-step-desc">The professional reviews your job, confirms availability and accepts.</p>
           </div>
-          <div class="hiw2-connector" aria-hidden="true"><span></span></div>
+          <div class="hiw-card">
+            <div class="hiw-photo-wrap">
+              <img src="assets/hiw-step-3.jpg" alt="Professional Accepted" class="hiw-photo" onerror="this.parentElement.classList.add('hiw-photo--placeholder')" />
+              <div class="hiw-photo-overlay">
+                <svg viewBox="0 0 24 24" fill="none" width="32" height="32"><path d="M9 12l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="white" stroke-width="2"/></svg>
+                <span>Photo Coming Soon</span>
+              </div>
+            </div>
+            <h3 class="hiw-step-title">Professional Accepted</h3>
+            <p class="hiw-step-desc">The service professional reviews your request and officially accepts the job, confirming availability.</p>
+          </div>
         </div>
 
-        <!-- Step 4 -->
-        <div class="hiw2-card" data-step="4">
-          <div class="hiw2-card-inner">
-            <div class="hiw2-icon-wrap hiw2-icon--purple">
-              <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
-                <path d="M3 8l9 5 9-5M3 8v10a1 1 0 001 1h16a1 1 0 001-1V8M3 8l9-5 9 5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
+        <!-- Step 4: Estimate Sent (photo placeholder) -->
+        <div class="hiw-step hiw-step--right" id="hiw-step-4" data-step="4">
+          <div class="hiw-dot-wrap">
+            <div class="hiw-dot">
+              <span>4</span>
             </div>
-            <div class="hiw2-step-num">04</div>
-            <h3 class="hiw2-step-title">Estimate Sent</h3>
-            <p class="hiw2-step-desc">Transparent cost estimate shared before arrival — zero hidden charges.</p>
           </div>
-          <div class="hiw2-connector" aria-hidden="true"><span></span></div>
+          <div class="hiw-card">
+            <div class="hiw-photo-wrap">
+              <img src="assets/hiw-step-4.jpg" alt="Estimate Sent" class="hiw-photo" onerror="this.parentElement.classList.add('hiw-photo--placeholder')" />
+              <div class="hiw-photo-overlay">
+                <svg viewBox="0 0 24 24" fill="none" width="32" height="32"><rect x="3" y="5" width="18" height="14" rx="2" stroke="white" stroke-width="2"/><path d="M3 9l9 6 9-6" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>Photo Coming Soon</span>
+              </div>
+            </div>
+            <h3 class="hiw-step-title">Estimate Sent</h3>
+            <p class="hiw-step-desc">The service professional provides a transparent cost estimate based on your selected issue and their experience before arriving at your home — no hidden charges, ever.</p>
+          </div>
         </div>
 
-        <!-- Step 5 -->
-        <div class="hiw2-card" data-step="5">
-          <div class="hiw2-card-inner">
-            <div class="hiw2-icon-wrap hiw2-icon--teal">
-              <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
-                <path d="M12 2C8.134 2 5 5.134 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7z" stroke="currentColor" stroke-width="2"/>
-                <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/>
-              </svg>
+        <!-- Step 5: Arrival Confirmed (photo placeholder) -->
+        <div class="hiw-step hiw-step--left" id="hiw-step-5" data-step="5">
+          <div class="hiw-dot-wrap">
+            <div class="hiw-dot">
+              <span>5</span>
             </div>
-            <div class="hiw2-step-num">05</div>
-            <h3 class="hiw2-step-title">Arrival Confirmed</h3>
-            <p class="hiw2-step-desc">You confirm the professional's arrival — NeonServe monitors in real time.</p>
           </div>
-          <div class="hiw2-connector" aria-hidden="true"><span></span></div>
+          <div class="hiw-card">
+            <div class="hiw-photo-wrap">
+              <img src="assets/hiw-step-5.jpg" alt="Arrival Confirmed" class="hiw-photo" onerror="this.parentElement.classList.add('hiw-photo--placeholder')" />
+              <div class="hiw-photo-overlay">
+                <svg viewBox="0 0 24 24" fill="none" width="32" height="32"><circle cx="12" cy="10" r="3" stroke="white" stroke-width="2"/><path d="M12 2C8.134 2 5 5.134 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7z" stroke="white" stroke-width="2"/></svg>
+                <span>Photo Coming Soon</span>
+              </div>
+            </div>
+            <h3 class="hiw-step-title">Arrival Confirmation</h3>
+            <p class="hiw-step-desc">You will confirm that does service professional arrive so that neonserve team will support you</p>
+          </div>
         </div>
 
-        <!-- Step 6 -->
-        <div class="hiw2-card" data-step="6">
-          <div class="hiw2-card-inner">
-            <div class="hiw2-icon-wrap hiw2-icon--gold">
-              <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
-                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
-                <path d="M12 7v1.5m0 7V17m-2.5-5.5h1a1.5 1.5 0 010 3H9m3 0h1a1.5 1.5 0 100-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              </svg>
+        <!-- Step 6: Final Price (photo placeholder) -->
+        <div class="hiw-step hiw-step--right" id="hiw-step-6" data-step="6">
+          <div class="hiw-dot-wrap">
+            <div class="hiw-dot">
+              <span>6</span>
             </div>
-            <div class="hiw2-step-num">06</div>
-            <h3 class="hiw2-step-title">Final Price</h3>
-            <p class="hiw2-step-desc">Inspect the job, approve the final price — you're always in control.</p>
           </div>
-          <div class="hiw2-connector" aria-hidden="true"><span></span></div>
+          <div class="hiw-card">
+            <div class="hiw-photo-wrap">
+              <img src="assets/hiw-step-6.jpg" alt="Final Price" class="hiw-photo" onerror="this.parentElement.classList.add('hiw-photo--placeholder')" />
+              <div class="hiw-photo-overlay">
+                <svg viewBox="0 0 24 24" fill="none" width="32" height="32"><circle cx="12" cy="12" r="9" stroke="white" stroke-width="2"/><path d="M12 6v2m0 8v2m-4-6h1a2 2 0 100-4h-1m4 4h1a2 2 0 110 4h-1" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>Photo Coming Soon</span>
+              </div>
+            </div>
+            <h3 class="hiw-step-title">Final Price</h3>
+            <p class="hiw-step-desc">After inspection, the final price is shared with you for approval — you're always in control of what you pay.</p>
+          </div>
         </div>
 
-        <!-- Step 7 — Completion -->
-        <div class="hiw2-card hiw2-card--final" data-step="7">
-          <div class="hiw2-card-inner">
-            <div class="hiw2-icon-wrap hiw2-icon--done">
-              <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
-                <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
+        <!-- Step 7: Service Completed (End — no photo, no description) -->
+        <div class="hiw-step hiw-step--end hiw-step--left" id="hiw-step-7" data-step="7">
+          <div class="hiw-dot-wrap">
+            <div class="hiw-dot hiw-dot--end">
+              <span>7</span>
             </div>
-            <div class="hiw2-step-num">07</div>
-            <h3 class="hiw2-step-title">Done &amp; Rated</h3>
-            <p class="hiw2-step-desc">Job complete! Rate your experience and enjoy a spotless, upgraded home.</p>
-            <div class="hiw2-done-badge">
-              <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="hiw-card hiw-card--end">
+            <h3 class="hiw-step-title">Service Completed</h3>
+            <p class="hiw-step-desc">Job done! Rate your experience and enjoy a clean, repaired, or upgraded home.</p>
+            <div class="hiw-completion-badge">
+              <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               All Done — Enjoy!
             </div>
           </div>
         </div>
 
-      </div><!-- /hiw2-grid -->
-
-      <!-- Animated progress track -->
-      <div class="hiw2-progress-track" aria-hidden="true">
-        <div class="hiw2-progress-fill" id="hiw2-progress-fill"></div>
-      </div>
-
+      </div><!-- /hiw-timeline -->
     </div>
   </section>
 
