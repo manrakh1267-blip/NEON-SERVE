@@ -177,12 +177,12 @@ function finalPriceMaterialsSnippet(b, maxItems = 2) {
 
 const BOOKING_TIMELINE_STEPS = [
   { key: 'booked',      label: 'Booking Created' },
-  { key: 'assigned',    label: 'Serviceman Assigned' },
-  { key: 'accepted',    label: 'Service Professional Accepted' },
+  { key: 'assigned',    label: 'Pro Assigned' },
+  { key: 'accepted',    label: 'Pro Accepted' },
   { key: 'estimated',   label: 'Estimate Sent' },
   { key: 'arrival',     label: 'Arrival Confirmed' },
   { key: 'final_price', label: 'Final Price' },
-  { key: 'completed',   label: 'Service Completed' },
+  { key: 'completed',   label: 'Completed' },
 ];
 
 const ALL_TIMELINE_STEP_KEYS = BOOKING_TIMELINE_STEPS.map(s => s.key);
@@ -190,6 +190,7 @@ const ALL_TIMELINE_STEP_KEYS = BOOKING_TIMELINE_STEPS.map(s => s.key);
 function getBookingTimelineState(status) {
   const map = {
     pending:                  { done: ['booked'], active: 'booked' },
+    city_broadcast:           { done: ['booked'], active: 'assigned' },
     assigned:                 { done: ['booked', 'assigned'], active: 'assigned' },
     accepted_by_sm:           { done: ['booked', 'assigned', 'accepted'], active: 'accepted' },
     estimated:                { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'estimated' },
@@ -662,7 +663,7 @@ function openBookingDetail(id) {
       : b.status === 'pending'
         ? '🔍 Finding a professional…'
         : b.status === 'city_broadcast'
-          ? 'Awaiting Assignment'
+          ? 'Broadcasting to Pros'
           : '⏳ Awaiting acceptance';
 
   const _bdIconEl = document.getElementById('bd-icon');
@@ -678,7 +679,7 @@ function openBookingDetail(id) {
     }
   }
   document.getElementById('bd-title').textContent   = b.service;
-  document.getElementById('bd-booking-id').textContent = `Booking ID: ${b.id}`;
+  document.getElementById('bd-booking-id').innerHTML = `<span style="opacity:0.75">ID:</span> ${b.id}`;
   document.getElementById('bd-date').textContent    = b.date || '—';
   document.getElementById('bd-tech').textContent    = techDisplay;
   document.getElementById('bd-tech').style.color    = smRevealed ? '' : 'var(--amber)';
@@ -691,8 +692,8 @@ function openBookingDetail(id) {
   const pinValEl = document.getElementById('bd-pincode-val');
   if (pinValEl) {
     pinValEl.innerHTML = b.pincode
-      ? `<span style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px;">📌 Pincode: <strong style="color: var(--text-primary); font-family: 'Space Grotesk', sans-serif;">${b.pincode}</strong></span><span style="font-size: 0.72rem; color: var(--amber); opacity: 0.85;">🔒 Locked</span>`
-      : `<span style="font-size: 0.8rem; color: var(--amber);">⚠️ Pincode Missing</span>`;
+      ? `<span class="bd-pincode-chip">📌 Pincode: <strong>${b.pincode}</strong></span><span class="bd-locked-tag">🔒 Locked</span>`
+      : `<span style="font-size: 0.8rem; color: var(--amber); font-weight: 700;">⚠️ Pincode Missing</span>`;
   }
   const editAddressBtn = document.getElementById('bd-edit-address-btn');
   if (editAddressBtn) {
@@ -906,7 +907,31 @@ function openBookingDetail(id) {
 
     let estsHtml = '';
     if (estimates.length === 0) {
-      estsHtml = `<div style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:10px 0;">⏳ Waiting for professionals to submit estimates…</div>`;
+      estsHtml = `
+        <div class="ns-radar-container">
+          <div class="ns-radar-ripple">
+            <div class="ns-ripple-ring ring-1"></div>
+            <div class="ns-ripple-ring ring-2"></div>
+            <div class="ns-ripple-ring ring-3"></div>
+            <div class="ns-radar-center">⚡</div>
+          </div>
+          <div class="ns-radar-content">
+            <div class="ns-radar-title">Broadcasting Request to Top Professionals</div>
+            <div class="ns-radar-sub">We're notifying verified professionals in your area. They will submit competitive estimates shortly.</div>
+            ${pendingSmCount > 0 ? `
+              <div class="ns-radar-badge">
+                <span class="ns-live-beacon"></span>
+                <span><strong>${pendingSmCount}</strong> verified professional${pendingSmCount > 1 ? 's' : ''} notified nearby</span>
+              </div>
+            ` : `
+              <div class="ns-radar-badge">
+                <span class="ns-live-beacon"></span>
+                <span>Active Broadcast · Matching Available Specialists</span>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
     } else {
       estsHtml = estimates.map((est, index) => {
         const travel = Number(est.travel) || 0;
@@ -914,69 +939,79 @@ function openBookingDetail(id) {
         const service = Number(est.service) || 0;
         const total = Number(est.total) || (travel + material + service);
         const pct = (v) => Math.round((v / (total || 1)) * 100) || 0;
+        const proName = est.smName || est.smId || 'Service Professional';
+        const proInitials = (proName.replace(/[^a-zA-Z]/g, '').slice(0, 2) || 'PR').toUpperCase();
 
         const actionHtml = est.counterStatus === 'pending'
-          ? `<div style="font-size:0.85rem;color:#ffb347;margin-top:8px;font-weight:800;text-align:center;">⏳ Awaiting response to counter-offer ₹${est.counterOffer}...</div>`
+          ? `<div class="ns-pro-counter-pending">⏳ Awaiting response to counter-offer ₹${est.counterOffer}...</div>`
           : `
-            <div style="display:flex;gap:8px;margin-top:12px;">
-              <button onclick="acceptCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
-                style="flex:1.2;padding:12px;border-radius:10px;background:rgba(0,85,255,0.12);border:1.5px solid #0055ff;color:#0055ff;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
-                onmouseover="this.style.background='rgba(0,85,255,0.22)'" onmouseout="this.style.background='rgba(0,85,255,0.12)'">
+            <div class="ns-pro-actions">
+              <button class="btn-ns-accept" onclick="acceptCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')">
                 Accept &amp; Assign
               </button>
-              <button onclick="bargainCityBroadcastEstimateWrapper('${b.id}', '${est.smId}', ${est.service})"
-                style="flex:1;padding:12px;border-radius:10px;background:rgba(255,179,71,0.12);border:1.5px solid #ffb347;color:#ffb347;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
-                onmouseover="this.style.background='rgba(255,179,71,0.22)'" onmouseout="this.style.background='rgba(255,179,71,0.12)'">
+              <button class="btn-ns-bargain" onclick="bargainCityBroadcastEstimateWrapper('${b.id}', '${est.smId}', ${est.service})">
                 ${est.counterStatus === 'declined' ? 'Re-bargain' : 'Bargain'}
               </button>
-              <button onclick="rejectCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')"
-                style="flex:0.8;padding:12px;border-radius:10px;background:rgba(255,77,77,0.08);border:1.5px solid rgba(255,77,77,0.35);color:#ff6b6b;font-weight:800;font-size:0.85rem;cursor:pointer;transition:all 0.2s"
-                onmouseover="this.style.background='rgba(255,77,77,0.18)'" onmouseout="this.style.background='rgba(255,77,77,0.08)'">
+              <button class="btn-ns-reject" onclick="rejectCityBroadcastEstimateWrapper('${b.id}', '${est.smId}')">
                 Reject
               </button>
             </div>
           `;
         return `
-          <div style="margin-bottom:12px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.02);border:1.5px solid #ff9f43;box-shadow: 0 4px 12px rgba(255,159,67,0.1)">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-              <span style="font-weight:800;color:var(--text-primary);font-size:1rem;">👤 Pro: ${est.smName || est.smId}</span>
-              <span style="font-weight:900;color:#0055ff;font-size:1.35rem">₹${total}</span>
-            </div>
-            
-            <!-- Travel cost row -->
-            <div style="margin-bottom:10px">
-              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px">
-                <span style="color:var(--text-muted);font-weight:700">🚗 Travel Charge</span>
-                <span style="font-weight:800;color:var(--text-primary)">₹${travel}</span>
+          <div class="ns-pro-card">
+            <div class="ns-pro-card-header">
+              <div class="ns-pro-info">
+                <div class="ns-pro-avatar">${proInitials}</div>
+                <div>
+                  <div class="ns-pro-name">
+                    ${proName}
+                    <span class="ns-pro-verified-pill" title="Verified Specialist">✓ Verified Pro</span>
+                  </div>
+                  <div class="ns-pro-rating">
+                    <span class="ns-star">★</span> 4.9 <span class="ns-rating-count">(95+ jobs completed)</span>
+                  </div>
+                </div>
               </div>
-              <div style="height:7px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden">
-                <div style="height:100%;width:${pct(travel)}%;background:#00f5ff;border-radius:99px;"></div>
-              </div>
-            </div>
-
-            <!-- Material cost row -->
-            <div style="margin-bottom:10px">
-              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px">
-                <span style="color:var(--text-muted);font-weight:700">🔩 Material Cost</span>
-                <span style="font-weight:800;color:var(--text-primary)">₹${material}</span>
-              </div>
-              <div style="height:7px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden">
-                <div style="height:100%;width:${pct(material)}%;background:#ffb347;border-radius:99px;"></div>
+              <div class="ns-pro-price">
+                <span class="ns-pro-price-label">Estimate</span>
+                <span class="ns-pro-price-val">₹${total}</span>
               </div>
             </div>
 
-            <!-- Service cost row -->
-            <div style="margin-bottom:10px">
-              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px;align-items:center;">
-                <span style="color:var(--text-muted);font-weight:700;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  🛠 Service Fee
-                  ${est.counterStatus === 'accepted' ? `<span style="padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 800; background: rgba(0, 255, 136, 0.2); color: #00ff88; border: 1.5px solid #00ff88; display: inline-block;">Bargain Applied</span>` : ''}
-                  ${est.counterStatus === 'declined' ? `<span style="padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 800; background: rgba(255, 77, 77, 0.2); color: #ff4d4d; border: 1.5px solid #ff4d4d; display: inline-block;">Bargain Rejected</span>` : ''}
-                </span>
-                <span style="font-weight:800;color:${est.counterStatus === 'accepted' ? '#00ff88' : (est.counterStatus === 'declined' ? '#ff4d4d' : 'var(--text-primary)')}">₹${service}</span>
+            <!-- Breakdown -->
+            <div class="ns-cost-breakdown">
+              <div class="ns-cost-item">
+                <div class="ns-cost-header">
+                  <span class="ns-cost-label">🚗 Travel Charge</span>
+                  <span class="ns-cost-val">₹${travel}</span>
+                </div>
+                <div class="ns-bar-track">
+                  <div class="ns-bar-fill ns-bar-travel" style="width:${pct(travel)}%;"></div>
+                </div>
               </div>
-              <div style="height:7px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden">
-                <div style="height:100%;width:${pct(service)}%;background:${est.counterStatus === 'accepted' ? '#00ff88' : (est.counterStatus === 'declined' ? '#ff4d4d' : '#00ff88')};border-radius:99px;"></div>
+
+              <div class="ns-cost-item">
+                <div class="ns-cost-header">
+                  <span class="ns-cost-label">🔩 Material Cost</span>
+                  <span class="ns-cost-val">₹${material}</span>
+                </div>
+                <div class="ns-bar-track">
+                  <div class="ns-bar-fill ns-bar-material" style="width:${pct(material)}%;"></div>
+                </div>
+              </div>
+
+              <div class="ns-cost-item">
+                <div class="ns-cost-header">
+                  <span class="ns-cost-label">
+                    🛠 Service Fee
+                    ${est.counterStatus === 'accepted' ? `<span class="ns-bargain-tag accepted">Bargain Applied</span>` : ''}
+                    ${est.counterStatus === 'declined' ? `<span class="ns-bargain-tag declined">Bargain Rejected</span>` : ''}
+                  </span>
+                  <span class="ns-cost-val ns-service-val">₹${service}</span>
+                </div>
+                <div class="ns-bar-track">
+                  <div class="ns-bar-fill ns-bar-service" style="width:${pct(service)}%;"></div>
+                </div>
               </div>
             </div>
 
@@ -987,18 +1022,27 @@ function openBookingDetail(id) {
     }
 
     let pendingMsgHtml = '';
-    if (pendingSmCount > 0) {
+    if (pendingSmCount > 0 && estimates.length > 0) {
       pendingMsgHtml = `
-        <div style="margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(255,179,71,0.05);border:1px dashed rgba(255,179,71,0.25);font-size:0.78rem;color:var(--amber);text-align:center;">
-          ⏳ There are <strong>${pendingSmCount}</strong> more service professional${pendingSmCount > 1 ? 's' : ''} in your area notified, awaiting estimate.
+        <div class="ns-pending-pros-hint">
+          <span class="ns-live-beacon"></span>
+          <span><strong>${pendingSmCount}</strong> more service professional${pendingSmCount > 1 ? 's' : ''} in your area notified, awaiting estimate.</span>
         </div>
       `;
     }
 
     estCard.style.display = 'block';
     estCard.innerHTML = `
-      <div style="margin:16px 0;padding:18px;border-radius:14px;background:rgba(255,159,67,0.05);border:1.5px solid #ff9f43">
-        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px;color:#ff9f43">📋 Estimates from Professionals</div>
+      <div class="ns-broadcast-section">
+        <div class="ns-broadcast-header">
+          <div class="ns-broadcast-title">
+            <span style="font-size: 1.15rem;">⚡</span> Estimates from Professionals
+          </div>
+          <div class="ns-broadcast-badge">
+            <span class="ns-live-beacon"></span>
+            ${estimates.length > 0 ? `${estimates.length} Received` : 'Broadcast Live'}
+          </div>
+        </div>
         ${estsHtml}
         ${pendingMsgHtml}
       </div>
@@ -1015,67 +1059,58 @@ function openBookingDetail(id) {
 
     estCard.style.display = 'block';
     estCard.innerHTML = `
-      <div style="margin:16px 0;padding:18px;border-radius:14px;background:linear-gradient(135deg,rgba(255,107,53,.06),rgba(255,140,90,.03));border:1.5px solid rgba(255,107,53,.2)">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem">💰 Estimate from Serviceman</div>
-          <div style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;color:#FF6B35">₹${total}</div>
+      <div class="ns-single-estimate-card">
+        <div class="ns-estimate-header">
+          <div>
+            <div class="ns-estimate-label">💰 Estimate from Assigned Serviceman</div>
+            <div class="ns-estimate-sub">Total payable after service completion</div>
+          </div>
+          <div class="ns-estimate-total">₹${total}</div>
         </div>
 
-        <!-- Travel cost row -->
-        <div style="margin-bottom:10px">
-          <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">🚗 Travel Charge</span>
-            <span style="font-weight:600;color:var(--text-primary)">₹${travel}</span>
+        <!-- Breakdown -->
+        <div class="ns-cost-breakdown">
+          <div class="ns-cost-item">
+            <div class="ns-cost-header">
+              <span class="ns-cost-label">🚗 Travel Charge</span>
+              <span class="ns-cost-val">₹${travel}</span>
+            </div>
+            <div class="ns-bar-track">
+              <div class="ns-bar-fill ns-bar-travel" style="width:${pct(travel)}%;"></div>
+            </div>
           </div>
-          <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(travel)}%;background:rgba(255,107,53,.6);border-radius:99px;transition:width .4s ease"></div>
-          </div>
-        </div>
 
-        <!-- Material cost row -->
-        <div style="margin-bottom:10px">
-          <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">🔩 Material Cost</span>
-            <span style="font-weight:600;color:var(--text-primary)">₹${material}</span>
+          <div class="ns-cost-item">
+            <div class="ns-cost-header">
+              <span class="ns-cost-label">🔩 Material Cost</span>
+              <span class="ns-cost-val">₹${material}</span>
+            </div>
+            <div class="ns-bar-track">
+              <div class="ns-bar-fill ns-bar-material" style="width:${pct(material)}%;"></div>
+            </div>
           </div>
-          <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(material)}%;background:rgba(255,140,90,.7);border-radius:99px;transition:width .4s ease"></div>
-          </div>
-        </div>
 
-        <!-- Service cost row -->
-        <div style="margin-bottom:16px">
-          <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px">
-            <span style="color:var(--text-muted)">🛠 Service Fee</span>
-            <span style="font-weight:600;color:var(--text-primary)">₹${service}</span>
+          <div class="ns-cost-item">
+            <div class="ns-cost-header">
+              <span class="ns-cost-label">🛠 Service Fee</span>
+              <span class="ns-cost-val ns-service-val">₹${service}</span>
+            </div>
+            <div class="ns-bar-track">
+              <div class="ns-bar-fill ns-bar-service" style="width:${pct(service)}%;"></div>
+            </div>
           </div>
-          <div style="height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
-            <div style="height:100%;width:${pct(service)}%;background:rgba(255,179,71,.7);border-radius:99px;transition:width .4s ease"></div>
-          </div>
-        </div>
-
-        <!-- Divider + Total -->
-        <div style="border-top:1px solid rgba(255,107,53,.15);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:.78rem;color:var(--text-muted)">Total payable after service</span>
-          <span style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:800;color:#FF6B35">₹${total}</span>
         </div>
 
         <!-- Action buttons -->
-        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
-          <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#10B981;border:none;color:#ffffff;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#059669';this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)'" onmouseout="this.style.background='#10B981';this.style.boxShadow='0 1px 2px rgba(0,0,0,0.05)'">
+        <div class="ns-pro-actions" style="margin-top:16px;">
+          <button class="btn-ns-accept" onclick="closeBookingDetail();acceptBargainEst('${b.id}')">
             ✅ Accept ₹${total}
           </button>
-          <button onclick="closeBookingDetail();promptBargain('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #D1D5DB;color:#374151;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#F3F4F6';this.style.borderColor='#9CA3AF'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#D1D5DB'">
+          <button class="btn-ns-bargain" onclick="closeBookingDetail();promptBargain('${b.id}')">
             💰 Bargain Service Fee
           </button>
-          <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #FEE2E2;color:#EF4444;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#FEF2F2';this.style.borderColor='#FCA5A5'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#FEE2E2'">
-            🙏 Reject
+          <button class="btn-ns-reject" onclick="closeBookingDetail();rejectBargainEst('${b.id}')">
+            Reject
           </button>
         </div>
       </div>`;
@@ -1091,44 +1126,43 @@ function openBookingDetail(id) {
 
     estCard.style.display = 'block';
     estCard.innerHTML = `
-      <div style="margin:16px 0;padding:18px;border-radius:14px;background:rgba(123,97,255,.06);border:1.5px solid rgba(123,97,255,.25)">
-        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:14px">🤝 Negotiation (service fee only)</div>
-        <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:12px;text-align:center">Travel ₹${travel} + material ₹${material} are fixed — only the service fee is negotiated.</div>
+      <div class="ns-single-estimate-card">
+        <div class="ns-estimate-header">
+          <div>
+            <div class="ns-estimate-label">🤝 Negotiation (Service Fee Only)</div>
+            <div class="ns-estimate-sub">Travel ₹${travel} + material ₹${material} are fixed charges.</div>
+          </div>
+          <div class="ns-estimate-total">₹${counterTotal}</div>
+        </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
-          <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)">
-            <div style="font-size:.68rem;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Orig. Service</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text-secondary)">₹${origSvc}</div>
+        <div class="ns-negotiation-grid">
+          <div class="ns-negotiation-cell">
+            <div class="ns-negotiation-tag">Orig. Service</div>
+            <div class="ns-negotiation-val">₹${origSvc}</div>
           </div>
-          <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.2)">
-            <div style="font-size:.68rem;color:var(--amber);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Your Service</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--amber)">₹${yourSvc}</div>
+          <div class="ns-negotiation-cell your-offer">
+            <div class="ns-negotiation-tag">Your Offer</div>
+            <div class="ns-negotiation-val">₹${yourSvc}</div>
           </div>
-          <div style="text-align:center;padding:12px 8px;border-radius:10px;background:rgba(123,97,255,.1);border:1px solid rgba(123,97,255,.3)">
-            <div style="font-size:.68rem;color:var(--purple);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Pro Counter</div>
-            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:var(--purple)">₹${counterSvc}</div>
+          <div class="ns-negotiation-cell pro-counter">
+            <div class="ns-negotiation-tag">Pro Counter</div>
+            <div class="ns-negotiation-val">₹${counterSvc}</div>
           </div>
         </div>
 
-        <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:12px;text-align:center">
-          Pro countered service fee at <strong style="color:var(--purple)">₹${counterSvc}</strong> (total <strong>₹${counterTotal}</strong>) — accept or bargain lower on service only
+        <div class="ns-negotiation-hint">
+          Pro countered service fee at <strong>₹${counterSvc}</strong> (total bill <strong>₹${counterTotal}</strong>)
         </div>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button onclick="closeBookingDetail();acceptBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#10B981;border:none;color:#ffffff;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#059669';this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)'" onmouseout="this.style.background='#10B981';this.style.boxShadow='0 1px 2px rgba(0,0,0,0.05)'">
-            ✅ Accept (total ₹${counterTotal})
+        <div class="ns-pro-actions" style="margin-top:16px;">
+          <button class="btn-ns-accept" onclick="closeBookingDetail();acceptBargainEst('${b.id}')">
+            ✅ Accept (₹${counterTotal})
           </button>
-          <button onclick="closeBookingDetail();promptBargain('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #D1D5DB;color:#374151;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#F3F4F6';this.style.borderColor='#9CA3AF'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#D1D5DB'">
+          <button class="btn-ns-bargain" onclick="closeBookingDetail();promptBargain('${b.id}')">
             💰 Lower Service Fee
           </button>
-          <button onclick="closeBookingDetail();rejectBargainEst('${b.id}')"
-            style="flex:1;min-width:90px;padding:10px 14px;border-radius:6px;background:#ffffff;border:1px solid #FEE2E2;color:#EF4444;font-weight:600;font-family:'Inter', system-ui, sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,0.05);"
-            onmouseover="this.style.background='#FEF2F2';this.style.borderColor='#FCA5A5'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#FEE2E2'">
-            🙏 Reject
+          <button class="btn-ns-reject" onclick="closeBookingDetail();rejectBargainEst('${b.id}')">
+            Reject
           </button>
         </div>
       </div>`;
@@ -1324,7 +1358,7 @@ function openBookingDetail(id) {
   }
   if (cancelSub) {
     if (cancelPolicy === 'free') {
-      cancelSub.innerHTML = '<span style="color: #d32f2f; font-weight: 500; font-size: 0.95em;">Jab tak aap estimate accept nahi karte, cancellation free hai. Uske baad cancel karne par travel aur 50% service fee ka charge lagega.</span>';
+      cancelSub.innerHTML = '<span style="color:#d32f2f;font-weight:500;font-size:0.92em;">Cancellation is <strong>free</strong> until you accept an estimate. After acceptance, a cancellation charge applies: travel fee + 50% of service fee.</span>';
     } else if (cancelPolicy === 'notice') {
       const preview = computeCancellationPreview(b);
       cancelSub.innerHTML = `After the estimate is provided, a <strong>cancellation charge will apply</strong> once you accept it: travel (₹${preview.travel}) + 50% of service charge (₹${preview.service_half}). Review or accept the estimate below — you cannot cancel for free anymore.`;

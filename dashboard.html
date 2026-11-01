@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 
 
@@ -61,7 +61,7 @@
 
 
 
-  <link rel="stylesheet" href="dashboard.css?v=2.4" />
+  <link rel="stylesheet" href="dashboard.css?v=2.5" />
 
 
 
@@ -2225,7 +2225,7 @@
 
 
 
-    <div class="bd-modal glass-card">
+    <div class="bd-modal">
 
 
 
@@ -2364,14 +2364,14 @@
           <div class="bd-info-val" id="bd-type">Standard</div>
         </div>
 
-        <div class="bd-info-cell" style="grid-column: span 2; display: flex; flex-direction: column; justify-content: center; border-right: none; border-bottom: none; padding: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; width: 100%;">
+        <div class="bd-info-cell bd-address-cell">
+          <div class="bd-address-header">
             <div class="bd-info-label" style="margin: 0;">📍 Address Details</div>
-            <button id="bd-edit-address-btn" class="action-btn" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 8px; background: rgba(0, 245, 255, 0.1); border: 1px solid rgba(0, 245, 255, 0.3); color: var(--cyan); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(0, 245, 255, 0.2)'" onmouseout="this.style.background='rgba(0, 245, 255, 0.1)'">✏️ Edit</button>
+            <button id="bd-edit-address-btn" class="action-btn bd-edit-btn">✏️ Edit</button>
           </div>
           <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
-            <div id="bd-address-val" style="font-size: 0.88rem; color: var(--text-primary); line-height: 1.45; font-weight: 500; text-align: left;"></div>
-            <div id="bd-pincode-val" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;"></div>
+            <div id="bd-address-val" class="bd-address-text"></div>
+            <div id="bd-pincode-val" class="bd-pincode-row"></div>
           </div>
         </div>
       </div>
@@ -2426,51 +2426,27 @@
 
       <div class="bd-cancel-section" id="bd-cancel-section" style="display:none">
 
-
-
         <div class="bd-cancel-heading">Cancel this booking</div>
-
-
 
         <p class="bd-cancel-sub">Select a reason to proceed with cancellation:</p>
 
-
-
         <div class="bd-reason-grid" id="bd-reason-grid">
 
+          <button class="bd-reason-btn" data-reason="Found another provider">Found another provider</button>
 
+          <button class="bd-reason-btn" data-reason="Issue resolved">Issue resolved</button>
 
-          <button class="bd-reason-btn" data-reason="Koi aur provider mil gaya">Koi aur provider mil gaya <small>(Found another provider)</small></button>
+          <button class="bd-reason-btn" data-reason="Wrong service selected">Wrong service selected</button>
 
+          <button class="bd-reason-btn" data-reason="Time no longer works">Time no longer works</button>
 
+          <button class="bd-reason-btn" data-reason="Price too high">Price too high</button>
 
-          <button class="bd-reason-btn" data-reason="Problem solve ho gayi">Problem solve ho gayi <small>(Issue resolved)</small></button>
-
-
-
-          <button class="bd-reason-btn" data-reason="Galat service select ho gayi">Galat service select ho gayi <small>(Wrong service selected)</small></button>
-
-
-
-          <button class="bd-reason-btn" data-reason="Galat time select kar liya">Galat time select kar liya <small>(Time no longer works)</small></button>
-
-
-
-          <button class="bd-reason-btn" data-reason="Price zyada hai">Price zyada hai <small>(Price too high)</small></button>
-
-
-
-          <button class="bd-reason-btn" data-reason="Koi aur wajah">Koi aur wajah <small>(Other reason)</small></button>
-
-
+          <button class="bd-reason-btn" data-reason="Other reason">Other reason</button>
 
         </div>
 
-
-
         <button class="bd-confirm-cancel" id="bd-confirm-cancel" disabled>Confirm Cancellation</button>
-
-
 
       </div>
 
@@ -2540,22 +2516,22 @@
           <span style="font-weight:600; color:var(--text-primary)" id="warn-service-amt">₹0.00</span>
         </div>
         <div style="border-top:1px solid rgba(216,90,48,0.15); padding-top:10px; margin-top:10px; display:flex; justify-content:space-between; font-size:0.95rem; font-weight:700;">
-          <span style="color:var(--primary)">💰 Total Charge Pay Karna Hoga</span>
+          <span style="color:var(--primary)">💰 Total Cancellation Charge</span>
           <span style="color:var(--primary)" id="warn-total-amt">₹0.00</span>
         </div>
       </div>
       
       <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.5; margin-bottom:24px; text-align:center;">
-        Kya aap estimate accept karke aage badhna chahte hain?<br/>
-        <span style="font-size:0.75rem; color:var(--amber,#BA7517); display:inline-block; margin-top:6px;">⚠️ Accept karne ke baad aap apna address edit nahi kar payenge. Agar zarurat ho toh abhi change kar lein.</span>
+        Would you like to accept this estimate and proceed?<br/>
+        <span style="font-size:0.75rem; color:var(--amber,#BA7517); display:inline-block; margin-top:6px;">⚠️ Once accepted, you will not be able to edit your address. Please update it now if needed.</span>
       </p>
       
       <div style="display:flex; gap:12px;">
         <button class="btn btn-ghost" id="warn-btn-cancel" style="flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.85rem; cursor:pointer;">
-          Piche Jayein
+          Go Back
         </button>
         <button class="btn btn-primary" id="warn-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer;">
-          Accept Karein aur Aage Badhein
+          Accept &amp; Continue
         </button>
       </div>
     </div>
@@ -2564,18 +2540,18 @@
   <!-- -- EDIT ADDRESS MODAL -- -->
   <div class="bd-backdrop" id="edit-address-backdrop" hidden>
     <div class="bd-modal glass-card" style="max-width:440px; padding:24px 20px; box-sizing:border-box; width:calc(100vw - 32px); text-align:center;">
-      <h2 class="bd-title" style="font-size:1.3rem; margin-bottom:10px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">Address Update Karein</h2>
+      <h2 class="bd-title" style="font-size:1.3rem; margin-bottom:10px; color:var(--text-primary); text-align:center; font-family:'Space Grotesk',sans-serif;">Update Address</h2>
       <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.5; margin-bottom:16px; text-align:left;">
-        Niche apna service address update karein. Dhyan rahe, aap pincode change nahi kar sakte.
+        Update your service address below. Note: the pincode cannot be changed.
       </p>
       
       <div style="text-align:left; margin-bottom:20px;">
-        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Maujuda Pincode (Locked)</label>
+        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Current Pincode (Locked)</label>
         <div id="edit-address-pincode-locked" style="padding:10px 14px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border); font-size:0.9rem; color:var(--text-sec); font-weight:600; font-family:'Space Grotesk',sans-serif;"></div>
       </div>
 
       <div style="text-align:left; margin-bottom:24px;">
-        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">Naya Address Details</label>
+        <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:600; display:block; margin-bottom:6px;">New Address Details</label>
         <textarea id="edit-address-textarea" style="width:100%; min-height:80px; padding:12px; border-radius:10px; background:var(--bg-surface); border:1.5px solid var(--border); color:var(--text-pri); font-size:0.9rem; resize:vertical; box-sizing:border-box; outline:none; font-family:inherit; transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--cyan)'" onblur="this.style.borderColor='var(--border)'"></textarea>
       </div>
 
@@ -2584,7 +2560,7 @@
           Cancel
         </button>
         <button class="btn btn-primary" id="edit-address-btn-confirm" style="flex:1; padding:12px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer;">
-          Address Save Karein
+          Save Address
         </button>
       </div>
     </div>
@@ -3062,7 +3038,7 @@
 
 
 
-  <script src="dashboard.js?v=2.6"></script>
+  <script src="dashboard.js?v=2.7"></script>
 
 
 
