@@ -9,126 +9,186 @@
 (function () {
   'use strict';
 
-  // Services Catalog
+  // Services Catalog with NeonServe Dashboard verified attributes
   const SERVICES_LIST = [
     {
       id: 'deep-cleaning',
       title: 'Deep Cleaning',
+      code: 'NS-CLN-412',
       icon: 'assets/icons/deep-cleaning.png',
       desc: 'Complete home deep cleaning, bathroom sanitization, kitchen degreasing, and sofa dry cleaning services.',
       tags: ['Cleaning', 'Home Sanitization', 'Sofa & Floor'],
       url: 'service.html?type=cleaning',
-      badge: 'Verified Cleaners',
+      badge: 'Finding Pro',
+      speed: '60-Min Arrival',
+      tech: 'Sanitization Pros',
+      pricing: 'Fixed Standard',
+      warranty: '100% Satisfaction',
       perks: ['Hospital-grade Disinfectants', 'Same-day Booking', 'Zero-Mess Guarantee']
     },
     {
       id: 'refrigerator',
       title: 'Refrigerator Repair',
+      code: 'NS-REF-108',
       icon: 'assets/icons/refrigerator.png',
       desc: 'Cooling issues, refrigerant gas refilling, inverter compressor diagnosis, and thermostat replacements.',
       tags: ['Repair', 'Cooling Fix', 'Compressor'],
       url: 'refrigerator.html',
-      badge: 'Certified Technicians',
+      badge: 'Finding Pro',
+      speed: '45-Min Arrival',
+      tech: 'Cooling Specialist',
+      pricing: 'Upfront Quote',
+      warranty: '90-Day Warranty',
       perks: ['Genuine OEM Parts Only', '90-Day Repair Warranty', 'Gas Leak Detection']
     },
     {
       id: 'geyser',
       title: 'Geyser Repair',
+      code: 'NS-GEY-882',
       icon: 'assets/icons/geyser.png',
       desc: 'Heating element replacements, thermostat calibration, pressure valve fixes, and tank leakage solutions.',
       tags: ['Repair', 'Water Heating', 'Instant / Storage'],
       url: 'geyser.html',
-      badge: 'Quick Heating Fix',
+      badge: 'Finding Pro',
+      speed: '60-Min Arrival',
+      tech: 'Heating Technician',
+      pricing: 'Standard Fixed',
+      warranty: '60-Day Warranty',
       perks: ['Shock-proof Safety Check', 'Element Replacement', 'Tank Descaling']
     },
     {
       id: 'water-purifier',
       title: 'Water Purifier Repair',
+      code: 'NS-RO-540',
       icon: 'assets/icons/water-purifier.png',
       desc: 'Filter replacements, RO membrane servicing, booster pump repairs, and TDS balance adjustments.',
       tags: ['Filter', 'RO Servicing', 'Pure Drinking Water'],
       url: 'water-purifier.html',
-      badge: 'Pure Drinking Water',
+      badge: 'Finding Pro',
+      speed: 'Same-Day Fast',
+      tech: 'Certified RO Expert',
+      pricing: 'Transparent Fixed',
+      warranty: '30-Day Guarantee',
       perks: ['Free Digital TDS Check', 'Genuine RO Membrane', 'Leakage Fix Included']
     },
     {
       id: 'washing-machine',
       title: 'Washing Machine Repair',
+      code: 'NS-WASH-301',
       icon: 'assets/icons/washing-machine.png',
       desc: 'Spin cycle failures, motor repairs, drum vibration calibration, and digital PCB board troubleshooting.',
       tags: ['Repair', 'Motor & Drum', 'Front / Top Load'],
       url: 'washing-machine.html',
-      badge: 'All Brands Handled',
-      perks: ['PCB Board Repairs', 'Drum Vibration Fix', '30-Day Guarantee']
+      badge: 'Finding Pro',
+      speed: '45-Min Arrival',
+      tech: 'Appliance Engineer',
+      pricing: 'Upfront Estimate',
+      warranty: '90-Day Warranty',
+      perks: ['PCB Board Repairs', 'Drum Vibration Fix', 'Genuine Spares Only']
     },
     {
       id: 'plumbing',
       title: 'Plumbing Service',
+      code: 'NS-PLM-771',
       icon: 'assets/icons/plumbing.png',
       desc: 'Concealed leak detection, pipeline repairs, drain unclogging, and premium sanitary fixture installations.',
       tags: ['Repair', 'Emergency Leak', 'Fixtures'],
       url: 'service.html?type=plumbing',
-      badge: '60-Min Arrival',
-      perks: ['Underground Leak Detection', 'Modern Fixture Install', 'No Hidden Fees']
+      badge: 'Finding Pro',
+      speed: '30-Min Emergency',
+      tech: 'Master Plumber',
+      pricing: 'Fixed Standard',
+      warranty: '30-Day Guarantee',
+      perks: ['Underground Leak Detection', 'Modern Fixture Install', 'No Hidden Charges']
     },
     {
       id: 'electrical',
       title: 'Electrical Service',
+      code: 'NS-GF64-443',
       icon: 'assets/icons/electrical.png',
       desc: 'Safe domestic wiring, circuit breaker fixes, switchboard upgrades, and smart home automation installs.',
       tags: ['Wiring', 'Smart Home', 'Power Safety'],
       url: 'service.html?type=electrical',
-      badge: 'Licensed Electricians',
+      badge: 'Finding Pro',
+      speed: '45-Min Arrival',
+      tech: 'Licensed Electrician',
+      pricing: 'Fixed Rate Card',
+      warranty: '60-Day Warranty',
       perks: ['Safety Certified Engineers', 'Short Circuit Fix', 'Standard Fixed Rates']
     },
     {
       id: 'painting',
       title: 'Painting Service',
+      code: 'NS-PNT-902',
       icon: 'assets/icons/painting.png',
       desc: 'Interior and exterior painting with premium finishes. Clean masking, zero mess, and flawless color payoff.',
       tags: ['Interior', 'Exterior', 'Luxury Finishes'],
       url: 'service.html?type=painting',
-      badge: 'Flawless Finish',
-      perks: ['Laser Wall Measurement', 'Dust-free Sanding', '1-Year Warranty']
+      badge: 'Finding Pro',
+      speed: 'Free Inspection',
+      tech: 'Master Painter',
+      pricing: 'Per Sq. Ft. Estimate',
+      warranty: '1-Year Warranty',
+      perks: ['Laser Wall Measurement', 'Dust-free Sanding', 'Flawless Finish Guarantee']
     },
     {
       id: 'carpentry',
       title: 'Carpentry Service',
+      code: 'NS-CRP-619',
       icon: 'assets/icons/carpentry.png',
       desc: 'Custom wooden furniture, door & window repairs, kitchen cabinet installation, and precision woodwork.',
       tags: ['Custom', 'Repair', 'Cabinetry & Doors'],
       url: 'service.html?type=carpentry',
-      badge: 'Master Woodcrafters',
+      badge: 'Finding Pro',
+      speed: '60-Min Arrival',
+      tech: 'Master Woodcrafter',
+      pricing: 'Transparent Fixed',
+      warranty: '45-Day Warranty',
       perks: ['Door & Lock Alignment', 'Modular Furniture', 'On-site Precision Fix']
     },
     {
       id: 'ac',
       title: 'AC Service & Repair',
+      code: 'NS-AC-215',
       icon: 'assets/icons/ac-service.png',
       desc: 'Deep power jet cleaning, refrigerant gas top-up, filter replacements, and complete HVAC diagnostics.',
       tags: ['Servicing', 'Cooling Tune-up', 'HVAC'],
       url: 'service.html?type=ac',
-      badge: 'Super Fast Cooling',
+      badge: 'Finding Pro',
+      speed: '45-Min Arrival',
+      tech: 'HVAC Specialist',
+      pricing: 'Fixed Standard',
+      warranty: '90-Day Cooling',
       perks: ['Foam Jet Power Wash', 'Gas Pressure Check', 'Energy Saving Tune-up']
     },
     {
       id: 'relocation',
       title: 'Residential Relocation',
+      code: 'NS-REL-804',
       icon: 'assets/icons/relocation.png',
       desc: 'Seamless home shifting, dedicated transport trucks, and skilled labor for careful packing and shifting.',
       tags: ['Transport', 'Shifting', 'Packers & Movers'],
       url: 'relocation.html',
-      badge: 'Zero Damage Guarantee',
-      perks: ['Multi-layer Packing', 'Dedicated Vehicle', 'Transit Insurance Included']
+      badge: 'Finding Pro',
+      speed: 'Scheduled Slot',
+      tech: 'Certified Movers',
+      pricing: 'Transparent Quote',
+      warranty: 'Transit Insurance',
+      perks: ['Multi-layer Packing', 'Dedicated Vehicle', 'Zero Damage Guarantee']
     },
     {
       id: 'solar',
       title: 'Solar Installation',
+      code: 'NS-SOL-119',
       icon: 'assets/icons/solar.png',
       desc: 'Rooftop solar panel design & installation, grid inverters, wiring, and government subsidy assistance.',
       tags: ['Green Energy', 'Installation', 'MNRE Subsidy'],
       url: 'solar.html',
-      badge: 'MNRE Certified',
+      badge: 'Finding Pro',
+      speed: 'Free Site Audit',
+      tech: 'MNRE Engineers',
+      pricing: 'Direct Subsidy Plan',
+      warranty: '25-Year Warranty',
       perks: ['Government Subsidy Help', '25-Year Panel Warranty', 'Net Metering Setup']
     }
   ];
@@ -169,19 +229,32 @@
   function populateDetailPanel(service) {
     const iconImg = document.getElementById('detail-icon-img');
     const titleEl = document.getElementById('detail-title');
+    const bookingIdEl = document.getElementById('detail-booking-id');
     const badgeEl = document.getElementById('detail-badge');
     const descEl = document.getElementById('detail-desc');
     const tagsContainer = document.getElementById('detail-tags-row');
     const perksContainer = document.getElementById('detail-perks-list');
     const viewBtn = document.getElementById('detail-view-btn');
 
+    // Metrics
+    const speedEl = document.getElementById('detail-metric-speed');
+    const techEl = document.getElementById('detail-metric-tech');
+    const pricingEl = document.getElementById('detail-metric-pricing');
+    const warrantyEl = document.getElementById('detail-metric-warranty');
+
     if (iconImg) {
       iconImg.src = service.icon;
       iconImg.alt = service.title;
     }
     if (titleEl) titleEl.textContent = service.title;
-    if (badgeEl) badgeEl.textContent = service.badge || 'Verified Service';
+    if (bookingIdEl) bookingIdEl.textContent = `Booking ID: ${service.code || 'NS-GF64-443'}`;
+    if (badgeEl) badgeEl.textContent = service.badge || 'Finding Pro';
     if (descEl) descEl.textContent = service.desc;
+
+    if (speedEl) speedEl.textContent = service.speed || '60-Min Arrival';
+    if (techEl) techEl.textContent = service.tech || 'Verified Pro';
+    if (pricingEl) pricingEl.textContent = service.pricing || 'Standard Fixed';
+    if (warrantyEl) warrantyEl.textContent = service.warranty || '30–90 Days';
 
     if (tagsContainer) {
       tagsContainer.innerHTML = '';
