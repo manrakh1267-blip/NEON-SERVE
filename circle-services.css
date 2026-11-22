@@ -1,10 +1,10 @@
 /* ==========================================================================
-   NEON-SERVE: PROFESSIONAL HOMEPAGE CIRCULAR SERVICES SHOWCASE
-   - NeonServe Signature Orange (#FF6B35) & Warm Glow Theme
-   - Slow elegant 55s orbit with upright counter-rotation
-   - NO boundary ring lines (clean floating icons)
-   - On click: rest disappear & NeonServe dashboard-inspired detail card appears
-   - Features Status Badge (Finding Pro), 4-Box Metric Grid, & Downside Deselect
+   NEON-SERVE: CIRCULAR SERVICES SHOWCASE (RESPONSIVE & SLOW ROTATION)
+   - Circle scaled up to fill screen on desktop & responsive on all devices
+   - Smooth, gentle slow rotation (55s) with upright icons
+   - Pauses on hover for effortless clicking
+   - Clicking one icon hides all others & displays minor details + View Details
+   - "Add Other Services" button downside allows user to deselect
    ========================================================================== */
 
 /* Outer Section Layout */
@@ -12,7 +12,7 @@
   position: relative;
   width: 100%;
   max-width: 900px;
-  margin: 30px auto 50px;
+  margin: 40px auto 60px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -33,14 +33,14 @@
   transition: opacity 0.35s ease;
 }
 
-/* Boundary lines removed for clean modern look */
+/* Orbit Guide Lines — removed (no boundary ring) */
 .circle-arena::before,
 .circle-arena::after {
-  content: none !important;
-  display: none !important;
+  content: none;
+  display: none;
 }
 
-/* Rotating Ring Container for Icons (Slow Orbit) */
+/* Rotating Ring Container for Icons */
 .circle-icons-ring {
   position: absolute;
   inset: 0;
@@ -52,7 +52,7 @@
   pointer-events: none;
 }
 
-/* Pause slow rotation on hover or selection */
+/* Pause slow rotation when hovering over the arena or when selected */
 .circle-arena:hover .circle-icons-ring,
 .circle-arena.has-selection .circle-icons-ring {
   animation-play-state: paused;
@@ -68,118 +68,72 @@
   to   { transform: rotate(-360deg); }
 }
 
-/* ==========================================================================
-   CENTER PROMPT HUB (NeonServe Core Brand Emblem)
-   ========================================================================== */
+/* Center Prompt Hub (Static, does NOT rotate) */
 .circle-center-hub {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 190px;
-  height: 190px;
+  width: 180px;
+  height: 180px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(255, 246, 238, 0.95) 100%);
-  border: 1.5px solid rgba(255, 107, 53, 0.28);
-  box-shadow: 0 12px 35px rgba(255, 107, 53, 0.15),
-              0 2px 8px rgba(0, 0, 0, 0.04),
-              inset 0 1px 4px rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle, rgba(255, 246, 238, 0.96) 0%, rgba(254, 232, 216, 0.85) 100%);
+  border: 2px solid rgba(255, 107, 53, 0.32);
+  box-shadow: 0 10px 30px rgba(255, 107, 53, 0.14), inset 0 2px 8px rgba(255, 255, 255, 0.85);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 18px 14px;
+  padding: 16px;
   pointer-events: none;
   z-index: 2;
-  backdrop-filter: blur(10px);
   transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 [data-theme="dark"] .circle-center-hub {
-  background: radial-gradient(circle, rgba(24, 32, 48, 0.98) 0%, rgba(15, 20, 32, 0.96) 100%);
-  border-color: rgba(255, 107, 53, 0.35);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45),
-              0 0 25px rgba(255, 107, 53, 0.15),
-              inset 0 1px 2px rgba(255, 107, 53, 0.2);
+  background: radial-gradient(circle, rgba(32, 40, 58, 0.96) 0%, rgba(18, 24, 36, 0.96) 100%);
+  border-color: rgba(255, 107, 53, 0.38);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 3px rgba(255, 107, 53, 0.25);
 }
 
-/* Ambient Pulse Rings */
 .circle-center-hub .hub-pulse-ring {
   position: absolute;
-  inset: -8px;
+  inset: -10px;
   border-radius: 50%;
   border: 1.5px solid rgba(255, 107, 53, 0.35);
   animation: hubPulse 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
 }
 
-.circle-center-hub .hub-pulse-ring-outer {
-  position: absolute;
-  inset: -18px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 107, 53, 0.18);
-  animation: hubPulse 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite 0.7s;
-}
-
 @keyframes hubPulse {
-  0%   { transform: scale(0.94); opacity: 0.9; }
-  60%  { transform: scale(1.16); opacity: 0; }
-  100% { transform: scale(1.16); opacity: 0; }
+  0%   { transform: scale(0.92); opacity: 0.85; }
+  60%  { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
 }
 
-.circle-center-hub .hub-brand-badge {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #FFF4EF;
-  border: 1px solid rgba(255, 107, 53, 0.25);
-  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.circle-center-hub .hub-icon {
+  width: 34px;
+  height: 34px;
+  color: #FF6B35;
   margin-bottom: 6px;
 }
 
-[data-theme="dark"] .circle-center-hub .hub-brand-badge {
-  background: #1E2738;
-  border-color: rgba(255, 107, 53, 0.35);
-}
-
-.circle-center-hub .hub-brand-logo {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-}
-
-.circle-center-hub .hub-brand-title {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #FF6B35;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-
 .circle-center-hub .hub-text {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 800;
-  color: #1A1A1A;
+  color: #2D231E;
   line-height: 1.2;
 }
 
 [data-theme="dark"] .circle-center-hub .hub-text {
-  color: #F8FAFC;
+  color: #F3F4F6;
 }
 
 .circle-center-hub .hub-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: #FF6B35;
   font-weight: 600;
-  margin-top: 4px;
+  margin-top: 3px;
   opacity: 0.95;
 }
 
@@ -189,20 +143,26 @@
   pointer-events: none;
 }
 
-/* ==========================================================================
-   CIRCULAR SERVICE BUTTONS (NeonServe Floating Cards)
-   ========================================================================== */
+/* Circular Service Button */
+/* Shadow breathing animation — syncs with the img float for a 3D lift effect */
+@keyframes ns-shadow-pulse {
+  0%   { box-shadow: 0 6px 18px rgba(255, 107, 53, 0.14), 0 2px 6px rgba(0,0,0,0.04); }
+  30%  { box-shadow: 0 12px 28px rgba(255, 107, 53, 0.22), 0 4px 10px rgba(0,0,0,0.07); }
+  60%  { box-shadow: 0 16px 36px rgba(255, 107, 53, 0.28), 0 6px 14px rgba(0,0,0,0.09); }
+  80%  { box-shadow: 0 10px 24px rgba(255, 107, 53, 0.19), 0 3px 8px rgba(0,0,0,0.06); }
+  100% { box-shadow: 0 6px 18px rgba(255, 107, 53, 0.14), 0 2px 6px rgba(0,0,0,0.04); }
+}
+
 .circle-service-btn {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 74px;
-  height: 74px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
-  background: #FFFFFF;
-  border: 1.6px solid rgba(255, 107, 53, 0.2);
-  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.12),
-              0 2px 6px rgba(0, 0, 0, 0.04);
+  background: #FFF8F3;
+  border: 2px solid #E2CEBE;
+  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.14), 0 2px 6px rgba(0, 0, 0, 0.04);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -212,21 +172,42 @@
   transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px)));
   transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1),
               opacity 0.32s ease,
-              box-shadow 0.25s ease,
               border-color 0.25s ease,
               background 0.25s ease;
+  animation: ns-shadow-pulse 3.6s ease-in-out infinite;
   z-index: 5;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 
-[data-theme="dark"] .circle-service-btn {
-  background: #141A26;
-  border-color: rgba(255, 107, 53, 0.32);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+/* Stagger shadow pulse to match img float delays */
+.circle-service-btn:nth-child(1)  { animation-delay: 0s;    }
+.circle-service-btn:nth-child(2)  { animation-delay: 0.4s;  }
+.circle-service-btn:nth-child(3)  { animation-delay: 0.8s;  }
+.circle-service-btn:nth-child(4)  { animation-delay: 1.2s;  }
+.circle-service-btn:nth-child(5)  { animation-delay: 1.6s;  }
+.circle-service-btn:nth-child(6)  { animation-delay: 2.0s;  }
+.circle-service-btn:nth-child(7)  { animation-delay: 2.4s;  }
+.circle-service-btn:nth-child(8)  { animation-delay: 2.8s;  }
+.circle-service-btn:nth-child(9)  { animation-delay: 3.2s;  }
+.circle-service-btn:nth-child(10) { animation-delay: 0.2s;  }
+.circle-service-btn:nth-child(11) { animation-delay: 0.6s;  }
+.circle-service-btn:nth-child(12) { animation-delay: 1.0s;  }
+
+/* Pause shadow pulse on hover or selection */
+.circle-arena:hover .circle-service-btn,
+.circle-arena.has-selection .circle-service-btn {
+  animation-play-state: paused;
 }
 
-/* Counter-Rotation container keeps icons upright */
+
+[data-theme="dark"] .circle-service-btn {
+  background: rgba(26, 33, 48, 0.96);
+  border-color: rgba(255, 107, 53, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Inner Container with Counter-Rotation to keep icons upright */
 .circle-service-btn .btn-inner {
   display: flex;
   align-items: center;
@@ -238,54 +219,85 @@
   transform-origin: center center;
 }
 
+/* Pause counter-rotation on hover or selection */
 .circle-arena:hover .circle-service-btn .btn-inner,
 .circle-arena.has-selection .circle-service-btn .btn-inner {
   animation-play-state: paused;
 }
 
+/* ── Float Animation ──────────────────────────────────────────────────────── */
+/* Applied to img (not .btn-inner) so it doesn't conflict with counter-rotate */
+@keyframes ns-float {
+  0%   { transform: translateY(0px);   }
+  30%  { transform: translateY(-9px);  }
+  60%  { transform: translateY(-13px); }
+  80%  { transform: translateY(-7px);  }
+  100% { transform: translateY(0px);   }
+}
+
 .circle-service-btn img {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   pointer-events: none;
-  transition: transform 0.25s ease;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.08));
+  animation: ns-float 3.6s ease-in-out infinite;
+  /* transition removed — animation handles movement; hover scale via parent :hover */
+}
+
+/* Stagger delays so each icon bobs independently */
+.circle-service-btn:nth-child(1)  img { animation-delay: 0s;    }
+.circle-service-btn:nth-child(2)  img { animation-delay: 0.4s;  }
+.circle-service-btn:nth-child(3)  img { animation-delay: 0.8s;  }
+.circle-service-btn:nth-child(4)  img { animation-delay: 1.2s;  }
+.circle-service-btn:nth-child(5)  img { animation-delay: 1.6s;  }
+.circle-service-btn:nth-child(6)  img { animation-delay: 2.0s;  }
+.circle-service-btn:nth-child(7)  img { animation-delay: 2.4s;  }
+.circle-service-btn:nth-child(8)  img { animation-delay: 2.8s;  }
+.circle-service-btn:nth-child(9)  img { animation-delay: 3.2s;  }
+.circle-service-btn:nth-child(10) img { animation-delay: 0.2s;  }
+.circle-service-btn:nth-child(11) img { animation-delay: 0.6s;  }
+.circle-service-btn:nth-child(12) img { animation-delay: 1.0s;  }
+
+/* Pause float when hovered or service is selected (clean stop) */
+.circle-arena:hover .circle-service-btn img,
+.circle-arena.has-selection .circle-service-btn img {
+  animation-play-state: paused;
 }
 
 /* Hover & Focus State */
 .circle-service-btn:hover,
 .circle-service-btn:focus-visible {
-  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(1.16);
+  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(1.18);
   border-color: #FF6B35;
-  background: #FFF8F4;
-  box-shadow: 0 12px 32px rgba(255, 107, 53, 0.35),
-              0 0 18px rgba(255, 107, 53, 0.2);
+  background: #FFF2E8;
+  box-shadow: 0 10px 28px rgba(255, 107, 53, 0.38);
   z-index: 10;
   outline: none;
 }
 
 [data-theme="dark"] .circle-service-btn:hover,
 [data-theme="dark"] .circle-service-btn:focus-visible {
-  background: #1E2738;
+  background: rgba(40, 50, 72, 1);
   border-color: #FF8C5A;
-  box-shadow: 0 12px 32px rgba(255, 107, 53, 0.4),
-              0 0 20px rgba(255, 107, 53, 0.25);
+  box-shadow: 0 10px 30px rgba(255, 107, 53, 0.45);
 }
 
+/* img scale on hover handled by parent button's scale(1.18); float pauses on hover */
 .circle-service-btn:hover img {
-  transform: scale(1.08);
+  /* float animation is paused via .circle-arena:hover rule above */
+  transform: translateY(-2px) scale(1.06); /* subtle lift when float stops */
 }
 
 .circle-service-btn:active {
   transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(0.96);
 }
 
-/* Tooltip hidden */
+/* Tooltip — hidden (icons are self-explanatory in circle layout) */
 .circle-service-btn .btn-tooltip {
-  display: none !important;
+  display: none;
 }
 
-/* Selection state: rest disappear */
+/* When one icon is clicked -> REST DISAPPEAR! */
 .circle-arena.has-selection .circle-service-btn.is-hidden {
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.1);
@@ -300,15 +312,15 @@
 }
 
 /* ==========================================================================
-   SELECTED SERVICE DETAIL PANEL (NeonServe Dashboard Vibe)
+   SELECTED SERVICE DETAIL PANEL (On the same homepage)
    ========================================================================== */
 .service-detail-panel {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.88);
-  width: 94%;
-  max-width: 450px;
+  transform: translate(-50%, -50%) scale(0.85);
+  width: 92%;
+  max-width: 440px;
   opacity: 0;
   pointer-events: none;
   transition: transform 0.42s cubic-bezier(0.34, 1.25, 0.64, 1), opacity 0.32s ease;
@@ -323,44 +335,33 @@
 
 .service-detail-card {
   position: relative;
-  background: #FFFFFF;
-  border: 1px solid rgba(255, 107, 53, 0.22);
-  border-radius: 24px;
-  box-shadow: 0 20px 60px rgba(255, 107, 53, 0.16),
-              0 6px 20px rgba(0, 0, 0, 0.05);
-  padding: 24px 22px 20px;
+  background: #FFF8F3;
+  border: 1.8px solid #E2CEBE;
+  border-top: 3.5px solid #FF6B35;
+  border-radius: 26px;
+  box-shadow: 0 16px 48px rgba(255, 107, 53, 0.18), 0 4px 16px rgba(0, 0, 0, 0.06);
+  padding: 26px 22px 22px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
 }
 
 [data-theme="dark"] .service-detail-card {
-  background: #121826;
-  border-color: rgba(255, 107, 53, 0.35);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55),
-              0 0 25px rgba(255, 107, 53, 0.15);
+  background: rgba(22, 28, 42, 0.98);
+  border-color: rgba(255, 107, 53, 0.38);
+  border-top: 3.5px solid #FF6B35;
+  box-shadow: 0 18px 52px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 107, 53, 0.18);
 }
 
-/* Top Accent Stripe */
-.detail-accent-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #FF6B35, #FF8C5A, #FFB347);
-}
-
-/* Close Button */
+/* Top Close Button */
 .detail-close-btn {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 32px;
-  height: 32px;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: #FFF5EE;
+  background: rgba(255, 107, 53, 0.08);
   border: 1px solid rgba(255, 107, 53, 0.2);
   color: #FF6B35;
   display: flex;
@@ -369,12 +370,6 @@
   cursor: pointer;
   transition: all 0.2s ease;
   padding: 0;
-  z-index: 2;
-}
-
-[data-theme="dark"] .detail-close-btn {
-  background: #1C2436;
-  border-color: rgba(255, 107, 53, 0.3);
 }
 
 .detail-close-btn:hover {
@@ -383,23 +378,22 @@
   transform: rotate(90deg);
 }
 
-/* Header with Icon, Title & ID */
+/* Card Header with Icon Bubble */
 .detail-header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 4px;
-  margin-bottom: 12px;
+  gap: 16px;
+  margin-bottom: 14px;
   padding-right: 36px;
 }
 
 .detail-icon-bubble {
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
-  background: #FFF5EE;
-  border: 1.5px solid rgba(255, 107, 53, 0.25);
-  box-shadow: 0 4px 14px rgba(255, 107, 53, 0.12);
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1.5px solid #EAD8C8;
+  box-shadow: 0 4px 16px rgba(255, 107, 53, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -408,28 +402,38 @@
 }
 
 [data-theme="dark"] .detail-icon-bubble {
-  background: #1C2436;
-  border-color: rgba(255, 107, 53, 0.35);
+  background: #1A2234;
+  border-color: rgba(255, 107, 53, 0.3);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 .detail-icon-bubble img {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   object-fit: contain;
 }
 
 .detail-title-wrap {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+}
+
+.detail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #FF6B35;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .detail-title {
-  font-family: 'Space Grotesk', sans-serif;
   font-size: 1.3rem;
   font-weight: 800;
-  color: #111111;
+  color: #1A1A1A;
   margin: 0;
   line-height: 1.25;
 }
@@ -438,142 +442,34 @@
   color: #FFFFFF;
 }
 
-.detail-booking-id {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: #8C827A;
-  letter-spacing: 0.3px;
-}
-
-[data-theme="dark"] .detail-booking-id {
-  color: #94A3B8;
-}
-
-/* Status Row (Matching Dashboard 'Finding Pro') */
-.detail-status-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  background: #FFF9F5;
-  border: 1px solid rgba(255, 107, 53, 0.16);
-  border-radius: 12px;
-  margin-bottom: 14px;
-}
-
-[data-theme="dark"] .detail-status-row {
-  background: rgba(255, 107, 53, 0.06);
-  border-color: rgba(255, 107, 53, 0.22);
-}
-
-.detail-status-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 9999px;
-  border: 1.2px solid #FF8C5A;
-  background: #FFFFFF;
-  color: #FF6B35;
-  font-size: 0.72rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-[data-theme="dark"] .detail-status-pill {
-  background: #1C2436;
-  border-color: #FF8C5A;
-}
-
-.detail-status-text {
-  font-size: 0.76rem;
-  color: #64748B;
-  line-height: 1.3;
-}
-
-[data-theme="dark"] .detail-status-text {
-  color: #CBD5E1;
-}
-
-/* Dashboard-Style 4-Item Metrics Grid */
-.detail-metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.detail-metric-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 8px 10px;
-  background: #FAF7F2;
-  border: 1px solid rgba(255, 107, 53, 0.1);
-  border-radius: 10px;
-}
-
-[data-theme="dark"] .detail-metric-card {
-  background: #1A2234;
-  border-color: rgba(255, 107, 53, 0.18);
-}
-
-.detail-metric-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: #8C827A;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-
-[data-theme="dark"] .detail-metric-label {
-  color: #94A3B8;
-}
-
-.detail-metric-label svg {
-  color: #FF6B35;
-}
-
-.detail-metric-val {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #2D231E;
-}
-
-[data-theme="dark"] .detail-metric-val {
-  color: #F1F5F9;
-}
-
-/* Minor Details text */
+/* Minor Details */
 .detail-desc {
-  font-size: 0.86rem;
-  line-height: 1.5;
+  font-size: 0.9rem;
+  line-height: 1.55;
   color: #554D46;
-  margin: 0 0 12px 0;
+  margin: 0 0 14px 0;
 }
 
 [data-theme="dark"] .detail-desc {
   color: #CBD5E1;
 }
 
-/* Category Tags */
+/* Tags */
 .detail-tags-row {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .detail-tag-pill {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 16px;
-  background: #FFF2EB;
+  padding: 4px 11px;
+  border-radius: 20px;
+  background: #FFEFE5;
   color: #E85520;
-  border: 1px solid rgba(255, 107, 53, 0.2);
+  border: 1px solid rgba(255, 107, 53, 0.22);
 }
 
 [data-theme="dark"] .detail-tag-pill {
@@ -582,28 +478,28 @@
   border-color: rgba(255, 107, 53, 0.28);
 }
 
-/* Certified Perks List */
+/* Features / Perks */
 .detail-perks-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 18px;
-  padding: 10px 12px;
-  background: #FFF9F5;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 107, 53, 0.12);
+  gap: 7px;
+  margin-bottom: 20px;
+  padding: 11px 14px;
+  background: rgba(255, 107, 53, 0.04);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 107, 53, 0.1);
 }
 
 [data-theme="dark"] .detail-perks-list {
   background: rgba(255, 255, 255, 0.02);
-  border-color: rgba(255, 107, 53, 0.18);
+  border-color: rgba(255, 107, 53, 0.15);
 }
 
 .detail-perk-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
+  gap: 9px;
+  font-size: 0.82rem;
   font-weight: 600;
   color: #38312B;
 }
@@ -617,28 +513,28 @@
   flex-shrink: 0;
 }
 
-/* Actions Section */
+/* Buttons Area */
 .detail-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
-/* Primary "View Details & Book" CTA */
+/* View Details Button */
 .detail-view-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 13px 20px;
+  padding: 14px 22px;
   background: linear-gradient(135deg, #FF6B35 0%, #FF854D 100%);
   color: #FFFFFF !important;
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   font-weight: 700;
   border-radius: 14px;
   text-decoration: none;
-  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.35);
+  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.32);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   cursor: pointer;
   border: none;
@@ -646,8 +542,8 @@
 
 .detail-view-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(255, 107, 53, 0.45);
-  filter: brightness(1.05);
+  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.42);
+  filter: brightness(1.04);
   color: #FFFFFF !important;
 }
 
@@ -663,18 +559,18 @@
   transform: translateX(4px);
 }
 
-/* Secondary Downside "Add Other Services" Button to Deselect */
+/* Add Other Services Button (Downside so user can deselect it) */
 .detail-deselect-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 11px 16px;
-  background: #FFF8F4;
-  border: 1.5px solid rgba(255, 107, 53, 0.4);
+  padding: 12px 18px;
+  background: transparent;
+  border: 1.5px dashed #FF6B35;
   color: #E85520;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 700;
   border-radius: 14px;
   cursor: pointer;
@@ -682,20 +578,20 @@
 }
 
 [data-theme="dark"] .detail-deselect-btn {
-  background: rgba(255, 107, 53, 0.08);
   color: #FF8C5A;
   border-color: rgba(255, 107, 53, 0.45);
 }
 
 .detail-deselect-btn:hover {
-  background: #FFEFE5;
-  border-color: #FF6B35;
+  background: #FFF2EB;
+  border-color: #E85520;
+  border-style: solid;
   transform: translateY(-1px);
 }
 
 [data-theme="dark"] .detail-deselect-btn:hover {
-  background: rgba(255, 107, 53, 0.18);
-  border-color: #FF8C5A;
+  background: rgba(255, 107, 53, 0.15);
+  border-color: #FF6B35;
 }
 
 .detail-deselect-btn:active {
@@ -719,7 +615,7 @@
   .circle-services-wrapper {
     max-width: 720px;
     min-height: 580px;
-    margin: 25px auto 40px;
+    margin: 30px auto 45px;
   }
 
   .circle-arena {
@@ -728,12 +624,21 @@
   }
 
   .circle-center-hub {
-    width: 160px;
-    height: 160px;
+    width: 150px;
+    height: 150px;
+  }
+
+  .circle-center-hub .hub-icon {
+    width: 28px;
+    height: 28px;
   }
 
   .circle-center-hub .hub-text {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+  }
+
+  .circle-center-hub .hub-hint {
+    font-size: 0.72rem;
   }
 
   .circle-service-btn {
@@ -742,12 +647,12 @@
   }
 
   .circle-service-btn img {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
   }
 
   .service-detail-panel {
-    max-width: 420px;
+    max-width: 400px;
   }
 }
 
@@ -755,8 +660,8 @@
 @media (max-width: 768px) {
   .circle-services-wrapper {
     max-width: 540px;
-    min-height: 480px;
-    margin: 20px auto 30px;
+    min-height: 470px;
+    margin: 25px auto 35px;
   }
 
   .circle-arena {
@@ -765,24 +670,22 @@
   }
 
   .circle-center-hub {
-    width: 136px;
-    height: 136px;
+    width: 130px;
+    height: 130px;
     padding: 12px;
   }
 
-  .circle-center-hub .hub-brand-badge {
-    width: 32px;
-    height: 32px;
-    margin-bottom: 3px;
-  }
-
-  .circle-center-hub .hub-brand-logo {
-    width: 20px;
-    height: 20px;
+  .circle-center-hub .hub-icon {
+    width: 24px;
+    height: 24px;
   }
 
   .circle-center-hub .hub-text {
-    font-size: 0.86rem;
+    font-size: 0.82rem;
+  }
+
+  .circle-center-hub .hub-hint {
+    font-size: 0.68rem;
   }
 
   .circle-service-btn {
@@ -791,23 +694,23 @@
   }
 
   .circle-service-btn img {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .service-detail-panel {
-    max-width: 380px;
+    max-width: 360px;
   }
 
   .service-detail-card {
-    padding: 20px 18px 18px;
+    padding: 22px 18px 18px;
   }
 }
 
 /* Mobile Screens (<= 480px) */
 @media (max-width: 480px) {
   .circle-services-wrapper {
-    min-height: 400px;
+    min-height: 380px;
     margin: 15px auto 25px;
     max-width: 100%;
   }
@@ -818,24 +721,15 @@
   }
 
   .circle-center-hub {
-    width: 112px;
-    height: 112px;
+    width: 104px;
+    height: 104px;
     padding: 8px;
   }
 
-  .circle-center-hub .hub-brand-badge {
-    width: 28px;
-    height: 28px;
+  .circle-center-hub .hub-icon {
+    width: 22px;
+    height: 22px;
     margin-bottom: 2px;
-  }
-
-  .circle-center-hub .hub-brand-logo {
-    width: 18px;
-    height: 18px;
-  }
-
-  .circle-center-hub .hub-brand-title {
-    font-size: 0.64rem;
   }
 
   .circle-center-hub .hub-text {
@@ -852,50 +746,68 @@
   }
 
   .circle-service-btn img {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
 
   .service-detail-panel {
-    max-width: 330px;
+    max-width: 326px;
   }
 
   .service-detail-card {
-    padding: 18px 16px 16px;
+    padding: 20px 16px 16px;
     border-radius: 20px;
   }
 
   .detail-icon-bubble {
-    width: 52px;
-    height: 52px;
+    width: 54px;
+    height: 54px;
     border-radius: 14px;
   }
 
   .detail-icon-bubble img {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
   }
 
   .detail-title {
     font-size: 1.15rem;
   }
 
-  .detail-metrics-grid {
-    gap: 6px;
+  .detail-desc {
+    font-size: 0.84rem;
+    margin-bottom: 10px;
   }
 
-  .detail-metric-card {
-    padding: 6px 8px;
+  .detail-tags-row {
+    margin-bottom: 10px;
+  }
+
+  .detail-tag-pill {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+  }
+
+  .detail-perks-list {
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+
+  .detail-perk-item {
+    font-size: 0.76rem;
   }
 
   .detail-view-btn {
-    padding: 12px 16px;
-    font-size: 0.88rem;
+    padding: 12px 18px;
+    font-size: 0.9rem;
+    border-radius: 12px;
   }
 
   .detail-deselect-btn {
     padding: 10px 14px;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
+    border-radius: 12px;
   }
 }
 
@@ -912,8 +824,8 @@
   }
 
   .circle-service-btn img {
-    width: 24px;
-    height: 24px;
+    width: 25px;
+    height: 25px;
   }
 
   .service-detail-panel {
