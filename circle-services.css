@@ -1,834 +1,179 @@
 /* ==========================================================================
-   NEON-SERVE: CIRCULAR SERVICES SHOWCASE (RESPONSIVE & SLOW ROTATION)
-   - Circle scaled up to fill screen on desktop & responsive on all devices
-   - Smooth, gentle slow rotation (55s) with upright icons
-   - Pauses on hover for effortless clicking
-   - Clicking one icon hides all others & displays minor details + View Details
-   - "Add Other Services" button downside allows user to deselect
+   NEON-SERVE: CATEGORIZED SERVICES GRID (App-Style Segregated Layout)
+   - Segregated into Appliance Repair, Home Services, and Green Energy
+   - Matches the mobile app 3-column / desktop 6-column clean card design
+   - Fully responsive, smooth hover effects, light/dark mode support
    ========================================================================== */
 
-/* Outer Section Layout */
-.circle-services-wrapper {
-  position: relative;
+.svc-categories-container {
   width: 100%;
-  max-width: 900px;
-  margin: 40px auto 60px;
+  max-width: 1200px;
+  margin: 40px auto 30px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 720px;
-  user-select: none;
+  gap: 36px;
 }
 
-/* Circular Arena */
-.circle-arena {
+.svc-category-block {
+  width: 100%;
+}
+
+.svc-category-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #7A7266;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid #EFE5DB;
+}
+
+.svc-category-label svg {
+  color: #FF6B35;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .svc-category-label {
+  color: #A3B1CC;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Responsive Grid: 3 cols on mobile, 4 on tablet, 6 on desktop */
+.svc-uber-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 600px) {
+  .svc-uber-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (min-width: 992px) {
+  .svc-uber-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+  }
+}
+
+/* Service Card */
+.svc-uber-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-decoration: none;
+  background: #FFFFFF;
+  border: 1.5px solid #EFE5DB;
+  border-radius: 18px;
+  overflow: hidden;
   position: relative;
-  width: 680px;
-  height: 680px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.35s ease;
-}
-
-/* Orbit Guide Lines — removed (no boundary ring) */
-.circle-arena::before,
-.circle-arena::after {
-  content: none;
-  display: none;
-}
-
-/* Rotating Ring Container for Icons */
-.circle-icons-ring {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: slowOrbitSpin 55s linear infinite;
-  transform-origin: center center;
-  pointer-events: none;
-}
-
-/* Pause slow rotation when hovering over the arena or when selected */
-.circle-arena:hover .circle-icons-ring,
-.circle-arena.has-selection .circle-icons-ring {
-  animation-play-state: paused;
-}
-
-@keyframes slowOrbitSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-@keyframes slowOrbitCounter {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(-360deg); }
-}
-
-/* Center Prompt Hub (Static, does NOT rotate) */
-.circle-center-hub {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 246, 238, 0.96) 0%, rgba(254, 232, 216, 0.85) 100%);
-  border: 2px solid rgba(255, 107, 53, 0.32);
-  box-shadow: 0 10px 30px rgba(255, 107, 53, 0.14), inset 0 2px 8px rgba(255, 255, 255, 0.85);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 16px;
-  pointer-events: none;
-  z-index: 2;
-  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-[data-theme="dark"] .circle-center-hub {
-  background: radial-gradient(circle, rgba(32, 40, 58, 0.96) 0%, rgba(18, 24, 36, 0.96) 100%);
-  border-color: rgba(255, 107, 53, 0.38);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 3px rgba(255, 107, 53, 0.25);
-}
-
-.circle-center-hub .hub-pulse-ring {
-  position: absolute;
-  inset: -10px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 107, 53, 0.35);
-  animation: hubPulse 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-}
-
-@keyframes hubPulse {
-  0%   { transform: scale(0.92); opacity: 0.85; }
-  60%  { transform: scale(1.18); opacity: 0; }
-  100% { transform: scale(1.18); opacity: 0; }
-}
-
-.circle-center-hub .hub-icon {
-  width: 34px;
-  height: 34px;
-  color: #FF6B35;
-  margin-bottom: 6px;
-}
-
-.circle-center-hub .hub-text {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #2D231E;
-  line-height: 1.2;
-}
-
-[data-theme="dark"] .circle-center-hub .hub-text {
-  color: #F3F4F6;
-}
-
-.circle-center-hub .hub-hint {
-  font-size: 0.76rem;
-  color: #FF6B35;
-  font-weight: 600;
-  margin-top: 3px;
-  opacity: 0.95;
-}
-
-.circle-arena.has-selection .circle-center-hub {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.4);
-  pointer-events: none;
-}
-
-/* Circular Service Button */
-/* Shadow breathing animation — syncs with the img float for a 3D lift effect */
-@keyframes ns-shadow-pulse {
-  0%   { box-shadow: 0 6px 18px rgba(255, 107, 53, 0.14), 0 2px 6px rgba(0,0,0,0.04); }
-  30%  { box-shadow: 0 12px 28px rgba(255, 107, 53, 0.22), 0 4px 10px rgba(0,0,0,0.07); }
-  60%  { box-shadow: 0 16px 36px rgba(255, 107, 53, 0.28), 0 6px 14px rgba(0,0,0,0.09); }
-  80%  { box-shadow: 0 10px 24px rgba(255, 107, 53, 0.19), 0 3px 8px rgba(0,0,0,0.06); }
-  100% { box-shadow: 0 6px 18px rgba(255, 107, 53, 0.14), 0 2px 6px rgba(0,0,0,0.04); }
-}
-
-.circle-service-btn {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: #FFF8F3;
-  border: 2px solid #E2CEBE;
-  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.14), 0 2px 6px rgba(0, 0, 0, 0.04);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
-  padding: 0;
-  margin: 0;
-  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px)));
-  transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1),
-              opacity 0.32s ease,
-              border-color 0.25s ease,
-              background 0.25s ease;
-  animation: ns-shadow-pulse 3.6s ease-in-out infinite;
-  z-index: 5;
-  pointer-events: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform 0.26s cubic-bezier(0.34, 1.25, 0.64, 1),
+              box-shadow 0.26s ease,
+              border-color 0.26s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Stagger shadow pulse to match img float delays */
-.circle-service-btn:nth-child(1)  { animation-delay: 0s;    }
-.circle-service-btn:nth-child(2)  { animation-delay: 0.4s;  }
-.circle-service-btn:nth-child(3)  { animation-delay: 0.8s;  }
-.circle-service-btn:nth-child(4)  { animation-delay: 1.2s;  }
-.circle-service-btn:nth-child(5)  { animation-delay: 1.6s;  }
-.circle-service-btn:nth-child(6)  { animation-delay: 2.0s;  }
-.circle-service-btn:nth-child(7)  { animation-delay: 2.4s;  }
-.circle-service-btn:nth-child(8)  { animation-delay: 2.8s;  }
-.circle-service-btn:nth-child(9)  { animation-delay: 3.2s;  }
-.circle-service-btn:nth-child(10) { animation-delay: 0.2s;  }
-.circle-service-btn:nth-child(11) { animation-delay: 0.6s;  }
-.circle-service-btn:nth-child(12) { animation-delay: 1.0s;  }
-
-/* Pause shadow pulse on hover or selection */
-.circle-arena:hover .circle-service-btn,
-.circle-arena.has-selection .circle-service-btn {
-  animation-play-state: paused;
-}
-
-
-[data-theme="dark"] .circle-service-btn {
-  background: rgba(26, 33, 48, 0.96);
-  border-color: rgba(255, 107, 53, 0.35);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-}
-
-/* Inner Container with Counter-Rotation to keep icons upright */
-.circle-service-btn .btn-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  position: relative;
-  animation: slowOrbitCounter 55s linear infinite;
-  transform-origin: center center;
-}
-
-/* Pause counter-rotation on hover or selection */
-.circle-arena:hover .circle-service-btn .btn-inner,
-.circle-arena.has-selection .circle-service-btn .btn-inner {
-  animation-play-state: paused;
-}
-
-/* ── Float Animation ──────────────────────────────────────────────────────── */
-/* Applied to img (not .btn-inner) so it doesn't conflict with counter-rotate */
-@keyframes ns-float {
-  0%   { transform: translateY(0px);   }
-  30%  { transform: translateY(-9px);  }
-  60%  { transform: translateY(-13px); }
-  80%  { transform: translateY(-7px);  }
-  100% { transform: translateY(0px);   }
-}
-
-.circle-service-btn img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  pointer-events: none;
-  animation: ns-float 3.6s ease-in-out infinite;
-  /* transition removed — animation handles movement; hover scale via parent :hover */
-}
-
-/* Stagger delays so each icon bobs independently */
-.circle-service-btn:nth-child(1)  img { animation-delay: 0s;    }
-.circle-service-btn:nth-child(2)  img { animation-delay: 0.4s;  }
-.circle-service-btn:nth-child(3)  img { animation-delay: 0.8s;  }
-.circle-service-btn:nth-child(4)  img { animation-delay: 1.2s;  }
-.circle-service-btn:nth-child(5)  img { animation-delay: 1.6s;  }
-.circle-service-btn:nth-child(6)  img { animation-delay: 2.0s;  }
-.circle-service-btn:nth-child(7)  img { animation-delay: 2.4s;  }
-.circle-service-btn:nth-child(8)  img { animation-delay: 2.8s;  }
-.circle-service-btn:nth-child(9)  img { animation-delay: 3.2s;  }
-.circle-service-btn:nth-child(10) img { animation-delay: 0.2s;  }
-.circle-service-btn:nth-child(11) img { animation-delay: 0.6s;  }
-.circle-service-btn:nth-child(12) img { animation-delay: 1.0s;  }
-
-/* Pause float when hovered or service is selected (clean stop) */
-.circle-arena:hover .circle-service-btn img,
-.circle-arena.has-selection .circle-service-btn img {
-  animation-play-state: paused;
-}
-
-/* Hover & Focus State */
-.circle-service-btn:hover,
-.circle-service-btn:focus-visible {
-  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(1.18);
+.svc-uber-card:hover {
+  transform: translateY(-4px);
   border-color: #FF6B35;
-  background: #FFF2E8;
-  box-shadow: 0 10px 28px rgba(255, 107, 53, 0.38);
-  z-index: 10;
-  outline: none;
+  box-shadow: 0 10px 24px rgba(255, 107, 53, 0.16);
 }
 
-[data-theme="dark"] .circle-service-btn:hover,
-[data-theme="dark"] .circle-service-btn:focus-visible {
-  background: rgba(40, 50, 72, 1);
-  border-color: #FF8C5A;
-  box-shadow: 0 10px 30px rgba(255, 107, 53, 0.45);
+.svc-uber-card:active {
+  transform: scale(0.97);
 }
 
-/* img scale on hover handled by parent button's scale(1.18); float pauses on hover */
-.circle-service-btn:hover img {
-  /* float animation is paused via .circle-arena:hover rule above */
-  transform: translateY(-2px) scale(1.06); /* subtle lift when float stops */
-}
-
-.circle-service-btn:active {
-  transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px))) scale(0.96);
-}
-
-/* Tooltip — hidden (icons are self-explanatory in circle layout) */
-.circle-service-btn .btn-tooltip {
-  display: none;
-}
-
-/* When one icon is clicked -> REST DISAPPEAR! */
-.circle-arena.has-selection .circle-service-btn.is-hidden {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.1);
-  pointer-events: none;
-  transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
-}
-
-.circle-arena.has-selection .circle-service-btn.is-selected {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.1);
-  pointer-events: none;
-}
-
-/* ==========================================================================
-   SELECTED SERVICE DETAIL PANEL (On the same homepage)
-   ========================================================================== */
-.service-detail-panel {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0.85);
-  width: 92%;
-  max-width: 440px;
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.42s cubic-bezier(0.34, 1.25, 0.64, 1), opacity 0.32s ease;
-  z-index: 20;
-}
-
-.service-detail-panel.is-visible {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-  pointer-events: auto;
-}
-
-.service-detail-card {
+/* Icon Container */
+.svc-uber-icon {
+  width: 100%;
+  aspect-ratio: 1.05;
+  background: #F8F1EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
   position: relative;
-  background: #FFF8F3;
-  border: 1.8px solid #E2CEBE;
-  border-top: 3.5px solid #FF6B35;
-  border-radius: 26px;
-  box-shadow: 0 16px 48px rgba(255, 107, 53, 0.18), 0 4px 16px rgba(0, 0, 0, 0.06);
-  padding: 26px 22px 22px;
-  display: flex;
-  flex-direction: column;
-  backdrop-filter: blur(10px);
 }
 
-[data-theme="dark"] .service-detail-card {
-  background: rgba(22, 28, 42, 0.98);
-  border-color: rgba(255, 107, 53, 0.38);
-  border-top: 3.5px solid #FF6B35;
-  box-shadow: 0 18px 52px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 107, 53, 0.18);
+.svc-uber-icon img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  transition: transform 0.3s cubic-bezier(0.34, 1.3, 0.64, 1);
+  display: block;
+  pointer-events: none;
 }
 
-/* Top Close Button */
-.detail-close-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(255, 107, 53, 0.08);
-  border: 1px solid rgba(255, 107, 53, 0.2);
-  color: #FF6B35;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 0;
+.svc-uber-card:hover .svc-uber-icon img {
+  transform: scale(1.12);
 }
 
-.detail-close-btn:hover {
-  background: #FF6B35;
-  color: #FFFFFF;
-  transform: rotate(90deg);
+/* Service Title */
+.svc-uber-card span {
+  display: block;
+  width: 100%;
+  padding: 10px 12px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.25;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
 }
 
-/* Card Header with Icon Bubble */
-.detail-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 14px;
-  padding-right: 36px;
-}
-
-.detail-icon-bubble {
-  width: 66px;
-  height: 66px;
-  border-radius: 20px;
-  background: #FFFFFF;
-  border: 1.5px solid #EAD8C8;
-  box-shadow: 0 4px 16px rgba(255, 107, 53, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.3s ease;
-}
-
-[data-theme="dark"] .detail-icon-bubble {
-  background: #1A2234;
-  border-color: rgba(255, 107, 53, 0.3);
+/* Dark Theme Support */
+[data-theme="dark"] .svc-uber-card {
+  background: #182030;
+  border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
-.detail-icon-bubble img {
-  width: 46px;
-  height: 46px;
-  object-fit: contain;
+[data-theme="dark"] .svc-uber-card:hover {
+  border-color: rgba(255, 107, 53, 0.5);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
 }
 
-.detail-title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+[data-theme="dark"] .svc-uber-icon {
+  background: rgba(255, 255, 255, 0.04);
 }
 
-.detail-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #FF6B35;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+[data-theme="dark"] .svc-uber-card span {
+  color: #F3F4F6;
 }
 
-.detail-title {
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: #1A1A1A;
-  margin: 0;
-  line-height: 1.25;
-}
-
-[data-theme="dark"] .detail-title {
-  color: #FFFFFF;
-}
-
-/* Minor Details */
-.detail-desc {
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: #554D46;
-  margin: 0 0 14px 0;
-}
-
-[data-theme="dark"] .detail-desc {
-  color: #CBD5E1;
-}
-
-/* Tags */
-.detail-tags-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.detail-tag-pill {
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 4px 11px;
-  border-radius: 20px;
-  background: #FFEFE5;
-  color: #E85520;
-  border: 1px solid rgba(255, 107, 53, 0.22);
-}
-
-[data-theme="dark"] .detail-tag-pill {
-  background: rgba(255, 107, 53, 0.12);
-  color: #FF8C5A;
-  border-color: rgba(255, 107, 53, 0.28);
-}
-
-/* Features / Perks */
-.detail-perks-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 20px;
-  padding: 11px 14px;
-  background: rgba(255, 107, 53, 0.04);
-  border-radius: 14px;
-  border: 1px solid rgba(255, 107, 53, 0.1);
-}
-
-[data-theme="dark"] .detail-perks-list {
-  background: rgba(255, 255, 255, 0.02);
-  border-color: rgba(255, 107, 53, 0.15);
-}
-
-.detail-perk-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #38312B;
-}
-
-[data-theme="dark"] .detail-perk-item {
-  color: #E2E8F0;
-}
-
-.detail-perk-item svg {
-  color: #10B981;
-  flex-shrink: 0;
-}
-
-/* Buttons Area */
-.detail-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
-/* View Details Button */
-.detail-view-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px 22px;
-  background: linear-gradient(135deg, #FF6B35 0%, #FF854D 100%);
-  color: #FFFFFF !important;
-  font-size: 0.98rem;
-  font-weight: 700;
-  border-radius: 14px;
-  text-decoration: none;
-  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.32);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-  cursor: pointer;
-  border: none;
-}
-
-.detail-view-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(255, 107, 53, 0.42);
-  filter: brightness(1.04);
-  color: #FFFFFF !important;
-}
-
-.detail-view-btn:active {
-  transform: translateY(0) scale(0.98);
-}
-
-.detail-view-btn svg {
-  transition: transform 0.2s ease;
-}
-
-.detail-view-btn:hover svg {
-  transform: translateX(4px);
-}
-
-/* Add Other Services Button (Downside so user can deselect it) */
-.detail-deselect-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 18px;
-  background: transparent;
-  border: 1.5px dashed #FF6B35;
-  color: #E85520;
-  font-size: 0.9rem;
-  font-weight: 700;
-  border-radius: 14px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-[data-theme="dark"] .detail-deselect-btn {
-  color: #FF8C5A;
-  border-color: rgba(255, 107, 53, 0.45);
-}
-
-.detail-deselect-btn:hover {
-  background: #FFF2EB;
-  border-color: #E85520;
-  border-style: solid;
-  transform: translateY(-1px);
-}
-
-[data-theme="dark"] .detail-deselect-btn:hover {
-  background: rgba(255, 107, 53, 0.15);
-  border-color: #FF6B35;
-}
-
-.detail-deselect-btn:active {
-  transform: scale(0.98);
-}
-
-.detail-deselect-btn svg {
-  transition: transform 0.2s ease;
-}
-
-.detail-deselect-btn:hover svg {
-  transform: rotate(90deg);
-}
-
-/* ==========================================================================
-   RESPONSIVE DESIGN BREAKPOINTS
-   ========================================================================== */
-
-/* Laptops & Medium Screens (769px to 1200px) */
-@media (max-width: 1200px) {
-  .circle-services-wrapper {
-    max-width: 720px;
-    min-height: 580px;
-    margin: 30px auto 45px;
-  }
-
-  .circle-arena {
-    width: 530px;
-    height: 530px;
-  }
-
-  .circle-center-hub {
-    width: 150px;
-    height: 150px;
-  }
-
-  .circle-center-hub .hub-icon {
-    width: 28px;
-    height: 28px;
-  }
-
-  .circle-center-hub .hub-text {
-    font-size: 0.9rem;
-  }
-
-  .circle-center-hub .hub-hint {
-    font-size: 0.72rem;
-  }
-
-  .circle-service-btn {
-    width: 64px;
-    height: 64px;
-  }
-
-  .circle-service-btn img {
-    width: 40px;
-    height: 40px;
-  }
-
-  .service-detail-panel {
-    max-width: 400px;
-  }
-}
-
-/* Tablets (481px to 768px) */
-@media (max-width: 768px) {
-  .circle-services-wrapper {
-    max-width: 540px;
-    min-height: 470px;
-    margin: 25px auto 35px;
-  }
-
-  .circle-arena {
-    width: 420px;
-    height: 420px;
-  }
-
-  .circle-center-hub {
-    width: 130px;
-    height: 130px;
-    padding: 12px;
-  }
-
-  .circle-center-hub .hub-icon {
-    width: 24px;
-    height: 24px;
-  }
-
-  .circle-center-hub .hub-text {
-    font-size: 0.82rem;
-  }
-
-  .circle-center-hub .hub-hint {
-    font-size: 0.68rem;
-  }
-
-  .circle-service-btn {
-    width: 54px;
-    height: 54px;
-  }
-
-  .circle-service-btn img {
-    width: 34px;
-    height: 34px;
-  }
-
-  .service-detail-panel {
-    max-width: 360px;
-  }
-
-  .service-detail-card {
-    padding: 22px 18px 18px;
-  }
-}
-
-/* Mobile Screens (<= 480px) */
+/* Mobile Fine-Tuning (Under 480px) */
 @media (max-width: 480px) {
-  .circle-services-wrapper {
-    min-height: 380px;
-    margin: 15px auto 25px;
-    max-width: 100%;
+  .svc-categories-container {
+    margin: 24px auto 20px;
+    gap: 26px;
   }
-
-  .circle-arena {
-    width: 330px;
-    height: 330px;
+  .svc-uber-grid {
+    gap: 8px;
   }
-
-  .circle-center-hub {
-    width: 104px;
-    height: 104px;
-    padding: 8px;
-  }
-
-  .circle-center-hub .hub-icon {
-    width: 22px;
-    height: 22px;
-    margin-bottom: 2px;
-  }
-
-  .circle-center-hub .hub-text {
-    font-size: 0.74rem;
-  }
-
-  .circle-center-hub .hub-hint {
-    font-size: 0.62rem;
-  }
-
-  .circle-service-btn {
-    width: 48px;
-    height: 48px;
-  }
-
-  .circle-service-btn img {
-    width: 30px;
-    height: 30px;
-  }
-
-  .service-detail-panel {
-    max-width: 326px;
-  }
-
-  .service-detail-card {
-    padding: 20px 16px 16px;
-    border-radius: 20px;
-  }
-
-  .detail-icon-bubble {
-    width: 54px;
-    height: 54px;
+  .svc-uber-card {
     border-radius: 14px;
   }
-
-  .detail-icon-bubble img {
-    width: 38px;
-    height: 38px;
+  .svc-uber-icon {
+    border-radius: 12px 12px 0 0;
   }
-
-  .detail-title {
-    font-size: 1.15rem;
+  .svc-uber-card span {
+    font-size: 0.78rem;
+    padding: 7px 8px 9px;
   }
-
-  .detail-desc {
-    font-size: 0.84rem;
-    margin-bottom: 10px;
-  }
-
-  .detail-tags-row {
-    margin-bottom: 10px;
-  }
-
-  .detail-tag-pill {
-    font-size: 0.72rem;
-    padding: 2px 8px;
-  }
-
-  .detail-perks-list {
-    margin-bottom: 14px;
-    padding: 8px 10px;
-    gap: 4px;
-  }
-
-  .detail-perk-item {
-    font-size: 0.76rem;
-  }
-
-  .detail-view-btn {
-    padding: 12px 18px;
-    font-size: 0.9rem;
-    border-radius: 12px;
-  }
-
-  .detail-deselect-btn {
-    padding: 10px 14px;
-    font-size: 0.84rem;
-    border-radius: 12px;
-  }
-}
-
-/* Very Small Screens (<= 340px) */
-@media (max-width: 340px) {
-  .circle-arena {
-    width: 290px;
-    height: 290px;
-  }
-
-  .circle-service-btn {
-    width: 42px;
-    height: 42px;
-  }
-
-  .circle-service-btn img {
-    width: 25px;
-    height: 25px;
-  }
-
-  .service-detail-panel {
-    max-width: 280px;
+  .svc-category-label {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
   }
 }

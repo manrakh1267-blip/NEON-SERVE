@@ -292,153 +292,88 @@
         <p class="section-desc">From routine maintenance to emergency repairs — our certified professionals handle it all.</p>
       </div>
 
-      <!-- Interactive Circular Services Section -->
-      <div class="circle-services-wrapper" id="circle-services-wrapper">
-        
-        <!-- The Circular Arena of Icons -->
-        <div class="circle-arena" id="circle-arena" role="region" aria-label="Services selection circle">
-          
-          <!-- Center Prompt Hub -->
-          <div class="circle-center-hub" id="circle-center-hub">
-            <div class="hub-pulse-ring"></div>
-            <svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-            </svg>
-            <div class="hub-text">Select Service</div>
-            <div class="hub-hint">Tap any icon</div>
+      <!-- Segregated Categorized Services Section (App-Style) -->
+      <div class="svc-categories-container">
+
+        <!-- ── Category 1: Appliance Repair ── -->
+        <div class="svc-category-block">
+          <div class="svc-category-label">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/></svg>
+            <span>Appliance Repair</span>
           </div>
-
-          <!-- Rotating Ring of 12 Circular Service Icons (Slow Orbit) -->
-          <div class="circle-icons-ring" id="circle-icons-ring">
-            
-            <button type="button" class="circle-service-btn" data-id="deep-cleaning" aria-label="Deep Cleaning">
-              <span class="btn-inner">
-                <img src="assets/icons/deep-cleaning.png" alt="Deep Cleaning" loading="lazy" />
-                <span class="btn-tooltip">Deep Cleaning</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="refrigerator" aria-label="Refrigerator Repair">
-              <span class="btn-inner">
-                <img src="assets/icons/refrigerator.png" alt="Refrigerator Repair" loading="lazy" />
-                <span class="btn-tooltip">Refrigerator Repair</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="geyser" aria-label="Geyser Repair">
-              <span class="btn-inner">
-                <img src="assets/icons/geyser.png" alt="Geyser Repair" loading="lazy" />
-                <span class="btn-tooltip">Geyser Repair</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="water-purifier" aria-label="Water Purifier Repair">
-              <span class="btn-inner">
-                <img src="assets/icons/water-purifier.png" alt="Water Purifier Repair" loading="lazy" />
-                <span class="btn-tooltip">Water Purifier</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="washing-machine" aria-label="Washing Machine Repair">
-              <span class="btn-inner">
-                <img src="assets/icons/washing-machine.png" alt="Washing Machine Repair" loading="lazy" />
-                <span class="btn-tooltip">Washing Machine</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="plumbing" aria-label="Plumbing Service">
-              <span class="btn-inner">
-                <img src="assets/icons/plumbing.png" alt="Plumbing Service" loading="lazy" />
-                <span class="btn-tooltip">Plumbing</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="electrical" aria-label="Electrical Service">
-              <span class="btn-inner">
-                <img src="assets/icons/electrical.png" alt="Electrical Service" loading="lazy" />
-                <span class="btn-tooltip">Electrical</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="painting" aria-label="Painting Service">
-              <span class="btn-inner">
-                <img src="assets/icons/painting.png" alt="Painting Service" loading="lazy" />
-                <span class="btn-tooltip">Painting</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="carpentry" aria-label="Carpentry Service">
-              <span class="btn-inner">
-                <img src="assets/icons/carpentry.png" alt="Carpentry Service" loading="lazy" />
-                <span class="btn-tooltip">Carpentry</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="ac" aria-label="AC Service">
-              <span class="btn-inner">
-                <img src="assets/icons/ac-service.png" alt="AC Service" loading="lazy" />
-                <span class="btn-tooltip">AC Service</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="relocation" aria-label="Residential Relocation">
-              <span class="btn-inner">
-                <img src="assets/icons/relocation.png" alt="Residential Relocation" loading="lazy" />
-                <span class="btn-tooltip">Relocation</span>
-              </span>
-            </button>
-
-            <button type="button" class="circle-service-btn" data-id="solar" aria-label="Solar Installation">
-              <span class="btn-inner">
-                <img src="assets/icons/solar.png" alt="Solar Installation" loading="lazy" />
-                <span class="btn-tooltip">Solar Installation</span>
-              </span>
-            </button>
-
+          <div class="svc-uber-grid">
+            <a href="service.html?type=ac" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/ac-service.png" alt="AC Service" loading="lazy" /></div>
+              <span>AC Service</span>
+            </a>
+            <a href="refrigerator.html" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/refrigerator.png" alt="Refrigerator" loading="lazy" /></div>
+              <span>Refrigerator</span>
+            </a>
+            <a href="washing-machine.html" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/washing-machine.png" alt="Washing Machine" loading="lazy" /></div>
+              <span>Washing Machine</span>
+            </a>
+            <a href="geyser.html" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/geyser.png" alt="Geyser" loading="lazy" /></div>
+              <span>Geyser</span>
+            </a>
+            <a href="water-purifier.html" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/water-purifier.png" alt="Water Purifier" loading="lazy" /></div>
+              <span>Water Purifier</span>
+            </a>
+            <a href="water-pump.html" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/pump.png" alt="Water Pump" loading="lazy" /></div>
+              <span>Water Pump</span>
+            </a>
           </div>
-
         </div>
 
-        <!-- Selected Service Minor Details Panel (Appears on click, rest disappear) -->
-        <div class="service-detail-panel" id="service-detail-panel" aria-live="polite" hidden>
-          <div class="service-detail-card">
-            
-            <!-- Close Button -->
-            <button type="button" class="detail-close-btn" id="detail-close-btn" aria-label="Close details">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
+        <!-- ── Category 2: Home Services ── -->
+        <div class="svc-category-block">
+          <div class="svc-category-label">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+            <span>Home Services</span>
+          </div>
+          <div class="svc-uber-grid">
+            <a href="service.html?type=cleaning" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/deep-cleaning.png" alt="Deep Cleaning" loading="lazy" /></div>
+              <span>Deep Cleaning</span>
+            </a>
+            <a href="service.html?type=plumbing" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/plumbing.png" alt="Plumbing" loading="lazy" /></div>
+              <span>Plumbing</span>
+            </a>
+            <a href="service.html?type=electrical" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/electrical.png" alt="Electrical" loading="lazy" /></div>
+              <span>Electrical</span>
+            </a>
+            <a href="service.html?type=carpentry" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/carpentry.png" alt="Carpentry" loading="lazy" /></div>
+              <span>Carpentry</span>
+            </a>
+            <a href="service.html?type=painting" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/painting.png" alt="Painting" loading="lazy" /></div>
+              <span>Painting</span>
+            </a>
+            <a href="relocation.html" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/relocation.png" alt="Relocation" loading="lazy" /></div>
+              <span>Relocation</span>
+            </a>
+          </div>
+        </div>
 
-            <!-- Header with Icon & Title -->
-            <div class="detail-header">
-              <div class="detail-icon-bubble">
-                <img id="detail-icon-img" src="assets/icons/deep-cleaning.png" alt="Service Icon" />
-              </div>
-              <div class="detail-title-wrap">
-                <span class="detail-badge" id="detail-badge">Verified Service</span>
-                <h3 class="detail-title" id="detail-title">Service Title</h3>
-              </div>
-            </div>
-
-            <!-- Minor Details -->
-            <p class="detail-desc" id="detail-desc">Service description goes here...</p>
-
-            <div class="detail-tags-row" id="detail-tags-row"></div>
-
-            <div class="detail-perks-list" id="detail-perks-list"></div>
-
-            <!-- Actions -->
-            <div class="detail-actions">
-              <!-- View Details Button -->
-              <a href="#" class="detail-view-btn" id="detail-view-btn">
-                <span>View Details</span>
-                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
-                  <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                </svg>
-              </a>
-            </div>
-
+        <!-- ── Category 3: Green Energy ── -->
+        <div class="svc-category-block">
+          <div class="svc-category-label">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+            <span>Green Energy</span>
+          </div>
+          <div class="svc-uber-grid">
+            <a href="solar.html" class="svc-uber-card">
+              <div class="svc-uber-icon"><img src="assets/icons/solar.png" alt="Solar" loading="lazy" /></div>
+              <span>Solar</span>
+            </a>
           </div>
         </div>
 
@@ -865,7 +800,6 @@
   <!-- Scripts -->
   
   <script src="app.js"></script>
-  <script src="circle-services.js"></script>
 
   <!-- FAQ accordion: close others when one opens -->
   <script>
