@@ -2566,22 +2566,24 @@
 
         <!-- MANAGE SERVICES & FIXED PRICING PANEL -->
         <section class="adm-panel" id="panel-manage-issues">
-          <div style="display:flex; flex-direction:column; gap:20px;">
+          <div style="display:flex; flex-direction:column; gap:22px;">
 
             <!-- Hero Banner -->
-            <div style="background:linear-gradient(135deg, rgba(255,107,53,0.1) 0%, rgba(0,245,255,0.06) 100%); border:1.5px solid rgba(255,107,53,0.25); border-radius:18px; padding:24px 28px; position:relative; overflow:hidden;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; position:relative; z-index:2;">
+            <div class="adm-homepage-hero">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
                 <div>
-                  <div style="display:inline-flex; align-items:center; gap:8px; padding:4px 12px; border-radius:20px; background:rgba(255,107,53,0.15); border:1px solid rgba(255,107,53,0.35); color:var(--cyan); font-size:0.75rem; font-weight:700; margin-bottom:10px; letter-spacing:0.04em;">
+                  <div class="adm-homepage-eyebrow">
                     <span>⚡</span> TRANSPARENT FIXED PRICING ENGINE
                   </div>
-                  <h1 style="font-size:1.65rem; font-weight:800; color:#fff; margin:0 0 6px 0; letter-spacing:-0.02em;">Manage Services &amp; Fixed Pricing</h1>
-                  <p style="font-size:0.86rem; color:var(--adm-text-muted); margin:0; max-width:680px; line-height:1.55;">
-                    Set exact fixed labour &amp; service prices for every category issue. Customers see and pay this fixed booking fee, while required replacement parts are billed directly on manufacturer MRP basis.
+                  <h1 style="font-size:1.75rem; font-weight:800; color:#111111; margin:0 0 6px 0; font-family:'Space Grotesk',sans-serif; letter-spacing:-0.02em;">
+                    Manage Services &amp; <span class="gradient-text">Fixed Pricing</span>
+                  </h1>
+                  <p style="font-size:0.9rem; color:#6B6B6B; margin:0; max-width:680px; line-height:1.6;">
+                    Set exact fixed labour &amp; service prices for every category. Customers pay this guaranteed booking fee, while required replacement parts are billed directly on manufacturer MRP basis.
                   </p>
                 </div>
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                  <button class="adm-btn adm-btn-primary" onclick="switchPanel('manage-materials')" style="display:inline-flex; align-items:center; gap:8px; padding:10px 18px; font-size:0.84rem; font-weight:700; border-radius:12px; box-shadow:0 4px 16px rgba(255,107,53,0.25);">
+                  <button class="adm-btn adm-btn-primary" onclick="switchPanel('manage-materials')" style="display:inline-flex; align-items:center; gap:8px; padding:11px 22px; font-size:0.86rem; font-weight:700; border-radius:999px; background:linear-gradient(135deg, #FF6B35, #FF8C5A); color:#fff; border:none; box-shadow:0 4px 16px rgba(255,107,53,0.3); cursor:pointer;">
                     <span>📦 Materials &amp; MRP Lists</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </button>
@@ -2590,62 +2592,62 @@
             </div>
 
             <!-- KPI Summary Cards -->
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
-              <div class="adm-card" style="padding:16px; border-radius:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border);">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
+              <div class="adm-kpi-card">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:0.75rem; text-transform:uppercase; color:var(--adm-text-muted); font-weight:700; letter-spacing:0.05em;">Categories</span>
-                  <span style="font-size:1.2rem;">🧰</span>
+                  <span class="adm-kpi-label">Categories</span>
+                  <span style="font-size:1.25rem;">🧰</span>
                 </div>
-                <div style="font-size:1.5rem; font-weight:800; color:#fff; margin-top:6px; font-family:'Space Grotesk',sans-serif;" id="mi-kpi-cats">12 Categories</div>
-                <div style="font-size:0.75rem; color:var(--cyan); margin-top:4px;">Appliance, Home &amp; Energy</div>
+                <div class="adm-kpi-val" id="mi-kpi-cats">12 Categories</div>
+                <div style="font-size:0.78rem; color:#E85520; margin-top:4px; font-weight:600;">Appliance, Home &amp; Energy</div>
               </div>
 
-              <div class="adm-card" style="padding:16px; border-radius:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border);">
+              <div class="adm-kpi-card">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:0.75rem; text-transform:uppercase; color:var(--adm-text-muted); font-weight:700; letter-spacing:0.05em;">Pricing Policy</span>
-                  <span style="font-size:1.2rem;">🏷️</span>
+                  <span class="adm-kpi-label">Pricing Policy</span>
+                  <span style="font-size:1.25rem;">🏷️</span>
                 </div>
-                <div style="font-size:1.5rem; font-weight:800; color:var(--green); margin-top:6px; font-family:'Space Grotesk',sans-serif;">100% Fixed Rate</div>
-                <div style="font-size:0.75rem; color:var(--text-s); margin-top:4px;">No hidden or surprise charges</div>
+                <div class="adm-kpi-val" style="color:#16a34a;">100% Fixed Rate</div>
+                <div style="font-size:0.78rem; color:#6B6B6B; margin-top:4px;">No hidden or surprise charges</div>
               </div>
 
-              <div class="adm-card" style="padding:16px; border-radius:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border);">
+              <div class="adm-kpi-card">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:0.75rem; text-transform:uppercase; color:var(--adm-text-muted); font-weight:700; letter-spacing:0.05em;">Parts &amp; Spares</span>
-                  <span style="font-size:1.2rem;">🔩</span>
+                  <span class="adm-kpi-label">Parts &amp; Spares</span>
+                  <span style="font-size:1.25rem;">🔩</span>
                 </div>
-                <div style="font-size:1.5rem; font-weight:800; color:#00f5ff; margin-top:6px; font-family:'Space Grotesk',sans-serif;">Strictly MRP</div>
-                <div style="font-size:0.75rem; color:var(--text-s); margin-top:4px;">Billed on actual manufacturer MRP</div>
+                <div class="adm-kpi-val" style="color:#0284c7;">Strictly MRP</div>
+                <div style="font-size:0.78rem; color:#6B6B6B; margin-top:4px;">Billed on actual manufacturer MRP</div>
               </div>
 
-              <div class="adm-card" style="padding:16px; border-radius:14px; background:rgba(255,255,255,0.02); border:1px solid var(--border);">
+              <div class="adm-kpi-card">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:0.75rem; text-transform:uppercase; color:var(--adm-text-muted); font-weight:700; letter-spacing:0.05em;">Service Guarantee</span>
-                  <span style="font-size:1.2rem;">🛡️</span>
+                  <span class="adm-kpi-label">Service Guarantee</span>
+                  <span style="font-size:1.25rem;">🛡️</span>
                 </div>
-                <div style="font-size:1.5rem; font-weight:800; color:#ffb347; margin-top:6px; font-family:'Space Grotesk',sans-serif;">30-Day Guarantee</div>
-                <div style="font-size:0.75rem; color:var(--text-s); margin-top:4px;">Covered under QR verification</div>
+                <div class="adm-kpi-val" style="color:#d97706;">30-Day Guarantee</div>
+                <div style="font-size:0.78rem; color:#6B6B6B; margin-top:4px;">Covered under QR verification</div>
               </div>
             </div>
             
             <!-- Category Selector & Search Filter -->
-            <div class="adm-card" style="border-radius:16px;">
-              <div class="adm-card-header" style="flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;">
+            <div class="adm-card" style="border-radius:18px; border:1px solid #F0E4DA; background:#FFFFFF; box-shadow:0 4px 20px -2px rgba(45, 25, 15, 0.05);">
+              <div class="adm-card-header" style="flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; padding:20px 24px; border-bottom:1px solid #F0E4DA;">
                 <div>
-                  <h2 class="adm-card-title" style="display:flex; align-items:center; gap:8px;">
+                  <h2 class="adm-card-title" style="display:flex; align-items:center; gap:8px; font-family:'Space Grotesk',sans-serif; color:#111111; font-size:1.15rem; margin:0;">
                     <span>🛠️</span> Select Service Category &amp; Rate Card
                   </h2>
-                  <p style="font-size:0.82rem; color:var(--adm-text-muted); margin:4px 0 0;">
-                    Choose a category to inspect or modify fixed service charges and MRP materials.
+                  <p style="font-size:0.83rem; color:#6B6B6B; margin:4px 0 0;">
+                    Choose a category below to inspect, add, or modify fixed service charges and MRP materials.
                   </p>
                 </div>
-                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                  <div style="position:relative; min-width:220px;">
-                    <input type="text" id="mi-search-input" class="adm-input" placeholder="🔍 Search issues..." style="width:100%; padding:8px 12px 8px 32px; font-size:0.83rem; border-radius:8px;">
-                    <span style="position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:0.8rem; opacity:0.5;">🔍</span>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                  <div style="position:relative; min-width:240px;">
+                    <input type="text" id="mi-search-input" class="adm-input" placeholder="🔍 Search issues..." style="width:100%; padding:9px 14px 9px 36px; font-size:0.85rem; border-radius:999px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
+                    <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:0.82rem; opacity:0.6;">🔍</span>
                   </div>
                   <div style="min-width:240px;">
-                    <select id="mi-category-select" class="adm-input" style="width:100%; padding:8px 12px; font-size:0.85rem; font-weight:600; border-radius:8px;">
+                    <select id="mi-category-select" class="adm-input" style="width:100%; padding:9px 14px; font-size:0.88rem; font-weight:600; border-radius:999px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
                       <option value="">-- Choose Category --</option>
                       <!-- Populated dynamically -->
                     </select>
@@ -2654,66 +2656,66 @@
               </div>
 
               <!-- Quick Category Filter Chips -->
-              <div class="adm-card-body" style="padding-top:8px; border-top:1px solid rgba(255,255,255,0.05);">
-                <div id="mi-category-chips" style="display:flex; gap:8px; flex-wrap:wrap; overflow-x:auto; padding-bottom:4px;">
+              <div class="adm-card-body" style="padding:16px 24px;">
+                <div id="mi-category-chips" style="display:flex; gap:10px; flex-wrap:wrap; overflow-x:auto; padding-bottom:4px;">
                   <!-- Dynamically rendered category pills with icons -->
                 </div>
               </div>
             </div>
 
             <!-- Card 2: Create / Edit Fixed Price Form -->
-            <div class="adm-card" id="mi-create-form" style="display:none; border-color:rgba(0,255,136,0.35); box-shadow:0 8px 24px rgba(0,255,136,0.06); border-radius:16px;">
-              <div class="adm-card-header" style="border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
-                <h3 class="adm-card-title" id="mi-form-heading" style="color:var(--green); font-size:1.05rem; display:flex; align-items:center; gap:8px;">
+            <div class="adm-card" id="mi-create-form" style="display:none; border:1.5px solid rgba(255,107,53,0.35); box-shadow:0 8px 30px rgba(255,107,53,0.08); border-radius:18px; background:#FFFFFF;">
+              <div class="adm-card-header" style="border-bottom:1px solid #F0E4DA; padding:18px 24px; display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="adm-card-title" id="mi-form-heading" style="color:#E85520; font-family:'Space Grotesk',sans-serif; font-size:1.1rem; display:flex; align-items:center; gap:8px; margin:0;">
                   <span>🏷️</span> Add / Update Fixed Service Pricing
                 </h3>
-                <span style="font-size:0.75rem; color:var(--text-s); background:rgba(0,255,136,0.08); padding:3px 10px; border-radius:12px; border:1px solid rgba(0,255,136,0.25);">
+                <span style="font-size:0.75rem; font-weight:700; color:#16a34a; background:#EAF3DE; border:1px solid #bbf7d0; padding:4px 12px; border-radius:999px;">
                   Customer pays this fixed rate
                 </span>
               </div>
-              <div class="adm-card-body" style="padding-top:18px;">
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:18px;">
+              <div class="adm-card-body" style="padding:22px 24px;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:18px; margin-bottom:18px;">
                   <div>
-                    <label style="display:block; font-size:12px; color:var(--adm-text-muted); margin-bottom:5px; font-weight:600;">
+                    <label style="display:block; font-size:12px; color:#444444; margin-bottom:6px; font-weight:700;">
                       Issue / Service Title <span style="color:#ff6b6b">*</span>
                     </label>
-                    <input type="text" id="mi-inp-title" class="adm-input" placeholder="e.g. Geyser Water Leakage Fix" style="width:100%; padding:9px 12px; font-size:0.88rem; border-radius:8px;">
+                    <input type="text" id="mi-inp-title" class="adm-input" placeholder="e.g. Geyser Water Leakage Fix" style="width:100%; padding:10px 14px; font-size:0.9rem; border-radius:10px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
                   </div>
                   <div>
-                    <label style="display:block; font-size:12px; color:var(--green); margin-bottom:5px; font-weight:700;">
+                    <label style="display:block; font-size:12px; color:#16a34a; margin-bottom:6px; font-weight:700;">
                       Fixed Booking Price (₹) <span style="color:#ff6b6b">*</span>
                     </label>
                     <div style="position:relative;">
-                      <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-weight:700; color:var(--green);">₹</span>
-                      <input type="number" id="mi-inp-price" class="adm-input" placeholder="350" style="width:100%; padding:9px 12px 9px 28px; font-size:0.95rem; font-weight:700; color:var(--green); border-color:rgba(0,255,136,0.4); border-radius:8px;">
+                      <span style="position:absolute; left:14px; top:50%; transform:translateY(-50%); font-weight:800; color:#16a34a; font-size:1rem;">₹</span>
+                      <input type="number" id="mi-inp-price" class="adm-input" placeholder="350" style="width:100%; padding:10px 14px 10px 32px; font-size:1rem; font-weight:800; color:#16a34a; border:1.5px solid #bbf7d0; border-radius:10px; background:#FFFBF8;">
                     </div>
-                    <span style="font-size:0.7rem; color:var(--adm-text-muted); margin-top:3px; display:block;">Labour &amp; service charge fixed on booking</span>
+                    <span style="font-size:0.72rem; color:#6B6B6B; margin-top:4px; display:block;">Labour &amp; service charge fixed on booking</span>
                   </div>
                   <div>
-                    <label style="display:block; font-size:12px; color:var(--adm-text-muted); margin-bottom:5px; font-weight:600;">
+                    <label style="display:block; font-size:12px; color:#444444; margin-bottom:6px; font-weight:700;">
                       Estimated Material MRP Range (Optional)
                     </label>
-                    <input type="text" id="mi-inp-range" class="adm-input" placeholder="e.g. ₹150 – ₹400 (Gasket/Valve)" style="width:100%; padding:9px 12px; font-size:0.88rem; border-radius:8px;">
-                    <span style="font-size:0.7rem; color:var(--adm-text-muted); margin-top:3px; display:block;">Guidance only; billed strictly at MRP</span>
+                    <input type="text" id="mi-inp-range" class="adm-input" placeholder="e.g. ₹150 – ₹400 (Gasket/Valve)" style="width:100%; padding:10px 14px; font-size:0.9rem; border-radius:10px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
+                    <span style="font-size:0.72rem; color:#6B6B6B; margin-top:4px; display:block;">Guidance only; billed strictly at MRP</span>
                   </div>
                   <div>
-                    <label style="display:block; font-size:12px; color:var(--adm-text-muted); margin-bottom:5px; font-weight:600;">
+                    <label style="display:block; font-size:12px; color:#444444; margin-bottom:6px; font-weight:700;">
                       Warranty Period
                     </label>
-                    <input type="text" id="mi-inp-warranty" class="adm-input" placeholder="e.g. 30 Days Warranty" style="width:100%; padding:9px 12px; font-size:0.88rem; border-radius:8px;">
+                    <input type="text" id="mi-inp-warranty" class="adm-input" placeholder="e.g. 30 Days Warranty" style="width:100%; padding:10px 14px; font-size:0.9rem; border-radius:10px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
                   </div>
                 </div>
-                <div style="margin-bottom:16px;">
-                  <label style="display:block; font-size:12px; color:var(--adm-text-muted); margin-bottom:5px; font-weight:600;">
+                <div style="margin-bottom:18px;">
+                  <label style="display:block; font-size:12px; color:#444444; margin-bottom:6px; font-weight:700;">
                     Scope &amp; Remarks (Optional)
                   </label>
-                  <input type="text" id="mi-inp-remark" class="adm-input" placeholder="e.g. Fixed service fee. Replacement parts/materials billed at actual MRP." style="width:100%; padding:9px 12px; font-size:0.88rem; border-radius:8px;">
+                  <input type="text" id="mi-inp-remark" class="adm-input" placeholder="e.g. Fixed service fee. Replacement parts/materials billed at actual MRP." style="width:100%; padding:10px 14px; font-size:0.9rem; border-radius:10px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
                 </div>
-                <div style="display:flex; gap:10px; align-items:center;">
-                  <button class="adm-btn adm-btn-primary" id="mi-save-btn" style="padding:10px 28px; font-weight:700; border-radius:10px;">
+                <div style="display:flex; gap:12px; align-items:center;">
+                  <button class="adm-btn adm-btn-primary" id="mi-save-btn" style="padding:11px 32px; font-weight:700; border-radius:999px; background:linear-gradient(135deg, #FF6B35, #FF8C5A); color:#fff; border:none; box-shadow:0 4px 14px rgba(255,107,53,0.3); cursor:pointer;">
                     💾 Save Fixed Pricing
                   </button>
-                  <button class="adm-btn adm-btn-ghost" id="mi-cancel-edit-btn" style="display:none; padding:10px 18px; border-radius:10px;">
+                  <button class="adm-btn adm-btn-ghost" id="mi-cancel-edit-btn" style="display:none; padding:11px 22px; border-radius:999px; background:rgba(0,0,0,0.05); color:#666; border:1px solid #ddd; cursor:pointer;">
                     Cancel Edit
                   </button>
                 </div>
@@ -2721,35 +2723,35 @@
             </div>
 
             <!-- Card 3: Existing Rate Card Table -->
-            <div class="adm-card" style="border-radius:16px;">
-              <div class="adm-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div class="adm-card" style="border-radius:18px; border:1px solid #F0E4DA; background:#FFFFFF; box-shadow:0 4px 20px -2px rgba(45, 25, 15, 0.05);">
+              <div class="adm-card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:20px 24px; border-bottom:1px solid #F0E4DA;">
                 <div>
-                  <h3 class="adm-card-title" id="mi-table-title" style="font-size:1.05rem;">
+                  <h3 class="adm-card-title" id="mi-table-title" style="font-size:1.1rem; font-family:'Space Grotesk',sans-serif; color:#111111; margin:0;">
                     Current Rate Card &amp; Fixed Pricing for Category
                   </h3>
-                  <div style="font-size:0.78rem; color:var(--adm-text-muted); margin-top:2px;">
-                    Customers are charged this fixed price for service. Materials are charged at MRP if parts are needed.
+                  <div style="font-size:0.8rem; color:#6B6B6B; margin-top:2px;">
+                    Customers are charged this fixed price for service. Materials are charged strictly at MRP if parts are needed.
                   </div>
                 </div>
-                <div id="mi-issues-count-badge" style="font-size:0.75rem; background:rgba(255,255,255,0.06); padding:4px 10px; border-radius:12px; color:var(--text-s);">
+                <div id="mi-issues-count-badge" style="font-size:0.75rem; font-weight:700; background:#FFF1E8; border:1px solid #F0E4DA; padding:5px 14px; border-radius:999px; color:#E85520;">
                   0 issues
                 </div>
               </div>
               <div class="adm-card-body" style="padding:0;">
-                <div class="adm-table-wrapper" style="border-radius:0 0 16px 16px;">
+                <div class="adm-table-wrapper" style="border-radius:0 0 18px 18px;">
                   <table class="adm-table">
                     <thead>
-                      <tr>
-                        <th style="min-width:180px;">SERVICE ISSUE</th>
-                        <th style="min-width:140px;">FIXED SERVICE PRICE</th>
-                        <th style="min-width:160px;">PARTS / MATERIAL BASIS</th>
-                        <th style="min-width:120px;">WARRANTY</th>
-                        <th style="min-width:90px;">TYPE</th>
-                        <th style="min-width:130px; text-align:right;">ACTION</th>
+                      <tr style="background:#FFF1E8;">
+                        <th style="min-width:180px; color:#111111;">SERVICE ISSUE</th>
+                        <th style="min-width:140px; color:#111111;">FIXED SERVICE PRICE</th>
+                        <th style="min-width:160px; color:#111111;">PARTS / MATERIAL BASIS</th>
+                        <th style="min-width:120px; color:#111111;">WARRANTY</th>
+                        <th style="min-width:90px; color:#111111;">TYPE</th>
+                        <th style="min-width:130px; text-align:right; color:#111111;">ACTION</th>
                       </tr>
                     </thead>
                     <tbody id="mi-issues-tbody">
-                      <tr><td colspan="6" style="text-align:center; padding:36px; color:var(--adm-text-muted);">Please select a category above to view and manage fixed pricing.</td></tr>
+                      <tr><td colspan="6" style="text-align:center; padding:36px; color:#6B6B6B;">Please select a category above to view and manage fixed pricing.</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -2761,36 +2763,64 @@
 
         <!-- MANAGE MATERIALS & BRANDS PANEL -->
         <section class="adm-panel" id="panel-manage-materials">
-          <div style="display:flex; flex-direction:column; gap:20px;">
+          <div style="display:flex; flex-direction:column; gap:22px;">
             
-            <!-- Card 1: Header + Seed button -->
-            <div class="adm-card">
-              <div class="adm-card-header" style="flex-wrap:wrap; gap:12px;">
+            <!-- Hero Banner -->
+            <div class="adm-homepage-hero">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
                 <div>
-                  <h2 class="adm-card-title">📦 Manage Materials & Manufacturers</h2>
-                  <p style="font-size:0.82rem;color:var(--adm-text-muted);margin:4px 0 0;">
-                    Set the materials and brands for each service issue. Servicemen will pick from these lists when submitting estimates.
+                  <div class="adm-homepage-eyebrow">
+                    <span>📦</span> AUTHORIZED SPARE PARTS &amp; BRANDS
+                  </div>
+                  <h1 style="font-size:1.75rem; font-weight:800; color:#111111; margin:0 0 6px 0; font-family:'Space Grotesk',sans-serif; letter-spacing:-0.02em;">
+                    Manage Materials &amp; <span class="gradient-text">Brands</span>
+                  </h1>
+                  <p style="font-size:0.9rem; color:#6B6B6B; margin:0; max-width:680px; line-height:1.6;">
+                    Configure authorized spare parts and manufacturer brands for each service issue. Technicians must select from these official MRP lists when preparing quotes.
                   </p>
                 </div>
-                <button class="adm-btn adm-btn-primary" id="mm-seed-btn" onclick="seedDefaultsToDB()" style="font-size:0.82rem; padding:8px 16px; white-space:nowrap;">
-                  ⬆️ Seed Defaults to DB
-                </button>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <button class="adm-btn adm-btn-primary" id="mm-seed-btn" onclick="seedDefaultsToDB()" style="display:inline-flex; align-items:center; gap:8px; padding:11px 22px; font-size:0.86rem; font-weight:700; border-radius:999px; background:linear-gradient(135deg, #FF6B35, #FF8C5A); color:#fff; border:none; box-shadow:0 4px 16px rgba(255,107,53,0.3); cursor:pointer;">
+                    <span>⬆️ Seed Defaults to DB</span>
+                  </button>
+                  <button class="adm-btn adm-btn-ghost" onclick="switchPanel('manage-issues')" style="display:inline-flex; align-items:center; gap:8px; padding:11px 20px; font-size:0.86rem; font-weight:700; border-radius:999px; background:rgba(255,107,53,0.08); color:#FF6B35; border:1px solid rgba(255,107,53,0.25); cursor:pointer;">
+                    <span>← Back to Services</span>
+                  </button>
+                </div>
               </div>
             </div>
 
             <!-- Card 2: Category & Issue Selector -->
-            <div class="adm-card">
-              <div class="adm-card-body">
-                <div style="display:flex; gap:16px; flex-wrap:wrap; max-width:620px;">
-                  <div style="flex:1; min-width:200px;">
-                    <label style="display:block;font-size:0.75rem;color:var(--adm-text-muted);margin-bottom:6px;font-weight:600;">SELECT CATEGORY</label>
-                    <select id="mm-category-select" class="adm-input" style="width:100%;">
+            <div class="adm-card" style="border-radius:18px; border:1px solid #F0E4DA; background:#FFFFFF; box-shadow:0 4px 20px -2px rgba(45, 25, 15, 0.05);">
+              <div class="adm-card-header" style="border-bottom:1px solid #F0E4DA; padding:20px 24px;">
+                <h3 class="adm-card-title" style="font-size:1.1rem; font-family:'Space Grotesk',sans-serif; color:#111111; display:flex; align-items:center; gap:8px; margin:0;">
+                  <span>🔍</span> Select Category &amp; Service Issue
+                </h3>
+                <p style="font-size:0.83rem; color:#6B6B6B; margin:4px 0 0;">
+                  Select a category and service issue to view or edit required spare parts and authorized manufacturer brands.
+                </p>
+              </div>
+              <div class="adm-card-body" style="padding:20px 24px;">
+                <!-- Category selector chips for Materials & Brands -->
+                <div style="margin-bottom:18px;">
+                  <label style="display:block; font-size:0.75rem; text-transform:uppercase; color:#6B6B6B; margin-bottom:8px; font-weight:700; letter-spacing:0.05em;">
+                    Category Quick Select
+                  </label>
+                  <div id="mm-category-chips" style="display:flex; gap:10px; flex-wrap:wrap; overflow-x:auto; padding-bottom:4px;">
+                    <!-- Dynamically rendered category pills with icons -->
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:16px; flex-wrap:wrap; max-width:720px;">
+                  <div style="flex:1; min-width:220px;">
+                    <label style="display:block; font-size:0.75rem; text-transform:uppercase; color:#6B6B6B; margin-bottom:6px; font-weight:700; letter-spacing:0.04em;">Category Dropdown</label>
+                    <select id="mm-category-select" class="adm-input" style="width:100%; padding:10px 14px; font-size:0.9rem; font-weight:600; border-radius:10px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
                       <option value="">-- Select Category --</option>
                     </select>
                   </div>
-                  <div style="flex:1; min-width:200px;">
-                    <label style="display:block;font-size:0.75rem;color:var(--adm-text-muted);margin-bottom:6px;font-weight:600;">SELECT SERVICE ISSUE</label>
-                    <select id="mm-issue-select" class="adm-input" style="width:100%;" disabled>
+                  <div style="flex:1; min-width:240px;">
+                    <label style="display:block; font-size:0.75rem; text-transform:uppercase; color:#6B6B6B; margin-bottom:6px; font-weight:700; letter-spacing:0.04em;">Service Issue (Problem)</label>
+                    <select id="mm-issue-select" class="adm-input" style="width:100%; padding:10px 14px; font-size:0.9rem; font-weight:600; border-radius:10px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;" disabled>
                       <option value="">-- Select Issue --</option>
                     </select>
                   </div>
@@ -2799,36 +2829,42 @@
             </div>
 
             <!-- Card 3: Materials & Manufacturers Editor (shown after issue selected) -->
-            <div id="mm-editor-container" style="display:none; grid-template-columns:1fr 1fr; gap:20px;">
+            <div id="mm-editor-container" style="display:none; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
               
               <!-- Materials Card -->
-              <div class="adm-card">
-                <div class="adm-card-header" style="display:flex; justify-content:space-between; align-items:center;">
-                  <h3 class="adm-card-title" style="font-size:1rem;">🛠️ Materials List</h3>
-                  <span id="mm-mat-count" style="font-size:0.75rem; background:rgba(0,255,136,0.1); padding:2px 10px; border-radius:10px; color:var(--green);">0 Items</span>
-                </div>
-                <div class="adm-card-body">
-                  <div style="display:flex; gap:8px; margin-bottom:16px;">
-                    <input type="text" id="mm-new-mat-input" class="adm-input" placeholder="Enter material name..." style="flex:1;">
-                    <button class="adm-btn adm-btn-primary" id="mm-add-mat-btn">+ Add</button>
+              <div class="adm-card" style="border-radius:18px; border:1px solid #F0E4DA; background:#FFFFFF; box-shadow:0 4px 20px -2px rgba(45, 25, 15, 0.05);">
+                <div class="adm-card-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #F0E4DA; padding:18px 24px;">
+                  <div>
+                    <h3 class="adm-card-title" style="font-size:1.05rem; font-family:'Space Grotesk',sans-serif; color:#111111; margin:0;">🛠️ Materials &amp; Parts</h3>
+                    <p style="font-size:0.75rem; color:#6B6B6B; margin:2px 0 0;">Billed strictly on manufacturer MRP</p>
                   </div>
-                  <div id="mm-materials-list" style="display:flex; flex-direction:column; gap:8px; max-height:400px; overflow-y:auto; padding-right:4px;">
+                  <span id="mm-mat-count" style="font-size:0.75rem; font-weight:700; background:#EAF3DE; border:1px solid #bbf7d0; padding:4px 12px; border-radius:999px; color:#16a34a;">0 Items</span>
+                </div>
+                <div class="adm-card-body" style="padding:20px 24px;">
+                  <div style="display:flex; gap:10px; margin-bottom:16px;">
+                    <input type="text" id="mm-new-mat-input" class="adm-input" placeholder="Enter material name (e.g. Copper Pipe, Capacitor)..." style="flex:1; padding:10px 14px; font-size:0.88rem; border-radius:10px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
+                    <button class="adm-btn adm-btn-primary" id="mm-add-mat-btn" style="padding:10px 20px; font-weight:700; border-radius:999px; background:linear-gradient(135deg, #FF6B35, #FF8C5A); color:#fff; border:none; white-space:nowrap; cursor:pointer;">+ Add</button>
+                  </div>
+                  <div id="mm-materials-list" style="display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto; padding-right:4px;">
                   </div>
                 </div>
               </div>
 
               <!-- Manufacturers/Brands Card -->
-              <div class="adm-card">
-                <div class="adm-card-header" style="display:flex; justify-content:space-between; align-items:center;">
-                  <h3 class="adm-card-title" style="font-size:1rem;">🏢 Manufacturers & Brands</h3>
-                  <span id="mm-man-count" style="font-size:0.75rem; background:rgba(0,212,255,0.1); padding:2px 10px; border-radius:10px; color:var(--cyan);">0 Items</span>
-                </div>
-                <div class="adm-card-body">
-                  <div style="display:flex; gap:8px; margin-bottom:16px;">
-                    <input type="text" id="mm-new-man-input" class="adm-input" placeholder="Enter brand/company name..." style="flex:1;">
-                    <button class="adm-btn adm-btn-primary" id="mm-add-man-btn">+ Add</button>
+              <div class="adm-card" style="border-radius:18px; border:1px solid #F0E4DA; background:#FFFFFF; box-shadow:0 4px 20px -2px rgba(45, 25, 15, 0.05);">
+                <div class="adm-card-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #F0E4DA; padding:18px 24px;">
+                  <div>
+                    <h3 class="adm-card-title" style="font-size:1.05rem; font-family:'Space Grotesk',sans-serif; color:#111111; margin:0;">🏭 Manufacturers &amp; Brands</h3>
+                    <p style="font-size:0.75rem; color:#6B6B6B; margin:2px 0 0;">Authorized OEM brands for this issue</p>
                   </div>
-                  <div id="mm-manufacturers-list" style="display:flex; flex-direction:column; gap:8px; max-height:400px; overflow-y:auto; padding-right:4px;">
+                  <span id="mm-man-count" style="font-size:0.75rem; font-weight:700; background:#E0F2FE; border:1px solid #bae6fd; padding:4px 12px; border-radius:999px; color:#0284c7;">0 Items</span>
+                </div>
+                <div class="adm-card-body" style="padding:20px 24px;">
+                  <div style="display:flex; gap:10px; margin-bottom:16px;">
+                    <input type="text" id="mm-new-man-input" class="adm-input" placeholder="Enter brand name (e.g. Havells, Voltas, Finolex)..." style="flex:1; padding:10px 14px; font-size:0.88rem; border-radius:10px; border:1px solid #F0E4DA; background:#FFFFFF; color:#111111;">
+                    <button class="adm-btn adm-btn-primary" id="mm-add-man-btn" style="padding:10px 20px; font-weight:700; border-radius:999px; background:linear-gradient(135deg, #FF6B35, #FF8C5A); color:#fff; border:none; white-space:nowrap; cursor:pointer;">+ Add</button>
+                  </div>
+                  <div id="mm-manufacturers-list" style="display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto; padding-right:4px;">
                   </div>
                 </div>
               </div>

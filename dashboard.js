@@ -141,18 +141,30 @@ function mapOrderToBooking(o) {
 
 /** free = no charge | notice = estimate sent, charge warning only | paid | paying | none */
 function getCancellationPolicy(status) {
-  if (['pending', 'assigned', 'accepted_by_sm', 'estimated', 'bargaining', 'counter_bargaining', 'city_broadcast'].includes(status)) return 'free';
-  if (['estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed', 'final_price_sent', 'awaiting_completion'].includes(status)) return 'paid';
+  // Free until SM accepts service!
+  if (['pending', 'city_broadcast', 'assigned'].includes(status)) return 'free';
+  if (['accepted_by_sm', 'upcoming', 'ongoing', 'estimate_accepted', 'awaiting_arrival_confirm', 'arrival_disputed', 'arrival_confirmed', 'final_price_sent', 'awaiting_completion'].includes(status)) return 'paid';
   if (status === 'awaiting_cancellation_payment') return 'paying';
   return 'none';
 }
 
 function computeCancellationPreview(booking) {
+  const isFree = ['pending', 'city_broadcast', 'assigned'].includes(booking?.status);
+  if (isFree) {
+    return {
+      travel: 25,
+      service: 0,
+      service_half: 0,
+      customer_charge: 0,
+      neonserve_amount: 0,
+      sm_amount: 0,
+    };
+  }
   if (typeof NSStore !== 'undefined' && NSStore.computeCancellationCharges) {
     return NSStore.computeCancellationCharges(booking);
   }
-  const travel = Number(booking?.estimate?.travel) || 25;
-  const service = Number(booking?.estimate?.service) || 0;
+  const travel = 25;
+  const service = Number(booking?.fixedPrice || booking?.rawAmount || booking?.service_price || 400);
   const serviceHalf = Math.round(service * 0.5 * 100) / 100;
   return {
     travel,
@@ -191,9 +203,8 @@ const BOOKING_TIMELINE_STEPS = [
   { key: 'booked',      label: 'Booking Created' },
   { key: 'assigned',    label: 'Pro Assigned' },
   { key: 'accepted',    label: 'Pro Accepted' },
-  { key: 'estimated',   label: 'Estimate Sent' },
-  { key: 'arrival',     label: 'Arrival Confirmed' },
-  { key: 'final_price', label: 'Final Price' },
+  { key: 'ongoing',     label: 'Work Ongoing' },
+  { key: 'final_price', label: 'Final Bill' },
   { key: 'completed',   label: 'Completed' },
 ];
 
@@ -204,18 +215,18 @@ function getBookingTimelineState(status) {
     pending:                  { done: ['booked'], active: 'booked' },
     city_broadcast:           { done: ['booked'], active: 'assigned' },
     assigned:                 { done: ['booked', 'assigned'], active: 'assigned' },
-    accepted_by_sm:           { done: ['booked', 'assigned', 'accepted'], active: 'accepted' },
-    estimated:                { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'estimated' },
-    bargaining:               { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'estimated' },
-    counter_bargaining:       { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'estimated' },
-    estimate_accepted:        { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'arrival' },
-    awaiting_arrival_confirm: { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'arrival' },
-    arrival_disputed:         { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'arrival' },
-    arrival_confirmed:        { done: ['booked', 'assigned', 'accepted', 'estimated', 'arrival'], active: 'arrival' },
-    final_price_sent:         { done: ['booked', 'assigned', 'accepted', 'estimated', 'arrival', 'final_price'], active: 'final_price' },
-    awaiting_completion:      { done: ['booked', 'assigned', 'accepted', 'estimated', 'arrival', 'final_price'], active: 'completed' },
-    upcoming:                 { done: ['booked', 'assigned', 'accepted', 'estimated'], active: 'arrival' },
-    ongoing:                  { done: ['booked', 'assigned', 'accepted', 'estimated', 'arrival'], active: 'final_price' },
+    accepted_by_sm:           { done: ['booked', 'assigned', 'accepted'], active: 'ongoing' },
+    upcoming:                 { done: ['booked', 'assigned', 'accepted'], active: 'ongoing' },
+    estimate_accepted:        { done: ['booked', 'assigned', 'accepted'], active: 'ongoing' },
+    awaiting_arrival_confirm: { done: ['booked', 'assigned', 'accepted'], active: 'ongoing' },
+    arrival_disputed:         { done: ['booked', 'assigned', 'accepted'], active: 'ongoing' },
+    arrival_confirmed:        { done: ['booked', 'assigned', 'accepted', 'ongoing'], active: 'final_price' },
+    ongoing:                  { done: ['booked', 'assigned', 'accepted', 'ongoing'], active: 'final_price' },
+    estimated:                { done: ['booked', 'assigned', 'accepted'], active: 'accepted' },
+    bargaining:               { done: ['booked', 'assigned', 'accepted'], active: 'accepted' },
+    counter_bargaining:       { done: ['booked', 'assigned', 'accepted'], active: 'accepted' },
+    final_price_sent:         { done: ['booked', 'assigned', 'accepted', 'ongoing', 'final_price'], active: 'final_price' },
+    awaiting_completion:      { done: ['booked', 'assigned', 'accepted', 'ongoing', 'final_price'], active: 'completed' },
     completed:                { done: ALL_TIMELINE_STEP_KEYS, active: 'completed' },
     cancelled:                { done: ['booked'], active: 'booked' },
   };
@@ -666,7 +677,33 @@ function renderBookingsTable(filter) {
 /* ── BOOKING DETAIL MODAL ── */
 const bdBackdrop = document.getElementById('bd-backdrop');
 
+
+function getBookingFixedPrice(b) {
+  if (!b) return 350;
+  if (b.service_price && Number(b.service_price) > 0) return Number(b.service_price);
+  if (b.fixedPrice && Number(b.fixedPrice) > 0) return Number(b.fixedPrice);
+  if (b.rawAmount && Number(b.rawAmount) > 0) return Number(b.rawAmount);
+  if (typeof b.amount === 'number' && b.amount > 0) return b.amount;
+  if (typeof b.amount === 'string') {
+    const num = parseInt(b.amount.replace(/\D/g, ''), 10);
+    if (!isNaN(num) && num > 0) return num;
+  }
+  const fullSvc = b.service || b.serviceName || '';
+  const parts = fullSvc.split(/[—\-–]/);
+  const cat = parts[0] ? parts[0].trim() : '';
+  const iss = parts[1] ? parts[1].trim() : (b.issue || '');
+  if (cat && window.NS_RATE_CARD_ISSUES && window.NS_RATE_CARD_ISSUES[cat]) {
+    const found = window.NS_RATE_CARD_ISSUES[cat].find(i => 
+      (iss && i.title.toLowerCase().includes(iss.toLowerCase())) ||
+      (iss && iss.toLowerCase().includes(i.title.toLowerCase()))
+    );
+    if (found && (found.defaultPrice || found.fixedPrice)) return found.defaultPrice || found.fixedPrice;
+  }
+  return 350;
+}
+
 function openBookingDetail(id) {
+  const fixedSvc = getBookingFixedPrice(b);
   const b = BOOKINGS.find(x => x.id === id);
   if (!b) return;
   window._bdOpenBookingId = id;
@@ -725,37 +762,36 @@ function openBookingDetail(id) {
 
   // ── Amount display by status ──
   const amtEl = document.getElementById('bd-amount');
-  if (b.status === 'pending') {
-    amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
-  } else if (b.status === 'city_broadcast') {
-    const cb = b.city_broadcast || {};
-    const ests = Array.isArray(cb.estimates) ? cb.estimates.length : 0;
-    const notifs = Array.isArray(cb.notifiedSMs) ? cb.notifiedSMs.length : 0;
-    const pending = Math.max(0, notifs - ests);
-    amtEl.innerHTML = `<span style="color:var(--text-muted);font-size:.82rem">TBD — awaiting estimate</span>`;
-  } else if (b.status === 'assigned') {
-    if (!b.type?.includes('Instant') && !b.type?.includes('Preferred')) {
-      amtEl.innerHTML = `<span class="timer-cell" style="color:var(--amber);font-size:.82rem" data-id="${b.id}" data-assigned-at="${b.assignedAt}">⏳ Waiting for Pro</span>`;
-    } else {
-      amtEl.innerHTML = `<span style="color:var(--cyan);font-size:.82rem">⚡ Broadcasting to all pros…</span>`;
-    }
+  if (['pending', 'city_broadcast', 'assigned', 'accepted_by_sm', 'upcoming'].includes(b.status)) {
+    amtEl.innerHTML = `
+      <div style="font-size:0.95rem;font-weight:700;color:var(--green);display:flex;align-items:center;gap:6px;">
+        ₹${fixedSvc} <span style="font-size:0.68rem;padding:2px 6px;border-radius:4px;background:rgba(0,255,136,0.15);color:var(--green);font-weight:700;">Fixed Service Fee</span>
+      </div>
+      <div style="font-size:0.72rem;color:var(--cyan);margin-top:3px;font-weight:600;">
+        + Material charges will be taken on basis of MRP (if spare parts required)
+      </div>
+    `;
   } else if (b.status === 'estimated') {
     const est = b.estimate || {};
+    const travel = Number(est.travel) || 0;
+    const material = Number(est.material) || 0;
+    const service = Number(est.service) || fixedSvc;
+    const total = Number(est.total) || (travel + material + service);
     amtEl.innerHTML = `
-      <div style="font-size:.8rem;color:var(--cyan);font-weight:700">Estimate: ₹${est.total || b.rawAmount}</div>
-      <div style="font-size:.7rem;color:var(--text-muted);margin-top:2px">
-        Travel ₹${est.travel||0} + Material ₹${est.material||0} + Service ₹${est.service||0}
+      <div style="font-size:1rem;font-weight:800;color:var(--cyan)">Total: ₹${total}</div>
+      <div style="font-size:0.72rem;color:var(--text-s);margin-top:2px">
+        <strong style="color:var(--green)">Fixed Svc: ₹${service}</strong> + <strong style="color:var(--cyan)">Materials (MRP): ₹${material}</strong>${travel > 0 ? ` + Travel: ₹${travel}` : ''}
       </div>`;
   } else if (b.status === 'bargaining') {
     const est = b.estimate || {};
     const tot = (Number(est.travel) || 25) + (Number(est.material) || 0) + (Number(b.bargainAmount) || 0);
-    amtEl.innerHTML = `<span style="color:var(--amber);font-size:.82rem">Your service fee offer: ₹${b.bargainAmount} (est. total ₹${tot}) — waiting for pro</span>`;
+    amtEl.innerHTML = `<span style="color:var(--amber);font-size:.82rem">Offer: ₹${b.bargainAmount} (est. total ₹${tot}) — waiting for pro</span>`;
   } else if (b.status === 'counter_bargaining') {
     const est = b.estimate || {};
     const tot = (Number(est.travel) || 25) + (Number(est.material) || 0) + (Number(b.counterBargain) || 0);
     amtEl.innerHTML = `
-      <div style="color:var(--cyan);font-size:.82rem;font-weight:600">Pro counter service fee: ₹${b.counterBargain} (total ₹${tot})</div>
-      <div style="font-size:.7rem;color:var(--text-muted)">Your service offer was ₹${b.bargainAmount}</div>`;
+      <div style="color:var(--cyan);font-size:.82rem;font-weight:600">Counter: ₹${b.counterBargain} (total ₹${tot})</div>
+      <div style="font-size:.7rem;color:var(--text-muted)">Offer was ₹${b.bargainAmount}</div>`;
   } else if (b.status === 'cancelled') {
     const isAutoCancelledAmt = !!(b.cancellation_reason || b.cancellationReason);
     amtEl.innerHTML = isAutoCancelledAmt
@@ -767,15 +803,24 @@ function openBookingDetail(id) {
     const charge = b.cancellation?.customer_charge || computeCancellationPreview(b).customer_charge;
     amtEl.innerHTML = `<span style="color:#ff6b6b;font-size:.82rem;font-weight:700">Cancellation due: ₹${Number(charge).toFixed(2)}</span>`;
   } else {
-    amtEl.textContent = b.amount || '—';
+    const fin = b.final_price || b.estimate || {};
+    const mat = Number(fin.material) || 0;
+    const svc = Number(fin.service) || fixedSvc;
+    const travel = Number(fin.travel) || 0;
+    const tot = b.amount || fin.total || (svc + mat + travel);
+    amtEl.innerHTML = `
+      <div style="font-size:1rem;font-weight:800;color:var(--green)">${typeof tot === 'number' ? '₹' + tot : tot}</div>
+      <div style="font-size:0.72rem;color:var(--text-s);margin-top:2px">
+        Fixed Svc: ₹${svc} + Materials (MRP): ₹${mat}${travel > 0 ? ` + Travel: ₹${travel}` : ''}
+      </div>`;
   }
 
   // ── Status bar ──
   const statusMap = {
-    pending:           { label:'Pending',          msg:'Looking for a professional near you…',        color:'var(--amber)'  },
+    pending:           { label:'Pending',          msg:'Looking for a professional near you… Free cancellation until pro accepts.', color:'var(--amber)'  },
     city_broadcast:    { label:'Finding Pro',       msg:'Looking for the best available professional in your city.', color:'var(--cyan)' },
-    assigned:          { label:'Assigned',          msg:'Serviceman assigned — waiting for acceptance.',color:'var(--cyan)'   },
-    accepted_by_sm:    { label:'Accepted',          msg:'Service professional accepted! Estimate incoming shortly.',     color:'var(--green)'  },
+    assigned:          { label:'Assigned',          msg:'Serviceman assigned — waiting for acceptance. Free cancellation until pro accepts.', color:'var(--cyan)'   },
+    accepted_by_sm:    { label:'Accepted',          msg:'Service professional accepted! Material charges will be taken on basis of MRP if spare parts are required.', color:'var(--green)'  },
     estimated:         { label:'Estimate Ready',    msg:'Review the estimate and accept or bargain.',   color:'var(--cyan)'   },
     bargaining:        { label:'Bargaining',        msg:'Your counter-offer is with the pro.',          color:'var(--amber)'  },
     counter_bargaining:{ label:'Counter Offer',     msg:'Pro countered — accept or bargain again.',     color:'var(--purple)' },
@@ -844,6 +889,116 @@ function openBookingDetail(id) {
 
   // ── Timeline ──
   renderBookingTimeline(b.status);
+
+  // ── Material charges on MRP + Free cancellation notice banner ──
+  let policyNoticeEl = document.getElementById('bd-policy-notice');
+  if (!policyNoticeEl) {
+    const tl = document.getElementById('bd-timeline');
+    if (tl && tl.parentNode) {
+      policyNoticeEl = document.createElement('div');
+      policyNoticeEl.id = 'bd-policy-notice';
+      tl.parentNode.insertBefore(policyNoticeEl, tl.nextSibling);
+    }
+  }
+  if (policyNoticeEl) {
+    if (b.status !== 'cancelled') {
+      const isFreeCancel = ['pending', 'city_broadcast', 'assigned'].includes(b.status);
+      policyNoticeEl.style.display = 'block';
+      policyNoticeEl.innerHTML = `
+        <div style="margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:6px;font-size:0.78rem;">
+          <div style="display:flex;align-items:center;gap:6px;color:var(--cyan);font-weight:700;">
+            <span>🔩</span> Material Charges Policy:
+            <span style="color:var(--text-primary);font-weight:400;">Material charges will be taken strictly on the <strong>basis of manufacturer MRP</strong> (only if spare parts are required).</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;color:${isFreeCancel ? 'var(--green)' : 'var(--amber)'};font-weight:700;">
+            <span>🛡️</span> Cancellation Policy:
+            <span style="color:var(--text-primary);font-weight:400;">${isFreeCancel ? '<strong style="color:var(--green)">100% Free Cancellation</strong> (pro has not accepted yet).' : 'Pro accepted. Cancellation fee applies.'}</span>
+          </div>
+        </div>
+      `;
+    } else {
+      policyNoticeEl.style.display = 'none';
+    }
+  }
+
+  // ── Render Fixed Price + Additional Material Cost (MRP) Breakdown Card ──
+  let pricingCardEl = document.getElementById('bd-pricing-card');
+  if (!pricingCardEl) {
+    const tlEl = document.getElementById('bd-timeline');
+    if (tlEl && tlEl.parentNode) {
+      pricingCardEl = document.createElement('div');
+      pricingCardEl.id = 'bd-pricing-card';
+      tlEl.parentNode.insertBefore(pricingCardEl, tlEl.nextSibling);
+    }
+  }
+  if (pricingCardEl) {
+    if (b.status !== 'cancelled') {
+      const est = b.estimate || b.final_price || {};
+      const matCost = Number(est.material) || 0;
+      const travelCost = Number(est.travel) || (b.status === 'estimated' || b.status === 'final_price_sent' ? 25 : 0);
+      const svcCost = Number(est.service) || fixedSvc;
+      const totalAmount = est.total || (svcCost + matCost + travelCost);
+
+      const matDisplay = matCost > 0 
+        ? ('₹' + matCost)
+        : (['estimated', 'final_price_sent', 'completed'].includes(b.status) ? '₹0 (No parts needed)' : 'Billed on MRP');
+      
+      const matSubtext = matCost > 0 
+        ? 'Parts & replacement verified on MRP' 
+        : 'Only added if replacement parts required';
+
+      pricingCardEl.style.display = 'block';
+      pricingCardEl.innerHTML = `
+        <div style="margin:16px 0;padding:16px;border-radius:14px;background:linear-gradient(145deg, rgba(16,20,30,0.85), rgba(10,13,20,0.95));border:1.5px solid rgba(0,255,136,0.25);box-shadow:0 6px 24px rgba(0,0,0,0.4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:1.15rem;">🏷️</span>
+              <span style="font-size:0.92rem;font-weight:700;color:#fff;font-family:'Space Grotesk',sans-serif;">Price Breakdown</span>
+            </div>
+            <span style="font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(0,255,136,0.12);color:var(--green);border:1px solid rgba(0,255,136,0.3);letter-spacing:0.3px;">
+              🛡️ Admin Fixed Price Guarantee
+            </span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+            <!-- Booking Fixed Price -->
+            <div style="padding:12px;border-radius:10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.25);">
+              <div style="font-size:0.72rem;color:var(--text-s);margin-bottom:4px;font-weight:600;">🛠️ Fixed Booking Price</div>
+              <div style="font-size:1.2rem;font-weight:800;color:var(--green);font-family:'Space Grotesk',sans-serif;">₹${svcCost}</div>
+              <div style="font-size:0.68rem;color:var(--text-m);margin-top:3px;line-height:1.3;">Standard Labour &amp; Service Charge set by Admin</div>
+            </div>
+
+            <!-- Additional Material Cost on MRP -->
+            <div style="padding:12px;border-radius:10px;background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.25);">
+              <div style="font-size:0.72rem;color:var(--text-s);margin-bottom:4px;font-weight:600;">🔩 Material Cost (at MRP)</div>
+              <div style="font-size:1.2rem;font-weight:800;color:var(--cyan);font-family:'Space Grotesk',sans-serif;">${matDisplay}</div>
+              <div style="font-size:0.68rem;color:var(--text-m);margin-top:3px;line-height:1.3;">${matSubtext}</div>
+            </div>
+          </div>
+
+          ${travelCost > 0 ? `
+            <div style="padding:8px 12px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:0.78rem;">
+              <span style="color:var(--text-s);">🚗 Flat Travel &amp; Inspection Fee:</span>
+              <span style="color:#fff;font-weight:700;">₹${travelCost}</span>
+            </div>
+          ` : ''}
+
+          <div style="padding:10px 14px;background:rgba(0,245,255,0.06);border-radius:10px;border:1px solid rgba(0,245,255,0.2);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:0.74rem;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:0.5px;">Estimated Total</div>
+              <div style="font-size:0.68rem;color:var(--text-s);margin-top:1px;">Booking Price (₹${svcCost}) + Additional Material Cost (at MRP)</div>
+            </div>
+            <div style="font-size:1.3rem;font-weight:800;color:var(--cyan);font-family:'Space Grotesk',sans-serif;">
+              ${(['estimated', 'final_price_sent', 'completed'].includes(b.status) || totalAmount > svcCost) ? '₹' + totalAmount : '₹' + svcCost + ' + MRP'}
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      pricingCardEl.style.display = 'none';
+      pricingCardEl.innerHTML = '';
+    }
+  }
 
   // ——— Warranty Card ———
   
@@ -1013,7 +1168,7 @@ function openBookingDetail(id) {
 
               <div class="ns-cost-item">
                 <div class="ns-cost-header">
-                  <span class="ns-cost-label">🔩 Material Cost</span>
+                  <span class="ns-cost-label">🔩 Material Cost (MRP Basis)</span>
                   <span class="ns-cost-val">₹${material}</span>
                 </div>
                 <div class="ns-bar-track">
@@ -1103,7 +1258,7 @@ function openBookingDetail(id) {
 
           <div class="ns-cost-item">
             <div class="ns-cost-header">
-              <span class="ns-cost-label">🔩 Material Cost</span>
+              <span class="ns-cost-label">🔩 Material Cost (MRP Basis)</span>
               <span class="ns-cost-val">₹${material}</span>
             </div>
             <div class="ns-bar-track">
@@ -1113,7 +1268,7 @@ function openBookingDetail(id) {
 
           <div class="ns-cost-item">
             <div class="ns-cost-header">
-              <span class="ns-cost-label">🛠 Service Fee</span>
+              <span class="ns-cost-label">🛠 Fixed Service Fee (Admin Rate)</span>
               <span class="ns-cost-val ns-service-val">₹${service}</span>
             </div>
             <div class="ns-bar-track">
@@ -1379,7 +1534,7 @@ function openBookingDetail(id) {
   }
   if (cancelSub) {
     if (cancelPolicy === 'free') {
-      cancelSub.innerHTML = '<span style="color:#d32f2f;font-weight:500;font-size:0.92em;">Cancellation is <strong>free</strong> until you accept an estimate. After acceptance, a cancellation charge applies: travel fee + 50% of service fee.</span>';
+      cancelSub.innerHTML = '<span style="color:var(--green, #16a34a);font-weight:700;font-size:0.92em;">✅ Cancellation is <strong>100% FREE</strong> until the service professional accepts your booking.</span>';
     } else if (cancelPolicy === 'notice') {
       const preview = computeCancellationPreview(b);
       cancelSub.innerHTML = `After the estimate is provided, a <strong>cancellation charge will apply</strong> once you accept it: travel (₹${preview.travel}) + 50% of service charge (₹${preview.service_half}). Review or accept the estimate below — you cannot cancel for free anymore.`;
@@ -1395,7 +1550,7 @@ function openBookingDetail(id) {
   const confirmBtn = document.getElementById('bd-confirm-cancel');
   confirmBtn.style.display = (cancelPolicy === 'free' || cancelPolicy === 'paid') ? '' : 'none';
   confirmBtn.disabled = true;
-  confirmBtn.textContent = cancelPolicy === 'paid' ? 'Continue to payment' : 'Confirm Cancellation';
+  confirmBtn.textContent = cancelPolicy === 'paid' ? 'Continue to payment' : 'Cancel Booking (Free)';
   document.querySelectorAll('.bd-reason-btn').forEach(btn => {
     btn.classList.remove('selected');
     btn.onclick = () => {

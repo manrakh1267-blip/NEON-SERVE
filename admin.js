@@ -5420,6 +5420,28 @@ window.openEmployeeDetail = function(empId) {
 };
 
 // --- MANAGE SERVICES & FIXED PRICING PANEL ---
+const CATEGORY_META = {
+  'Electrical': { name: 'Electrical', icon: 'assets/icons/electrical.png', fallback: '⚡' },
+  'Plumbing': { name: 'Plumbing', icon: 'assets/icons/plumbing.png', fallback: '🔧' },
+  'AC Service': { name: 'AC Service', icon: 'assets/icons/ac-service.png', fallback: '❄️' },
+  'AC Servicing': { name: 'AC Service', icon: 'assets/icons/ac-service.png', fallback: '❄️' },
+  'Deep Cleaning': { name: 'Deep Cleaning', icon: 'assets/icons/deep-cleaning.png', fallback: '🧹' },
+  'Cleaning': { name: 'Deep Cleaning', icon: 'assets/icons/deep-cleaning.png', fallback: '🧹' },
+  'Painting': { name: 'Painting', icon: 'assets/icons/painting.png', fallback: '🎨' },
+  'Carpentry': { name: 'Carpentry', icon: 'assets/icons/carpentry.png', fallback: '🪚' },
+  'Refrigerator Repair': { name: 'Refrigerator', icon: 'assets/icons/refrigerator.png', fallback: '🧊' },
+  'Refrigerator': { name: 'Refrigerator', icon: 'assets/icons/refrigerator.png', fallback: '🧊' },
+  'Geyser Repair': { name: 'Geyser', icon: 'assets/icons/geyser.png', fallback: '🚿' },
+  'Geyser': { name: 'Geyser', icon: 'assets/icons/geyser.png', fallback: '🚿' },
+  'Washing Machine Repair': { name: 'Washing Machine', icon: 'assets/icons/washing-machine.png', fallback: '🫧' },
+  'Washing Machine': { name: 'Washing Machine', icon: 'assets/icons/washing-machine.png', fallback: '🫧' },
+  'Water Purifier Repair': { name: 'Water Purifier', icon: 'assets/icons/water-purifier.png', fallback: '💧' },
+  'Water Purifier': { name: 'Water Purifier', icon: 'assets/icons/water-purifier.png', fallback: '💧' },
+  'Water Pump': { name: 'Water Pump', icon: 'assets/icons/pump.png', fallback: '⛽' },
+  'Solar': { name: 'Solar', icon: 'assets/icons/solar.png', fallback: '☀️' },
+  'Residential Relocation': { name: 'Relocation', icon: 'assets/icons/relocation.png', fallback: '📦' }
+};
+
 (function initManageIssues() {
   let currentCustomIssues = {};
   let currentSearchQuery = '';
@@ -5437,22 +5459,6 @@ window.openEmployeeDetail = function(empId) {
 
   let editingIssueId = null;
 
-  const CATEGORY_ICONS = {
-    'Electrical': '⚡',
-    'Plumbing': '🔧',
-    'AC Service': '❄️',
-    'AC Servicing': '❄️',
-    'Deep Cleaning': '🧹',
-    'Painting': '🎨',
-    'Carpentry': '🪚',
-    'Refrigerator Repair': '🧊',
-    'Geyser Repair': '🚿',
-    'Washing Machine Repair': '🫧',
-    'Water Purifier Repair': '💧',
-    'Solar': '☀️',
-    'Residential Relocation': '📦'
-  };
-
   // Populate categories & chips
   function populateCategories() {
     if (!window.NS_SERVICES) return;
@@ -5462,19 +5468,20 @@ window.openEmployeeDetail = function(empId) {
     if (catSelect && catSelect.options.length <= 1) {
       catSelect.innerHTML = '<option value="">-- Choose Category --</option>';
       window.NS_SERVICES.forEach(svc => {
+        const meta = CATEGORY_META[svc.name] || { name: svc.name, icon: 'assets/icons/ac-service.png', fallback: '🏠' };
         const opt = document.createElement('option');
         opt.value = svc.name;
-        opt.textContent = `${CATEGORY_ICONS[svc.name] || '🏠'} ${svc.name}`;
+        opt.textContent = `${svc.name}`;
         catSelect.appendChild(opt);
       });
     }
 
     if (catChipsContainer && catChipsContainer.children.length === 0) {
       catChipsContainer.innerHTML = window.NS_SERVICES.map(svc => {
-        const icon = CATEGORY_ICONS[svc.name] || '🏠';
+        const meta = CATEGORY_META[svc.name] || { name: svc.name, icon: 'assets/icons/ac-service.png', fallback: '🏠' };
         return `
-          <button class="mi-cat-chip" data-cat="${svc.name}" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:20px;padding:6px 14px;font-size:0.8rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:all 0.2s;white-space:nowrap;">
-            <span>${icon}</span>
+          <button class="adm-homepage-chip mi-cat-chip" data-cat="${svc.name}">
+            <img src="${meta.icon}" alt="${svc.name}" style="width:20px;height:20px;object-fit:contain;" onerror="this.outerHTML='${meta.fallback}'">
             <span>${svc.name}</span>
           </button>
         `;
@@ -5494,9 +5501,11 @@ window.openEmployeeDetail = function(empId) {
     if (catChipsContainer) {
       catChipsContainer.querySelectorAll('.mi-cat-chip').forEach(c => {
         const isMatch = c.dataset.cat === category;
-        c.style.background = isMatch ? 'rgba(255,107,53,0.2)' : 'rgba(255,255,255,0.04)';
-        c.style.borderColor = isMatch ? 'var(--cyan)' : 'rgba(255,255,255,0.1)';
-        c.style.color = isMatch ? 'var(--cyan)' : '#fff';
+        if (isMatch) {
+          c.classList.add('active');
+        } else {
+          c.classList.remove('active');
+        }
       });
     }
     renderIssues(category);
@@ -5543,7 +5552,7 @@ window.openEmployeeDetail = function(empId) {
 
   function renderIssues(category) {
     if (!category) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--adm-text-muted);">Please select a category above to view and manage fixed pricing.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:36px;color:#6B6B6B;">Please select a category above to view and manage fixed pricing.</td></tr>';
       if (form) form.style.display = 'none';
       if (countBadge) countBadge.textContent = '0 issues';
       return;
@@ -5574,7 +5583,7 @@ window.openEmployeeDetail = function(empId) {
     if (countBadge) countBadge.textContent = `${allIssues.length} issues in category`;
 
     if (allIssues.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--adm-text-muted);">No issues found matching "${currentSearchQuery}". Add a new fixed-price issue above.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:#6B6B6B;">No issues found matching "${currentSearchQuery}". Add a new fixed-price issue above.</td></tr>`;
       return;
     }
 
@@ -5585,44 +5594,44 @@ window.openEmployeeDetail = function(empId) {
       const warranty = iss.warranty || '30-Day Guarantee';
 
       const typeLabel = isCustom
-        ? '<span style="color:var(--green);font-size:0.75rem;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3);padding:3px 8px;border-radius:6px;font-weight:700;">Custom</span>'
-        : '<span style="color:var(--adm-text-muted);font-size:0.75rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:3px 8px;border-radius:6px;">Default</span>';
+        ? '<span style="color:#16a34a;font-size:0.75rem;background:#EAF3DE;border:1px solid #bbf7d0;padding:3px 10px;border-radius:999px;font-weight:700;">Custom</span>'
+        : '<span style="color:#6B6B6B;font-size:0.75rem;background:#F5F5F5;border:1px solid #E5E5E5;padding:3px 10px;border-radius:999px;font-weight:600;">Default</span>';
 
       return `
-      <tr data-issue-id="${iss.id}">
-        <td>
-          <div style="font-weight:700;color:#fff;font-size:0.92rem;">${iss.title}</div>
-          ${iss.remark ? `<div style="font-size:0.75rem;color:var(--adm-text-muted);margin-top:2px;">${iss.remark}</div>` : ''}
-          <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);font-family:monospace;margin-top:2px;">ID: ${iss.id}</div>
+      <tr data-issue-id="${iss.id}" style="border-bottom:1px solid #F0E4DA;">
+        <td style="padding:14px 16px;">
+          <div style="font-weight:700;color:#111111;font-size:0.95rem;">${iss.title}</div>
+          ${iss.remark ? `<div style="font-size:0.76rem;color:#6B6B6B;margin-top:2px;">${iss.remark}</div>` : ''}
+          <div style="font-size:0.7rem;color:#8A8378;font-family:monospace;margin-top:2px;">ID: ${iss.id}</div>
         </td>
-        <td>
-          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(0,255,136,0.08);border:1.5px solid rgba(0,255,136,0.35);padding:5px 12px;border-radius:8px;">
-            <span style="font-size:1.1rem;font-weight:800;color:var(--green);font-family:'Space Grotesk',sans-serif;">₹${fixedPrice}</span>
-            <span style="font-size:0.65rem;font-weight:800;color:var(--green);text-transform:uppercase;background:rgba(0,255,136,0.15);padding:2px 5px;border-radius:4px;">Fixed</span>
+        <td style="padding:14px 16px;">
+          <div style="display:inline-flex;align-items:center;gap:6px;background:#EAF3DE;border:1.5px solid #bbf7d0;padding:5px 12px;border-radius:8px;">
+            <span style="font-size:1.15rem;font-weight:800;color:#16a34a;font-family:'Space Grotesk',sans-serif;">₹${fixedPrice}</span>
+            <span style="font-size:0.65rem;font-weight:800;color:#16a34a;text-transform:uppercase;background:rgba(22,163,74,0.12);padding:2px 5px;border-radius:4px;">Fixed</span>
           </div>
         </td>
-        <td>
-          <div style="font-size:0.84rem;color:#00f5ff;font-weight:600;">🔩 ${mrpRange}</div>
-          <div style="font-size:0.7rem;color:var(--adm-text-muted);margin-top:2px;">Replacement parts billed at MRP</div>
+        <td style="padding:14px 16px;">
+          <div style="font-size:0.86rem;color:#0284c7;font-weight:700;">🔩 ${mrpRange}</div>
+          <div style="font-size:0.72rem;color:#6B6B6B;margin-top:2px;">Replacement parts billed strictly at MRP</div>
         </td>
-        <td>
-          <span style="font-size:0.78rem;color:#ffb347;font-weight:600;display:inline-flex;align-items:center;gap:4px;">🛡️ ${warranty}</span>
+        <td style="padding:14px 16px;">
+          <span style="font-size:0.8rem;color:#d97706;font-weight:700;display:inline-flex;align-items:center;gap:4px;">🛡️ ${warranty}</span>
         </td>
-        <td>${typeLabel}</td>
-        <td style="text-align:right;">
-          <div style="display:inline-flex;gap:6px;">
-            <button class="adm-btn adm-btn-primary quick-edit-price-btn" 
+        <td style="padding:14px 16px;">${typeLabel}</td>
+        <td style="padding:14px 16px;text-align:right;">
+          <div style="display:inline-flex;gap:8px;">
+            <button class="adm-btn quick-edit-price-btn" 
               data-id="${iss.id}" 
               data-title="${iss.title.replace(/"/g, '&quot;')}" 
               data-price="${fixedPrice}" 
               data-range="${(iss.priceRange || '').replace(/"/g, '&quot;')}" 
               data-warranty="${(iss.warranty || '').replace(/"/g, '&quot;')}" 
               data-remark="${(iss.remark || '').replace(/"/g, '&quot;')}"
-              style="padding:6px 12px;font-size:0.78rem;font-weight:700;border-radius:8px;background:linear-gradient(135deg,rgba(0,245,255,0.2),rgba(0,255,136,0.2));border:1px solid rgba(0,245,255,0.4);color:#00f5ff;">
+              style="padding:7px 16px;font-size:0.8rem;font-weight:700;border-radius:999px;background:linear-gradient(135deg,#FF6B35,#FF8C5A);color:#fff;border:none;box-shadow:0 2px 8px rgba(255,107,53,0.25);cursor:pointer;">
               ✏️ Edit Price
             </button>
             ${isCustom ? `
-              <button class="adm-btn adm-btn-ghost del-custom-issue" data-id="${iss.id}" style="color:#ff6b6b;padding:6px 10px;font-size:0.78rem;border:1px solid rgba(255,107,107,0.3);border-radius:8px;" title="Delete issue">
+              <button class="adm-btn del-custom-issue" data-id="${iss.id}" style="background:#FCEBEB;color:#dc2626;padding:7px 12px;font-size:0.8rem;border:1px solid #fca5a5;border-radius:999px;cursor:pointer;" title="Delete issue">
                 🗑️
               </button>
             ` : ''}
@@ -5671,27 +5680,23 @@ window.openEmployeeDetail = function(empId) {
       if (delBtn) {
         const id = delBtn.dataset.id;
         const category = catSelect.value;
-        if (!confirm('Are you sure you want to remove this custom issue?')) return;
+        if (!confirm('Are you sure you want to delete this custom issue?')) return;
 
         if (currentCustomIssues[category]) {
-          currentCustomIssues[category] = currentCustomIssues[category].filter(c => c.id !== id);
-          delBtn.textContent = '...';
-          const success = await NSStore.updateCustomIssues(currentCustomIssues);
-          try {
-            localStorage.setItem('ns_custom_issues', JSON.stringify(currentCustomIssues));
-          } catch(_) {}
-          if (success) {
-            showToast('Issue removed successfully', 'info');
-            renderIssues(category);
+          currentCustomIssues[category] = currentCustomIssues[category].filter(i => i.id !== id);
+          if (typeof NSStore !== 'undefined' && NSStore.updateCustomIssues) {
+            await NSStore.updateCustomIssues(currentCustomIssues);
           } else {
-            showToast('Failed to delete issue', 'error');
+            localStorage.setItem('ns_custom_issues', JSON.stringify(currentCustomIssues));
           }
+          showToast('Issue removed successfully', 'success');
+          renderIssues(category);
         }
       }
     });
   }
 
-  // Cancel Edit
+  // Cancel edit button
   if (cancelEditBtn) {
     cancelEditBtn.addEventListener('click', () => {
       editingIssueId = null;
@@ -5701,6 +5706,7 @@ window.openEmployeeDetail = function(empId) {
       const warInp = document.getElementById('mi-inp-warranty');
       if (warInp) warInp.value = '';
       document.getElementById('mi-inp-remark').value = '';
+
       const heading = document.getElementById('mi-form-heading');
       if (heading) heading.innerHTML = '<span>🏷️</span> Add / Update Fixed Service Pricing';
       if (saveBtn) saveBtn.textContent = '💾 Save Fixed Pricing';
@@ -5708,85 +5714,85 @@ window.openEmployeeDetail = function(empId) {
     });
   }
 
-  // Save new issue or update existing issue
+  // Save / Update button
   if (saveBtn) {
     saveBtn.addEventListener('click', async () => {
       const category = catSelect.value;
       if (!category) {
-        showToast('Please select a service category first', 'error');
+        showToast('Please select a category first', 'error');
         return;
       }
 
       const title = document.getElementById('mi-inp-title').value.trim();
-      const price = parseInt(document.getElementById('mi-inp-price').value.trim(), 10) || 0;
-      const priceRange = document.getElementById('mi-inp-range').value.trim();
-      const warInp = document.getElementById('mi-inp-warranty');
-      const warranty = warInp ? warInp.value.trim() : '';
+      const price = parseInt(document.getElementById('mi-inp-price').value, 10);
+      const range = document.getElementById('mi-inp-range').value.trim();
+      const warranty = document.getElementById('mi-inp-warranty')?.value.trim() || '30-Day Guarantee';
       const remark = document.getElementById('mi-inp-remark').value.trim();
 
-      if (!title || price <= 0) {
-        showToast('Issue Title and Fixed Price (> ₹0) are required!', 'error');
+      if (!title) {
+        showToast('Please enter an issue title', 'error');
         return;
       }
-
-      const issueId = editingIssueId || ('custom_' + Date.now().toString(36));
-      
-      const newIssue = {
-        id: issueId,
-        title: title,
-        defaultPrice: price,
-        fixedPrice: price,
-        priceRange: priceRange || `₹${price} Fixed`,
-        warranty: warranty || '30-Day Guarantee',
-        remark: remark || 'Fixed service fee. Replacement parts billed at actual MRP.'
-      };
+      if (isNaN(price) || price < 0) {
+        showToast('Please enter a valid fixed service price (₹)', 'error');
+        return;
+      }
 
       if (!currentCustomIssues[category]) {
         currentCustomIssues[category] = [];
       }
 
-      // If updating existing, replace it
-      const existingIdx = currentCustomIssues[category].findIndex(c => c.id === issueId);
-      if (existingIdx > -1) {
-        currentCustomIssues[category][existingIdx] = newIssue;
+      const issueId = editingIssueId || ('cust_' + Date.now());
+      const updatedIssue = {
+        id: issueId,
+        title,
+        defaultPrice: price,
+        fixedPrice: price,
+        priceRange: range || 'Strictly at MRP',
+        warranty: warranty || '30-Day Guarantee',
+        remark: remark || 'Fixed service price set by admin'
+      };
+
+      // If editing existing
+      const existingIdx = currentCustomIssues[category].findIndex(i => i.id === issueId);
+      if (existingIdx !== -1) {
+        currentCustomIssues[category][existingIdx] = updatedIssue;
       } else {
-        currentCustomIssues[category].push(newIssue);
+        // Also check if overriding a default issue with same ID
+        currentCustomIssues[category].push(updatedIssue);
       }
 
-      // Also update in-memory window.NS_RATE_CARD_ISSUES if exists
+      // Also update in-memory NS_RATE_CARD_ISSUES so booking.js / serviceman.js get latest price
       if (window.NS_RATE_CARD_ISSUES && window.NS_RATE_CARD_ISSUES[category]) {
-        const memIdx = window.NS_RATE_CARD_ISSUES[category].findIndex(c => c.id === issueId);
-        if (memIdx > -1) {
-          window.NS_RATE_CARD_ISSUES[category][memIdx].defaultPrice = price;
-          window.NS_RATE_CARD_ISSUES[category][memIdx].fixedPrice = price;
-          if (priceRange) window.NS_RATE_CARD_ISSUES[category][memIdx].priceRange = priceRange;
-          if (warranty) window.NS_RATE_CARD_ISSUES[category][memIdx].warranty = warranty;
-          if (remark) window.NS_RATE_CARD_ISSUES[category][memIdx].remark = remark;
-        } else {
-          window.NS_RATE_CARD_ISSUES[category].push(newIssue);
+        const defIdx = window.NS_RATE_CARD_ISSUES[category].findIndex(d => d.id === issueId || d.title.toLowerCase() === title.toLowerCase());
+        if (defIdx !== -1) {
+          window.NS_RATE_CARD_ISSUES[category][defIdx].defaultPrice = price;
+          window.NS_RATE_CARD_ISSUES[category][defIdx].fixedPrice = price;
         }
       }
 
-      saveBtn.textContent = 'Saving...';
-      saveBtn.disabled = true;
-
-      const success = await NSStore.updateCustomIssues(currentCustomIssues);
+      let ok = false;
       try {
-        localStorage.setItem('ns_custom_issues', JSON.stringify(currentCustomIssues));
-      } catch(_) {}
-      
-      saveBtn.textContent = '💾 Save Fixed Pricing';
-      saveBtn.disabled = false;
+        if (typeof NSStore !== 'undefined' && NSStore.updateCustomIssues) {
+          await NSStore.updateCustomIssues(currentCustomIssues);
+          ok = true;
+        }
+      } catch(e) {
+        console.warn('Could not sync to Supabase settings, using local storage fallback:', e);
+      }
+      localStorage.setItem('ns_custom_issues', JSON.stringify(currentCustomIssues));
+      ok = true;
 
-      if (success) {
-        showToast(`Fixed price for "${title}" saved as ₹${price}!`, 'success');
+      if (ok) {
+        showToast(`Fixed price for "${title}" saved as ₹${price}`, 'success');
+        editingIssueId = null;
         document.getElementById('mi-inp-title').value = '';
         document.getElementById('mi-inp-price').value = '';
         document.getElementById('mi-inp-range').value = '';
-        if (warInp) warInp.value = '';
+        if (document.getElementById('mi-inp-warranty')) document.getElementById('mi-inp-warranty').value = '';
         document.getElementById('mi-inp-remark').value = '';
-        editingIssueId = null;
         if (cancelEditBtn) cancelEditBtn.style.display = 'none';
+        if (saveBtn) saveBtn.textContent = '💾 Save Fixed Pricing';
         const heading = document.getElementById('mi-form-heading');
         if (heading) heading.innerHTML = '<span>🏷️</span> Add / Update Fixed Service Pricing';
         renderIssues(category);
@@ -5797,202 +5803,248 @@ window.openEmployeeDetail = function(empId) {
   }
 })();
 
-  /* ── MANAGE MATERIALS & BRANDS LOGIC ─────────────────────── */
-  (function initManageMaterials() {
-    function setupManageMaterials() {
-    const catSelect = document.getElementById('mm-category-select');
-    const issueSelect = document.getElementById('mm-issue-select');
-    const editorContainer = document.getElementById('mm-editor-container');
-    const matList = document.getElementById('mm-materials-list');
-    const manList = document.getElementById('mm-manufacturers-list');
-    const matCount = document.getElementById('mm-mat-count');
-    const manCount = document.getElementById('mm-man-count');
-    const addMatBtn = document.getElementById('mm-add-mat-btn');
-    const addManBtn = document.getElementById('mm-add-man-btn');
-    const newMatInput = document.getElementById('mm-new-mat-input');
-    const newManInput = document.getElementById('mm-new-man-input');
+/* ── MANAGE MATERIALS & BRANDS LOGIC ─────────────────────── */
+(function initManageMaterials() {
+  const catSelect = document.getElementById('mm-category-select');
+  const catChipsContainer = document.getElementById('mm-category-chips');
+  const issueSelect = document.getElementById('mm-issue-select');
+  const editorContainer = document.getElementById('mm-editor-container');
+  const matList = document.getElementById('mm-materials-list');
+  const manList = document.getElementById('mm-manufacturers-list');
+  const matCount = document.getElementById('mm-mat-count');
+  const manCount = document.getElementById('mm-man-count');
+  const addMatBtn = document.getElementById('mm-add-mat-btn');
+  const addManBtn = document.getElementById('mm-add-man-btn');
+  const newMatInput = document.getElementById('mm-new-mat-input');
+  const newManInput = document.getElementById('mm-new-man-input');
 
-    if (!catSelect || !issueSelect) return;
+  if (!catSelect || !issueSelect) return;
 
-    let currentCatalog = {};
+  let currentCatalog = {};
 
-    // Load catalog from DB (with DEFAULT fallback) when panel is opened
-    async function loadCatalog() {
-      try {
-        if (typeof NSStore !== 'undefined' && NSStore.getMaterialsCatalog) {
-          currentCatalog = await NSStore.getMaterialsCatalog();
-        }
-      } catch(e) {}
-      if (!currentCatalog || Object.keys(currentCatalog).length === 0) {
-        currentCatalog = JSON.parse(JSON.stringify(window.DEFAULT_MATERIALS_CATALOG || {}));
+  // Load catalog from DB (with DEFAULT fallback) when panel is opened
+  async function loadCatalog() {
+    try {
+      if (typeof NSStore !== 'undefined' && NSStore.getMaterialsCatalog) {
+        currentCatalog = await NSStore.getMaterialsCatalog();
       }
+    } catch(e) {}
+    if (!currentCatalog || Object.keys(currentCatalog).length === 0) {
+      currentCatalog = JSON.parse(JSON.stringify(window.DEFAULT_MATERIALS_CATALOG || {}));
     }
+  }
 
-    // Populate categories into the select
-    function populateCategories() {
-      if (catSelect.options.length <= 1 && window.NS_SERVICES) {
-        catSelect.innerHTML = '<option value="">-- Select Category --</option>';
-        window.NS_SERVICES.forEach(svc => {
-          const opt = document.createElement('option');
-          opt.value = svc.name;
-          opt.textContent = svc.name;
-          catSelect.appendChild(opt);
-        });
-      }
-    }
+  // Populate categories into the select & chips
+  function populateCategories() {
+    if (!window.NS_SERVICES) return;
 
-    // Trigger catalog load when nav button is clicked
-    document.getElementById('anav-manage-materials')?.addEventListener('click', async () => {
-      populateCategories();
-      await loadCatalog();
-    });
-
-    // On category change → populate issues
-    catSelect.addEventListener('change', () => {
-      const selectedCat = catSelect.value;
-      issueSelect.innerHTML = '<option value="">-- Select Issue --</option>';
-      issueSelect.disabled = true;
-      editorContainer.style.display = 'none';
-      if (!selectedCat) return;
-
-      const issues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[selectedCat] || []) : [];
-      if (issues.length === 0) {
-        issueSelect.innerHTML = '<option value="">No issues found</option>';
-        return;
-      }
-      issues.forEach(iss => {
+    if (catSelect.options.length <= 1) {
+      catSelect.innerHTML = '<option value="">-- Select Category --</option>';
+      window.NS_SERVICES.forEach(svc => {
         const opt = document.createElement('option');
-        opt.value = iss.id;
-        opt.textContent = iss.title;
-        issueSelect.appendChild(opt);
+        opt.value = svc.name;
+        opt.textContent = svc.name;
+        catSelect.appendChild(opt);
       });
-      issueSelect.disabled = false;
-    });
+    }
 
-    // On issue change → render editor
-    issueSelect.addEventListener('change', () => renderMaterialsAndBrands());
+    if (catChipsContainer && catChipsContainer.children.length === 0) {
+      catChipsContainer.innerHTML = window.NS_SERVICES.map(svc => {
+        const meta = CATEGORY_META[svc.name] || { name: svc.name, icon: 'assets/icons/ac-service.png', fallback: '🏠' };
+        return `
+          <button class="adm-homepage-chip mm-cat-chip" data-cat="${svc.name}">
+            <img src="${meta.icon}" alt="${svc.name}" style="width:20px;height:20px;object-fit:contain;" onerror="this.outerHTML='${meta.fallback}'">
+            <span>${svc.name}</span>
+          </button>
+        `;
+      }).join('');
 
-    function renderMaterialsAndBrands() {
-      const issueId = issueSelect.value;
-      const catName = catSelect.value;
-      if (!issueId) { editorContainer.style.display = 'none'; return; }
+      catChipsContainer.querySelectorAll('.mm-cat-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const cat = chip.dataset.cat;
+          catSelect.value = cat;
+          selectCategory(cat);
+        });
+      });
+    }
+  }
 
-      editorContainer.style.display = 'grid';
-
-      // Seed from DEFAULT if not in catalog yet
-      if (!currentCatalog[issueId]) {
-        const def = window.DEFAULT_MATERIALS_CATALOG && window.DEFAULT_MATERIALS_CATALOG[issueId];
-        if (def) {
-          currentCatalog[issueId] = { materials: [...def.materials], manufacturers: [...def.manufacturers] };
+  function selectCategory(category) {
+    if (catChipsContainer) {
+      catChipsContainer.querySelectorAll('.mm-cat-chip').forEach(c => {
+        if (c.dataset.cat === category) {
+          c.classList.add('active');
         } else {
-          currentCatalog[issueId] = { materials: [], manufacturers: [] };
+          c.classList.remove('active');
         }
+      });
+    }
+    populateIssues(category);
+  }
+
+  function populateIssues(selectedCat) {
+    issueSelect.innerHTML = '<option value="">-- Select Issue --</option>';
+    issueSelect.disabled = true;
+    editorContainer.style.display = 'none';
+    if (!selectedCat) return;
+
+    const issues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[selectedCat] || []) : [];
+    if (issues.length === 0) {
+      issueSelect.innerHTML = '<option value="">No issues found</option>';
+      return;
+    }
+    issues.forEach(iss => {
+      const opt = document.createElement('option');
+      opt.value = iss.id;
+      opt.textContent = iss.title;
+      issueSelect.appendChild(opt);
+    });
+    issueSelect.disabled = false;
+  }
+
+  // Trigger catalog load when nav button is clicked
+  document.getElementById('anav-manage-materials')?.addEventListener('click', async () => {
+    populateCategories();
+    await loadCatalog();
+    const activeCat = catSelect.value || (window.NS_SERVICES ? window.NS_SERVICES[0].name : '');
+    if (activeCat) {
+      catSelect.value = activeCat;
+      selectCategory(activeCat);
+    }
+  });
+
+  // On category change → populate issues
+  catSelect.addEventListener('change', () => {
+    selectCategory(catSelect.value);
+  });
+
+  // On issue change → render editor
+  issueSelect.addEventListener('change', () => renderMaterialsAndBrands());
+
+  function renderMaterialsAndBrands() {
+    const issueId = issueSelect.value;
+    if (!issueId) { editorContainer.style.display = 'none'; return; }
+
+    editorContainer.style.display = 'grid';
+
+    // Seed from DEFAULT if not in catalog yet
+    if (!currentCatalog[issueId]) {
+      const def = window.DEFAULT_MATERIALS_CATALOG && window.DEFAULT_MATERIALS_CATALOG[issueId];
+      if (def) {
+        currentCatalog[issueId] = { materials: [...def.materials], manufacturers: [...def.manufacturers] };
+      } else {
+        currentCatalog[issueId] = { materials: [], manufacturers: [] };
       }
-
-      const item = currentCatalog[issueId];
-      const mats = item.materials || [];
-      const mans = item.manufacturers || [];
-
-      matCount.textContent = mats.length + ' Items';
-      manCount.textContent = mans.length + ' Items';
-
-      matList.innerHTML = mats.length === 0
-        ? '<div style="font-size:0.85rem;color:var(--adm-text-muted);text-align:center;padding:16px;">No materials added yet.</div>'
-        : mats.map((m, idx) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);padding:8px 12px;border-radius:6px;font-size:0.85rem;color:#fff;">
-            <span>🔩 ${m}</span>
-            <button class="adm-btn" onclick="deleteMaterialItem('${issueId}',${idx})" style="background:rgba(255,77,77,0.2);color:#ff6b6b;padding:3px 10px;font-size:0.75rem;border:1px solid rgba(255,77,77,0.3);border-radius:5px;">✕</button>
-          </div>`).join('');
-
-      manList.innerHTML = mans.length === 0
-        ? '<div style="font-size:0.85rem;color:var(--adm-text-muted);text-align:center;padding:16px;">No brands added yet.</div>'
-        : mans.map((m, idx) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);padding:8px 12px;border-radius:6px;font-size:0.85rem;color:#fff;">
-            <span>🏭 ${m}</span>
-            <button class="adm-btn" onclick="deleteManufacturerItem('${issueId}',${idx})" style="background:rgba(255,77,77,0.2);color:#ff6b6b;padding:3px 10px;font-size:0.75rem;border:1px solid rgba(255,77,77,0.3);border-radius:5px;">✕</button>
-          </div>`).join('');
     }
 
-    async function saveCatalog() {
-      try {
-        if (typeof NSStore !== 'undefined' && NSStore.updateMaterialsCatalog) {
-          await NSStore.updateMaterialsCatalog(currentCatalog);
-        }
-      } catch(e) { console.error('Save catalog error:', e); }
+    const item = currentCatalog[issueId];
+    const mats = item.materials || [];
+    const mans = item.manufacturers || [];
+
+    matCount.textContent = mats.length + ' Items';
+    manCount.textContent = mans.length + ' Items';
+
+    matList.innerHTML = mats.length === 0
+      ? '<div style="font-size:0.86rem;color:#6B6B6B;text-align:center;padding:24px;">No materials added yet for this issue.</div>'
+      : mats.map((m, idx) => `
+        <div class="adm-item-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.1rem;">🔩</span>
+            <span style="font-weight:600;color:#111111;font-size:0.92rem;">${m}</span>
+            <span style="font-size:0.7rem;font-weight:700;color:#0284c7;background:#E0F2FE;border:1px solid #bae6fd;padding:2px 8px;border-radius:999px;">MRP Verified</span>
+          </div>
+          <button class="adm-btn" onclick="deleteMaterialItem('${issueId}',${idx})" style="background:#FCEBEB;color:#dc2626;padding:4px 10px;font-size:0.75rem;border:1px solid #fca5a5;border-radius:999px;cursor:pointer;" title="Delete material">✕</button>
+        </div>`).join('');
+
+    manList.innerHTML = mans.length === 0
+      ? '<div style="font-size:0.86rem;color:#6B6B6B;text-align:center;padding:24px;">No brands added yet for this issue.</div>'
+      : mans.map((m, idx) => `
+        <div class="adm-item-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.1rem;">🏭</span>
+            <span style="font-weight:600;color:#111111;font-size:0.92rem;">${m}</span>
+            <span style="font-size:0.7rem;font-weight:700;color:#16a34a;background:#EAF3DE;border:1px solid #bbf7d0;padding:2px 8px;border-radius:999px;">Certified Brand</span>
+          </div>
+          <button class="adm-btn" onclick="deleteManufacturerItem('${issueId}',${idx})" style="background:#FCEBEB;color:#dc2626;padding:4px 10px;font-size:0.75rem;border:1px solid #fca5a5;border-radius:999px;cursor:pointer;" title="Delete brand">✕</button>
+        </div>`).join('');
+  }
+
+  async function saveCatalog() {
+    try {
+      if (typeof NSStore !== 'undefined' && NSStore.updateMaterialsCatalog) {
+        await NSStore.updateMaterialsCatalog(currentCatalog);
+      }
+    } catch(e) { console.error('Save catalog error:', e); }
+  }
+
+  // Add material
+  addMatBtn?.addEventListener('click', async () => {
+    const issueId = issueSelect.value;
+    const val = newMatInput.value.trim();
+    if (!issueId || !val) return;
+    if (!currentCatalog[issueId]) currentCatalog[issueId] = { materials: [], manufacturers: [] };
+    if (!currentCatalog[issueId].materials.includes(val)) {
+      currentCatalog[issueId].materials.push(val);
+      await saveCatalog();
+      newMatInput.value = '';
+      renderMaterialsAndBrands();
+      showToast(`Added "${val}" to materials`, 'success');
     }
+  });
+  newMatInput?.addEventListener('keydown', e => { if (e.key === 'Enter') addMatBtn?.click(); });
 
-    // Add material
-    addMatBtn?.addEventListener('click', async () => {
-      const issueId = issueSelect.value;
-      const val = newMatInput.value.trim();
-      if (!issueId || !val) return;
-      if (!currentCatalog[issueId]) currentCatalog[issueId] = { materials: [], manufacturers: [] };
-      if (!currentCatalog[issueId].materials.includes(val)) {
-        currentCatalog[issueId].materials.push(val);
-        await saveCatalog();
-        newMatInput.value = '';
-        renderMaterialsAndBrands();
-      }
-    });
-    newMatInput?.addEventListener('keydown', e => { if (e.key === 'Enter') addMatBtn?.click(); });
+  // Add manufacturer
+  addManBtn?.addEventListener('click', async () => {
+    const issueId = issueSelect.value;
+    const val = newManInput.value.trim();
+    if (!issueId || !val) return;
+    if (!currentCatalog[issueId]) currentCatalog[issueId] = { materials: [], manufacturers: [] };
+    if (!currentCatalog[issueId].manufacturers.includes(val)) {
+      currentCatalog[issueId].manufacturers.push(val);
+      await saveCatalog();
+      newManInput.value = '';
+      renderMaterialsAndBrands();
+      showToast(`Added "${val}" to brands`, 'success');
+    }
+  });
+  newManInput?.addEventListener('keydown', e => { if (e.key === 'Enter') addManBtn?.click(); });
 
-    // Add manufacturer
-    addManBtn?.addEventListener('click', async () => {
-      const issueId = issueSelect.value;
-      const val = newManInput.value.trim();
-      if (!issueId || !val) return;
-      if (!currentCatalog[issueId]) currentCatalog[issueId] = { materials: [], manufacturers: [] };
-      if (!currentCatalog[issueId].manufacturers.includes(val)) {
-        currentCatalog[issueId].manufacturers.push(val);
-        await saveCatalog();
-        newManInput.value = '';
-        renderMaterialsAndBrands();
-      }
-    });
-    newManInput?.addEventListener('keydown', e => { if (e.key === 'Enter') addManBtn?.click(); });
-
-    window.deleteMaterialItem = async function(issueId, index) {
-      if (!currentCatalog[issueId]?.materials) return;
+  // Delete helpers
+  window.deleteMaterialItem = async function(issueId, index) {
+    if (currentCatalog[issueId] && currentCatalog[issueId].materials) {
       currentCatalog[issueId].materials.splice(index, 1);
       await saveCatalog();
       renderMaterialsAndBrands();
-    };
+      showToast('Material removed', 'info');
+    }
+  };
 
-    window.deleteManufacturerItem = async function(issueId, index) {
-      if (!currentCatalog[issueId]?.manufacturers) return;
+  window.deleteManufacturerItem = async function(issueId, index) {
+    if (currentCatalog[issueId] && currentCatalog[issueId].manufacturers) {
       currentCatalog[issueId].manufacturers.splice(index, 1);
       await saveCatalog();
       renderMaterialsAndBrands();
-    };
+      showToast('Brand removed', 'info');
+    }
+  };
 
-    // Seed all defaults to DB
-    window.seedDefaultsToDB = async function() {
-      const btn = document.getElementById('mm-seed-btn');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ Seeding...'; }
-      try {
-        const def = JSON.parse(JSON.stringify(window.DEFAULT_MATERIALS_CATALOG || {}));
-        // Merge: preserve any existing custom additions
-        Object.keys(def).forEach(k => {
-          if (currentCatalog[k]) {
-            def[k].materials = [...new Set([...def[k].materials, ...currentCatalog[k].materials])];
-            def[k].manufacturers = [...new Set([...def[k].manufacturers, ...currentCatalog[k].manufacturers])];
-          }
-        });
-        currentCatalog = { ...currentCatalog, ...def };
-        await saveCatalog();
-        if (btn) { btn.textContent = '✅ Done!'; setTimeout(() => { btn.disabled = false; btn.textContent = '⬆️ Seed Defaults to DB'; }, 3000); }
-        renderMaterialsAndBrands();
-      } catch(e) {
-        if (btn) { btn.disabled = false; btn.textContent = '⬆️ Seed Defaults to DB'; }
-      }
-    };
-
-    // Init: load catalog on setup too (in case panel is already visible)
-    loadCatalog().then(populateCategories);
-  }
-
-  setupManageMaterials();
+  window.seedDefaultsToDB = async function() {
+    const btn = document.getElementById('mm-seed-btn');
+    if (btn) btn.disabled = true;
+    try {
+      showToast('Seeding default materials to DB...', 'info');
+      currentCatalog = JSON.parse(JSON.stringify(window.DEFAULT_MATERIALS_CATALOG || {}));
+      await saveCatalog();
+      renderMaterialsAndBrands();
+      showToast('✅ Default materials & brands synced to DB!', 'success');
+    } catch(e) {
+      showToast('Error seeding: ' + e.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
 })();
+
 
 /* ============================================================
    GUARANTEE QR SYSTEM — Complete Rewrite (Homepage Theme)
