@@ -255,7 +255,7 @@ function startClock() {
 const PAGE_TITLES = {
   overview:      ['Overview', 'Welcome back, Admin'],
   customers:     ['Customer Accounts', 'Manage and view all customer profiles'],
-  servicemen:    ['Serviceman Accounts', 'View all →active and inactive servicemen'],
+  servicemen:    ['Serviceman Accounts', 'Manage verified field technicians and active shifts'],
   orders:        ['Order History', 'All bookings across the platform'],
   cancellations: ['Cancellations', 'Cancelled bookings, reasons & cancellation fees'],
   'create-sm':   ['Create Serviceman', 'Add a new serviceman account with credentials'],
@@ -1138,40 +1138,159 @@ window.openCustomerModal = async function(id) {
   `;
   document.getElementById('cust-modal').classList.remove('hidden');
 };
-/* ── SERVICEMEN GRID ──────────────────────────────────────── */
+/* ── SERVICEMEN GRID (NeonServe Homepage Aesthetic) ──────── */
+function getSMSpecIcon(spec = '') {
+  const s = spec.toLowerCase();
+  if (s.includes('electric')) return '⚡';
+  if (s.includes('plumb')) return '🔧';
+  if (s.includes('clean')) return '🧹';
+  if (s.includes('ac') || s.includes('cool')) return '❄️';
+  if (s.includes('carpent')) return '🪚';
+  if (s.includes('paint')) return '🎨';
+  if (s.includes('relocat') || s.includes('transport')) return '🚚';
+  if (s.includes('solar')) return '☀️';
+  if (s.includes('purif') || s.includes('water purif') || s.includes('ro')) return '💧';
+  if (s.includes('pump') || s.includes('motor')) return '⚙️';
+  if (s.includes('refrig') || s.includes('fridge')) return '🧊';
+  if (s.includes('wash')) return '🧺';
+  if (s.includes('geyser') || s.includes('heat')) return '♨️';
+  return '🛠️';
+}
+
+function updateSMStats(list) {
+  const allSM = window.filteredSM || list || [];
+  const elTotal = document.getElementById('sm-stat-total');
+  const elActive = document.getElementById('sm-stat-active');
+  const elRating = document.getElementById('sm-stat-rating');
+  const elSlots = document.getElementById('sm-stat-slots');
+
+  if (elTotal) elTotal.textContent = allSM.length;
+  if (elActive) elActive.textContent = allSM.filter(s => (s.status || '').toLowerCase() === 'active').length;
+  if (elRating) {
+    const ratings = allSM.map(s => parseFloat(s.rating) || 5.0).filter(r => r > 0);
+    const avg = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : '5.0';
+    elRating.textContent = `⭐ ${avg} / 5.0`;
+  }
+  if (elSlots) {
+    const totalSlots = allSM.reduce((acc, s) => acc + (s.slots || []).length, 0);
+    elSlots.textContent = `${totalSlots} Slots`;
+  }
+}
+
 function renderSMGrid(list) {
   const grid = document.getElementById('sm-cards-grid');
+  if (!grid) return;
+
+  updateSMStats(list);
+
   if (list.length === 0) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-m)">No servicemen found.</div>`;
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:54px 20px;background:#FFFFFF;border-radius:20px;border:1.5px dashed #E2CEBE;">
+        <div style="font-size:2.4rem;margin-bottom:10px;">🔍</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:#1F2937;">No Technicians Found</div>
+        <div style="font-size:0.85rem;color:#6B7280;margin-top:4px;">Try searching with a different name, specialization, or phone number.</div>
+      </div>`;
     return;
   }
-  grid.innerHTML = list.map(sm => `
+
+  grid.innerHTML = list.map(sm => {
+    const specIcon = getSMSpecIcon(sm.spec || sm.role || '');
+    const active = (sm.status || '').toLowerCase() === 'active';
+    const totalSlots = (sm.slots || []).length;
+    const ratingVal = parseFloat(sm.rating) || 5.0;
+    const ratingDisplay = ratingVal > 0 ? ratingVal.toFixed(1) : '5.0';
+    const avatarLetter = (sm.avatar || (sm.name ? sm.name.charAt(0).toUpperCase() : 'S'));
+
+    return `
     <div class="adm-sm-card" onclick="openSMModal('${sm.id}')">
       <div class="adm-sm-card-top">
-        <div class="adm-sm-avatar">${sm.avatar}</div>
-        <div>
-          <div class="adm-sm-name">${sm.name}</div>
-          <div class="adm-sm-role">${sm.role} · ${sm.spec}</div>
+        <div class="adm-sm-avatar-wrap">
+          <div class="adm-sm-avatar">${avatarLetter}</div>
+          <span class="adm-sm-spec-chip" title="${sm.spec || sm.role}">${specIcon}</span>
         </div>
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-          <span class="adm-status adm-status-${sm.status} adm-sm-badge">${cap(sm.status)}</span>
-          ${sm.hostel_unlock_status === 'pending' ? '<span style="font-size:0.65rem; padding:2px 6px; border-radius:4px; background:rgba(255,165,0,0.15); color:#ffa500; border:1px solid rgba(255,165,0,0.3); font-weight:700;">🏨 Hostel: Pending</span>' : ''}
-          ${sm.hostel_unlocked ? '<span style="font-size:0.65rem; padding:2px 6px; border-radius:4px; background:rgba(0,255,136,0.15); color:#00ff88; border:1px solid rgba(0,255,136,0.3); font-weight:700;">🏨 Hostel: Approved</span>' : ''}
+        <div class="adm-sm-info">
+          <div class="adm-sm-name" title="${sm.name}">${sm.name}</div>
+          <div class="adm-sm-role">${sm.role || 'Field Pro'} · <span class="adm-sm-spec-text">${sm.spec || 'General'}</span></div>
+        </div>
+        <div class="adm-sm-status-wrap">
+          <span class="adm-status ${active ? 'adm-status-active' : 'adm-status-inactive'} adm-sm-badge">
+            <span class="adm-status-dot ${active ? 'dot-pulse' : ''}"></span>
+            ${cap(sm.status || 'Active')}
+          </span>
+          ${sm.hostel_unlock_status === 'pending' ? '<span class="adm-hostel-tag pending">🏨 Hostel: Pending</span>' : ''}
+          ${sm.hostel_unlocked ? '<span class="adm-hostel-tag approved">🏨 Hostel: Approved</span>' : ''}
         </div>
       </div>
+
       <div class="adm-sm-stats">
-        <div class="adm-sm-stat"><div class="adm-sm-stat-num">⭐ ${sm.rating}</div><div class="adm-sm-stat-label">Rating</div></div>
-        <div class="adm-sm-stat"><div class="adm-sm-stat-num">${sm.jobs}</div><div class="adm-sm-stat-label">Jobs Done</div></div>
-        <div class="adm-sm-stat"><div class="adm-sm-stat-num">${sm.slots.length}</div><div class="adm-sm-stat-label">Time Slots</div></div>
+        <div class="adm-sm-stat stat-rating">
+          <div class="adm-sm-stat-num">⭐ ${ratingDisplay}</div>
+          <div class="adm-sm-stat-label">Rating</div>
+        </div>
+        <div class="adm-sm-stat stat-jobs">
+          <div class="adm-sm-stat-num">${sm.jobs || 0}</div>
+          <div class="adm-sm-stat-label">Jobs Done</div>
+        </div>
+        <div class="adm-sm-stat stat-slots">
+          <div class="adm-sm-stat-num">${totalSlots}</div>
+          <div class="adm-sm-stat-label">Time Slots</div>
+        </div>
       </div>
-      <div class="adm-sm-pincodes">
-        ${sm.pincs.slice(0,3).map(p => `<span class="adm-sm-pin">${p}</span>`).join('')}
-        ${sm.pincs.length > 3 ? `<span class="adm-sm-pin">+${sm.pincs.length - 3}</span>` : ''}
+
+      <div class="adm-sm-coverage-row">
+        <span class="adm-sm-coverage-label">📍 Areas:</span>
+        <div class="adm-sm-pincodes">
+          ${(sm.pincs || []).slice(0, 3).map(p => `<span class="adm-sm-pin">${p}</span>`).join('')}
+          ${(sm.pincs || []).length > 3 ? `<span class="adm-sm-pin pin-more">+${sm.pincs.length - 3}</span>` : ''}
+          ${(!sm.pincs || sm.pincs.length === 0) ? '<span class="adm-sm-pin pin-more">Surat City</span>' : ''}
+        </div>
       </div>
-      <div class="adm-sm-id">🪪 ${sm.id} · ${sm.phone}</div>
+
+      <div class="adm-sm-footer">
+        <div class="adm-sm-id-pill" title="Serviceman ID">🪪 ${sm.id}</div>
+        <a href="tel:${sm.phone}" class="adm-sm-phone-link" onclick="event.stopPropagation();" title="Call ${sm.name}">📞 ${sm.phone}</a>
+        <span class="adm-sm-view-arrow">Manage →</span>
+      </div>
     </div>
-  `).join('');
+  `}).join('');
 }
+
+window.filterSMStatus = async function(status, btn) {
+  document.querySelectorAll('.sm-status-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const allSM = await getAllServicemen();
+  const q = (document.getElementById('sm-search')?.value || '').toLowerCase().trim();
+  const spec = document.getElementById('sm-filter')?.value || 'all';
+
+  let filtered = allSM;
+  if (status !== 'all') {
+    filtered = filtered.filter(s => (s.status || '').toLowerCase() === status);
+  }
+  if (spec !== 'all') {
+    filtered = filtered.filter(s => s.spec === spec);
+  }
+  if (q) {
+    filtered = filtered.filter(s =>
+      s.name.toLowerCase().includes(q) ||
+      (s.spec && s.spec.toLowerCase().includes(q)) ||
+      (s.id && s.id.toLowerCase().includes(q)) ||
+      (s.phone && s.phone.includes(q))
+    );
+  }
+  renderSMGrid(filtered);
+};
+
+window.refreshServicemenList = async function() {
+  const btn = document.querySelector('.sm-btn-ghost svg');
+  if (btn) btn.style.transform = 'rotate(360deg)';
+  showToast('Refreshing field fleet...', 'info');
+  const sms = await getAllServicemen(true);
+  window.filteredSM = sms;
+  renderSMGrid(sms);
+  showToast('Servicemen fleet updated!', 'success');
+  setTimeout(() => { if (btn) btn.style.transform = 'none'; }, 600);
+};
+
 window.openSMModal = async function(id) {
   const servicemen = await getAllServicemen();
   const sm = servicemen.find(x => x.id === id);

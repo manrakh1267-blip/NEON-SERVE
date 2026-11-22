@@ -1070,80 +1070,104 @@
 
         <section class="adm-panel" id="panel-servicemen">
 
-
-
-          <div class="adm-panel-toolbar">
-
-
-
-            <div class="adm-search-wrap">
-
-
-
-              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-
-
-
-              <input type="text" id="sm-search" class="adm-search" placeholder="Search servicemen" />
-
-
-
+          <!-- Servicemen Hero Banner (NeonServe Homepage Aesthetic) -->
+          <div class="sm-hero">
+            <div>
+              <div class="sm-hero-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                Certified Field Force Fleet
+              </div>
+              <h2 class="sm-hero-title">Serviceman Fleet &amp; Accounts</h2>
+              <p class="sm-hero-sub">Manage verified service professionals, track daily slot availability, manage specialized coverage, and inspect technician dispatch metrics across Surat.</p>
             </div>
-
-
-
-            <div class="adm-toolbar-right">
-
-
-
-              <select class="adm-select" id="sm-filter">
-
-
-
-                <option value="all">All Specializations</option>
-
-
-
-                <option value="Electrical">Electrical</option>
-
-
-
-                <option value="Plumbing">Plumbing</option>
-
-
-
-                <option value="AC Servicing">AC Servicing</option>
-
-
-
-                <option value="Carpentry">Carpentry</option>
-
-
-
-                <option value="Cleaning">Cleaning</option>
-
-
-
-              </select>
-
-
-
-              <button class="adm-btn-primary" data-panel="create-sm" id="sm-create-btn">+ Create Serviceman</button>
-
-
-
+            <div class="sm-hero-actions">
+              <button class="adm-btn-primary sm-create-hero-btn" data-panel="create-sm" id="sm-create-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Create Serviceman
+              </button>
+              <button class="sm-btn-ghost" onclick="refreshServicemenList()" title="Refresh Servicemen Data">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              </button>
             </div>
-
-
-
           </div>
 
+          <!-- Servicemen 4-Card KPI Overview -->
+          <div class="sm-kpi-grid">
+            <div class="sm-kpi-card sm-kpi-orange">
+              <div class="sm-kpi-header">
+                <div class="sm-kpi-icon">👥</div>
+                <span class="sm-kpi-tag">Registered</span>
+              </div>
+              <div class="sm-kpi-num" id="sm-stat-total">7</div>
+              <div class="sm-kpi-label">Total Fleet</div>
+              <div class="sm-kpi-sub">Onboarded professionals</div>
+            </div>
 
+            <div class="sm-kpi-card sm-kpi-green">
+              <div class="sm-kpi-header">
+                <div class="sm-kpi-icon">🟢</div>
+                <span class="sm-kpi-tag">Online</span>
+              </div>
+              <div class="sm-kpi-num" id="sm-stat-active">6</div>
+              <div class="sm-kpi-label">Active Technicians</div>
+              <div class="sm-kpi-sub">Ready for live booking dispatch</div>
+            </div>
 
+            <div class="sm-kpi-card sm-kpi-amber">
+              <div class="sm-kpi-header">
+                <div class="sm-kpi-icon">⭐</div>
+                <span class="sm-kpi-tag">Quality Score</span>
+              </div>
+              <div class="sm-kpi-num" id="sm-stat-rating">4.9 / 5.0</div>
+              <div class="sm-kpi-label">Average Fleet Rating</div>
+              <div class="sm-kpi-sub">Verified Surat customer reviews</div>
+            </div>
 
+            <div class="sm-kpi-card sm-kpi-blue">
+              <div class="sm-kpi-header">
+                <div class="sm-kpi-icon">🕒</div>
+                <span class="sm-kpi-tag">Capacity</span>
+              </div>
+              <div class="sm-kpi-num" id="sm-stat-slots">65+ Slots</div>
+              <div class="sm-kpi-label">Daily Available Slots</div>
+              <div class="sm-kpi-sub">Hourly windows 8am – 8pm</div>
+            </div>
+          </div>
 
+          <!-- Filter & Search Toolbar -->
+          <div class="adm-panel-toolbar sm-toolbar-card">
+            <div class="adm-search-wrap sm-search-wrap">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+              <input type="text" id="sm-search" class="adm-search sm-search-input" placeholder="Search by technician name, specialization, phone or ID..." />
+            </div>
 
+            <div class="sm-status-tabs">
+              <button type="button" class="sm-status-tab active" data-status="all" onclick="filterSMStatus('all', this)">All</button>
+              <button type="button" class="sm-status-tab" data-status="active" onclick="filterSMStatus('active', this)">Active</button>
+              <button type="button" class="sm-status-tab" data-status="inactive" onclick="filterSMStatus('inactive', this)">Inactive</button>
+            </div>
 
+            <div class="adm-toolbar-right sm-toolbar-select-wrap">
+              <select class="adm-select sm-select" id="sm-filter">
+                <option value="all">All Specializations</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="AC Servicing">AC Servicing</option>
+                <option value="Carpentry">Carpentry</option>
+                <option value="Cleaning">Cleaning</option>
+                <option value="Relocation">Relocation</option>
+                <option value="Water Purifier">Water Purifier</option>
+                <option value="Water Pump">Water Pump</option>
+                <option value="Refrigerator Repair">Refrigerator Repair</option>
+                <option value="Washing Machine">Washing Machine</option>
+                <option value="Geyser Repair">Geyser Repair</option>
+                <option value="Painting">Painting</option>
+                <option value="Solar">Solar Installation</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Servicemen Cards Grid -->
           <div class="adm-sm-grid" id="sm-cards-grid"></div>
 
 
