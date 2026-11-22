@@ -1267,15 +1267,19 @@ function generateMonthlyReportPDF() {
 
 function renderTodayJobs() {
   // Match today's date flexibly
-  const todayStr = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  const now = new Date();
+  const todayStr = now.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  const todayUS = now.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  const curShortMonth = now.toLocaleString('en-US', { month: 'short' }).toLowerCase();
   const today = JOBS.filter(j => {
     if (j.status === 'completed' || j.status === 'cancelled') return false;
     if (SM_HAS_DUES && j.type?.toLowerCase().includes('priority') && (j.status === 'pending' || j.status === 'assigned')) return false;
     if (!j.date) return false;
     const d = j.date.toLowerCase().replace(/,/g,'').trim();
     return d.includes(todayStr.toLowerCase().replace(/,/g,'').trim()) ||
-           d.includes(new Date().toDateString().toLowerCase()) ||
-           j.date.includes(new Date().getDate() + ' Apr');
+           d.includes(todayUS.toLowerCase().replace(/,/g,'').trim()) ||
+           d.includes(now.toDateString().toLowerCase()) ||
+           (d.includes(String(now.getDate())) && d.includes(curShortMonth));
   });
   const el = document.getElementById('today-jobs-list');
   if (!el) return;
@@ -2415,8 +2419,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 /* ── 10. CALENDAR / SCHEDULE ── */
 const JOB_DATES = [];
 
-let calYear = 2026, calMonth = 3; // April 2026 (0-indexed)
-let selectedDay = 18;
+const _initDate = new Date();
+let calYear = _initDate.getFullYear(), calMonth = _initDate.getMonth();
+let selectedDay = _initDate.getDate();
 
 function renderCalendar() {
   const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -2449,6 +2454,7 @@ function renderCalendar() {
 }
 
 function renderAppts() {
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const appts = JOB_DATES.filter(j => j.day >= selectedDay).slice(0, 5);
   const el = document.getElementById('schedule-appts');
   if (!appts.length) { el.innerHTML = '<p style="color:var(--text-m);font-size:.875rem;padding:8px">No upcoming appointments.</p>'; return; }
@@ -2456,7 +2462,7 @@ function renderAppts() {
     <div class="appt-item">
       <div class="appt-time-col">
         <div class="appt-time">${a.time}</div>
-        <div class="appt-date">Apr ${a.day}</div>
+        <div class="appt-date">${monthNames[calMonth]} ${a.day}</div>
       </div>
       <div class="appt-divider"></div>
       <div class="appt-body">

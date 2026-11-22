@@ -72,6 +72,10 @@ let CS = {
 
   date:        null,
 
+  month:       null,
+
+  year:        null,
+
   timeSlot:    null,
 
   user: { fname:'', lname:'', phone:'', email:'', note:'', source:'' },
@@ -1786,7 +1790,11 @@ function renderMockCal() {
 
   // Auto-select today if nothing selected yet
 
-  if (!CS.date) CS.date = currentDay;
+  if (!CS.date) {
+    CS.date = currentDay;
+    CS.month = now.getMonth();
+    CS.year = now.getFullYear();
+  }
 
 
 
@@ -1802,7 +1810,7 @@ function renderMockCal() {
 
     const isSel   = CS.date === d;
 
-    // Only apply 'today' glow when NOT also selected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prevents double highlight
+    // Only apply 'today' glow when NOT also selected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â  prevents double highlight
 
     const cls = ['mcd',
 
@@ -1825,6 +1833,10 @@ function renderMockCal() {
     el.addEventListener('click', () => {
 
       CS.date = parseInt(el.dataset.d);
+
+      CS.month = now.getMonth();
+
+      CS.year = now.getFullYear();
 
       CS.timeSlot = null;
 
@@ -1855,6 +1867,12 @@ renderSlots();
   const MON_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const now = new Date();
 
+  if (!CS.date) {
+    CS.date = now.getDate();
+    CS.month = now.getMonth();
+    CS.year = now.getFullYear();
+  }
+
   // Build 7 upcoming days
   for (let i = 0; i < 7; i++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
@@ -1876,6 +1894,8 @@ renderSlots();
       strip.querySelectorAll('.bk-date-tab').forEach(t => t.classList.remove('selected'));
       tab.classList.add('selected');
       CS.date = parseInt(tab.dataset.day);
+      CS.month = parseInt(tab.dataset.month);
+      CS.year = parseInt(tab.dataset.year);
       CS.timeSlot = null;
       document.getElementById('s3-next').disabled = true;
       renderMockCal();
@@ -2129,7 +2149,11 @@ function renderSlots(liveRefresh = false) {
 
     let isPast = false;
 
-    if (CS.date === currentDay) {
+    const isToday = CS.date === currentDay &&
+      (CS.month === undefined || CS.month === null || CS.month === now.getMonth()) &&
+      (CS.year === undefined || CS.year === null || CS.year === now.getFullYear());
+
+    if (isToday) {
 
       const parts = s.match(/(\d+):(\d+)\s(AM|PM)/);
 
@@ -2578,7 +2602,15 @@ async function renderSummary() {
       return `${icon}${cleanName}`;
     })()}</span></div>
 
-    <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">${(() => { const d = new Date(new Date().getFullYear(), new Date().getMonth(), CS.date); return isNaN(d) ? String(CS.date) : d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); })()} at ${CS.timeSlot}</span></div>
+    <div class="sum-row"><span class="sum-row-label">Date &amp; Time</span><span class="sum-row-val">${(() => {
+      const now = new Date();
+      const yr = CS.year || now.getFullYear();
+      const mo = (CS.month !== null && CS.month !== undefined) ? CS.month : now.getMonth();
+      const dy = CS.date || now.getDate();
+      const d = new Date(yr, mo, dy);
+      const str = isNaN(d) ? String(CS.date) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return `${str} at ${CS.timeSlot || '—'}`;
+    })()}</span></div>
 
     <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} — ${CS.pincode}</span></span></div>
 
@@ -3409,6 +3441,18 @@ async function showConfirmation() {
 
 
 
+  const formatBookingDate = () => {
+    const now = new Date();
+    const yr = CS.year || now.getFullYear();
+    const mo = (CS.month !== null && CS.month !== undefined) ? CS.month : now.getMonth();
+    const dy = CS.date || now.getDate();
+    const d = new Date(yr, mo, dy);
+    return isNaN(d)
+      ? now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+  const bookingDateStr = formatBookingDate();
+
   // Also keep localStorage copy for backward-compat with dashboard
 
   const jobs = JSON.parse(localStorage.getItem('ns_active_jobs') || '[]');
@@ -3421,7 +3465,7 @@ async function showConfirmation() {
 
     service: `${CS.serviceName} - ${CS.issueName || 'General'}`,
 
-    date:    `Apr ${CS.date}, 2026 · ${CS.timeSlot}`,
+    date:    `${bookingDateStr}${CS.timeSlot ? ' · ' + CS.timeSlot : ''}`,
 
     status:  match ? 'Assigned' : 'Pending',
 
@@ -3478,7 +3522,7 @@ async function showConfirmation() {
 
         type:          typeLabel,
 
-        date:          `Apr ${CS.date}, 2026`,
+        date:          bookingDateStr,
 
         time:          CS.timeSlot || '—',
 
@@ -3693,6 +3737,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let _pinCity      = null;   // resolved city from user pin
   let _isCityBcast  = false;  // true if user pin != SM's exact pincodes but same city
   let _selectedDate = null;
+  let _selectedMonth = null;
+  let _selectedYear = null;
   let _selectedSlot = null;
   let _smRealtimeChannel = null;
   let _calViewYear  = new Date().getFullYear();
@@ -3707,7 +3753,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function resetPsmStep() {
     _psmObj = null; _selectedPin = null; _pinCity = null; _isCityBcast = false;
-    _selectedDate = null; _selectedSlot = null;
+    _selectedDate = null; _selectedMonth = null; _selectedYear = null; _selectedSlot = null;
     _calViewYear  = new Date().getFullYear();
     _calViewMonth = new Date().getMonth();
     if (psmIdInput)     psmIdInput.value = '';
@@ -4083,6 +4129,8 @@ document.addEventListener('DOMContentLoaded', () => {
     daysEl.querySelectorAll('[data-psm-d]').forEach(el => {
       el.addEventListener('click', () => {
         _selectedDate = parseInt(el.dataset.psmD);
+        _selectedMonth = _calViewMonth;
+        _selectedYear = _calViewYear;
         _selectedSlot = null;
         renderPsmCal();
         renderPsmSlots(_psmObj);
@@ -4211,6 +4259,8 @@ document.addEventListener('DOMContentLoaded', () => {
     CS.timeSlot   = _selectedSlot;
     CS.pincode    = _selectedPin;
     CS.date       = _selectedDate;
+    CS.month      = _selectedMonth !== undefined && _selectedMonth !== null ? _selectedMonth : _calViewMonth;
+    CS.year       = _selectedYear !== undefined && _selectedYear !== null ? _selectedYear : _calViewYear;
     CS.isCityBroadcast = _isCityBcast;
 
     try {

@@ -90,11 +90,23 @@ function normalizeOrderRow(o) {
 
 function mapOrderToBooking(o) {
   const row = normalizeOrderRow(o);
+  let dateVal = o.date || '';
+  // Self-heal corrupted legacy orders that have hardcoded 'Apr ... 2026' when created in another month
+  if (dateVal && dateVal.includes('Apr ') && (o.createdAt || o.created_at || row.createdAt || row.created_at)) {
+    try {
+      const cDate = new Date(o.createdAt || o.created_at || row.createdAt || row.created_at);
+      if (!isNaN(cDate) && cDate.getMonth() !== 3) {
+        const correctMonth = cDate.toLocaleDateString('en-US', { month: 'short' });
+        dateVal = dateVal.replace('Apr ', `${correctMonth} `);
+      }
+    } catch (_) {}
+  }
+  const timeVal = o.time && o.time !== '—' && !dateVal.includes(o.time) ? ' · ' + o.time : '';
   return {
     id:             row.id,
     service:        row.service + (row.issue ? ' — ' + row.issue : ''),
     icon:           o.icon || serviceIcon(o.service),
-    date:           o.date + (o.time && o.time !== '—' ? ' · ' + o.time : ''),
+    date:           dateVal + timeVal,
     tech:           o.smName || 'Pending',
     status:         o.status,
     amount:         '₹' + (o.amount || 0),
@@ -432,6 +444,15 @@ async function initDashboard() {
         if (BOOKINGS.find(b => b.id === o.id)) return;
         BOOKINGS.push(mapOrderToBooking(o));
       });
+
+      // Sanitize legacy hardcoded 'Apr ' dates in ns_active_jobs if created in a different month
+      try {
+        const rawJobs = localStorage.getItem('ns_active_jobs');
+        if (rawJobs && rawJobs.includes('Apr ') && new Date().getMonth() !== 3) {
+          const curMo = new Date().toLocaleDateString('en-US', { month: 'short' });
+          localStorage.setItem('ns_active_jobs', rawJobs.replace(/Apr /g, `${curMo} `));
+        }
+      } catch (_) {}
 
       // Also check localStorage bookings placed this browser session
       const sessionJobs = JSON.parse(localStorage.getItem('ns_active_jobs') || '[]');
