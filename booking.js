@@ -56,7 +56,7 @@ let CS = {
 
   pincode:     '',
 
-  city:        'Mumbai',
+  city:        'Surat',
 
   area:        '',
 

@@ -684,7 +684,7 @@ const NSStore = (() => {
 
       phone:    data.phone || '',
 
-      city:     data.city  || 'Mumbai',
+      city:     data.city  || 'Surat',
 
       joined:   new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
 
@@ -879,7 +879,7 @@ const NSStore = (() => {
 
       phone:    data.phone || '',
 
-      city:     data.city  || 'Mumbai',
+      city:     data.city  || 'Surat',
 
       joined:   new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
 

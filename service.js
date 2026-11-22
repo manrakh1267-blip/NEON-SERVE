@@ -64,19 +64,19 @@ const serviceData = {
     reviews: [
       {
         name: 'Arjun Mehta',
-        location: 'Bandra, Mumbai',
+        location: 'Vesu, Surat',
         rating: 5,
         text: 'Had an emergency MCB tripping issue on a Sunday evening. The NeonServe electrician arrived within 25 minutes, diagnosed a burnt wire behind the switchboard, and replaced it cleanly. Extremely professional!'
       },
       {
         name: 'Pooja Verma',
-        location: 'Indiranagar, Bengaluru',
+        location: 'Adajan, Surat',
         rating: 5,
         text: 'Got all ceiling fans and smart switchboards installed in our new apartment. Fair, transparent pricing and zero mess left behind. Truly trustworthy service.'
       },
       {
         name: 'Rohit Kulkarni',
-        location: 'Kothrud, Pune',
+        location: 'Piplod, Surat',
         rating: 5,
         text: 'The upfront estimate was exact with no extra surprise charges. Plus, knowing there is a repair warranty gives great peace of mind.'
       }
@@ -161,19 +161,19 @@ const serviceData = {
     reviews: [
       {
         name: 'Vikas Sharma',
-        location: 'Saket, New Delhi',
+        location: 'Pal, Surat',
         rating: 5,
         text: 'Had a persistent pipe leak inside the bathroom wall that two local plumbers failed to fix. NeonServe pro found the exact joint using acoustic detection and fixed it neatly.'
       },
       {
         name: 'Sneha Patel',
-        location: 'Satellite, Ahmedabad',
+        location: 'City Light, Surat',
         rating: 5,
         text: 'Prompt arrival and very clean work. The plumber replaced our kitchen mixer tap and cleaned up every drop of water before leaving.'
       },
       {
         name: 'Rajesh Nair',
-        location: 'Kakkanad, Kochi',
+        location: 'Althan, Surat',
         rating: 5,
         text: 'Booked motor pump connection and overhead tank pipe replacement. The estimate was provided beforehand and the bill matched it to the rupee.'
       }
@@ -254,19 +254,19 @@ const serviceData = {
     reviews: [
       {
         name: 'Neha Kapoor',
-        location: 'Cyber City, Gurugram',
+        location: 'Ghod Dod Road, Surat',
         rating: 5,
         text: 'Booked full 3BHK deep cleaning before moving in. The team of 4 worked tirelessly for 6 hours. The kitchen tiles and bathroom fittings look brand new!'
       },
       {
         name: 'Karthik Raman',
-        location: 'Anna Nagar, Chennai',
+        location: 'Athwalines, Surat',
         rating: 5,
         text: 'Sofa and mattress shampooing was top tier. Removed tough coffee stains and pet odors completely without soaking the furniture wet.'
       },
       {
         name: 'Simran Ahuja',
-        location: 'HSR Layout, Bengaluru',
+        location: 'Varachha, Surat',
         rating: 5,
         text: 'The cleaners were polite, wore clean shoe covers, and used safe Diversey products. Worth every single rupee.'
       }
@@ -347,13 +347,13 @@ const serviceData = {
     reviews: [
       {
         name: 'Manoj Pillai',
-        location: 'Whitefield, Bengaluru',
+        location: 'VIP Road, Surat',
         rating: 5,
         text: 'The masking was incredible. They wrapped every piece of furniture and our hardwood floor with plastic sheets. Completed the full 3BHK in 4 days with zero paint splatters!'
       },
       {
         name: 'Divya Sen',
-        location: 'Salt Lake, Kolkata',
+        location: 'Katargam, Surat',
         rating: 5,
         text: 'Got an accent texture wall created in our living room. The color recommendation and smooth velvet finish exceeded our expectations.'
       }
@@ -430,13 +430,13 @@ const serviceData = {
     reviews: [
       {
         name: 'Tarun Joshi',
-        location: 'Noida Sector 62',
+        location: 'Dumas Road, Surat',
         rating: 5,
         text: 'Assembled a 4-door wardrobe and king size storage bed in under 3 hours. Perfect alignment and very polite carpenter.'
       },
       {
         name: 'Ananya Roy',
-        location: 'Park Street, Kolkata',
+        location: 'Nanpura, Surat',
         rating: 5,
         text: 'Replaced jammed kitchen drawer sliders with smooth soft-close channels. Works like brand new!'
       }
@@ -513,13 +513,13 @@ const serviceData = {
     reviews: [
       {
         name: 'Sameer Sheikh',
-        location: 'Andheri West, Mumbai',
+        location: 'Vesu, Surat',
         rating: 5,
         text: 'The foam jet wash made a huge difference. Grill temperature dropped from 24°C to 16°C in 10 minutes. Clean and professional technician.'
       },
       {
         name: 'Harish Babu',
-        location: 'Madhapur, Hyderabad',
+        location: 'Adajan, Surat',
         rating: 5,
         text: 'Detected a minute copper pipe pinhole leak that other technicians missed. Welded it, filled R32 gas, and provided a warranty.'
       }
@@ -596,13 +596,13 @@ const serviceData = {
     reviews: [
       {
         name: 'Rohan Deshmukh',
-        location: 'Viman Nagar, Pune',
+        location: 'Bhatar, Surat',
         rating: 5,
         text: 'Geyser was tripping our house MCB instantly. The technician arrived with the right heating element, replaced it in 30 minutes, and checked the grounding.'
       },
       {
         name: 'Bhavna Chawla',
-        location: 'Chandigarh Sector 35',
+        location: 'Udhna, Surat',
         rating: 5,
         text: 'Installed a new instant 15L geyser cleanly. Connected all inlet/outlet pipes with zero leakage.'
       }
@@ -679,13 +679,13 @@ const serviceData = {
     reviews: [
       {
         name: 'Sunil Grover',
-        location: 'Lajpat Nagar, New Delhi',
+        location: 'Palanpur, Surat',
         rating: 5,
         text: 'Samsung double door fridge stopped cooling on a holiday. NeonServe technician diagnosed a faulty defrost sensor and fixed it on the spot.'
       },
       {
         name: 'Meera Nambiar',
-        location: 'Indiranagar, Bengaluru',
+        location: 'Piplod, Surat',
         rating: 5,
         text: 'Gas refilled and filter drier replaced cleanly. The cooling is back to brand new level.'
       }
@@ -762,13 +762,13 @@ const serviceData = {
     reviews: [
       {
         name: 'Gaurav Aggarwal',
-        location: 'Gurugram Sector 48',
+        location: 'Jahangirpura, Surat',
         rating: 5,
         text: 'Bosch front load machine was making violent banging sounds during spin. The technician replaced the worn out shock absorbers in 45 mins. Silent operation restored!'
       },
       {
         name: 'Kavita Menon',
-        location: 'Panampilly Nagar, Kochi',
+        location: 'Rander, Surat',
         rating: 5,
         text: 'IFB machine door lock was stuck with laundry inside. The technician reached within 30 minutes, unlocked it safely, and replaced the door latch switch.'
       }
@@ -845,13 +845,13 @@ const serviceData = {
     reviews: [
       {
         name: 'Aakash Trivedi',
-        location: 'Vastrapur, Ahmedabad',
+        location: 'Magdalla, Surat',
         rating: 5,
         text: 'Input TDS was 950 and output came down to 85 after the membrane and carbon filter change. The technician showed the live readings on his meter.'
       },
       {
         name: 'Preeti Deshpande',
-        location: 'Shivaji Nagar, Pune',
+        location: 'City Light, Surat',
         rating: 5,
         text: 'Kent RO had a persistent bottom leak. Replaced cracked connector elbows in 15 minutes. Very polite pro.'
       }
@@ -928,7 +928,7 @@ const serviceData = {
     reviews: [
       {
         name: 'Muralidhar Rao',
-        location: 'Jayanagar, Bengaluru',
+        location: 'Althan, Surat',
         rating: 5,
         text: 'Borewell pump stopped lifting water. The technician checked the control panel, replaced a burnt run capacitor, and water was pumping within 40 minutes.'
       }
@@ -1001,7 +1001,7 @@ const serviceData = {
     reviews: [
       {
         name: 'Dr. Sanjay Gupta',
-        location: 'Jaipur, Rajasthan',
+        location: 'Vesu, Surat',
         rating: 5,
         text: 'Our 5kW rooftop solar generation dropped from 22 units to 14 units daily due to dust buildup. NeonServe cleaning brought it straight back to 23 units. Superb job.'
       }
@@ -1074,7 +1074,7 @@ const serviceData = {
     reviews: [
       {
         name: 'Amitabh Sengupta',
-        location: 'Kolkata to Bengaluru',
+        location: 'Surat to Ahmedabad',
         rating: 5,
         text: 'Shifted my 2BHK across cities. Not a single scratch on our dining glass or crockery. The move manager sent photo updates at every checkpoint.'
       }
