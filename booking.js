@@ -2652,7 +2652,9 @@ async function renderSummary() {
 
     <div class="sum-row"><span class="sum-row-label">Fixed Service Price</span><span class="sum-row-val" style="color:var(--green);font-weight:700;">₹${CS.price}</span></div>
 
-    <div class="sum-row"><span class="sum-row-label">Materials / Parts</span><span class="sum-row-val" style="color:var(--cyan);font-size:0.85em;">Billed at MRP (if needed)</span></div>
+    <div class="sum-row"><span class="sum-row-label">Materials / Spare Parts</span><span class="sum-row-val" style="color:var(--cyan);font-weight:600;font-size:0.85em;">Billed on basis of MRP (if required)</span></div>
+
+    <div class="sum-row"><span class="sum-row-label">🛡️ Cancellation Policy</span><span class="sum-row-val" style="color:var(--green);font-weight:700;font-size:0.85em;">100% Free until pro accepts</span></div>
 
     ${prefRow}
 
