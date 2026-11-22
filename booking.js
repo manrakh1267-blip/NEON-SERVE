@@ -163,14 +163,29 @@ async function initBookingData() {
     const dbWarranties = await NSStore.getIssueWarranties();
     
     // Fetch custom issues and merge them
-    const dbCustomIssues = await NSStore.getCustomIssues();
+    let dbCustomIssues = null;
+    try {
+      dbCustomIssues = await NSStore.getCustomIssues();
+    } catch(_) {}
+    if (!dbCustomIssues || Object.keys(dbCustomIssues).length === 0) {
+      try {
+        dbCustomIssues = JSON.parse(localStorage.getItem('ns_custom_issues') || '{}');
+      } catch(_) {}
+    }
+
     if (dbCustomIssues && typeof dbCustomIssues === 'object') {
       for (const category in dbCustomIssues) {
         if (!window.NS_RATE_CARD_ISSUES[category]) {
           window.NS_RATE_CARD_ISSUES[category] = [];
         }
-        // Append custom issues
-        window.NS_RATE_CARD_ISSUES[category].push(...dbCustomIssues[category]);
+        dbCustomIssues[category].forEach(ci => {
+          const existingIdx = window.NS_RATE_CARD_ISSUES[category].findIndex(x => x.id === ci.id);
+          if (existingIdx > -1) {
+            window.NS_RATE_CARD_ISSUES[category][existingIdx] = { ...window.NS_RATE_CARD_ISSUES[category][existingIdx], ...ci };
+          } else {
+            window.NS_RATE_CARD_ISSUES[category].push(ci);
+          }
+        });
       }
     }
 
@@ -1118,7 +1133,8 @@ function renderIssueStep() {
   if (!listEl) return;
 
   const issueHtml = issues.map(iss => {
-    return `<div class="issue-pick-item" data-iid="${iss.id}" data-price="${iss.defaultPrice}" data-title="${iss.title.replace(/"/g, '&quot;')}" data-warranty="${iss.warranty || ''}">
+    const fixedP = iss.defaultPrice || iss.fixedPrice || (svc ? svc.price : 0);
+    return `<div class="issue-pick-item" data-iid="${iss.id}" data-price="${fixedP}" data-title="${iss.title.replace(/"/g, '&quot;')}" data-warranty="${iss.warranty || ''}">
       <div class="issue-pick-left">
         <div class="issue-pick-check"></div>
         <div>
@@ -1127,6 +1143,11 @@ function renderIssueStep() {
           ${iss.warranty ? `<div class="issue-pick-warranty" style="color:var(--cyan);font-size:0.8rem;margin-top:4px;font-weight:600;display:flex;align-items:center;gap:4px;">🛡️ ${iss.warranty}</div>` : ''}
         </div>
       </div>
+      <div class="issue-pick-right" style="text-align:right;flex-shrink:0;margin-left:14px;">
+        <div style="font-size:1.15rem;font-weight:800;color:var(--green);font-family:'Space Grotesk',sans-serif;">₹${fixedP}</div>
+        <div style="font-size:0.68rem;color:var(--text-m);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Fixed Service Price</div>
+        <div style="font-size:0.65rem;color:var(--cyan);margin-top:2px;">+ Materials at MRP</div>
+      </div>
     </div>`;
   }).join('');
 
@@ -1134,13 +1155,26 @@ function renderIssueStep() {
     <div class="issue-pick-left">
       <div class="issue-pick-check"></div>
       <div>
-        <div class="issue-pick-name">\u270f\ufe0f Other Issue</div>
+        <div class="issue-pick-name">✏️ Other Issue / Inspection</div>
         <div class="issue-pick-remark">Describe your issue in the box below</div>
       </div>
     </div>
+    <div class="issue-pick-right" style="text-align:right;flex-shrink:0;margin-left:14px;">
+      <div style="font-size:1.05rem;font-weight:800;color:var(--cyan);font-family:'Space Grotesk',sans-serif;">₹${svc ? svc.price : 199}</div>
+      <div style="font-size:0.68rem;color:var(--text-m);font-weight:700;text-transform:uppercase;">Inspection Fee</div>
+    </div>
   </div>`;
 
-  listEl.innerHTML = issueHtml + otherHtml;
+  const pricingNote = `
+    <div style="margin-top:16px;padding:12px 16px;border-radius:12px;background:rgba(0,245,255,0.05);border:1px solid rgba(0,245,255,0.22);display:flex;align-items:center;gap:12px;">
+      <span style="font-size:1.3rem;">🏷️</span>
+      <div style="font-size:0.82rem;line-height:1.45;color:var(--text-m);">
+        <strong style="color:var(--cyan);">NeonServe Transparent Pricing:</strong> Service &amp; labour fee is 100% fixed. Any required replacement parts or materials are billed directly on manufacturer MRP basis with warranty.
+      </div>
+    </div>
+  `;
+
+  listEl.innerHTML = issueHtml + otherHtml + pricingNote;
 
   // Reset "other" textarea
   const otherWrap = document.getElementById('other-issue-wrap');
@@ -2615,6 +2649,10 @@ async function renderSummary() {
     <div class="sum-row"><span class="sum-row-label">Address</span><span class="sum-row-val" style="text-align:right">${CS.address}<br><span style="font-size:0.85em;color:var(--text-m)">${CS.area}, ${CS.city}, ${CS.state} — ${CS.pincode}</span></span></div>
 
     <div class="sum-row"><span class="sum-row-label">Customer</span><span class="sum-row-val">${CS.user.fname} ${CS.user.lname}<br>${CS.user.phone}</span></div>
+
+    <div class="sum-row"><span class="sum-row-label">Fixed Service Price</span><span class="sum-row-val" style="color:var(--green);font-weight:700;">₹${CS.price}</span></div>
+
+    <div class="sum-row"><span class="sum-row-label">Materials / Parts</span><span class="sum-row-val" style="color:var(--cyan);font-size:0.85em;">Billed at MRP (if needed)</span></div>
 
     ${prefRow}
 

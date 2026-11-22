@@ -1284,7 +1284,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="sp-section-header">
         <span class="sp-section-badge">The NeonServe Standard</span>
         <h2 class="sp-section-title">Why Trust NeonServe for ${data.name}?</h2>
-        <p class="sp-section-desc">Over 50,000 households rely on NeonServe for certified skills, prompt turnaround, and complete peace of mind.</p>
+        <p class="sp-section-desc">Countless households rely on NeonServe for certified skills, prompt turnaround, and complete peace of mind.</p>
       </div>
 
       <div class="sp-trust-grid">

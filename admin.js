@@ -5419,160 +5419,269 @@ window.openEmployeeDetail = function(empId) {
   modal.style.display = 'flex';
 };
 
-// --- MANAGE SERVICES PANEL ---
+// --- MANAGE SERVICES & FIXED PRICING PANEL ---
 (function initManageIssues() {
   let currentCustomIssues = {};
+  let currentSearchQuery = '';
   
   const catSelect = document.getElementById('mi-category-select');
+  const catChipsContainer = document.getElementById('mi-category-chips');
+  const searchInput = document.getElementById('mi-search-input');
   const tbody = document.getElementById('mi-issues-tbody');
   const form = document.getElementById('mi-create-form');
   const saveBtn = document.getElementById('mi-save-btn');
+  const cancelEditBtn = document.getElementById('mi-cancel-edit-btn');
+  const tableTitle = document.getElementById('mi-table-title');
+  const countBadge = document.getElementById('mi-issues-count-badge');
+  const kpiCats = document.getElementById('mi-kpi-cats');
 
-  // Load when panel is clicked
-  document.getElementById('anav-manage-issues')?.addEventListener('click', async () => {
-    if (catSelect && catSelect.options.length <= 1 && window.NS_SERVICES) {
+  let editingIssueId = null;
+
+  const CATEGORY_ICONS = {
+    'Electrical': '⚡',
+    'Plumbing': '🔧',
+    'AC Service': '❄️',
+    'AC Servicing': '❄️',
+    'Deep Cleaning': '🧹',
+    'Painting': '🎨',
+    'Carpentry': '🪚',
+    'Refrigerator Repair': '🧊',
+    'Geyser Repair': '🚿',
+    'Washing Machine Repair': '🫧',
+    'Water Purifier Repair': '💧',
+    'Solar': '☀️',
+    'Residential Relocation': '📦'
+  };
+
+  // Populate categories & chips
+  function populateCategories() {
+    if (!window.NS_SERVICES) return;
+    
+    if (kpiCats) kpiCats.textContent = `${window.NS_SERVICES.length} Categories`;
+
+    if (catSelect && catSelect.options.length <= 1) {
+      catSelect.innerHTML = '<option value="">-- Choose Category --</option>';
       window.NS_SERVICES.forEach(svc => {
         const opt = document.createElement('option');
         opt.value = svc.name;
-        opt.textContent = svc.name;
+        opt.textContent = `${CATEGORY_ICONS[svc.name] || '🏠'} ${svc.name}`;
         catSelect.appendChild(opt);
       });
     }
+
+    if (catChipsContainer && catChipsContainer.children.length === 0) {
+      catChipsContainer.innerHTML = window.NS_SERVICES.map(svc => {
+        const icon = CATEGORY_ICONS[svc.name] || '🏠';
+        return `
+          <button class="mi-cat-chip" data-cat="${svc.name}" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:20px;padding:6px 14px;font-size:0.8rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:all 0.2s;white-space:nowrap;">
+            <span>${icon}</span>
+            <span>${svc.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      catChipsContainer.querySelectorAll('.mi-cat-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const cat = chip.dataset.cat;
+          if (catSelect) catSelect.value = cat;
+          selectCategory(cat);
+        });
+      });
+    }
+  }
+
+  function selectCategory(category) {
+    if (catChipsContainer) {
+      catChipsContainer.querySelectorAll('.mi-cat-chip').forEach(c => {
+        const isMatch = c.dataset.cat === category;
+        c.style.background = isMatch ? 'rgba(255,107,53,0.2)' : 'rgba(255,255,255,0.04)';
+        c.style.borderColor = isMatch ? 'var(--cyan)' : 'rgba(255,255,255,0.1)';
+        c.style.color = isMatch ? 'var(--cyan)' : '#fff';
+      });
+    }
+    renderIssues(category);
+  }
+
+  // Load when panel is opened
+  document.getElementById('anav-manage-issues')?.addEventListener('click', async () => {
+    populateCategories();
     await loadCustomIssues();
-    if (catSelect && catSelect.value) {
-      renderIssues(catSelect.value);
+    const activeCat = catSelect ? catSelect.value || (window.NS_SERVICES ? window.NS_SERVICES[0].name : '') : '';
+    if (activeCat && catSelect) {
+      catSelect.value = activeCat;
+      selectCategory(activeCat);
     }
   });
 
+  // Search filter
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      currentSearchQuery = e.target.value.toLowerCase().trim();
+      if (catSelect && catSelect.value) {
+        renderIssues(catSelect.value);
+      }
+    });
+  }
+
   async function loadCustomIssues() {
-    if (typeof NSStore !== 'undefined' && NSStore.getCustomIssues) {
-      currentCustomIssues = await NSStore.getCustomIssues();
+    try {
+      if (typeof NSStore !== 'undefined' && NSStore.getCustomIssues) {
+        currentCustomIssues = await NSStore.getCustomIssues();
+      }
+    } catch(e) {
+      try {
+        currentCustomIssues = JSON.parse(localStorage.getItem('ns_custom_issues') || '{}');
+      } catch(_) { currentCustomIssues = {}; }
     }
   }
 
   if (catSelect) {
     catSelect.addEventListener('change', (e) => {
-      renderIssues(e.target.value);
+      selectCategory(e.target.value);
     });
   }
 
   function renderIssues(category) {
     if (!category) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--adm-text-muted);">Please select a category above.</td></tr>';
-      form.style.display = 'none';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--adm-text-muted);">Please select a category above to view and manage fixed pricing.</td></tr>';
+      if (form) form.style.display = 'none';
+      if (countBadge) countBadge.textContent = '0 issues';
       return;
     }
 
-    form.style.display = 'block';
+    if (form) form.style.display = 'block';
+    if (tableTitle) tableTitle.textContent = `Current Rate Card & Fixed Pricing for ${category}`;
     
-    // Get default issues from the global list
+    // Get default issues from global list
     const defaultIssues = window.NS_RATE_CARD_ISSUES ? (window.NS_RATE_CARD_ISSUES[category] || []) : [];
-    const customIssues = currentCustomIssues[category] || [];
+    const customList = currentCustomIssues[category] || [];
 
-    // Filter defaults to exclude any custom IDs (avoid duplicates)
-    const customIds = customIssues.map(c => c.id);
+    // Filter defaults to exclude overridden IDs
+    const customIds = customList.map(c => c.id);
     const defaultsFiltered = defaultIssues.filter(d => !customIds.includes(d.id));
     
-    const allIssues = [...defaultsFiltered, ...customIssues];
+    let allIssues = [...defaultsFiltered, ...customList];
+
+    // Filter by search query if active
+    if (currentSearchQuery) {
+      allIssues = allIssues.filter(iss => 
+        (iss.title && iss.title.toLowerCase().includes(currentSearchQuery)) ||
+        (iss.id && iss.id.toLowerCase().includes(currentSearchQuery)) ||
+        (iss.remark && iss.remark.toLowerCase().includes(currentSearchQuery))
+      );
+    }
+
+    if (countBadge) countBadge.textContent = `${allIssues.length} issues in category`;
 
     if (allIssues.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--adm-text-muted);">No issues found. Add one above.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--adm-text-muted);">No issues found matching "${currentSearchQuery}". Add a new fixed-price issue above.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = allIssues.map(iss => {
       const isCustom = customIds.includes(iss.id);
+      const fixedPrice = iss.defaultPrice || iss.fixedPrice || 0;
+      const mrpRange = iss.priceRange || 'Strictly at MRP';
+      const warranty = iss.warranty || '30-Day Guarantee';
+
       const typeLabel = isCustom
-        ? '<span style="color:var(--green);font-size:0.75rem;border:1px solid var(--green);padding:2px 6px;border-radius:4px;">Custom</span>'
-        : '<span style="color:var(--adm-text-muted);font-size:0.75rem;">Default</span>';
-      const actionBtn = isCustom
-        ? `<button class="adm-btn adm-btn-ghost del-custom-issue" data-id="${iss.id}" style="color:#ff6b6b;padding:4px 8px;">Delete</button>`
-        : '';
+        ? '<span style="color:var(--green);font-size:0.75rem;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3);padding:3px 8px;border-radius:6px;font-weight:700;">Custom</span>'
+        : '<span style="color:var(--adm-text-muted);font-size:0.75rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:3px 8px;border-radius:6px;">Default</span>';
 
       return `
-      <tr>
-        <td style="font-family:monospace;color:var(--cyan);">${iss.id}</td>
-        <td style="font-weight:600;">${iss.title}</td>
-        <td>${iss.priceRange || '—'} (Def: ₹${iss.defaultPrice})</td>
+      <tr data-issue-id="${iss.id}">
+        <td>
+          <div style="font-weight:700;color:#fff;font-size:0.92rem;">${iss.title}</div>
+          ${iss.remark ? `<div style="font-size:0.75rem;color:var(--adm-text-muted);margin-top:2px;">${iss.remark}</div>` : ''}
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);font-family:monospace;margin-top:2px;">ID: ${iss.id}</div>
+        </td>
+        <td>
+          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(0,255,136,0.08);border:1.5px solid rgba(0,255,136,0.35);padding:5px 12px;border-radius:8px;">
+            <span style="font-size:1.1rem;font-weight:800;color:var(--green);font-family:'Space Grotesk',sans-serif;">₹${fixedPrice}</span>
+            <span style="font-size:0.65rem;font-weight:800;color:var(--green);text-transform:uppercase;background:rgba(0,255,136,0.15);padding:2px 5px;border-radius:4px;">Fixed</span>
+          </div>
+        </td>
+        <td>
+          <div style="font-size:0.84rem;color:#00f5ff;font-weight:600;">🔩 ${mrpRange}</div>
+          <div style="font-size:0.7rem;color:var(--adm-text-muted);margin-top:2px;">Replacement parts billed at MRP</div>
+        </td>
+        <td>
+          <span style="font-size:0.78rem;color:#ffb347;font-weight:600;display:inline-flex;align-items:center;gap:4px;">🛡️ ${warranty}</span>
+        </td>
         <td>${typeLabel}</td>
-        <td>${actionBtn}</td>
+        <td style="text-align:right;">
+          <div style="display:inline-flex;gap:6px;">
+            <button class="adm-btn adm-btn-primary quick-edit-price-btn" 
+              data-id="${iss.id}" 
+              data-title="${iss.title.replace(/"/g, '&quot;')}" 
+              data-price="${fixedPrice}" 
+              data-range="${(iss.priceRange || '').replace(/"/g, '&quot;')}" 
+              data-warranty="${(iss.warranty || '').replace(/"/g, '&quot;')}" 
+              data-remark="${(iss.remark || '').replace(/"/g, '&quot;')}"
+              style="padding:6px 12px;font-size:0.78rem;font-weight:700;border-radius:8px;background:linear-gradient(135deg,rgba(0,245,255,0.2),rgba(0,255,136,0.2));border:1px solid rgba(0,245,255,0.4);color:#00f5ff;">
+              ✏️ Edit Price
+            </button>
+            ${isCustom ? `
+              <button class="adm-btn adm-btn-ghost del-custom-issue" data-id="${iss.id}" style="color:#ff6b6b;padding:6px 10px;font-size:0.78rem;border:1px solid rgba(255,107,107,0.3);border-radius:8px;" title="Delete issue">
+                🗑️
+              </button>
+            ` : ''}
+          </div>
+        </td>
       </tr>
       `;
     }).join('');
   }
 
-  // Save new issue
-  if (saveBtn) {
-    saveBtn.addEventListener('click', async () => {
-      const category = catSelect.value;
-      if (!category) {
-        showToast('Please select a category first', 'error');
-        return;
-      }
-
-      const title = document.getElementById('mi-inp-title').value.trim();
-      const priceRange = document.getElementById('mi-inp-range').value.trim();
-      const defaultPrice = parseInt(document.getElementById('mi-inp-price').value.trim()) || 0;
-      const remark = document.getElementById('mi-inp-remark').value.trim();
-
-      if (!title || !priceRange || !defaultPrice) {
-        showToast('Title, Price Range, and Default Price are required!', 'error');
-        return;
-      }
-
-      const newId = 'custom_' + Date.now().toString(36);
-      
-      const newIssue = {
-        id: newId,
-        title: title,
-        priceRange: priceRange,
-        defaultPrice: defaultPrice,
-        remark: remark || undefined
-      };
-
-      if (!currentCustomIssues[category]) {
-        currentCustomIssues[category] = [];
-      }
-      currentCustomIssues[category].push(newIssue);
-
-      saveBtn.textContent = 'Saving...';
-      saveBtn.disabled = true;
-
-      const success = await NSStore.updateCustomIssues(currentCustomIssues);
-      
-      saveBtn.textContent = 'Save Issue';
-      saveBtn.disabled = false;
-
-      if (success) {
-        showToast('Custom issue "' + title + '" added successfully!', 'success');
-        document.getElementById('mi-inp-title').value = '';
-        document.getElementById('mi-inp-range').value = '';
-        document.getElementById('mi-inp-price').value = '';
-        document.getElementById('mi-inp-remark').value = '';
-        renderIssues(category);
-      } else {
-        showToast('Failed to save custom issue', 'error');
-        currentCustomIssues[category].pop();
-      }
-    });
-  }
-
-  // Delete custom issue
+  // Quick edit or full edit click handler
   if (tbody) {
     tbody.addEventListener('click', async (e) => {
-      if (e.target.classList.contains('del-custom-issue')) {
-        const id = e.target.dataset.id;
+      const editBtn = e.target.closest('.quick-edit-price-btn');
+      if (editBtn) {
+        const id = editBtn.dataset.id;
+        const title = editBtn.dataset.title;
+        const price = editBtn.dataset.price;
+        const range = editBtn.dataset.range;
+        const warranty = editBtn.dataset.warranty;
+        const remark = editBtn.dataset.remark;
+
+        // Populate the form at top
+        editingIssueId = id;
+        document.getElementById('mi-inp-title').value = title;
+        document.getElementById('mi-inp-price').value = price;
+        document.getElementById('mi-inp-range').value = range;
+        const warInp = document.getElementById('mi-inp-warranty');
+        if (warInp) warInp.value = warranty;
+        document.getElementById('mi-inp-remark').value = remark;
+
+        const heading = document.getElementById('mi-form-heading');
+        if (heading) heading.innerHTML = `<span>✏️</span> Editing Fixed Price: <strong>${title}</strong>`;
+        if (saveBtn) saveBtn.textContent = '💾 Update Fixed Price';
+        if (cancelEditBtn) cancelEditBtn.style.display = 'inline-block';
+
+        if (form) {
+          form.style.display = 'block';
+          form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      // Delete custom issue
+      const delBtn = e.target.closest('.del-custom-issue');
+      if (delBtn) {
+        const id = delBtn.dataset.id;
         const category = catSelect.value;
-        if (!confirm('Are you sure you want to delete this custom issue?')) return;
+        if (!confirm('Are you sure you want to remove this custom issue?')) return;
 
         if (currentCustomIssues[category]) {
           currentCustomIssues[category] = currentCustomIssues[category].filter(c => c.id !== id);
-          
-          e.target.textContent = '...';
+          delBtn.textContent = '...';
           const success = await NSStore.updateCustomIssues(currentCustomIssues);
-          
+          try {
+            localStorage.setItem('ns_custom_issues', JSON.stringify(currentCustomIssues));
+          } catch(_) {}
           if (success) {
-            showToast('Custom issue deleted', 'info');
+            showToast('Issue removed successfully', 'info');
             renderIssues(category);
           } else {
             showToast('Failed to delete issue', 'error');
@@ -5582,8 +5691,115 @@ window.openEmployeeDetail = function(empId) {
     });
   }
 
+  // Cancel Edit
+  if (cancelEditBtn) {
+    cancelEditBtn.addEventListener('click', () => {
+      editingIssueId = null;
+      document.getElementById('mi-inp-title').value = '';
+      document.getElementById('mi-inp-price').value = '';
+      document.getElementById('mi-inp-range').value = '';
+      const warInp = document.getElementById('mi-inp-warranty');
+      if (warInp) warInp.value = '';
+      document.getElementById('mi-inp-remark').value = '';
+      const heading = document.getElementById('mi-form-heading');
+      if (heading) heading.innerHTML = '<span>🏷️</span> Add / Update Fixed Service Pricing';
+      if (saveBtn) saveBtn.textContent = '💾 Save Fixed Pricing';
+      cancelEditBtn.style.display = 'none';
+    });
+  }
+
+  // Save new issue or update existing issue
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      const category = catSelect.value;
+      if (!category) {
+        showToast('Please select a service category first', 'error');
+        return;
+      }
+
+      const title = document.getElementById('mi-inp-title').value.trim();
+      const price = parseInt(document.getElementById('mi-inp-price').value.trim(), 10) || 0;
+      const priceRange = document.getElementById('mi-inp-range').value.trim();
+      const warInp = document.getElementById('mi-inp-warranty');
+      const warranty = warInp ? warInp.value.trim() : '';
+      const remark = document.getElementById('mi-inp-remark').value.trim();
+
+      if (!title || price <= 0) {
+        showToast('Issue Title and Fixed Price (> ₹0) are required!', 'error');
+        return;
+      }
+
+      const issueId = editingIssueId || ('custom_' + Date.now().toString(36));
+      
+      const newIssue = {
+        id: issueId,
+        title: title,
+        defaultPrice: price,
+        fixedPrice: price,
+        priceRange: priceRange || `₹${price} Fixed`,
+        warranty: warranty || '30-Day Guarantee',
+        remark: remark || 'Fixed service fee. Replacement parts billed at actual MRP.'
+      };
+
+      if (!currentCustomIssues[category]) {
+        currentCustomIssues[category] = [];
+      }
+
+      // If updating existing, replace it
+      const existingIdx = currentCustomIssues[category].findIndex(c => c.id === issueId);
+      if (existingIdx > -1) {
+        currentCustomIssues[category][existingIdx] = newIssue;
+      } else {
+        currentCustomIssues[category].push(newIssue);
+      }
+
+      // Also update in-memory window.NS_RATE_CARD_ISSUES if exists
+      if (window.NS_RATE_CARD_ISSUES && window.NS_RATE_CARD_ISSUES[category]) {
+        const memIdx = window.NS_RATE_CARD_ISSUES[category].findIndex(c => c.id === issueId);
+        if (memIdx > -1) {
+          window.NS_RATE_CARD_ISSUES[category][memIdx].defaultPrice = price;
+          window.NS_RATE_CARD_ISSUES[category][memIdx].fixedPrice = price;
+          if (priceRange) window.NS_RATE_CARD_ISSUES[category][memIdx].priceRange = priceRange;
+          if (warranty) window.NS_RATE_CARD_ISSUES[category][memIdx].warranty = warranty;
+          if (remark) window.NS_RATE_CARD_ISSUES[category][memIdx].remark = remark;
+        } else {
+          window.NS_RATE_CARD_ISSUES[category].push(newIssue);
+        }
+      }
+
+      saveBtn.textContent = 'Saving...';
+      saveBtn.disabled = true;
+
+      const success = await NSStore.updateCustomIssues(currentCustomIssues);
+      try {
+        localStorage.setItem('ns_custom_issues', JSON.stringify(currentCustomIssues));
+      } catch(_) {}
+      
+      saveBtn.textContent = '💾 Save Fixed Pricing';
+      saveBtn.disabled = false;
+
+      if (success) {
+        showToast(`Fixed price for "${title}" saved as ₹${price}!`, 'success');
+        document.getElementById('mi-inp-title').value = '';
+        document.getElementById('mi-inp-price').value = '';
+        document.getElementById('mi-inp-range').value = '';
+        if (warInp) warInp.value = '';
+        document.getElementById('mi-inp-remark').value = '';
+        editingIssueId = null;
+        if (cancelEditBtn) cancelEditBtn.style.display = 'none';
+        const heading = document.getElementById('mi-form-heading');
+        if (heading) heading.innerHTML = '<span>🏷️</span> Add / Update Fixed Service Pricing';
+        renderIssues(category);
+      } else {
+        showToast('Failed to save issue pricing', 'error');
+      }
+    });
+  }
+})();
+
   /* ── MANAGE MATERIALS & BRANDS LOGIC ─────────────────────── */
-  function setupManageMaterials() {
+  (function initManageMaterials() {
+    function setupManageMaterials() {
     const catSelect = document.getElementById('mm-category-select');
     const issueSelect = document.getElementById('mm-issue-select');
     const editorContainer = document.getElementById('mm-editor-container');

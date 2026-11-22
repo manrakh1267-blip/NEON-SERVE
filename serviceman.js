@@ -1701,11 +1701,36 @@ function getMaterialCategoryForJob(job) {
   return null;
 }
 
+function getJobFixedPrice(job) {
+  if (!job) return 350;
+  if (job.service_price && Number(job.service_price) > 0) return Number(job.service_price);
+  if (job.fixedPrice && Number(job.fixedPrice) > 0) return Number(job.fixedPrice);
+  if (job.rawAmount && Number(job.rawAmount) > 0) return Number(job.rawAmount);
+  if (typeof job.amount === 'number' && job.amount > 0) return job.amount;
+  if (typeof job.amount === 'string') {
+    const num = parseInt(job.amount.replace(/\D/g, ''), 10);
+    if (!isNaN(num) && num > 0) return num;
+  }
+  const fullSvc = job.service || '';
+  const parts = fullSvc.split(/—|-/);
+  const cat = parts[0] ? parts[0].trim() : '';
+  const iss = parts[1] ? parts[1].trim() : (job.issue || '');
+  if (cat && window.NS_RATE_CARD_ISSUES && window.NS_RATE_CARD_ISSUES[cat]) {
+    const found = window.NS_RATE_CARD_ISSUES[cat].find(i => 
+      (iss && i.title.toLowerCase().includes(iss.toLowerCase())) ||
+      (iss && iss.toLowerCase().includes(i.title.toLowerCase()))
+    );
+    if (found && (found.defaultPrice || found.fixedPrice)) return found.defaultPrice || found.fixedPrice;
+  }
+  return 350;
+}
+
 function buildEstimateFormHTML(job) {
   const travel = smTravelPrice();
+  const fixedSvc = getJobFixedPrice(job);
   let matCat = getMaterialCategoryForJob(job);
   
-  let matRow = smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`);
+  let matRow = smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" oninput="updateEstimateLivePreview(${fixedSvc}, ${travel})" style="${SM_PRICE_INPUT_STYLE}">`);
   if (matCat && (matCat.materials.length > 0 || matCat.manufacturers.length > 0)) {
     let matOpts = '<option value="">Select Material...</option>';
     matCat.materials.forEach(m => matOpts += `<option value="${m}">${m}</option>`);
@@ -1729,25 +1754,51 @@ function buildEstimateFormHTML(job) {
         </select>
         <input type="text" id="est-man-other" class="sm-input" placeholder="Specify Manufacturer/Brand Name" style="width:100%; padding:8px; margin-bottom:10px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white; display:none;">
         
-        ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+        ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" oninput="updateEstimateLivePreview(${fixedSvc}, ${travel})" style="${SM_PRICE_INPUT_STYLE}">`)}
       </div>
     `;
   }
   
   return `
-    <div class="sm-price-form" style="margin-top:20px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
-      <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Estimate</h4>
-      ${smPriceFormRow('Travel Cost (Fixed):', `<span>₹${travel}</span>`)}
-      ${matRow}
-      ${smPriceFormRow('Service Cost (₹):', `<input type="number" id="est-svc" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+    <div class="sm-price-form" style="margin-top:20px;padding:16px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h4 style="font-size:0.95rem;font-weight:700;color:#fff;margin:0;">Provide Estimate</h4>
+        <span style="font-size:0.72rem;background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.3);color:var(--green);padding:3px 9px;border-radius:12px;font-weight:700;">Admin Fixed Price</span>
+      </div>
+
+      <div style="padding:12px 14px;background:rgba(0,255,136,0.06);border:1.5px solid rgba(0,255,136,0.3);border-radius:10px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.86rem;font-weight:600;color:#fff;">🛠️ Service &amp; Labour Price:</span>
+          <span style="font-size:1.15rem;font-weight:800;color:var(--green);font-family:'Space Grotesk',sans-serif;">₹${fixedSvc} <span style="font-size:0.68rem;padding:2px 6px;border-radius:6px;background:rgba(0,255,136,0.2);color:var(--green);font-weight:700;">Locked Rate</span></span>
+        </div>
+        <div style="font-size:0.72rem;color:var(--text-s);margin-top:3px;">Service &amp; labour fee decided by Admin. Customer is charged this fixed fee.</div>
+        <input type="hidden" id="est-svc" value="${fixedSvc}">
+      </div>
+
+      ${smPriceFormRow('Travel Cost (Fixed):', `<span>₹${travel}</span><input type="hidden" id="est-travel" value="${travel}">`)}
+
+      <div style="margin-top:14px;padding:12px 14px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;">
+        <div style="font-size:0.85rem;font-weight:700;color:#fff;margin-bottom:4px;">🔩 Additional Materials Cost (on MRP Basis):</div>
+        <div style="font-size:0.72rem;color:var(--text-m);margin-bottom:8px;">Enter cost only if replacement spare parts are needed. Billed strictly on manufacturer MRP.</div>
+        ${matRow}
+      </div>
+
+      <div style="padding:12px 14px;background:rgba(0,245,255,0.05);border:1.5px solid rgba(0,245,255,0.25);border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:0.75rem;font-weight:700;color:var(--cyan);text-transform:uppercase;">Total Customer Estimate:</div>
+          <div style="font-size:0.7rem;color:var(--text-m);margin-top:1px;">= Fixed Service (₹${fixedSvc}) + Additional Materials (MRP) + Travel (₹${travel})</div>
+        </div>
+        <div id="est-total-preview" style="font-size:1.35rem;font-weight:800;color:var(--cyan);font-family:'Space Grotesk',sans-serif;">₹${fixedSvc + travel}</div>
+      </div>
     </div>`;
 }
 
 function buildCityBroadcastEstimateFormHTML(job) {
   const travel = smTravelPrice();
+  const fixedSvc = getJobFixedPrice(job);
   let matCat = getMaterialCategoryForJob(job);
   
-  let matRow = smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`);
+  let matRow = smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" oninput="updateEstimateLivePreview(${fixedSvc}, ${travel})" style="${SM_PRICE_INPUT_STYLE}">`);
   if (matCat && (matCat.materials.length > 0 || matCat.manufacturers.length > 0)) {
     let matOpts = '<option value="">Select Material...</option>';
     matCat.materials.forEach(m => matOpts += `<option value="${m}">${m}</option>`);
@@ -1771,19 +1822,53 @@ function buildCityBroadcastEstimateFormHTML(job) {
         </select>
         <input type="text" id="est-man-other" class="sm-input" placeholder="Specify Manufacturer/Brand Name" style="width:100%; padding:8px; margin-bottom:10px; border-radius:6px; border:1px solid var(--border); background:rgba(0,0,0,0.2); color:white; display:none;">
         
-        ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+        ${smPriceFormRow('Material Cost (₹):', `<input type="number" id="est-mat" min="0" placeholder="0" oninput="updateEstimateLivePreview(${fixedSvc}, ${travel})" style="${SM_PRICE_INPUT_STYLE}">`)}
       </div>
     `;
   }
 
   return `
-    <div class="sm-price-form" style="margin-top:20px;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
-      <h4 style="margin-bottom:10px;font-size:0.9rem">Provide Estimate (City Broadcast)</h4>
-      ${smPriceFormRow('Travel Cost (₹):', `<input type="number" id="est-travel" min="0" value="${travel}" style="${SM_PRICE_INPUT_STYLE}">`)}
-      ${matRow}
-      ${smPriceFormRow('Service Cost (₹):', `<input type="number" id="est-svc" min="0" placeholder="0" style="${SM_PRICE_INPUT_STYLE}">`)}
+    <div class="sm-price-form" style="margin-top:20px;padding:16px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h4 style="font-size:0.95rem;font-weight:700;color:#fff;margin:0;">Provide Estimate (City Broadcast)</h4>
+        <span style="font-size:0.72rem;background:rgba(0,255,136,0.12);border:1px solid rgba(0,255,136,0.3);color:var(--green);padding:3px 9px;border-radius:12px;font-weight:700;">Admin Fixed Price</span>
+      </div>
+
+      <div style="padding:12px 14px;background:rgba(0,255,136,0.06);border:1.5px solid rgba(0,255,136,0.3);border-radius:10px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.86rem;font-weight:600;color:#fff;">🛠️ Service &amp; Labour Price:</span>
+          <span style="font-size:1.15rem;font-weight:800;color:var(--green);font-family:'Space Grotesk',sans-serif;">₹${fixedSvc} <span style="font-size:0.68rem;padding:2px 6px;border-radius:6px;background:rgba(0,255,136,0.2);color:var(--green);font-weight:700;">Locked Rate</span></span>
+        </div>
+        <div style="font-size:0.72rem;color:var(--text-s);margin-top:3px;">Service charge decided by Admin rate card. Non-negotiable.</div>
+        <input type="hidden" id="est-svc" value="${fixedSvc}">
+      </div>
+
+      ${smPriceFormRow('Travel Cost (₹):', `<span>₹${travel}</span><input type="hidden" id="est-travel" value="${travel}">`)}
+
+      <div style="margin-top:14px;padding:12px 14px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;">
+        <div style="font-size:0.85rem;font-weight:700;color:#fff;margin-bottom:4px;">🔩 Additional Materials Cost (on MRP Basis):</div>
+        <div style="font-size:0.72rem;color:var(--text-m);margin-bottom:8px;">Enter cost only if replacement spare parts are needed. Billed strictly on manufacturer MRP.</div>
+        ${matRow}
+      </div>
+
+      <div style="padding:12px 14px;background:rgba(0,245,255,0.05);border:1.5px solid rgba(0,245,255,0.25);border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:0.75rem;font-weight:700;color:var(--cyan);text-transform:uppercase;">Total Customer Estimate:</div>
+          <div style="font-size:0.7rem;color:var(--text-m);margin-top:1px;">= Fixed Service (₹${fixedSvc}) + Additional Materials (MRP) + Travel (₹${travel})</div>
+        </div>
+        <div id="est-total-preview" style="font-size:1.35rem;font-weight:800;color:var(--cyan);font-family:'Space Grotesk',sans-serif;">₹${fixedSvc + travel}</div>
+      </div>
     </div>`;
 }
+
+window.updateEstimateLivePreview = function(fixedSvc, travel) {
+  const matInp = document.getElementById('est-mat');
+  const matVal = parseInt(matInp?.value, 10) || 0;
+  const prev = document.getElementById('est-total-preview');
+  if (prev) {
+    prev.textContent = '₹' + (fixedSvc + travel + matVal);
+  }
+};
 
 function buildFinalPriceFormHTML(lockedService, defaultMaterial) {
   const travel = smTravelPrice();
@@ -2032,7 +2117,7 @@ window.openJobModal = async function(id) {
          s.disabled = true;
          const travelVal  = parseInt(document.getElementById('est-travel')?.value) || smTravelPrice();
          const matVal     = parseInt(document.getElementById('est-mat')?.value)   || 0;
-         const svcVal     = parseInt(document.getElementById('est-svc')?.value)   || 0;
+         const svcVal     = parseInt(document.getElementById('est-svc')?.value)   || getJobFixedPrice(j);
          const tot        = travelVal + matVal + svcVal;
          if (svcVal <= 0) { showToast('Please enter a service cost greater than ₹0', 'error'); s.disabled = false; return; }
          try {
@@ -2116,7 +2201,7 @@ window.openJobModal = async function(id) {
     s.onclick = async () => { 
       const travel = smTravelPrice();
       const mat = parseInt(document.getElementById('est-mat')?.value) || 0;
-      const svc = parseInt(document.getElementById('est-svc')?.value) || 0;
+      const svc = parseInt(document.getElementById('est-svc')?.value) || getJobFixedPrice(j);
       const tot = travel + mat + svc;
       if (svc <= 0) { showToast('Please enter a service cost greater than ₹0', 'error'); return; }
       s.disabled = true;
